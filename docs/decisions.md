@@ -393,3 +393,4 @@ luminous law.)
 - 2026-11-26 — (Tom, playing v654) Nobody is left stuck on a heard price or time: three wrong taps on one spot and the app fills that spot in. Built inside "prices-hour" (v655). A hint was the other option; not built.
 - 2026-11-26 — (Tom, from his recording) The paused session's sheet comes before the launch animation; the launch plays after the choice (v658, staged with learn-resume).
 - 2026-11-26 — (Tom) The iOS 27 strip behind the clock stays until the App Store apps; nothing is built for it.
+- 2026-11-29 — (Tom) The voice on iOS 27 needs the ringer on (measured v660; no page-side fix). Nothing is built for it now: no ringer hint. Recorded, paid-for voice comes after Spain's words are final, so lines are rendered once.

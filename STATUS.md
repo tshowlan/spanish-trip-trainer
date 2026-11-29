@@ -2087,7 +2087,7 @@ clean on both packs. **No live browser check this session** — worth a device p
 - Retired: STAGED `silent-sound` (the code in audio.js and its switch). It was the same ask as button 3. A comment in audio.js records what was tried.
 - Kept: the Sound check box, as the re-test after any iOS update.
 - Sized, not built: recorded voice. The Spain pack holds about 560 taught lines and at most about 1,500 spoken strings with replies, parts, and context lines (about 24,000 characters), plus the generated numbers and prices. Open choices for Tom: which voice and where it is rendered, how clips reach a phone that is offline, and the slow replay.
-- Waiting on Tom: recorded voice, a ringer hint, or both.
+- Tom's call (11/29): he turns silent off himself for now; no ringer hint is built. Recorded voice is paid for once Spain's words are final (docs/decisions.md).
 
 ## v659 (2026-11-27): a Sound check box in the Test Lab (measuring only)
 - Tom on v658, phone on silent: the right/wrong chime plays, the voice does not, and he could not find the "Sound session" line (it was one dim line at the foot of the staging box).
