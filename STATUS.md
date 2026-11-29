@@ -2080,6 +2080,12 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v661 (2026-11-29): a Test Lab batch button for the numbers lines
+- Tom asked whether buttons show what is new to review. There were none: the batch list emptied when batch 5 shipped, and the numbers went in without a line.
+- Added one `TRIP_BATCHES` line for `prices-hour`. The button plays the fifteen beats the batch added or changed inside existing sessions: the ¿A qué hora ___? card and its two Shop sentences with their six replies, and Paying's two ¿Cuánto es? lines with their four new prices. Nothing is recorded. Checked in the pane.
+- Not on the button: the three number sessions (Prices you'll hear · Part 1 and Part 2, The hour). They are whole sessions and play from Learn.
+- The other staged switches (learn-resume, reply-stays, three-to-a-tag, card-pair) are behaviours, not lines, so there is nothing for a button to play.
+
 ## v660 (2026-11-29): the voice and the silent switch, measured; silent-sound retired
 - Tom ran the Sound check box on his phone (iOS 27, switch on silent): he heard the chime on buttons 1 and 6 and nothing else. The voice was silent on all five voice buttons.
 - So, measured: recorded clips ignore the silent switch; the phone's speech engine obeys it. Asking for media sound inside the tap, a silent clip under the voice, and letting the phone choose the sound kind all failed. Nothing the page asks for changes it.

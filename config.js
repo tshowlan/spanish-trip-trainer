@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v660";
+const APP_BUILD = "v661";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -16,6 +16,7 @@ const APP_BUILD = "v660";
 /* THE TRIP BATCHES (Tom 11/17): one line per trip-notes batch, in order. The Test Lab plays a batch by itself: only what it added or
    changed, back to back, nothing recorded. `key` is the batch's switch; the pack marks its items with `staged: key` or `swap.staged: key`. */
 const TRIP_BATCHES = [
+  { key: "prices-hour", label: "Numbers \u00b7 the Shop's hour ask and Paying's prices" },   // the three number sessions are whole sessions on Learn; this plays the lines the batch added or changed inside the Shop and Paying (Tom 11/29)
 ];
 const STAGED = {
   "learn-resume": "A paused session opened from Learn asks first (Tom 11/26): Continue where you left off, or Start over. The sheet comes before the launch, which plays from the button you pick (your recording 11/26). Today its row starts it over without a word and the paused copy stays on Home. The pause still ends with the day",
