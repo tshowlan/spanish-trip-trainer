@@ -2080,6 +2080,15 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v660 (2026-11-29): the voice and the silent switch, measured; silent-sound retired
+- Tom ran the Sound check box on his phone (iOS 27, switch on silent): he heard the chime on buttons 1 and 6 and nothing else. The voice was silent on all five voice buttons.
+- So, measured: recorded clips ignore the silent switch; the phone's speech engine obeys it. Asking for media sound inside the tap, a silent clip under the voice, and letting the phone choose the sound kind all failed. Nothing the page asks for changes it.
+- Not known: whether Apple means it or will change it in a later update. No screenshot of the readout came with the result, so whether the phone reports the line as spoken is also not known (it does not change the conclusion).
+- Retired: STAGED `silent-sound` (the code in audio.js and its switch). It was the same ask as button 3. A comment in audio.js records what was tried.
+- Kept: the Sound check box, as the re-test after any iOS update.
+- Sized, not built: recorded voice. The Spain pack holds about 560 taught lines and at most about 1,500 spoken strings with replies, parts, and context lines (about 24,000 characters), plus the generated numbers and prices. Open choices for Tom: which voice and where it is rendered, how clips reach a phone that is offline, and the slow replay.
+- Waiting on Tom: recorded voice, a ringer hint, or both.
+
 ## v659 (2026-11-27): a Sound check box in the Test Lab (measuring only)
 - Tom on v658, phone on silent: the right/wrong chime plays, the voice does not, and he could not find the "Sound session" line (it was one dim line at the foot of the staging box).
 - What that tells us: the chime is an audio clip and the voice is the phone's speech engine. After iOS 27 the clip still ignores the silent switch and the speech engine obeys it. Whether any page-side ask changes that is not known yet.

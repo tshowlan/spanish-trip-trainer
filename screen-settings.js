@@ -112,7 +112,7 @@ function renderProfile() {
     const sc = el(`<div class="lab-row" style="border:1px solid var(--accent-2);border-radius:10px;padding:8px 10px;display:block;margin-top:8px"><div style="font-weight:700">Sound check · ${APP_BUILD}</div>
       <div class="set-d" style="margin-top:4px">Put the phone on silent. Tap each button, wait for it to finish, and note which ones you hear. Then screenshot this box.</div>
       <div id="sc-btns" style="margin-top:6px"></div>
-      <div class="set-d" id="sc-log" style="margin-top:6px">Sound session: ${as ? `now ${sess()} · at load ${ss && ss.load || "none"} · in a tap ${ss && ss.tap || "not asked"}${ss && ss.taps ? " (" + ss.taps + ")" : ""}` : "this browser does not offer it"}</div></div>`);
+      <div class="set-d" id="sc-log" style="margin-top:6px">Sound session: ${as ? `now ${sess()} · at load ${ss && ss.load || "none"}` : "this browser does not offer it"}</div></div>`);
     const log = sc.querySelector("#sc-log");
     const row = n => { const d = el(`<div></div>`); log.appendChild(d); return t => { d.textContent = `${n}: ${t}`; }; };
     // one spoken line, with what the phone reports about it: whether it started, when it ended, and the sound session at each point
