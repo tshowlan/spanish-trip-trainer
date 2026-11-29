@@ -451,3 +451,14 @@ The hear sessions' cards no longer hold their words back while the line plays (t
   - Code told him: yes, on purpose (rulings-1120, section 4): the Spanish is said to the person in front of you, which carries "from you", and "¿Le puedo pedir a usted?" was judged too much mouth. The replies already hold both outcomes (Sí, dígame · Ahora viene mi compañero).
   - **ASK:** does the English need to carry his situation? Code's draft, for chat to rule: keep the Spanish, and make the English "Excuse me, can I order from you?" with the hint pair ["order from you?", "pedir"], so the prompt names the moment and no new Spanish is taught. The other route is the Spanish itself ("Perdón, ¿le puedo pedir?"), which adds le to a said line; chat's to source and weigh.
 
+- **11/29, TOM ON ¿A QUÉ HORA ___? (staged in prices-hour; playing the batch button). One ask. It holds the two Shop lines, not the three number sessions.**
+  - Tom: he doubts "¿A qué hora abre la farmacia?" because opening hours are on Maps. He keeps the frame (what time does something happen). His two filters for its lines: the answer is not one you can look up, and the place is not one where English is spoken (a tour, a hotel). This is his Street-for-a-phone rule (trip notes 23 and 29) applied to time.
+  - Code's read, for chat to rule: a building's hours are the phone's. The times nobody posts are the ones about the learner: when a table is free, when to come back, when their thing is ready. By that read both staged lines (cierra; abre la farmacia) are weak, and the pharmacy line is the weaker.
+  - **Code's candidates, all from owned words, unsourced, for chat to source and Tom's ear:**
+    1. The wait at a full place: "¿A qué hora hay mesa?" (replies: A las nueve y media · A las diez · Ahora no, lo siento). Or no new ask at all: a time as a reply on the owned "¿Hay mesa para dos?".
+    2. The bare follow-up when the answer was "not now" or "later": "Perdón, ¿a qué hora?". It covers every case with no fill. It may belong to the third turn (framework row 8) rather than a sentence.
+    3. Something being made or ordered in for you: "¿A qué hora está?" (owned está). Rarer on a short trip.
+    4. The kitchen's last orders: "¿A qué hora cierra la cocina?". Not posted anywhere, but Tom cut the kitchen-opens line on 11/23 because he never met a closed kitchen; the same test likely cuts this.
+  - **What follows if chat agrees:** the card may belong at the Table rather than the Shop, which touches The hour's seat (it sits before the Shop because opening hours live there) and the Shop's count (back to ten). The hour session itself stands: the hours are heard in replies whatever the ask.
+  - **ASK:** which lines carry ¿A qué hora ___? under Tom's two filters, and where the card sits.
+
