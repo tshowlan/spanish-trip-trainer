@@ -1101,7 +1101,7 @@ const CURRICULUM = {
            card, `lean` the pairs the reps lean on (chat's list), `board` the said hour against the printed one. The six new tens and five new teens
            are `price: true`: chapter 1's Numbers never draw them. */
         { id: "num-prices-1", staged: "prices-hour", numbers: "prices", part: 1, noSplit: true, noDerivedDone: true, topic: "Core numbers", title: "Prices you'll hear \u00b7 Part 1", line: "A price is said once and then it's gone.",
-          set: { title: "The tens, and how a price is built.", examples: [["35", "treinta y cinco"], ["3,50", "tres con cincuenta"]], line: "Y joins a number. Con starts the cents." },
+          set: { title: "The tens, and how a price is built.", examples: [["35", "treinta y cinco"], ["3,50", "tres con cincuenta"], ["3,50", "tres euros con cincuenta"]], line: "Y joins a number. Con starts the cents. Euros, when you hear it, comes before con." },   // the third example and the last sentence are Code's draft (Tom 11/29: say where euros goes before it is met; ledger)
           lean: [[60, 70], [40, 50], [3, 30], [4, 40], [5, 50], [8, 80], [9, 90]],
           items: [
           { es: "veinte" }, { es: "treinta", num: 30, en: "thirty", tags: ["numbers"], price: true }, { es: "cuarenta", num: 40, en: "forty", tags: ["numbers"], price: true }, { es: "cincuenta" },

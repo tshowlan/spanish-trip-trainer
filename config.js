@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v662";
+const APP_BUILD = "v663";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -20,6 +20,7 @@ const TRIP_BATCHES = [
   { key: "prices-hour", label: "Numbers \u00b7 Paying's prices" },   // the three number sessions are whole sessions on Learn; this plays the lines the batch changed inside Paying (Tom 11/29)
 ];
 const STAGED = {
+  "chips-still": "A tapped number or day on an intro card no longer pushes the rows under it down (your recording 11/29; chapters 1 and 2)",
   "le-pedir": "The Table's line for asking a server (chat 11/29, your note): Perd\u00f3n, \u00bfpuedo pedir? becomes Perd\u00f3n, \u00bfle puedo pedir? / Excuse me, can I order from you? Le is chat's own Spanish, not found in print: your ear decides",
   "learn-resume": "A paused session opened from Learn asks first (Tom 11/26): Continue where you left off, or Start over. The sheet comes before the launch, which plays from the button you pick (your recording 11/26). Today its row starts it over without a word and the paused copy stays on Home. The pause still ends with the day",
   "prices-hour": "Numbers in chapter 2 (chat 11/23, your two picks 11/25): three new sessions. Prices you'll hear \u00b7 Part 1 (the tens, y, and con) before Street sentences; Prices you'll hear \u00b7 Part 2 (eleven to fifteen, the other teens by ear) and The hour (a las, a la una, y media) before Shop sentences. A price or a time is said once and tapped in, with a new corner key: a comma for the cents, a colon for the hour. Paying's two totals speak real prices; Numbers \u00b7 2 has a new line. Three wrong taps on one spot and the app fills that one in, dim, on every keypad including chapter 1's (Tom 11/26, chat 11/29). Chat 11/29: no \u00bfA qu\u00e9 hora ___? line ships (the Shop's card and two lines are cut: opening hours are on the phone); euros is said more often, and in full (tres euros con cincuenta); y media is a tracked word",

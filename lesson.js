@@ -3588,7 +3588,7 @@ function renderDaysSet(q) {
   const grid = el(`<div class="num-grid days-grid"></div>`);
   q.items.forEach(it => {
     const c = el(`<button class="num-chip day-chip"><span class="n">${it.abbr || it.es[0]}</span><span class="w">${it.es}</span><span class="en">${it.en}</span></button>`);   // the posted letter in gold (mock S1-letter, Tom 9/28)
-    c.addEventListener("click", () => { c.classList.add("heard"); speak(it.es); });
+    c.addEventListener("click", () => { _chipHeard(c); speak(it.es); });
     grid.appendChild(c);
   });
   body.appendChild(grid);
@@ -3789,7 +3789,7 @@ function renderNumSet(q) {
   if (!_numSilent()) body.appendChild(el(`<div class="num-tap-hint">${icon("speaker", 15)}<span>Tap a number to hear it.</span></div>`));   // one callout, not an icon per tile (Tom 9/20)
   const chip = it => {
     const c = el(`<button class="num-chip"><span class="n">${it.num}</span><span class="w">${it.es}</span></button>`);
-    c.addEventListener("click", () => { c.classList.add("heard"); if (!_numSilent()) speak(it.es); });
+    c.addEventListener("click", () => { _chipHeard(c); if (!_numSilent()) speak(it.es); });
     return c;
   };
   const grid = el(`<div class="num-grid"></div>`);
@@ -3971,6 +3971,10 @@ function renderNumRun(q) {
    the comma, and with it y against con. Chapter 1's Numbers keep their dashes.
    The pack holds every word and how they join (flow.numberSpeech); this only arranges them. A price never ends in one euro (uno changes
    before euros). A rep records against the one number word it leans on; the fused forms (dieciséis, veintidós, ciento) are heard only and record nothing. */
+// A TAPPED CHIP HOLDS STILL (Tom 11/29, STAGED chips-still): the chip's "heard" class also matched a general `.heard` rule written 10/6 for the
+// line under the mic (an 8px top margin, a 20px minimum height), so every tapped chip pushed its row and the rows under it down. Measured in
+// the pane: 7 to 8px per tapped row. The fix resets those two on the chip; the dimmer word and its typeface on a tapped chip are left as they are.
+function _chipHeard(c) { c.classList.add("heard"); if (isStaged("chips-still")) c.classList.add("still"); }
 const _numAny = n => (ALL_ITEMS || []).find(it => it.num === n);
 const _numSpeech = () => ((activePack().flow || {}).numberSpeech) || { join: " y ", cents: " con ", hundred: "ciento", euros: "euros", fused: {}, hourOne: "a la una", hourAt: "a las ", half: " y media" };
 function _numSay(n) {
@@ -4060,7 +4064,7 @@ function _renderNumSetCard(q) {                                          // the 
   if (!silent) body.appendChild(el(`<div class="num-tap-hint">${icon("speaker", 15)}<span>Tap a ${hour ? "time" : "number"} to hear it.</span></div>`));
   const chip = (n, w) => {
     const c = el(`<button class="num-chip"><span class="n">${n}</span><span class="w">${w}</span></button>`);
-    c.addEventListener("click", () => { c.classList.add("heard"); if (!_numSilent()) speak(w); });
+    c.addEventListener("click", () => { _chipHeard(c); if (!_numSilent()) speak(w); });
     return c;
   };
   const grid = el(`<div class="num-grid${hour ? " num-hours" : ""}"></div>`);

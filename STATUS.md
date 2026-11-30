@@ -2080,6 +2080,15 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v663 (2026-11-29): Tom's three notes after playing v662: the chips hold still (staged), euros called out on the intro card (draft, staged), plain numbers first (with chat)
+- NOTE 2, THE INTRO CARDS SHIFT (his recording, 24s, read at two frames a second): each tapped number sits lower than its neighbour and every row under it moves down; chapter 1's card and Prices · Part 1's both.
+- MEASURED (the pane): a tapped chip gets the class `heard`. A general `.heard` rule written 10/6 for the line under the mic also matches it: margin-top 8px, min-height 20px, another typeface, a dimmer colour. Rows with a tapped chip moved 7 to 8px. It has been so since 10/6 on chapter 1's Numbers and Days cards.
+- FIXED under STAGED `chips-still` (`_chipHeard` in lesson.js adds `still`; styles.css resets the margin and the minimum height on `.num-chip.heard.still`): four chips tapped on each of the three cards, no chip moves, no height changes. Without the class, eleven of eleven moved.
+- LEFT AS IT IS: the same rule also dims a tapped chip's word and swaps its typeface. Tom asked about the shift only; said so in the report.
+- NOTE 1, SAY WHERE EUROS GOES BEFORE IT IS MET: Prices · Part 1's intro card gains a third example chip (3,50 · tres euros con cincuenta) and its line gains "Euros, when you hear it, comes before con." Both are Code's draft, staged inside `prices-hour`, with chat (ledger). The card fits a 393 by 793 screen with about 100pt to spare.
+- NOTE 3, PLAIN NUMBERS BEFORE PRICES: Tom has not learned the tens and Part 1 builds prices on them four screens in. He proposes one session of plain numbers (the tens, the teens, and the numbers they are mistaken for), then the paying numbers. Not built: it re-cuts chat's 11/23 sessions (the sets, the lean pairs, the lines). In the ledger with Code's proposed cut.
+- Staging off: every session of nine profiles identical to v662.
+
 ## v662 (2026-11-29): chat's 11/29 rulings built staged (docs/rulings-1129-hour.md)
 - Chat (2026-11-29): the two ¿A qué hora ___? Shop lines cut on Tom's word; the frame moves to batch 6 as the pick-up time, three drafts given; "¿le puedo pedir?" written; v654's five passed with y media tracked; the paused sheet, never-stuck, and the euros recipe ruled.
 - Committed chat's copies: rulings-1129-hour.md (new), rulings-1123c-numbers.md and chapter-framework-1121.md (resent). The framework's resent copy carried stale statuses on rows 2 and 3 of chapter 2's list; the repo's were kept (batch 5 shipped v653; numbers staged v654).

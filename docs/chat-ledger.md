@@ -468,3 +468,13 @@ The hear sessions' cards no longer hold their words back while the line plays (t
   - **NOTE:** the resent framework carried old statuses on rows 2 and 3 of chapter 2's list (batch 5 "staged", numbers "mock first"). The repo keeps batch 5 shipped v653 and numbers staged v654; chat's copy can take those.
   - The reworded Table line keeps the learner's history (same item, new words). Say if a reworded line should start fresh instead.
 
+- **11/29 (v663), TOM AFTER PLAYING THE NUMBERS. Two asks. The second one re-cuts the 11/23 sessions and blocks shipping prices-hour.**
+  - **ASK 1, where euros goes, said before it is met (Tom).** Built staged as Code's draft on Prices · Part 1's intro card: a third example chip, "3,50 · tres euros con cincuenta", and the line now reads "Y joins a number. Con starts the cents. Euros, when you hear it, comes before con." Chat's to reword or move.
+  - **ASK 2, plain numbers before prices (Tom).** His words: he is having trouble because he has not learned the words for 60, 70, and the rest; teach the regular higher numbers first, with the teens and the numbers next to them, in one session, and then go into the paying numbers.
+    - What the build does today: Part 1 meets six new tens on one card, plays four of them alone, and from the fifth screen every price is built on them (y, then con, then both). Part 2 meets the five teens the same way.
+    - Code's proposed cut, for chat to rule (sets, lean pairs, lines, and titles are chat's):
+      1. **A plain-numbers session first** (chapter 1's Numbers shape: the set card, the number said and tapped, the board, the pairs that get mistaken): the tens 30 to 90 and 11 to 15, with sesenta / setenta, trece / treinta, catorce / cuarenta, quince / cincuenta. No y, no con, no euros. Possibly two sittings (eleven new words was chat's reason for two parts on 11/23).
+      2. **Then the prices**, on words already met: y, con, euros, the dropped con, ciento. One or two sittings.
+      3. The hour is untouched.
+    - Open for chat: whether the joined numbers (treinta y cinco) belong to the plain session or the prices; how many sittings; the titles and row lines; where each sits among the places.
+
