@@ -394,3 +394,6 @@ luminous law.)
 - 2026-11-26 — (Tom, from his recording) The paused session's sheet comes before the launch animation; the launch plays after the choice (v658, staged with learn-resume).
 - 2026-11-26 — (Tom) The iOS 27 strip behind the clock stays until the App Store apps; nothing is built for it.
 - 2026-11-29 — (Tom) The voice on iOS 27 needs the ringer on (measured v660; no page-side fix). Nothing is built for it now: no ringer hint. Recorded, paid-for voice comes after Spain's words are final, so lines are rendered once.
+- 2026-11-29 — (chat, Tom) ¿A qué hora ___? ships no line with the numbers: opening hours are on the phone (Tom). The frame waits for the pick-up time in batch 6; The hour then sits before the session that first speaks a time.
+- 2026-11-29 — (chat) "Perdón, ¿puedo pedir?" becomes "Perdón, ¿le puedo pedir?" / "Excuse me, can I order from you?" (amends 11/20). Unsourced, for Tom's ear; staged as "le-pedir" (v662).
+- 2026-11-29 — (chat) "euros" is heard after a whole price and in the full form with cents (tres euros con cincuenta); never after the cents. y media is a tracked word. A keypad spot fills in after three wrong taps on every keypad, and the rep records as a miss.

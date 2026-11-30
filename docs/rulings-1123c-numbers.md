@@ -34,7 +34,7 @@ Chat's seating if the order is still 10/28's: Part 1 before Street sentences; Pa
 **Part 2 leans on:** dos / doce · tres / trece · trece / treinta · catorce / cuarenta · quince / cincuenta · cinco / quince · once / doce · dieciséis / diecisiete · dieciséis / sesenta · diecisiete / setenta · dos con cincuenta / doce con cincuenta.
 
 **Never spoken in either part:** a price ending in one euro (1, 21, 31 ...). Uno changes before euros (un euro, treinta y un euros) and that is not this session's job.
-**"euros"** may be heard after a whole price (Son veinte euros), never after con, never needed for the entry. It stays glue.
+**"euros"** is heard in two places and is never needed for the entry: after a whole price (Son veinte euros), and between the euros and the cents in the full form (tres euros con cincuenta). It never follows the cents. Recipe (amended 11/29): about one whole price in three says euros; each part speaks the full form with cents twice and the short form the rest. It stays glue.
 
 **Two Good to know lines, each once, on the reveal of the first run that shows it:**
 - Part 2, first dropped con: **"Con is often dropped. Doce cincuenta is still 12,50."**
@@ -67,23 +67,13 @@ Code mocks the key for Tom (a look change). If the corner is not free on some ru
 - **Out of chapter 2:** y cuarto, menos cuarto, mediodía, de la mañana / de la tarde. Opening hours fall on the hour or the half. They go to chapter 4's "a table for tonight" task, where a booking can land on a quarter.
 - **Leans on:** a la una / a las once · a las dos / a las doce · a las seis / a las siete · the hour against the hour y media.
 
-## E. ASK 4: ¿A QUÉ HORA ___?
+## E. ASK 4: ¿A QUÉ HORA ___? (superseded 2026-11-29; see docs/rulings-1129-hour.md)
 
-**The card and its two lines sit in Shop sentences, directly after The hour.** The hour stays a pure ear session; the ask lives where the door is. A place-frame card, like ¿Me pone? at the Counter. Composer tag `a que hora`. The Shop goes from ten sentences to twelve.
+**Cut on Tom's word, 11/29: the Shop card and both lines (¿A qué hora cierra? · ¿A qué hora abre la farmacia?).** Opening hours are on the phone's map, so they fail the premise set on 11/16 (the traveler has a phone). Chat wrote them and should have applied that premise.
 
-```js
-{ card: true, es: "¿A qué hora ___?", en: "What time ___?", words: [["A qué hora", "what time"]], contextEs: "¿A qué hora cierra?", contextEn: "What time do you close?", note: "The answer comes back the same way: a las ocho, at eight. One o'clock is a la una." },
-{ frame: "a que hora", es: "¿A qué hora cierra?", en: "What time do you close?", hint: [["What time", "a qué hora"], ["do you close?", "cierra"]], near: ["What time do you open?", "Are you open today?"], replies: [["A las ocho y media", "At eight thirty"], ["A las dos, y abrimos a las cinco", "At two, and we open at five"], ["A las nueve", "At nine"]], note: "Many small shops close at two and open again at five. Ask before you walk back." },
-{ frame: "a que hora", es: "¿A qué hora abre la farmacia?", en: "What time does the pharmacy open?", hint: [["What time", "a qué hora"], ["does it open", "abre"], ["the pharmacy?", "la farmacia"]], near: ["What time does the pharmacy close?", "Where is the pharmacy?"], replies: [["A las nueve y media", "At nine thirty"], ["A las cinco", "At five"], ["Ya está abierta", "It's already open"]] }
-```
-
-- **Card pair:** What time ___? / How much is ___?
-- **Gloss:** a qué hora is one piece, "what time" (10/19).
-- **Fills that pass the chapter 2 test:** cierra and abre, and nothing else. Out: sale el tren and empieza (the phone and the ticket show them; a question is taught only where the answer is not in front of the learner); breakfast and check-out (the hotel desk gets nothing).
-- **Two situations each for the which-one bank, if a place frame joins it** (the want stated, never "what time"): In a shop · "It's late and you're still looking. You don't want to be locked in." | At the pharmacy door · "It's shut. You'll come back when it isn't." | At the bakery · "You want bread tomorrow, before your train." | At the market · "The stalls are packing up. You'll try again tomorrow."
-- **Sourcing:** the frame and a las ___ are textbook-standard. The midday-closing note and all six replies are chat's own, unsourced, for Tom's ear. abrimos and abierta are heard only.
-
-**Out, on Tom's word (11/23):** "¿A qué hora abre la cocina?" (the kitchen that opens at 20:30 while the bar is already serving). Tom did not meet a closed kitchen in Barcelona, so it fails the chapter 2 test and is not written.
+- No ¿A qué hora ___? line ships with `prices-hour`. The Shop stays at ten sentences.
+- The frame is kept for the one case Tom has met: a pick-up time with a driver. It is written with batch 6 (the Street for a phone), where the driver's lines already sit. The bare follow-up "¿A qué hora?" also belongs to the third turn (framework row 8).
+- The four which-one situations are withdrawn.
 
 ## F. ASK 5: WHAT CHANGES ELSEWHERE
 
@@ -102,7 +92,7 @@ Every other price reply stands unless the price is not believable for the thing.
 - Prices you'll hear · Part 1: **"A price is said once and then it's gone."** (moves here from Numbers · 2)
 - Numbers · 2: **"Three numbers in a row, at the speed they are said."**
 - Prices you'll hear · Part 2: **"The teens, and the tens they get mistaken for."**
-- The hour: **"Ask when it opens. Catch the answer."**
+- The hour: **"The hours and the half hours, as you will be told them."** (amended 11/29; the opening-hours line went with the Shop lines)
 
 **Carried over unchanged:** the sound-off line and the flashed twin; runs in one spot with neighbour selection; a miss never re-serves in the session; the bills rungs (they may now be spoken any price that equals a bill).
 
@@ -113,6 +103,7 @@ Every other price reply stands unless the price is not believable for the thing.
 - 2026-11-23 — Chapter 2's numbers are three sessions: Prices you'll hear · Part 1 (the tens, y, con), · Part 2 (once to quince; the other teens, the twenties, and ciento by ear), and The hour (a las, a la una, y media). Quarters and the 24-hour clock said aloud are out of chapter 2.
 - 2026-11-23 — A two-part number is entered with one separator key in the pad's bottom-left corner: a comma for prices, a colon for the hour. Amends 9/20 §7 (ordered taps). The Numbermachine build conveyor stays parked.
 - 2026-11-23 — ¿A qué hora ___? returns as a place-frame card in Shop sentences with two lines (cierra; abre la farmacia). Its only fills in chapter 2 are abre and cierra; a kitchen-hours line is out (Tom did not meet a closed kitchen).
+- 2026-11-29 — Superseded: the Shop card and both ¿A qué hora ___? lines are cut (opening hours are on the phone). The frame waits for the pick-up time in batch 6.
 - 2026-11-23 — A reply may speak only numbers its session's seat has met. Paying's two total lines take real prices.
 
 ## → STATUS.md (prepend)

@@ -462,3 +462,9 @@ The hear sessions' cards no longer hold their words back while the line plays (t
   - **What follows if chat agrees:** the card may belong at the Table rather than the Shop, which touches The hour's seat (it sits before the Shop because opening hours live there) and the Shop's count (back to ten). The hour session itself stands: the hours are heard in replies whatever the ask.
   - **ASK:** which lines carry ¿A qué hora ___? under Tom's two filters, and where the card sits.
 
+- **11/29 (v662), CHAT'S 11/29 RULINGS BUILT STAGED (rulings-1129-hour.md). Two small things back to chat. Nothing blocks.**
+  - Built as ruled: the Shop card and both lines out; The hour's line; y media tracked; the board's closing line; "¿le puedo pedir?" as its own switch (`le-pedir`) so Tom can ship or decline it apart from the numbers; the sheet's body; never stuck on chapter 1's keypad; the euros recipe (Part 1: three of nine whole prices, the full form twice; Part 2: four of eleven, the full form twice).
+  - **ASK 1:** y media needs an English beside it now that it is a tracked word (the cards sheet, and review as a word). Code's draft: "half past".
+  - **NOTE:** the resent framework carried old statuses on rows 2 and 3 of chapter 2's list (batch 5 "staged", numbers "mock first"). The repo keeps batch 5 shipped v653 and numbers staged v654; chat's copy can take those.
+  - The reworded Table line keeps the learner's history (same item, new words). Say if a reworded line should start fresh instead.
+
