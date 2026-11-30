@@ -2080,6 +2080,16 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## 2026-11-30: the "does it look AI-made" audit (docs/unslop-audit-2026-11-30.md). Nothing in the app changed.
+- Tom paused the learning journey to look at the app against https://github.com/heydamir/unslop (Damir Sokolovsky, CC BY 4.0). Code's advice: use it as a checklist, not as an automatic redesign. Tom: run the audit.
+- Eleven screens at phone size, dark theme, measured by script (typeface, size, weight, capitals, colour, corner, shadow, gradient, animation, spacing), plus a count of the whole stylesheet. Screenshots in docs/unslop-audit/.
+- Verdict: the look is designed; the system under it is loose. Largest finding: the app's own scales are almost unused (36 text sizes, the type scale used 6 of 401 times; the spacing scale used 3 times; 23 raw radii; 69 durations; 14 easing curves).
+- Against our own rulebook: headings at 800 (law: 700), a bounce on five press rules (law: no overshoot), the Next session tile's looping pulse (law: never loops; Tom tuned it 9/25).
+- Plain accidents: text in some buttons and the date field in no app typeface, numbers not aligned, two catch-all transitions, uneven rows, "the Progress tab" twice in Profile, "hotel check-in" on the onboarding plan screen.
+- Eight calls listed for Tom and chat (typefaces, heading weight, capital labels, the pulse, gold on Stats, onboarding, Home's small marks, arrows and periods).
+- Not covered: the light theme, motion, a real phone, Phrases and Topics, the account screens.
+- Next: Tom reads it and picks; Code's proposed order is accidents first (staged), then type mocks, then the scales screen by screen.
+
 ## v665 (2026-11-29): the numbers re-cut built staged (docs/rulings-1129b-numbers-recut.md); chips-still confirmed on Tom's phone
 - Chat (2026-11-29): the numbers re-cut on Tom's play: a plain session, Numbers past ten, before two price parts that carry no new words; set cards, rep recipes, row lines, and seats written. Code's euros line on the Part 1 card passed.
 - TOM ON v664: "it didn't move! I didn't need to turn on chip press flat." So the read held: #qbody left pinned by its slide-in was what the phone re-placed under a pressed chip. `chip-press-flat` is retired (switch, class, style). `chips-still` stays staged for his ship word.
