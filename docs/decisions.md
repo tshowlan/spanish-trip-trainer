@@ -397,3 +397,7 @@ luminous law.)
 - 2026-11-29 — (chat, Tom) ¿A qué hora ___? ships no line with the numbers: opening hours are on the phone (Tom). The frame waits for the pick-up time in batch 6; The hour then sits before the session that first speaks a time.
 - 2026-11-29 — (chat) "Perdón, ¿puedo pedir?" becomes "Perdón, ¿le puedo pedir?" / "Excuse me, can I order from you?" (amends 11/20). Unsourced, for Tom's ear; staged as "le-pedir" (v662).
 - 2026-11-29 — (chat) "euros" is heard after a whole price and in the full form with cents (tres euros con cincuenta); never after the cents. y media is a tracked word. A keypad spot fills in after three wrong taps on every keypad, and the rep records as a miss.
+- 2026-11-29 — (chat, Tom's play) A new word is never first practised inside a new structure. Words first, alone; then the structure, on words already met.
+- 2026-11-29 — (chat, Tom) Numbers in chapter 2 are four sessions: Numbers past ten (the tens and eleven to fifteen, plain), Prices you'll hear · Part 1 (y, con, euros) and · Part 2 (the harder prices), and The hour. Replaces the 11/23 cut. One number session sits between two places, never two in a row.
+- 2026-11-29 — (chat) A reworded line keeps its history unless its meaning changes. Y media's English is "half past."
+- 2026-11-29 — (Tom, on his phone, v664) A session screen's slide-in lets go when it lands (chips-still): the card no longer moves under a pressed chip. The flat-press compare switch was not needed and is retired.

@@ -3744,7 +3744,7 @@ const _numItems = () => { const seen = new Set(); return (ALL_ITEMS || []).filte
 const _numBy = n => _numItems().find(it => it.num === n);
 function composeNumbers(lesson) {
   state.sessionSeq = (state.sessionSeq || 0) + 1; save();
-  if (lesson.numbers === "prices" || lesson.numbers === "hour") return _applyFloor(_composePriceHour(lesson), lesson);   // chapter 2's three (chat 11/23)
+  if (lesson.numbers === "prices" || lesson.numbers === "hour" || lesson.numbers === "past") return _applyFloor(_composePriceHour(lesson), lesson);   // chapter 2's four (chat 11/23, re-cut 11/29)
   const items = lesson.items.filter(it => it.num != null), by = n => items.find(it => it.num === n);
   const qs = [], pad = (it, extra) => Object.assign({ type: "num_pad", item: it, arc: true }, extra || {});
   if (items.some(it => exposuresOf(it) === 0)) qs.push({ type: "num_set", items, arc: true });          // met as a set, never a card per number
@@ -3978,8 +3978,8 @@ function renderNumRun(q) {
 // pixels lower (1 higher on Prices · Part 1) for exactly as long as the finger is down; the progress bar, the arrows, and Continue do not move.
 // Chromium's layout does not change at all when the press class goes on. #qbody is the one element the slide-in leaves pinned on its own
 // layer (the qenter fill, styles.css). The read, not proven on a phone: the phone re-places that layer when a chip inside it starts to travel.
-// Under chips-still, #qbody takes `qrest`: the slide-in lets go when it ends. If the card still moves, the compare switch chip-press-flat
-// presses a chip without the travel.
+// Under chips-still, #qbody takes `qrest`: the slide-in lets go when it ends. Tom on his phone, v664: "it didn't move". The compare switch
+// (a press without the travel) was never needed and is retired.
 function _chipHeard(c) { c.classList.add("heard"); if (isStaged("chips-still")) c.classList.add("still"); }
 const _numAny = n => (ALL_ITEMS || []).find(it => it.num === n);
 const _numSpeech = () => ((activePack().flow || {}).numberSpeech) || { join: " y ", cents: " con ", hundred: "ciento", euros: "euros", fused: {}, hourOne: "a la una", hourAt: "a las ", half: " y media" };
@@ -4007,9 +4007,9 @@ function _hourRep(h, half) {
 }
 function _composePriceHour(lesson) {
   const qs = [], items = lesson.items || [], lean = lesson.lean || [], notes = lesson.notes || {};
-  if (!(state.lessons && state.lessons[lesson.id]) || items.some(it => exposuresOf(it) === 0)) qs.push({ type: "num_set", set: lesson.set, lesson, items, arc: true });   // met as a set, on the first play
+  if (lesson.set && (!(state.lessons && state.lessons[lesson.id]) || items.some(it => exposuresOf(it) === 0))) qs.push({ type: "num_set", set: lesson.set, lesson, items, arc: true });   // met as a set, on the first play; Part 2 has no card (chat 11/29)
   const pick = a => sample(a, 1)[0], unit = () => pick([2, 3, 4, 5, 6, 7, 8, 9]);
-  const seen = new Set(), add = q => { const k = q.say; if (seen.has(k)) return false; seen.add(k); qs.push(q); return true; };
+  const seen = new Set(), add = q => { const k = q.shown; if (seen.has(k)) return false; seen.add(k); qs.push(q); return true; };   // by the price itself, so 3,50 is not heard short and then in full
   const fresh = make => { for (let i = 0; i < 12; i++) if (add(make())) return; };          // never the same price twice in a sitting
   if (lesson.numbers === "hour") {
     // THE HOUR: the board (said against printed), then ten heard times: the three pairs that trip people, an hour against its half, two more halves
@@ -4021,46 +4021,60 @@ function _composePriceHour(lesson) {
      [_hourRep(others[1], true), _hourRep(pick([1, 2, 6, 7]), true)], pairReps(pairs[2] || [6, 7])].forEach(g => g.forEach(add));
     return qs;
   }
-  const newTens = [30, 40, 60, 70, 80, 90], tens = [20].concat(newTens, [50]), T = () => pick(newTens);
+  if (lesson.numbers === "past") {
+    // NUMBERS PAST TEN (chat 11/29, the re-cut): the eleven new words, plain. No y, no con, no euros, no price. The tens one at a time (the pack's
+    // `together` pairs back to back: sesenta and setenta, cuarenta beside the owned cincuenta) · a board of the eight tens · the five teens one
+    // at a time · a board of the teens beside treinta, cuarenta, cincuenta · then one of each pair that sounds alike. Repeats are the point here.
+    const plain = n => ({ type: "num_entry", kind: "plain", arc: true, say: _numSay(n), expected: String(n).split(""), shown: String(n), item: _numAny(n) || null });
+    const board = ns => ({ type: "pairs", mode: "numeral", arc: true, items: ns.map(_numAny).filter(Boolean) });
+    const tog = lesson.together || [], inTog = new Set(tog.flat());
+    shuffle(tog.map(pr => shuffle(pr.slice())).concat([30, 40, 50, 60, 70, 80, 90].filter(n => !inTog.has(n)).map(n => [n]))).forEach(g => g.forEach(n => qs.push(plain(n))));
+    qs.push(board([20, 30, 40, 50, 60, 70, 80, 90]));
+    shuffle([11, 12, 13, 14, 15]).forEach(n => qs.push(plain(n)));
+    qs.push(board(shuffle([11, 12, 13, 14, 15, 30, 40, 50])));
+    let last = null;
+    shuffle(lean.slice()).forEach(pr => { const n = pr.includes(last) ? pr.find(x => x !== last) : pick(pr); last = n; qs.push(plain(n)); });   // never the same number twice running
+    return qs;
+  }
+  const newTens = [30, 40, 60, 70, 80, 90], T = () => pick(newTens);
   const centsTen = () => pick([10, 20, 30, 40, 60, 70, 80, 90]);
   if (lesson.part !== 2) {
-    // PART 1: four whole tens (one pair that trips people) · four joined with y (two lean on a unit and its ten: treinta y tres) · three with
-    // con · y against con, back to back (35, then 30,50) · three that mix both. Con cincuenta is about half the cents.
-    const tp = pick(lean.filter(p => tens.includes(p[0]) && tens.includes(p[1]))) || [60, 70];
-    // "euros" is said on about one whole price in three (three of the nine here: one ten, one joined pair, one fresh join) and the full
-    // form with cents is heard twice (tres euros con cincuenta; one of the mixed prices). Chat 11/29; once a session was too little.
-    const tensRun = shuffle(tp.concat(sample(newTens.filter(n => !tp.includes(n)), 2))), tenE = pick(tensRun);
-    tensRun.forEach(n => add(_priceRep(n, null, { euroWord: n === tenE })));
+    // PART 1, HOW A PRICE IS BUILT (chat 11/29; every word already met in Numbers past ten): four joined with y (two lean on a unit and its
+    // ten: treinta y tres) · three with con (one con cincuenta) · y against con, back to back (35, then 30,50) · two in the full form with euros
+    // (tres euros con cincuenta) · three that mix y and con. "euros" also follows two of the five whole prices (about one in three).
     const ut = sample(lean.filter(p => p[0] < 10 && newTens.includes(p[1])), 2);
     ut.forEach((p, i) => add(_priceRep(p[1] + p[0], null, { item: _numAny(p[1]), euroWord: i === 1 })));
     fresh(() => { const t = T(); return _priceRep(t + unit(), null, { item: _numAny(t) }); });
     fresh(() => { const t = T(); return _priceRep(t + unit(), null, { item: _numAny(t), euroWord: true }); });
-    add(_priceRep(unit(), 50, { item: _numAny(50), euroWord: true }));
+    add(_priceRep(unit(), 50, { item: _numAny(50) }));
     fresh(() => { const c = centsTen(); return _priceRep(unit(), c, { item: _numAny(c) }); });
     fresh(() => { const c = centsTen(); return _priceRep(pick([10, 20]), c, { item: _numAny(c) }); });
-    const yc = T(); shuffle([_priceRep(yc + 5, null, { item: _numAny(yc) }), _priceRep(yc, 50, { item: _numAny(yc) })]).forEach(add);
+    const yc = pick(newTens.filter(t => !seen.has(_priceRep(t + 5, null).shown) && !seen.has(_priceRep(t, 50).shown))) || T();   // a ten whose 35 and 30,50 are both still unheard, so the pair always plays whole
+    add(_priceRep(yc + 5, null, { item: _numAny(yc) })); add(_priceRep(yc, 50, { item: _numAny(yc) }));
+    fresh(() => _priceRep(unit(), 50, { item: _numAny(50), euroWord: true }));
+    fresh(() => { const c = centsTen(); return _priceRep(pick([10, 20]), c, { item: _numAny(c), euroWord: true }); });
     fresh(() => { const t = T(); return _priceRep(t + unit(), 50, { item: _numAny(t) }); });
-    fresh(() => { const t = T(), c = centsTen(); return _priceRep(t + unit(), c, { item: _numAny(t), euroWord: true }); });
-    fresh(() => { const t = T(), c = centsTen(); return _priceRep(t, c, { item: _numAny(c) }); });
+    fresh(() => { const t = T(), c = centsTen(); return _priceRep(t + unit(), c, { item: _numAny(t) }); });
+    fresh(() => { const t = T(), c = centsTen(); return _priceRep(t + unit(), c, { item: _numAny(c) }); });
     return qs;
   }
-  // PART 2: eleven to fifteen, each once, one followed by the ten it is mistaken for (trece, treinta) · the other teens and a twenty by ear ·
-  // dos con cincuenta against doce con cincuenta · a teen or its ten with cents · con noventa y cinco · ciento twice · then con dropped, twice
-  const twin = pick(lean.filter(p => p[0] >= 13 && p[0] <= 15 && p[1] >= 30));
-  // "euros" (chat 11/29): four of the eleven whole prices say it (one of eleven to fifteen, one of the two heard teens, the twenty, the second
-  // ciento), and the full form with cents is heard twice (the teen or ten with cents, and con noventa y cinco). The dropped-con pair never does.
-  const teenE = pick([11, 12, 13, 14, 15]), earE = pick([16, 17]);
-  shuffle([11, 12, 13, 14, 15]).forEach(n => { add(_priceRep(n, null, { euroWord: n === teenE })); if (twin && twin[0] === n) add(_priceRep(twin[1], null)); });
-  shuffle([16, 17]).forEach(n => add(_priceRep(n, null, { item: null, euroWord: n === earE })));
-  add(_priceRep(pick([22, 23, 24, 25, 26, 27, 28, 29]), null, { item: null, euroWord: true }));
+  // PART 2, THE HARDER ONES (chat 11/29; no intro card, its forms are met by ear): three of eleven to fifteen as whole prices (one with euros) ·
+  // dos con cincuenta against doce con cincuenta · the other two teens with cents · dieciséis and diecisiete together · one twenty · ciento twice ·
+  // con noventa y cinco · con left out twice, doce cincuenta first. "euros": three of the eight whole prices, and the full form with cents twice.
+  const teens = shuffle([11, 12, 13, 14, 15]), wholeTeens = teens.slice(0, 3), centTeens = teens.slice(3);
+  wholeTeens.forEach((n, i) => add(_priceRep(n, null, { euroWord: i === 1 })));
   shuffle([_priceRep(2, 50, { item: _numAny(2) }), _priceRep(12, 50, { item: _numAny(12) })]).forEach(add);
-  const tn = pick([16, 17, 60, 70]), tc = pick([20, 40, 60, 80]);
-  add(_priceRep(tn, tc, { item: tn >= 60 ? _numAny(tn) : null, euroWord: true }));
-  add(_priceRep(pick([9, 13, 14, 19, 24, 29]), 95, { item: _numAny(90), euroWord: true }));
+  const tcs = sample([20, 40, 60, 80], 2);
+  add(_priceRep(centTeens[0], tcs[0], {}));                                             // heard again at the end with con left out
+  add(_priceRep(centTeens[1], tcs[1], { euroWord: true }));
+  const earE = pick([16, 17]);
+  shuffle([16, 17]).forEach(n => add(_priceRep(n, null, { item: null, euroWord: n === earE })));
+  add(_priceRep(pick([22, 23, 24, 25, 26, 27, 28, 29]), null, { item: null }));
   let hundredSaid = false;
   shuffle([pick([110, 112, 115]), pick([120, 130, 140, 150, 160, 170, 180, 190])]).forEach(n => { add(_priceRep(n, null, { item: null, gtk: hundredSaid ? null : notes.hundred, euroWord: hundredSaid })); hundredSaid = true; });
+  add(_priceRep(pick([9, 16, 19, 24, 29]), 95, { item: _numAny(90), euroWord: true }));
   qs.push(_priceRep(12, 50, { item: _numAny(12), drop: true, gtk: notes.drop }));   // the note's own example, heard with con a few screens earlier
-  qs.push(_priceRep(tn, tc, { item: tn >= 60 ? _numAny(tn) : null, drop: true }));
+  qs.push(_priceRep(centTeens[0], tcs[0], { drop: true }));
   return qs;
 }
 function _renderNumSetCard(q) {                                          // the set card of a chapter 2 number session: the pack's title, chips, worked examples and line
@@ -4075,8 +4089,10 @@ function _renderNumSetCard(q) {                                          // the 
   };
   const grid = el(`<div class="num-grid${hour ? " num-hours" : ""}"></div>`);
   if (hour) { for (let h = 1; h <= 12; h++) grid.appendChild(chip(h, h === 1 ? sp.hourOne : sp.hourAt + _numSay(h))); grid.appendChild(chip(":30", sp.half.trim())); }
-  else q.items.slice().sort((a, b) => a.num - b.num).forEach(it => grid.appendChild(chip(it.num, it.es)));
-  body.appendChild(grid);
+  else if (L.numbers === "past") [20, 30, 40, 50, 60, 70, 80, 90].forEach(n => grid.appendChild(chip(n, _numSay(n))));   // the eight tens (veinte and cincuenta are owned), then the teens in one row of five (chat 11/29)
+  else if (L.numbers !== "prices") q.items.slice().sort((a, b) => a.num - b.num).forEach(it => grid.appendChild(chip(it.num, it.es)));   // Prices · Part 1's card is its examples alone: every word on it is already met
+  if (grid.children.length) body.appendChild(grid);
+  if (L.numbers === "past") { const row = el(`<div class="num-teens"></div>`); [11, 12, 13, 14, 15].forEach(n => row.appendChild(chip(n, _numSay(n)))); body.appendChild(row); }
   if (set.examples && set.examples.length) { const ex = el(`<div class="num-ex"></div>`); set.examples.forEach(e => ex.appendChild(chip(e[0], e[1]))); body.appendChild(ex); }
   if (set.line) body.appendChild(el(`<div class="num-line">${set.line}</div>`));
   if (silent) { body.appendChild(el(`<div class="num-status">Numbers are an ear skill. This one is better with sound on.</div>`)); run.numSilentNoted = true; }
@@ -4087,10 +4103,10 @@ function _renderNumSetCard(q) {                                          // the 
 }
 function renderNumEntry(q) {
   const silent = _numSilent(), body = $("#qbody"); _anchor(body);
-  const hour = q.kind === "hour", sep = hour ? ":" : ",";
+  const hour = q.kind === "hour", plain = q.kind === "plain", sep = hour ? ":" : plain ? null : ",";   // a plain number (Numbers past ten): no corner key, no euro sign
   const top = el(`<div class="top"></div>`);
   top.appendChild(el(`<div class="direction">${silent ? "You read" : "You hear"}</div>`));
-  top.appendChild(el(`<div class="conv-cuewrap"><div class="cue-meaning conv-cue">${hour ? "Tap the time" : "Tap the price"}</div></div>`));
+  top.appendChild(el(`<div class="conv-cuewrap"><div class="cue-meaning conv-cue">${hour ? "Tap the time" : plain ? "Tap the number" : "Tap the price"}</div></div>`));
   let supported = false, playing = false;
   const spot = el(`<div class="num-spot phrase off"></div>`);
   if (silent) {                                                        // the flashed twin: the words, once, in the one spot; "Show it again" is a supported rep, never a fail
@@ -4116,7 +4132,7 @@ function renderNumEntry(q) {
   const expected = q.expected, answers = el(`<div class="answers atpad"></div>`);
   let pos = 0, wrong = 0, here = 0, giving = false; const given = new Set();
   // the readout starts EMPTY: only what was tapped, and for a price the euro sign waiting after it
-  const paint = () => { echo.innerHTML = expected.slice(0, pos).map((d, i) => `<span class="in${d === sep ? " sep" : ""}${given.has(i) ? " given" : ""}">${d}</span>`).join("") + (hour ? "" : `<span class="eur">${pos ? "&nbsp;" : ""}&euro;</span>`); };
+  const paint = () => { echo.innerHTML = expected.slice(0, pos).map((d, i) => `<span class="in${d === sep ? " sep" : ""}${given.has(i) ? " given" : ""}">${d}</span>`).join("") + (hour || plain ? "" : `<span class="eur">${pos ? "&nbsp;" : ""}&euro;</span>`); };
   paint();
   let land = null;
   const pad = _numKeypad("digits", (key, val) => {
@@ -5109,5 +5125,5 @@ function finishReview() {
 
 /* the board tiles' press (Tom 10/19): a class set while the finger is down, cleared the moment it lifts or the touch is cancelled.
    iPhone's own :active stuck to a tapped tile until the next touch (the tile sat sunk while selected and popped up at the match). */
-document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest(".pcard, .num-chip"); if (c) { c.classList.add("press"); c.classList.toggle("flat", c.classList.contains("num-chip") && isStaged("chip-press-flat")); } }, { passive: true });   // flat: the compare switch (Tom 11/29), a chip's press without the 2px travel
+document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest(".pcard, .num-chip"); if (c) c.classList.add("press"); }, { passive: true });
 ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => document.querySelectorAll(".pcard.press, .num-chip.press").forEach(c => c.classList.remove("press")), { passive: true }));

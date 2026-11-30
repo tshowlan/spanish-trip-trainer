@@ -353,7 +353,7 @@ function registerActivity() {
 /* EAR SESSIONS (Tom 9/26): a few sessions are built for listening (Words you'll hear, Numbers · 2, later the Numbermachine and
    the rooms' replies). They wear "Best with sound" on the tile and the Learn row; their escape offers a way back; a read session
    (Signs, Days) runs reading forms only. Rides the "ear-sessions" switch. */
-function isEarLesson(l) { return !!l && (l.emphasis === "hear" || l.numbers === "ear" || l.numbers === "prices" || l.numbers === "hour"); }
+function isEarLesson(l) { return !!l && (l.emphasis === "hear" || l.numbers === "ear" || l.numbers === "prices" || l.numbers === "hour" || l.numbers === "past"); }
 function isSpeakLesson(l) { return !!l && !!l.speaking; }   // "Best said out loud" (Tom 10/6)
 function isReadLesson(l) { return !!l && l.emphasis === "read"; }
 function earOn() { return typeof isStaged === "function" && isStaged("ear-sessions"); }

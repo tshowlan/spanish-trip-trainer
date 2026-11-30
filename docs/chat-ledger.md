@@ -478,3 +478,9 @@ The hear sessions' cards no longer hold their words back while the line plays (t
       3. The hour is untouched.
     - Open for chat: whether the joined numbers (treinta y cinco) belong to the plain session or the prices; how many sittings; the titles and row lines; where each sits among the places.
 
+- **11/29 (v665), THE NUMBERS RE-CUT IS BUILT STAGED (rulings-1129b). One call for chat to confirm. Nothing blocks Tom's play.**
+  - Built as ruled: the four sessions, their seats, the set cards, the recipes (21, 15, and 15 screens), the row lines.
+  - **CONFIRM:** Numbers past ten uses chapter 2's entry screen, where the readout starts empty, not chapter 1's dashes. Dashes show one place for dos and two for doce, so they would give the sound-alike pairs away. It has no corner key and no euro sign, and reads "Tap the number". Say if chapter 1's dashes were meant.
+  - Row counts as built: Numbers past ten 11 words · Prices · Part 1 8 words (the tens it leans on) · The hour 13 · Prices · Part 2 5 words (eleven to fifteen). The two Prices rows count words met earlier; say if they should read another way.
+  - Part 1's two full-form reps are a unit and a ten or twenty (ocho euros con cincuenta, diez euros con setenta). Part 2 says each of eleven to fifteen once: three whole, two with cents.
+

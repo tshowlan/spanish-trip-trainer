@@ -1,5 +1,7 @@
 # Tripfluent — Numbers in chapter 2: Prices you'll hear, and The hour (chat, 2026-11-23)
 
+> **Superseded in part, 2026-11-29.** Sections A (the shape and seating) and B (the number set) are replaced by docs/rulings-1129b-numbers-recut.md: the tens and the teens move to a plain session, Numbers past ten, and the two Prices parts carry no new words. Section E is replaced by docs/rulings-1129-hour.md. Sections C (the comma key), D (the hour), and F stand, with F's session lines updated in 1129b.
+
 *Answers docs/chat-brief-2026-11-21-numbers.md, five asks. Builds on the framework (11/21) and amends two points of the 9/20 numbers ruling, both flagged in A. Code mocks the two-part key for Tom before building.*
 
 ## A. THE SHAPE, AND TWO AMENDMENTS

@@ -1096,16 +1096,20 @@ const CURRICULUM = {
         /* STREET, SHOP, HELP, PAYING (chat 10/28, STAGED sentences-3): four place sessions in the Table's shape; place frames with cards: ¿Está ___? (Street,
            reused by Shop and Paying), esto (Shop), Llame a ___ (Help), ¿Me cobra? (Paying). Code's deviation: ¿Puedo pagar con tarjeta? (Shop) and
            ¿Puedo pagar en efectivo? (Paying) are out, the Counter already owns both lines (one phrase, one item, one history). */
-        /* NUMBERS IN CHAPTER 2 (chat 11/23, docs/rulings-1123c-numbers.md; STAGED "prices-hour"): three ear sessions on the keypad, seated among the places.
+        /* NUMBERS IN CHAPTER 2 (chat 11/23, re-cut 11/29: docs/rulings-1129b-numbers-recut.md; STAGED "prices-hour"): four ear sessions on the keypad, one
+           between two places, never two in a row. THE RULE THE RE-CUT SET: a new word is never first practised inside a new structure. So the eleven
+           new number words are met plain, in Numbers past ten, and the two Prices parts and The hour build only on words already met.
            A number session here is word-shaped (`numbers`), never a sentence session: the engine builds it as chapter 1's are built. `set` is the set
            card, `lean` the pairs the reps lean on (chat's list), `board` the said hour against the printed one. The six new tens and five new teens
-           are `price: true`: chapter 1's Numbers never draw them. */
-        { id: "num-prices-1", staged: "prices-hour", numbers: "prices", part: 1, noSplit: true, noDerivedDone: true, topic: "Core numbers", title: "Prices you'll hear \u00b7 Part 1", line: "A price is said once and then it's gone.",
-          set: { title: "The tens, and how a price is built.", examples: [["35", "treinta y cinco"], ["3,50", "tres con cincuenta"], ["3,50", "tres euros con cincuenta"]], line: "Y joins a number. Con starts the cents. Euros, when you hear it, comes before con." },   // the third example and the last sentence are Code's draft (Tom 11/29: say where euros goes before it is met; ledger)
-          lean: [[60, 70], [40, 50], [3, 30], [4, 40], [5, 50], [8, 80], [9, 90]],
+           are `price: true`: chapter 1's Numbers never draw them. A later session names them by `es` alone and gets the same item. */
+        { id: "num-past-ten", staged: "prices-hour", numbers: "past", noSplit: true, noDerivedDone: true, topic: "Core numbers", title: "Numbers past ten", line: "The tens and the teens, and the pairs that sound alike.",
+          set: { title: "Past ten: the tens and the teens.", line: "Eleven to fifteen have their own words. The tens end in -nta." },
+          together: [[60, 70], [40, 50]],   // heard back to back when the tens are met (cincuenta is owned; it sits beside cuarenta)
+          lean: [[13, 30], [14, 40], [15, 50], [2, 12], [3, 13], [60, 70]],   // the pairs that sound alike: one of each is heard, last
           items: [
-          { es: "veinte" }, { es: "treinta", num: 30, en: "thirty", tags: ["numbers"], price: true }, { es: "cuarenta", num: 40, en: "forty", tags: ["numbers"], price: true }, { es: "cincuenta" },
-          { es: "sesenta", num: 60, en: "sixty", tags: ["numbers"], price: true }, { es: "setenta", num: 70, en: "seventy", tags: ["numbers"], price: true }, { es: "ochenta", num: 80, en: "eighty", tags: ["numbers"], price: true }, { es: "noventa", num: 90, en: "ninety", tags: ["numbers"], price: true } ] },
+          { es: "treinta", num: 30, en: "thirty", tags: ["numbers"], price: true }, { es: "cuarenta", num: 40, en: "forty", tags: ["numbers"], price: true },
+          { es: "sesenta", num: 60, en: "sixty", tags: ["numbers"], price: true }, { es: "setenta", num: 70, en: "seventy", tags: ["numbers"], price: true }, { es: "ochenta", num: 80, en: "eighty", tags: ["numbers"], price: true }, { es: "noventa", num: 90, en: "ninety", tags: ["numbers"], price: true },
+          { es: "once", num: 11, en: "eleven", tags: ["numbers"], price: true }, { es: "doce", num: 12, en: "twelve", tags: ["numbers"], price: true }, { es: "trece", num: 13, en: "thirteen", tags: ["numbers"], price: true }, { es: "catorce", num: 14, en: "fourteen", tags: ["numbers"], price: true }, { es: "quince", num: 15, en: "fifteen", tags: ["numbers"], price: true } ] },
         { id: "sent-street", sentences: true, noSplit: true, place: "On the street", topic: "Sentences by place", title: "Street sentences", line: "How to ask the way, hear the answer, and get where you are going.", examples: ["¿Dónde está?", "¿Está?", "¿Hay?", "metro", "cerca", "taxi"],
           items: [
           { frame: "donde esta", es: "Perdón. ¿Dónde está el metro?", en: "Excuse me. Where is the metro?", hint: [["Excuse me.", "perdón"], ["Where is", "dónde está"], ["the metro?", "el metro"]], near: ["Excuse me. Is there a metro?", "Excuse me. Where is the train station?"], replies: [["A la derecha", "On the right"], ["Todo recto", "Straight ahead"], ["Al final, a la izquierda", "At the end, on the left"]] },
@@ -1121,20 +1125,11 @@ const CURRICULUM = {
           { frame: "cuanto cuesta", es: "¿Cuánto cuesta el taxi al hotel?", en: "How much is the taxi to the hotel?", hint: [["How much is", "cuánto cuesta"], ["the taxi", "el taxi"], ["to the hotel?", "al hotel"]], near: ["How much is the taxi to the train station?", "Is the hotel far by taxi?"], replies: [["Son veinte", "That's twenty"], ["Son diez", "That's ten"], ["Son cincuenta", "That's fifty"]] },
           { frame: "tiene", es: "¿Tiene un mapa del metro?", en: "Do you have a metro map?", hint: [["Do you have", "tiene"], ["a map", "un mapa"], ["of the metro?", "del metro"]], near: ["Is there a metro map?", "Do you have a map of the city?"], replies: [["Sí, aquí tiene", "Yes, here you go"], ["No, lo siento", "No, sorry"], ["Un momento", "One moment"]], replies2: [["Sí, aquí tiene", "Yes, here you go"], ["En la estación, sí", "At the station, yes"], ["No, lo siento", "No, sorry"]] },
         ] },
-        { id: "num-prices-2", staged: "prices-hour", numbers: "prices", part: 2, noSplit: true, noDerivedDone: true, topic: "Core numbers", title: "Prices you'll hear \u00b7 Part 2", line: "The teens, and the tens they get mistaken for.",
-          set: { title: "Eleven to fifteen have their own words." },
-          lean: [[2, 12], [3, 13], [13, 30], [14, 40], [15, 50], [5, 15], [11, 12], [16, 17], [16, 60], [17, 70]],
-          notes: { drop: "Con is often dropped. Doce cincuenta is still 12,50.", hundred: "Cien alone is 100. With a number after it, it is ciento: ciento veinte." },
+        { id: "num-prices-1", staged: "prices-hour", numbers: "prices", part: 1, noSplit: true, noDerivedDone: true, topic: "Core numbers", title: "Prices you'll hear \u00b7 Part 1", line: "A price is said once and then it's gone.",
+          set: { title: "How a price is built.", examples: [["35", "treinta y cinco"], ["3,50", "tres con cincuenta"], ["3,50", "tres euros con cincuenta"]], line: "Y joins a number. Con starts the cents. Euros, when you hear it, comes before con." },   // an intro card of examples only: every word on it is already met (chat 11/29)
+          lean: [[3, 30], [4, 40], [5, 50], [8, 80], [9, 90]],   // a unit and its ten, joined: treinta y tres
           items: [
-          { es: "once", num: 11, en: "eleven", tags: ["numbers"], price: true }, { es: "doce", num: 12, en: "twelve", tags: ["numbers"], price: true }, { es: "trece", num: 13, en: "thirteen", tags: ["numbers"], price: true }, { es: "catorce", num: 14, en: "fourteen", tags: ["numbers"], price: true }, { es: "quince", num: 15, en: "fifteen", tags: ["numbers"], price: true } ] },
-        { id: "num-hour", staged: "prices-hour", numbers: "hour", noSplit: true, noDerivedDone: true, topic: "Core numbers", title: "The hour", line: "The hours and the half hours, as you will be told them.",
-          set: { title: "The hour, as it is said.", line: "Doors print 17:00. People say a las cinco." },
-          lean: [[1, 11], [2, 12], [6, 7]],
-          board: [["a la una", "13:00"], ["a las dos", "14:00"], ["a las cinco", "17:00"], ["a las ocho y media", "20:30"], ["a las nueve y media", "9:30"], ["a las diez", "10:00"]],
-          boardEnd: "Every time, matched to how it is said.",
-          items: [
-          { es: "uno" }, { es: "dos" }, { es: "tres" }, { es: "cuatro" }, { es: "cinco" }, { es: "seis" }, { es: "siete" }, { es: "ocho" }, { es: "nueve" }, { es: "diez" }, { es: "once" }, { es: "doce" },
-          { es: "y media", en: "half past", tags: ["numbers"], half: true } ] },   // chat 11/29: y media is a tracked word, the one new thing The hour teaches; a half-hour rep records against it. The gloss is Code's draft (ledger)
+          { es: "veinte" }, { es: "treinta" }, { es: "cuarenta" }, { es: "cincuenta" }, { es: "sesenta" }, { es: "setenta" }, { es: "ochenta" }, { es: "noventa" } ] },
         { id: "sent-shop", sentences: true, noSplit: true, place: "In the shop", topic: "Sentences by place", title: "Shop sentences", line: "How to point, ask the price, and know when the door is open.", examples: ["esto", "¿Cuánto cuesta?", "¿Está?", "abierto", "domingo", "tarjeta"],
           items: [
           { card: true, es: "esto", en: "this", wrong: "that", words: [["esto", "this"]], contextEs: "Quiero esto.", contextEn: "I want this.", note: "Point at it. Esto plus a finger buys almost anything." },
@@ -1153,6 +1148,14 @@ const CURRICULUM = {
              were cut before they shipped, on Tom's word: opening hours are on the phone. The frame waits for batch 6 (the pick-up time with a driver). */
           { frame: "puedo", es: "¿Puedo pagar con tarjeta aquí?", en: "Can I pay by card here?", hint: [["Can I", "puedo"], ["pay", "pagar"], ["by card", "con tarjeta"], ["here?", "aquí"]], near: ["Can I pay in cash here?", "Do you take cards?"], replies: [["Solo efectivo", "Cash only"], ["Mínimo diez", "Ten minimum"], ["Sí, claro", "Yes, of course"]] }
         ] },
+        { id: "num-hour", staged: "prices-hour", numbers: "hour", noSplit: true, noDerivedDone: true, topic: "Core numbers", title: "The hour", line: "The hours and the half hours, as you will be told them.",
+          set: { title: "The hour, as it is said.", line: "Doors print 17:00. People say a las cinco." },
+          lean: [[1, 11], [2, 12], [6, 7]],
+          board: [["a la una", "13:00"], ["a las dos", "14:00"], ["a las cinco", "17:00"], ["a las ocho y media", "20:30"], ["a las nueve y media", "9:30"], ["a las diez", "10:00"]],
+          boardEnd: "Every time, matched to how it is said.",
+          items: [
+          { es: "uno" }, { es: "dos" }, { es: "tres" }, { es: "cuatro" }, { es: "cinco" }, { es: "seis" }, { es: "siete" }, { es: "ocho" }, { es: "nueve" }, { es: "diez" }, { es: "once" }, { es: "doce" },
+          { es: "y media", en: "half past", tags: ["numbers"], half: true } ] },   // chat 11/29: y media is a tracked word, the one new thing The hour teaches; a half-hour rep records against it. The gloss is Code's draft (ledger)
         { id: "sent-help", sentences: true, noSplit: true, place: "When you need help", topic: "Sentences by place", title: "Help sentences", line: "How to get help, a doctor, or the police, and say you do not understand.", examples: ["Necesito", "Llame a", "¿Dónde está?", "ayuda", "médico", "farmacia"],
           items: [
           { frame: "necesito", es: "Necesito ayuda, por favor.", en: "I need help, please.", hint: [["I need", "necesito"], ["help,", "ayuda"], ["please.", "por favor"]], near: ["I need a doctor, please.", "Is there help, please?"], replies: [["Sí, claro", "Yes, of course"], ["Un momento", "One moment"], ["Ahora mismo", "Right away"]], replies2: [["¿Qué pasa?", "What's wrong?"], ["Sí, dígame", "Yes, go ahead"], ["Ahora mismo", "Right away"]] },
@@ -1168,6 +1171,10 @@ const CURRICULUM = {
           { frame: "hay", es: "¿Hay un hospital cerca?", en: "Is there a hospital close by?", hint: [["Is there", "hay"], ["a hospital", "un hospital"], ["close by?", "cerca"]], near: ["Where is the hospital?", "Is there a pharmacy close by?"], replies: [["Sí, muy cerca", "Yes, very close"], ["No, lejos", "No, far"], ["Sí, a la derecha", "Yes, on the right"]], replies2: [["Sí, muy cerca", "Yes, very close"], ["No, en taxi", "No, by taxi"], ["Sí, a la derecha", "Yes, on the right"]] },
           { frame: "no entiendo", es: "Perdón. No entiendo.", en: "Sorry. I don't understand.", hint: [["Sorry.", "perdón"], ["I don't understand.", "no entiendo"]], near: ["Sorry. I don't speak English.", "Sorry. One moment."], replies: [["Un momento", "One moment"], ["¿Inglés?", "English?"], ["Vale", "Okay"]] },
           { frame: "no entiendo", es: "No entiendo. ¿Inglés, por favor?", en: "I don't understand. English, please?", hint: [["I don't understand.", "no entiendo"], ["English,", "inglés"], ["please?", "por favor"]], near: ["I don't understand. Slower, please?", "Do you understand English?"], replies: [["Sí, un momento", "Yes, one moment"], ["No, lo siento", "No, sorry"], ["Un momento", "One moment"]], replies2: [["Sí, un momento", "Yes, one moment"], ["No, solo español", "No, only Spanish"], ["Un poco", "A little"]] } ] },
+        { id: "num-prices-2", staged: "prices-hour", numbers: "prices", part: 2, noSplit: true, noDerivedDone: true, topic: "Core numbers", title: "Prices you'll hear \u00b7 Part 2", line: "The harder prices: the teens, the twenties, and the short way people say them.",
+          notes: { drop: "Con is often dropped. Doce cincuenta is still 12,50.", hundred: "Cien alone is 100. With a number after it, it is ciento: ciento veinte." },   // no intro card, like chapter 1's second Numbers session: its forms are met by ear (chat 11/29)
+          items: [
+          { es: "once" }, { es: "doce" }, { es: "trece" }, { es: "catorce" }, { es: "quince" } ] },
         { id: "sent-paying", sentences: true, noSplit: true, place: "Paying", topic: "Sentences by place", title: "Paying sentences", line: "How to find where you pay, ask for the check, and handle the change.", examples: ["¿Me cobra?", "¿Puedo?", "¿Tiene?", "la cuenta", "efectivo", "el cambio"],
           items: [
           { card: true, es: "¿Me cobra?", en: "Will you charge me?", words: [["Me", "me"], ["cobra", "will you charge"]], contextEs: "¿Me cobra, por favor?", contextEn: "Will you charge me, please?", note: "The everyday way to pay at a bar or counter: not the check, just will you charge me. Said at the bar, the barman adds it up on the spot." },

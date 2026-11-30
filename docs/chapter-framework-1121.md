@@ -36,7 +36,7 @@ Chapter 4's unit is the task. **A task earns a place only where English runs out
 |---|---|---|---|
 | 1 | Batch 4, asking for another and the Table's split | shipped v645 | live |
 | 2 | Batch 5, the end of the meal | shipped v653 | chapter 2's part only: the dessert question understood, a plain no, done, the plate taken, the dessert carrier for dietary learners |
-| 3 | **Numbers in chapter 2** | STAGED v654 as `prices-hour` (ruled 11/23, docs/rulings-1123c-numbers.md; Tom's picks on the mock 11/25; amended 11/29, docs/rulings-1129-hour.md, v662) | see below; moved up on Tom's word |
+| 3 | **Numbers in chapter 2** | built staged v654; re-cut 11/29 (docs/rulings-1129b-numbers-recut.md) | see below; moved up on Tom's word |
 | 4 | Batch 6, the Street for a phone | ruled in premise (11/16) | the three cuts, the pointing lines, the driver's line, the ride pick-up line, and the pick-up time (saying a time to a driver, and the bare ¿A qué hora?; Tom, 11/29) |
 | 5 | Batch 7, small words | to write | bolsa and asking for one; tinto and blanco as said words; hoy and mañana |
 | 6 | Batch 9, Help: offering it | to write | one or two lines; safety, so chapter 2 |
@@ -45,7 +45,8 @@ Chapter 4's unit is the task. **A task earns a place only where English runs out
 | 9 | Visits in review | to design | scenes as composed review, starting with the six places |
 
 **Numbers (Tom, 11/21): chapter 2, and earlier than the Numbermachine plan had it.** Prices are heard every day and the trip goes wrong without them, so they pass the test. Two sessions, each an ear session in the keypad's shape:
-- **Prices you'll hear:** the teens, the tens (veinte to noventa), and how they join (treinta y cinco), with "con cincuenta." Seated before Paying sentences, so Paying can stop limiting its prices to chapter 1's thirteen numbers.
+- **Numbers past ten** (added 11/29, Tom): the tens to ninety and eleven to fifteen as plain numbers, before any price. New words are never met inside a new structure.
+- **Prices you'll hear, in two parts:** how a price is built (y, con, euros), then the harder ones (the teens with cents, the twenties, ciento, con left out). No new number words in either. Both before Paying sentences.
 - **The hour:** a las ___ and y media, by ear. *Amended 11/29:* the opening-hours lines are cut (hours are on the phone), so no ¿A qué hora ___? line ships with the session. The frame waits for the pick-up time in batch 6; The hour then sits before the session that first speaks a time.
 
 Chapter 4 depends on this: half its tasks turn on a time or a number.
@@ -98,6 +99,7 @@ The plan's goal is chapters 1 and 2, derived from the deck (11/20). Chapters 3 a
 - 2026-11-21 — Sin azúcar, "too full", "is it sweet?", asking where to throw something away, and the bigger thank-yous and superlatives (taught as muy + a word and the -ísimo ending) are chapter 3.
 - 2026-11-24 — New sentence structures are decided on purpose: one is used only when no owned structure does the same job and the phrase is worth owning alone; it is taught as a fixed phrase and logged. The rule covers structure (a tense, a command, a shape), not vocabulary. Nothing logged has to be built on. The register lives in this file.
 - 2026-11-29 — ¿A qué hora ___? ships no line with the numbers: opening hours are on the phone. The frame waits for the pick-up time in batch 6.
+- 2026-11-29 — Numbers re-cut on Tom's play: a plain session (Numbers past ten) teaches the tens and eleven to fifteen before any price; the two Prices parts then carry no new words. Four number sessions in chapter 2 with The hour.
 
 ## → STATUS.md (prepend)
 

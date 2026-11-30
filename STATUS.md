@@ -2080,6 +2080,21 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v665 (2026-11-29): the numbers re-cut built staged (docs/rulings-1129b-numbers-recut.md); chips-still confirmed on Tom's phone
+- Chat (2026-11-29): the numbers re-cut on Tom's play: a plain session, Numbers past ten, before two price parts that carry no new words; set cards, rep recipes, row lines, and seats written. Code's euros line on the Part 1 card passed.
+- TOM ON v664: "it didn't move! I didn't need to turn on chip press flat." So the read held: #qbody left pinned by its slide-in was what the phone re-placed under a pressed chip. `chip-press-flat` is retired (switch, class, style). `chips-still` stays staged for his ship word.
+- Committed chat's copies: rulings-1129b-numbers-recut.md (new), rulings-1123c-numbers.md (pointer added), chapter-framework-1121.md (rows now right).
+- BUILT under `prices-hour` (curriculum.js, lesson.js `_composePriceHour`, engine.js `isEarLesson`):
+  - **Numbers past ten** (`num-past-ten`, `numbers: "past"`, before Street sentences): the eleven new words live here now. 21 screens: the set card (the eight tens in two columns, eleven to fifteen in one row of five, chat's title and line) · the tens one at a time (sesenta and setenta back to back; cuarenta beside cincuenta) · a board of the eight tens · the five teens · a board of the teens with treinta, cuarenta, cincuenta · six reps, one of each pair that sounds alike, never the same number twice running. Row: 11 words.
+  - **Prices you'll hear · Part 1** (before Shop sentences): the intro card is its three examples alone, titled "How a price is built." 14 reps: four joined with y · three with con · treinta y cinco then treinta con cincuenta, always both, in that order · two in the full form with euros · three that mix y and con. Euros on two of the five whole prices.
+  - **Prices you'll hear · Part 2** (before Paying sentences): no intro card. 15 reps as ruled; each of eleven to fifteen once (three whole, two with cents). Euros on three of eight whole prices, the full form twice. New row line.
+  - **The hour** (before Help sentences): untouched. Once and doce come from Numbers past ten now.
+- ONE CALL OF CODE'S, with chat (ledger): Numbers past ten uses chapter 2's entry screen (the readout starts empty), not chapter 1's dashes. Dashes would show one place for dos and two for doce, and give the sound-alike pairs away. No corner key and no euro sign on it; the line above the pad reads "Tap the number".
+- Also: a price is never heard twice in one sitting in two forms (the repeat check is on the price now, not on the words); only the con-left-out pair repeats, on purpose.
+- Checked: nine profiles, staging off, every session identical to v663. Staging on: the order is Table · Part 2 > Numbers past ten > Street > Prices · Part 1 > Shop > The hour > Help > Prices · Part 2 > Paying. In the pane at 393 by 793: the set card (the five-chip row fits, nothing clipped, 233pt spare), a plain rep tapped through, the eight-row board on one screen, Part 1's card, Part 2 opening on a rep. Forty plays of Part 1: fourteen reps every time.
+- Not checked: any of it by ear, or on a phone.
+- For Tom's phone: Prices · Part 1 was already played there, so its new intro card only shows after a Reset of that row on Learn (swipe the row).
+
 ## v664 (2026-11-29): the card moves while a chip is pressed: measured, one fix staged, one compare switch
 - Tom's second recording (v663, 22s): the rows no longer stay shifted (v663's fix holds), but "the whole screen is shifting up and down briefly with every click."
 - MEASURED (tools/slit.swift, new: one column of every frame at 60 a second, matched against the first frame, by region):
