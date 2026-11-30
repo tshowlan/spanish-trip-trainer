@@ -623,6 +623,7 @@ body.home-lit .trip .sub { color: rgba(255,255,255,.9); text-shadow: 0 1px 6px r
    the page. */
 #qbody.qenter { animation: qenter 350ms cubic-bezier(.2,.7,.3,1) both; }   /* [tune] 400 -> 350 (Tom, 2026-08-03) */
 @keyframes qenter { from { transform: translateX(110%); } to { transform: none; } }
+#qbody.qenter.qrest { animation-fill-mode: backwards; }   /* STAGED chips-still (Tom 11/29): the slide-in ends at the card's own resting place, so nothing needs holding; letting go takes #qbody off its own layer */
 /* §8.3 wrong answer — restrained iOS-passcode shake, no red splash */
 .shake-x { animation: shake .34s; }
 /* reduced motion: the slide becomes a crossfade — no travel (Sprint 2 ruling 2) */
@@ -2051,6 +2052,7 @@ img.scene-art { width: 286px; }
 .num-chip.press { transform: translateY(2px); box-shadow: var(--shadow-press); }   /* the press class, not :active (iOS keeps :active until the next touch: the grid shifted, Tom 11/4) */
 .num-chip .n { font-size: 19px; font-weight: 800; min-width: 30px; color: var(--accent); }
 .num-chip .w { font-size: 16px; font-weight: 500; }
+.num-chip.press.flat { transform: none; }   /* compare switch chip-press-flat: the shadow still collapses, the chip does not travel */
 .num-chip.heard { border-color: var(--accent); }
 .num-chip.heard.still { margin-top: 0; min-height: 46px; }   /* STAGED chips-still: the general .heard rule (the mic's line) must not move a chip */
 .num-hours .num-chip.heard.still { min-height: 40px; }

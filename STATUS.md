@@ -2080,6 +2080,20 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v664 (2026-11-29): the card moves while a chip is pressed: measured, one fix staged, one compare switch
+- Tom's second recording (v663, 22s): the rows no longer stay shifted (v663's fix holds), but "the whole screen is shifting up and down briefly with every click."
+- MEASURED (tools/slit.swift, new: one column of every frame at 60 a second, matched against the first frame, by region):
+  - Chapter 1's card: the label, the title, the chips, and the line sit 2 device pixels lower (two thirds of a point) from the frame the finger lands to the frame the chip turns gold, about 0.23s, three taps of three.
+  - Prices · Part 1's card: the same, 1 device pixel higher.
+  - The progress bar, the arrows, and Continue do not move. Pressing the X moves nothing.
+  - The first recording (before v663) shows the same press movement, so it is not new.
+  - Chromium, 393 by 793: adding the press class changes no element's position, and nothing scrolls. So it is not layout.
+- WHAT MOVES IS EXACTLY #qbody: the element the slide-in leaves pinned (the qenter animation's fill holds a transform on it forever; styles.css already says so by the exit slide).
+- THE READ, NOT PROVEN (it cannot be reproduced off the phone): the phone keeps #qbody on its own layer because of that pin and re-places the layer when a chip inside it starts its 2px press travel.
+- STAGED under `chips-still`: #qbody takes `qrest`, which ends the slide-in's hold when the slide ends (fill backwards; the slide's last frame is the card's own resting place). Checked in the pane: the class and the fill are on with staging on and absent with it off. The pane cannot show whether the movement is gone.
+- COMPARE SWITCH `chip-press-flat` (off by default): a chip's press without the 2px travel (its shadow still collapses). For Tom to turn on only if the card still moves.
+- Possible side effect to watch: every session screen's slide-in now lets go at its end. If the phone re-places the card at that moment, it would show as a one-time settle as the slide lands.
+
 ## v663 (2026-11-29): Tom's three notes after playing v662: the chips hold still (staged), euros called out on the intro card (draft, staged), plain numbers first (with chat)
 - NOTE 2, THE INTRO CARDS SHIFT (his recording, 24s, read at two frames a second): each tapped number sits lower than its neighbour and every row under it moves down; chapter 1's card and Prices · Part 1's both.
 - MEASURED (the pane): a tapped chip gets the class `heard`. A general `.heard` rule written 10/6 for the line under the mic also matches it: margin-top 8px, min-height 20px, another typeface, a dimmer colour. Rows with a tapped chip moved 7 to 8px. It has been so since 10/6 on chapter 1's Numbers and Days cards.

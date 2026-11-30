@@ -1798,7 +1798,7 @@ function renderReturnDoor(lesson) {
   const wrap = el(`<div class="runner ${sceneClass(lesson.topic)}"></div>`);
   wrap.appendChild(facetField());
   wrap.appendChild(el(`<div class="progress-row"><button class="close-btn" id="quit">${icon('x', 24)}</button></div>`));
-  const body = el(`<div id="qbody" class="qenter"></div>`);
+  const body = el(`<div id="qbody" class="qenter${isStaged("chips-still") ? " qrest" : ""}"></div>`);
   wrap.appendChild(body);
   app.appendChild(wrap);
   wrap.querySelector("#quit").addEventListener("click", () => renderLearn());
@@ -1941,7 +1941,7 @@ function renderQuestion() {
     const bar = wrap.querySelector(".pbar > i"); if (bar) bar.style.width = run.pct + "%";
     const sr = wrap.querySelector("#q-sring"); if (sr) sr.innerHTML = "";
     const st = wrap.querySelector("#q-stick"); if (st) st.classList.remove("show");
-    wrap.appendChild(el(`<div id="qbody" class="qenter"></div>`));
+    wrap.appendChild(el(`<div id="qbody" class="qenter${isStaged("chips-still") ? " qrest" : ""}"></div>`));
   } else {
     app.innerHTML = "";
     wrap = el(`<div class="runner ${scene}"></div>`);    // §8.3 ambient scenario tint
@@ -1955,7 +1955,7 @@ function renderQuestion() {
         <div class="stick" id="q-stick">Stronger</div>
         ${stagingOn() ? `<span class="dev-nav"><button id="dev-back" title="Previous exercise (test mode)">${icon('caret-left', 18)}</button><button id="dev-fwd" title="Next exercise (test mode)">${icon('caret-right', 18)}</button></span>` : ""}
       </div>`));
-    wrap.appendChild(el(`<div id="qbody" class="qenter"></div>`));
+    wrap.appendChild(el(`<div id="qbody" class="qenter${isStaged("chips-still") ? " qrest" : ""}"></div>`));
     app.appendChild(wrap);
     if (stagingOn()) {                                   // test mode: scrub through the composed session without playing it (Tom 9/12)
       const hop = d => { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (_) {} clearFooter(); run.answered = false;
@@ -3974,6 +3974,12 @@ function renderNumRun(q) {
 // A TAPPED CHIP HOLDS STILL (Tom 11/29, STAGED chips-still): the chip's "heard" class also matched a general `.heard` rule written 10/6 for the
 // line under the mic (an 8px top margin, a 20px minimum height), so every tapped chip pushed its row and the rows under it down. Measured in
 // the pane: 7 to 8px per tapped row. The fix resets those two on the chip; the dimmer word and its typeface on a tapped chip are left as they are.
+// THE CARD MOVES WHILE A CHIP IS PRESSED (Tom's second recording 11/29, measured at 60 frames a second): everything inside #qbody sits 2 device
+// pixels lower (1 higher on Prices · Part 1) for exactly as long as the finger is down; the progress bar, the arrows, and Continue do not move.
+// Chromium's layout does not change at all when the press class goes on. #qbody is the one element the slide-in leaves pinned on its own
+// layer (the qenter fill, styles.css). The read, not proven on a phone: the phone re-places that layer when a chip inside it starts to travel.
+// Under chips-still, #qbody takes `qrest`: the slide-in lets go when it ends. If the card still moves, the compare switch chip-press-flat
+// presses a chip without the travel.
 function _chipHeard(c) { c.classList.add("heard"); if (isStaged("chips-still")) c.classList.add("still"); }
 const _numAny = n => (ALL_ITEMS || []).find(it => it.num === n);
 const _numSpeech = () => ((activePack().flow || {}).numberSpeech) || { join: " y ", cents: " con ", hundred: "ciento", euros: "euros", fused: {}, hourOne: "a la una", hourAt: "a las ", half: " y media" };
@@ -5103,5 +5109,5 @@ function finishReview() {
 
 /* the board tiles' press (Tom 10/19): a class set while the finger is down, cleared the moment it lifts or the touch is cancelled.
    iPhone's own :active stuck to a tapped tile until the next touch (the tile sat sunk while selected and popped up at the match). */
-document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest(".pcard, .num-chip"); if (c) c.classList.add("press"); }, { passive: true });
+document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest(".pcard, .num-chip"); if (c) { c.classList.add("press"); c.classList.toggle("flat", c.classList.contains("num-chip") && isStaged("chip-press-flat")); } }, { passive: true });   // flat: the compare switch (Tom 11/29), a chip's press without the 2px travel
 ["pointerup", "pointercancel"].forEach(ev => document.addEventListener(ev, () => document.querySelectorAll(".pcard.press, .num-chip.press").forEach(c => c.classList.remove("press")), { passive: true }));
