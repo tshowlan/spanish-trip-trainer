@@ -1,0 +1,83 @@
+<title>Tripfluent Look Audit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* layout: a redline review. Each screen is a row: the picture with numbered dots on the left (it stays in view while you read), its findings on the right. One column on a phone. */
+:root {
+  --bg: #f4f5f7; --surface: #ffffff; --ink: #15181d; --ink-2: #4c535e; --line: #d9dde3;
+  --accident: #9a5b00; --accident-bg: #fbeed6;
+  --rule: #b3261e; --rule-bg: #fbe1de;
+  --call: #1f4fbf; --call-bg: #dfe8fb;
+  --purpose: #3d5a4a; --purpose-bg: #e0ebe4;
+  --pin-ring: #ffffff;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #101216; --surface: #181b21; --ink: #eceef2; --ink-2: #a3aab6; --line: #2b303a;
+  --accident: #f0b454; --accident-bg: #3a2c12;
+  --rule: #ff8a80; --rule-bg: #40201d;
+  --call: #8fb1ff; --call-bg: #1c2a4d;
+  --purpose: #9cc4ad; --purpose-bg: #1e2f26;
+  --pin-ring: #101216; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #101216; --surface: #181b21; --ink: #eceef2; --ink-2: #a3aab6; --line: #2b303a;
+  --accident: #f0b454; --accident-bg: #3a2c12;
+  --rule: #ff8a80; --rule-bg: #40201d;
+  --call: #8fb1ff; --call-bg: #1c2a4d;
+  --purpose: #9cc4ad; --purpose-bg: #1e2f26;
+  --pin-ring: #101216; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+main { max-width: 980px; margin: 0 auto; display: grid; gap: 48px; }
+h1 { font-size: 34px; line-height: 1.15; font-weight: 600; margin: 4px 0 12px; text-wrap: balance; }
+h2 { font-size: 21px; line-height: 1.25; font-weight: 600; margin: 0 0 8px; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--call); }
+.kicker { font-family: var(--mono); font-size: 13px; color: var(--ink-2); }
+.lede { font-size: 18px; max-width: 62ch; }
+.note { color: var(--ink-2); max-width: 62ch; }
+.how { margin-top: 24px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 12px; }
+.how h2 { font-size: 17px; margin: 0; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.legend b { font-family: var(--mono); font-weight: 500; color: var(--ink-2); margin-left: 4px; }
+.chip { display: inline-block; font-size: 12.5px; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 4px; white-space: nowrap; }
+.chip.accident { color: var(--accident); background: var(--accident-bg); }
+.chip.rule { color: var(--rule); background: var(--rule-bg); }
+.chip.call { color: var(--call); background: var(--call-bg); }
+.chip.purpose { color: var(--purpose); background: var(--purpose-bg); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { font: 500 14px var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+.filters button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.filters button:focus-visible, .pin:focus-visible, .f:focus-visible, a:focus-visible { outline: 2px solid var(--call); outline-offset: 2px; }
+.jump { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 20px; font-size: 14px; }
+.scales { margin: 16px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.scales div { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accident); border-radius: 4px; padding: 12px 16px; min-width: 0; }
+.scales dt { font-weight: 600; } .scales dd { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
+.screen { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 32px; align-items: start; padding-top: 32px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.shot { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.frame { position: relative; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #05060d; line-height: 0; }
+.frame img { width: 100%; height: auto; display: block; }
+.pin { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--pin-ring); padding: 0;
+  font: 500 12px/1 var(--mono); color: #fff; cursor: pointer; display: grid; place-items: center; transition: transform 140ms ease-out, box-shadow 140ms ease-out; }
+.pin.accident { background: #b06a00; } .pin.rule { background: #c2281f; } .pin.call { background: #2458d0; } .pin.purpose { background: #4a6f5a; }
+.pin.hot { transform: translate(-50%, -50%) scale(1.35); box-shadow: 0 0 0 4px rgba(255,255,255,.55); z-index: 2; }
+.findings { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.f { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: default; }
+.f.hot { border-color: var(--ink); }
+.f .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 500 12px/1 var(--mono); color: #fff; margin-top: 1px; }
+.f.accident .n { background: #b06a00; } .f.rule .n { background: #c2281f; } .f.call .n { background: #2458d0; } .f.purpose .n { background: #4a6f5a; }
+.f .t { font-weight: 600; } .f .d { color: var(--ink-2); font-size: 15px; margin-top: 2px; }
+.f .chip { margin-top: 8px; }
+.f[hidden], .pin[hidden] { display: none; }
+.calls ol, .pass { margin: 12px 0 32px; padding-left: 22px; display: grid; gap: 8px; max-width: 70ch; }
+.calls ol a { font-size: 14px; margin-left: 4px; white-space: nowrap; }
+.credit { margin-top: 32px; font-size: 14px; color: var(--ink-2); max-width: 70ch; }
+@media (max-width: 720px) {
+  h1 { font-size: 28px; }
+  .screen { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .shot { position: static; max-width: 300px; }
+}
+@media (prefers-reduced-motion: reduce) { .pin { transition: none; } }
+</style>
+<main>

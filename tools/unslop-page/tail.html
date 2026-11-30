@@ -1,0 +1,21 @@
+</main>
+<script>
+(function () {
+  var hot = function (k, on) { document.querySelectorAll('[data-k="' + k + '"]').forEach(function (n) { n.classList.toggle("hot", on); }); };
+  document.querySelectorAll("[data-k]").forEach(function (n) {
+    var k = n.getAttribute("data-k");
+    ["mouseenter", "focus"].forEach(function (ev) { n.addEventListener(ev, function () { hot(k, true); }); });
+    ["mouseleave", "blur"].forEach(function (ev) { n.addEventListener(ev, function () { hot(k, false); }); });
+    if (n.classList.contains("pin")) n.addEventListener("click", function () {   // a tapped dot brings its line into view
+      var li = document.querySelector('.f[data-k="' + k + '"]'); if (!li) return;
+      li.scrollIntoView({ block: "nearest", behavior: "smooth" }); li.focus({ preventScroll: true });
+    });
+  });
+  var btns = document.querySelectorAll(".filters button");
+  btns.forEach(function (b) { b.addEventListener("click", function () {
+    var f = b.getAttribute("data-f");
+    btns.forEach(function (x) { x.classList.toggle("on", x === b); });
+    document.querySelectorAll("[data-m]").forEach(function (n) { n.hidden = f !== "all" && n.getAttribute("data-m") !== f; });
+  }); });
+})();
+</script>
