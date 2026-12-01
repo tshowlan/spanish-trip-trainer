@@ -94,16 +94,33 @@ function renderProfile() {
     // THE SCENES (dev entry until the tilt wires the real one): play a scene with real state
   // STAGING (process change 9/8): unshipped increments live behind this switch until Tom's word
   const stg = el(`<div class="lab-row" style="border:1px solid var(--accent-2);border-radius:10px;padding:8px 10px;display:block"><label style="display:flex;justify-content:space-between;align-items:center"><span>Staging: play unshipped increments</span><input type="checkbox" id="lab-staging" ${stagingOn() ? "checked" : ""}></label><div id="lab-staged-list" style="margin-top:6px"></div></div>`);
-  stg.querySelector("#lab-staging").addEventListener("change", e => { try { localStorage.setItem("sts_staging", e.target.checked ? "1" : "0"); } catch (_) {} toast(e.target.checked ? "Staging on: unshipped increments are live for you" : "Staging off"); renderProfile(); });
+  stg.querySelector("#lab-staging").addEventListener("change", e => { try { localStorage.setItem("sts_staging", e.target.checked ? "1" : "0"); } catch (_) {} toast(e.target.checked ? "Staging on: unshipped increments are live for you" : "Staging off"); applyType(); renderProfile(); });
   // each staged feature has its own switch, so two shapes can be compared one at a time
   if (!Object.keys(STAGED).length) stg.querySelector("#lab-staged-list").appendChild(el(`<div class="set-d" style="margin-top:4px">Nothing staged right now.</div>`));
   Object.keys(STAGED).forEach(f => {
     const optIn = STAGED_OPT_IN.includes(f);
     const row = el(`<label class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px"><span>${STAGED[f]}${optIn ? " (compare: off by default)" : ""}</span><input type="checkbox" ${isStaged(f) ? "checked" : ""} ${stagingOn() ? "" : "disabled"}></label>`);
-    row.querySelector("input").addEventListener("change", e => { if (optIn) setStagedOn(f, e.target.checked); else setStagedOff(f, !e.target.checked); toast(`${f}: ${e.target.checked ? "on" : "off"}`); });
+    row.querySelector("input").addEventListener("change", e => { if (optIn) setStagedOn(f, e.target.checked); else setStagedOff(f, !e.target.checked); toast(`${f}: ${e.target.checked ? "on" : "off"}`); applyType(); });
     stg.querySelector("#lab-staged-list").appendChild(row);
   });
   wrap.appendChild(stg);
+  // THE TYPE TRIAL (Tom 11/30): his two picks from the type options page, in the real app. Three buttons; it needs staging on.
+  {
+    const names = { today: "Today", mix: "Big stays, small changes", schibsted: "Schibsted Grotesk" };
+    const says = { today: "Plus Jakarta Sans and Inter, as everyone has it.", mix: "Plus Jakarta Sans stays. Schibsted Grotesk takes the place of Inter, the small grey lines.", schibsted: "Schibsted Grotesk for everything." };
+    const tb = el(`<div class="lab-row" style="border:1px solid var(--accent-2);border-radius:10px;padding:8px 10px;display:block;margin-top:8px"><div style="font-weight:700">Type trial</div><div class="set-d" id="lab-type-say" style="margin-top:4px"></div><div id="lab-type-btns" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div></div>`);
+    const draw = () => {
+      const cur = typeTrial();
+      tb.querySelector("#lab-type-say").textContent = stagingOn() ? says[cur] : "Turn staging on to try a typeface.";
+      const row = tb.querySelector("#lab-type-btns"); row.innerHTML = "";
+      Object.keys(names).forEach(k => {
+        const b = el(`<button class="btn btn--ghost" style="width:auto;padding:8px 12px;font-size:13px;${k === cur ? "border-color:var(--accent);color:var(--accent)" : ""}" ${stagingOn() ? "" : "disabled"}>${names[k]}</button>`);
+        b.addEventListener("click", () => { try { localStorage.setItem("sts_type_trial", k); } catch (_) {} applyType(); draw(); toast(`Type: ${names[k]}`); });
+        row.appendChild(b);
+      });
+    };
+    draw(); wrap.appendChild(tb);
+  }
   // SOUND CHECK (Tom 11/27): on iOS 27, with the silent switch on, the chime plays and the voice does not. Six buttons, each one way of
   // making a sound, and under them what the phone answered. A measuring tool for Tom's phone: it changes nothing in a session.
   {

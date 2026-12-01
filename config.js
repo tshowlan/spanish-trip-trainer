@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v665";
+const APP_BUILD = "v666";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -20,6 +20,7 @@ const TRIP_BATCHES = [
   { key: "prices-hour", label: "Numbers \u00b7 Paying's prices" },   // the three number sessions are whole sessions on Learn; this plays the lines the batch changed inside Paying (Tom 11/29)
 ];
 const STAGED = {
+  "headings-700": "Headings and numbers at weight 700 where they were 800 (you agreed 11/30; the rulebook already says 700). Labels under 12px keep 800. Every screen",
   "chips-still": "A tapped number or day on an intro card no longer pushes the rows under it down, and the card should no longer move while your finger is on a chip (your two recordings 11/29; chapters 1 and 2)",
   "le-pedir": "The Table's line for asking a server (chat 11/29, your note): Perd\u00f3n, \u00bfpuedo pedir? becomes Perd\u00f3n, \u00bfle puedo pedir? / Excuse me, can I order from you? Le is chat's own Spanish, not found in print: your ear decides",
   "learn-resume": "A paused session opened from Learn asks first (Tom 11/26): Continue where you left off, or Start over. The sheet comes before the launch, which plays from the button you pick (your recording 11/26). Today its row starts it over without a word and the paused copy stays on Home. The pause still ends with the day",
@@ -96,3 +97,12 @@ function isStaged(feature) {
   if (!stagingOn()) return false;
   return STAGED_OPT_IN.includes(feature) ? stagedOn().includes(feature) : !stagedOff().includes(feature);
 }
+// THE TYPE TRIAL (Tom 11/30): Test Lab only. His two picks from the type options page, tried in the real app.
+// "today" is Plus Jakarta Sans + Inter; "mix" keeps Jakarta and gives Inter's lines to Schibsted Grotesk; "schibsted" is Schibsted for both.
+function typeTrial() { try { const v = localStorage.getItem("sts_type_trial"); return stagingOn() && (v === "mix" || v === "schibsted") ? v : "today"; } catch (e) { return "today"; } }
+function applyType() {
+  const r = document.documentElement, t = typeTrial();
+  if (t === "today") r.removeAttribute("data-type"); else r.setAttribute("data-type", t);
+  r.classList.toggle("w700", isStaged("headings-700"));
+}
+applyType();

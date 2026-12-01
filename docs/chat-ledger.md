@@ -478,6 +478,7 @@ The hear sessions' cards no longer hold their words back while the line plays (t
       3. The hour is untouched.
     - Open for chat: whether the joined numbers (treinta y cinco) belong to the plain session or the prices; how many sittings; the titles and row lines; where each sits among the places.
 
+- **11/30 (v666), THE LOOK: TYPE IS ON TRIAL. Nothing for chat to do yet; two rulebook lines will move when Tom ships.** Tom paused the journey to check the look against a public checklist of AI-made signs (docs/unslop-audit-2026-11-30.md). His calls so far: capital labels stay; headings and numbers go to 700 (the constitution already says 700; the app had 800); the typeface is on trial in the Test Lab between today's pair, Jakarta with Schibsted Grotesk in Inter's place, and Schibsted Grotesk for everything. If he ships either pick, the constitution's type split (Plus Jakarta Sans display, Inter small text) needs its line rewritten.
 - **11/29 (v665), THE NUMBERS RE-CUT IS BUILT STAGED (rulings-1129b). One call for chat to confirm. Nothing blocks Tom's play.**
   - Built as ruled: the four sessions, their seats, the set cards, the recipes (21, 15, and 15 screens), the row lines.
   - **CONFIRM:** Numbers past ten uses chapter 2's entry screen, where the readout starts empty, not chapter 1's dashes. Dashes show one place for dos and two for doce, so they would give the sound-alike pairs away. It has no corner key and no euro sign, and reads "Tap the number". Say if chapter 1's dashes were meant.
