@@ -1,13 +1,29 @@
 </main>
 <script>
 (function () {
-  var stage = document.getElementById("stage"), root = document.getElementById("root"), now = document.getElementById("now");
-  var names = { schibsted: "Schibsted Grotesk", hanken: "Hanken Grotesk", familjen: "Familjen Grotesk", host: "Host Grotesk", bricolage: "Bricolage Grotesque", jakarta: "Today" };
-  var say = function () { now.textContent = names[stage.dataset.face] + " \u00b7 titles " + root.dataset.tw; };
-  document.querySelectorAll("#controls button").forEach(function (b) { b.addEventListener("click", function () {
-    var k = b.getAttribute("data-k"); (k === "face" ? stage : root).dataset[k] = b.getAttribute("data-v");
-    document.querySelectorAll('#controls button[data-k="' + k + '"]').forEach(function (x) { x.classList.toggle("on", x === b); });
-    say();
+  var stage = document.getElementById("stage"), now = document.getElementById("now"), tog = document.getElementById("which"), key = document.getElementById("key");
+  var names = { today: "Today", mix: "Big stays, small changes", schibsted: "Schibsted Grotesk", tracker: "Tracker", guide: "Guidebook", pass: "Boarding pass", warm: "Hand-drawn" };
+  var hues = ["#ff9f43", "#4dd0e1", "#d39bff", "#9be36b"], on = false;
+  function leaves() { return Array.prototype.filter.call(stage.querySelectorAll(".ph *"), function (e) {
+    if (e.closest(".wm")) return false;
+    return Array.prototype.some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); }); }); }
+  function tint() {
+    var els = leaves(), seen = [];
+    els.forEach(function (e) { e.style.color = ""; });
+    key.textContent = ""; key.hidden = !on;
+    if (!on) return;
+    els.forEach(function (e) {
+      var f = getComputedStyle(e).fontFamily.split(",")[0].replace(/["']/g, "").trim();
+      if (seen.indexOf(f) < 0) seen.push(f);
+      e.style.color = hues[seen.indexOf(f) % hues.length];
+    });
+    seen.forEach(function (f, i) { var s = document.createElement("span"), c = document.createElement("i"); c.style.background = hues[i % hues.length]; s.appendChild(c); s.appendChild(document.createTextNode(f)); key.appendChild(s); });
+  }
+  document.querySelectorAll("#controls button[data-v]").forEach(function (b) { b.addEventListener("click", function () {
+    stage.dataset.face = b.getAttribute("data-v");
+    document.querySelectorAll("#controls button[data-v]").forEach(function (x) { x.classList.toggle("on", x === b); });
+    now.textContent = names[stage.dataset.face]; tint();
   }); });
+  tog.addEventListener("click", function () { on = !on; tog.setAttribute("aria-pressed", on ? "true" : "false"); tog.textContent = on ? "Back to the real colours" : "Colour each typeface"; tint(); });
 })();
 </script>
