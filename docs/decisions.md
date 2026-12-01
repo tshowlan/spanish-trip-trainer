@@ -401,3 +401,4 @@ luminous law.)
 - 2026-11-29 — (chat, Tom) Numbers in chapter 2 are four sessions: Numbers past ten (the tens and eleven to fifteen, plain), Prices you'll hear · Part 1 (y, con, euros) and · Part 2 (the harder prices), and The hour. Replaces the 11/23 cut. One number session sits between two places, never two in a row.
 - 2026-11-29 — (chat) A reworded line keeps its history unless its meaning changes. Y media's English is "half past."
 - 2026-11-29 — (Tom, on his phone, v664) A session screen's slide-in lets go when it lands (chips-still): the card no longer moves under a pressed chip. The flat-press compare switch was not needed and is retired.
+- 2026-11-30 — (Tom, look audit) Capital labels stay: Whoop uses them and they are fine. Headings and numbers go to 700, as the rulebook already says (not yet changed in the app). Typeface still open: Schibsted Grotesk is the favourite, but its titles read bulky.

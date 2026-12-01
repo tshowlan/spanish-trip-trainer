@@ -28,41 +28,46 @@ stats = '''<div class="ph stats"><div class="stt ttl">Stats</div>
 <div class="lab cap sec">A row on Learn</div>
 <div class="rows"><div><span class="lt">Learn row</span></div><div class="lr"><span class="ln">Numbers past ten</span><span class="lm">11 words · <span class="lab tiny gold">Best with sound</span></span></div></div></div>'''
 combos = [
- ("jakarta", "caps", "800", "Today", "Plus Jakarta Sans and Inter, capital labels, the heaviest weight. What is live now."),
- ("jakarta", "plain", "700", "Today’s typefaces, calmer", "Same typefaces. Labels in plain case and a little larger. Headings and numbers at 700, as the rulebook says."),
- ("instrument", "plain", "700", "Instrument Sans", "One warmer, slightly narrower typeface for everything. Plain labels."),
- ("schibsted", "plain", "700", "Schibsted Grotesk", "A newspaper-style typeface with more character in its letters. Two of its weights are already in the app’s folder from an earlier trial."),
- ("serif", "plain", "700", "Serif titles", "Titles and the Spanish phrase in Source Serif 4, the typeface the chapter doors already use. Everything else in Instrument Sans."),
+ ("schibsted", "Schibsted Grotesk", "Your pick from round one. The widest letters and the thickest strokes of the group, which is where the bulk in the titles comes from."),
+ ("hanken", "Hanken Grotesk", "The closest relative. Titles run about 7% narrower with strokes about 15% thinner: the lightest titles here."),
+ ("familjen", "Familjen Grotesk", "About 8% narrower, strokes a little thinner. The most unusual letter shapes of the group: look at the a."),
+ ("host", "Host Grotesk", "About 4% narrower, strokes about 10% thinner. Plain and even."),
+ ("bricolage", "Bricolage Grotesque", "About 4% narrower, but its strokes are as thick as Schibsted’s, so it gives the least relief. The most personality."),
+ ("jakarta", "Today", "Plus Jakarta Sans and Inter, for reference, already at the 700 you agreed to. As wide as Schibsted, with thinner strokes."),
 ]
 def panel(c):
-    f, l, w, name, note = c
-    return f'<figure class="combo" data-face="{f}" data-lab="{l}" data-w="{w}"><figcaption><b>{name}</b><span>{note}</span></figcaption><div class="pair">{home}{card}</div></figure>'
+    f, name, note = c
+    return f'<figure class="combo" data-face="{f}"><figcaption><b>{name}</b><span>{note}</span></figcaption><div class="pair">{card}{home}</div></figure>'
+def btn(c, i):
+    on = ' class="on"' if i == 0 else ""
+    return f'<button type="button" id="face-{c[0]}" data-k="face" data-v="{c[0]}"{on}>{c[1]}</button>'
 out = [open("head.html").read()]
-out.append(f'''<header class="top"><p class="kicker">Tripfluent · type options · 30 November 2026</p>
-<h1>Which letters should the app wear?</h1>
-<p class="lede">Three pieces of real screens, rebuilt here with the app’s own words, sizes, and colours, so the letters are sharp. Change the typeface, the labels, and the weight, and watch the same screen change in place.</p></header>
+out.append(f"""<header class="top"><p class="kicker">Tripfluent · type options · round 2 · 30 November 2026</p>
+<h1>Schibsted Grotesk and its relatives</h1>
+<p class="lede">You liked Schibsted Grotesk but found its titles bulky. Here it is beside four similar typefaces, and with a switch that makes only the titles lighter.</p></header>
+<section id="settled"><h2>Settled in round one</h2>
+<ul class="settled"><li><b>Capital labels stay.</b> Every piece below keeps them.</li>
+<li><b>Headings and numbers go to 700.</b> Every piece below is already at 700.</li></ul></section>
 <section class="lab-sec" id="try"><h2>Try them</h2>
 <div class="controls" id="controls">
 <div class="ctl"><span class="cl">Typeface</span><div class="seg" role="group" aria-label="Typeface">
-<button type="button" id="face-jakarta" data-k="face" data-v="jakarta" class="on">Today</button><button type="button" id="face-instrument" data-k="face" data-v="instrument">Instrument Sans</button><button type="button" id="face-schibsted" data-k="face" data-v="schibsted">Schibsted Grotesk</button><button type="button" id="face-serif" data-k="face" data-v="serif">Serif titles</button></div></div>
-<div class="ctl"><span class="cl">Small labels</span><div class="seg" role="group" aria-label="Small labels">
-<button type="button" id="lab-caps" data-k="lab" data-v="caps" class="on">CAPITALS</button><button type="button" id="lab-plain" data-k="lab" data-v="plain">Plain</button></div></div>
-<div class="ctl"><span class="cl">Headings and numbers</span><div class="seg" role="group" aria-label="Weight of headings and numbers">
-<button type="button" id="w-800" data-k="w" data-v="800" class="on">Heaviest (800)</button><button type="button" id="w-700" data-k="w" data-v="700">Bold (700)</button><button type="button" id="w-600" data-k="w" data-v="600">Semibold (600)</button></div></div>
-<p class="now">You are looking at: <b id="now">Today · capital labels · 800</b>. Tell Code this line when you find one you like.</p>
+{"".join(btn(c, i) for i, c in enumerate(combos))}</div></div>
+<div class="ctl"><span class="cl">Titles only</span><div class="seg" role="group" aria-label="Weight of titles">
+<button type="button" id="tw-700" data-k="tw" data-v="700" class="on">Bold (700)</button><button type="button" id="tw-600" data-k="tw" data-v="600">Semibold (600)</button><button type="button" id="tw-500" data-k="tw" data-v="500">Medium (500)</button></div></div>
+<p class="now">You are looking at: <b id="now">Schibsted Grotesk · titles 700</b>. Tell Code this line when you find one you like.</p>
 </div>
-<div class="stage" id="stage" data-face="jakarta" data-lab="caps" data-w="800">{home}{card}{stats}</div>
-<p class="note">The wordmark stays as it is in every option. It is the brand, not the interface.</p></section>
-<section id="side"><h2>Five to compare, side by side</h2>
-<p class="note">Scroll sideways. The first is today; the other four are the combinations I would look at first.</p>
+<div class="stage" id="stage" data-face="schibsted">{card}{home}{stats}</div>
+<p class="note">Titles are the large lines: “¿Me pone ___?”, “Spain”, “The asks · Part 1”, “Stats”. The Titles only switch changes those and nothing else. Numbers and labels stay at their weights.</p></section>
+<section id="side"><h2>All six, side by side</h2>
+<p class="note">Scroll sideways. The Titles only switch above changes these too.</p>
 <div class="strip">{"".join(panel(c) for c in combos)}</div></section>
 <section id="notes"><h2>What to look at</h2>
-<ul class="look"><li><b>The small labels.</b> “Momentum”, “Next session”, “Good to know”, “Build the sentence”. Capitals against plain is the biggest single change on the page.</li>
-<li><b>The Spanish.</b> “¿Me pone ___?” and the word tiles. This is what a learner stares at, so the ¿, the ñ, and the accents must look right.</li>
-<li><b>The small grey lines.</b> “Tap the sentence to hear it in context”, the Good to know note. They should read easily at their size.</li>
-<li><b>The numbers.</b> 20%, 91%, 88. Heavy numbers are a large part of today’s look.</li></ul>
+<ul class="look"><li><b>The title on the new-phrase card.</b> “¿Me pone ___?” is the line you found bulky. Try Schibsted with titles at 600 first: it may be the whole fix.</li>
+<li><b>The capital labels.</b> “NEW PHRASE”, “GOOD TO KNOW”, “MOMENTUM”. They stay, so they have to look right in the typeface you pick.</li>
+<li><b>The small grey lines.</b> “Tap the sentence to hear it in context” and the Good to know note should read easily at their size.</li>
+<li><b>The numbers.</b> 20%, 91%, 88, all at 700 now.</li></ul>
 <h2>What happens next</h2>
-<p class="note">These are rebuilt pieces, close but not the app itself. When you have one or two favourites, I put them into the real app behind a Test Lab switch so you can play whole sessions in them on your phone before anything changes for anyone.</p></section>''')
+<p class="note">These are rebuilt pieces, close but not the app itself. When you have one or two favourites, I put them into the real app behind a Test Lab switch so you can play whole sessions in them on your phone before anything changes for anyone.</p></section>""")
 out.append(open("tail.html").read())
 open("index.html", "w").write("\n".join(out))
 print("ok", len("".join(out)))

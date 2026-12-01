@@ -1,11 +1,11 @@
 </main>
 <script>
 (function () {
-  var stage = document.getElementById("stage"), now = document.getElementById("now");
-  var names = { face: { jakarta: "Today", instrument: "Instrument Sans", schibsted: "Schibsted Grotesk", serif: "Serif titles" }, lab: { caps: "capital labels", plain: "plain labels" }, w: { "800": "800", "700": "700", "600": "600" } };
-  var say = function () { now.textContent = names.face[stage.dataset.face] + " · " + names.lab[stage.dataset.lab] + " · " + names.w[stage.dataset.w]; };
+  var stage = document.getElementById("stage"), root = document.getElementById("root"), now = document.getElementById("now");
+  var names = { schibsted: "Schibsted Grotesk", hanken: "Hanken Grotesk", familjen: "Familjen Grotesk", host: "Host Grotesk", bricolage: "Bricolage Grotesque", jakarta: "Today" };
+  var say = function () { now.textContent = names[stage.dataset.face] + " \u00b7 titles " + root.dataset.tw; };
   document.querySelectorAll("#controls button").forEach(function (b) { b.addEventListener("click", function () {
-    var k = b.getAttribute("data-k"); stage.dataset[k] = b.getAttribute("data-v");
+    var k = b.getAttribute("data-k"); (k === "face" ? stage : root).dataset[k] = b.getAttribute("data-v");
     document.querySelectorAll('#controls button[data-k="' + k + '"]').forEach(function (x) { x.classList.toggle("on", x === b); });
     say();
   }); });
