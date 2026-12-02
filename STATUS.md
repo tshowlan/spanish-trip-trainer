@@ -2080,6 +2080,14 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v670 (2026-12-01): a "What changed, to look at" box in the Test Lab; the progress bar joins press-no-bounce. Still STAGED.
+- Tom: he did not know where to look for the two switches, and asked for buttons that show what changed "instead of combing through the app". New box at the top of the Test Lab's staging area (`lookFixesBox()` in screen-settings.js), shown with staging on:
+  - Small fixes, with Before / After (the look-accidents switch): Show me for the Home tile's second line and for Stats' By exercise column. Show me goes to that tab, rings the thing in gold, and keeps a small bar on screen with Before / After and Back to the Test Lab (`lookShow()`; the bar lives on <body>, outside #app). A sample trip date field and the two reworded lines sit in the box.
+  - The bounce, with Before / After (press-no-bounce): a pad of the five real controls to press (answer, matching tile, word tile, number chip, keypad key) and a gold bar with a Grow the bar button.
+- The session's gold progress bar now reads `--bar-ease` and loses its overshoot under press-no-bounce (Tom: "lets not have it bounce"). It was the 8.3 spring from design/correct-feedback.html: if this ships, that artifact's bar is superseded (note for chat on ship).
+- Checked in the preview: Before/After flip the classes and the curves; Show me on Home rings "Seven words on every shop door." and Before/After flip it between Arial and Schibsted Grotesk; Back returns to the box and clears the ring. Motion itself cannot be seen in the preview.
+- Pattern to keep: small scattered look changes get a Show me row here, not a paragraph in the staging list.
+
 ## v669 (2026-12-01): the look audit's plain accidents, STAGED as two switches. Nothing changes with staging off.
 - `look-accidents` (class `look-acc` on <html>, set by config.js `applyLook()`):
   - Typeface gaps: buttons and fields do not inherit a typeface, so text no rule named fell back to the phone's own. One `:where()` rule makes them inherit, weaker than every class rule. Measured across Home, Learn, Stats, Profile: exactly one learner-facing line changes (the Home tile's second line, Arial to Schibsted Grotesk), plus the trip date field and the Test Lab's own buttons. No control that names its typeface changed.

@@ -103,6 +103,7 @@ function renderProfile() {
     row.querySelector("input").addEventListener("change", e => { if (optIn) setStagedOn(f, e.target.checked); else setStagedOff(f, !e.target.checked); toast(`${f}: ${e.target.checked ? "on" : "off"}`); applyLook(); });
     stg.querySelector("#lab-staged-list").appendChild(row);
   });
+  wrap.appendChild(lookFixesBox());   // what changed, each with a place to see it (Tom 12/1)
   wrap.appendChild(stg);
   // SOUND CHECK (Tom 11/27): on iOS 27, with the silent switch on, the chime plays and the voice does not. Six buttons, each one way of
   // making a sound, and under them what the phone answered. A measuring tool for Tom's phone: it changes nothing in a session.
@@ -458,3 +459,85 @@ function renderProfileEdit() {
   function renderProfileEditFrom(draft) { _peDraft = draft; renderProfileEdit._from = draft; renderProfileEdit(); }
 }
 let _peDraft = null;
+
+/* WHAT CHANGED, TO LOOK AT (Tom 12/1: "are we able to make buttons for me to click and see what changed instead of combing through
+   the app"). The look fixes are small and scattered, so each one gets a place to see it and a Before / After pair. Before and After
+   flip the same staged switches as the staging list. Show me goes to the screen, rings the thing, and keeps Before / After on screen. */
+// the box's own buttons, styled inline (the Test Lab's plain buttons have no style of their own)
+const _LOOK_BTN = "font:600 13px var(--font-display);padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);cursor:pointer;margin:0";
+const _LOOK_HOT = "font:600 13px var(--font-display);padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#1a1600;cursor:pointer;margin:0";
+function _lookSet(f, on) { setStagedOff(f, !on); applyLook(); }
+function _lookSeg(f, after) {
+  const on = isStaged(f);
+  const seg = el(`<span style="display:inline-flex;gap:6px;flex:none"><button style="${on ? _LOOK_BTN : _LOOK_HOT}">Before</button><button style="${on ? _LOOK_HOT : _LOOK_BTN}">After</button></span>`);
+  seg.children[0].addEventListener("click", () => { _lookSet(f, false); after(); });
+  seg.children[1].addEventListener("click", () => { _lookSet(f, true); after(); });
+  return seg;
+}
+function _lookBack() {
+  const bar = document.getElementById("look-bar"); if (bar) bar.remove();
+  document.querySelectorAll("[data-look-ring]").forEach(e => { e.style.outline = ""; e.style.outlineOffset = ""; e.removeAttribute("data-look-ring"); });
+}
+function lookShow(o) {   // o: { tab, find, say, f }
+  _lookBack();
+  const bar = el(`<div id="look-bar" style="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 104px);z-index:400;background:#14182e;border:1px solid var(--accent);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-family:var(--font-text);font-size:13px;line-height:1.4;color:#f6f4ea"><div></div><div id="look-bar-row" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center"></div></div>`);
+  bar.firstElementChild.textContent = o.say;
+  const ring = () => {
+    const t = document.querySelector(o.find);
+    if (!t) { bar.firstElementChild.textContent = o.missing || o.say; return; }
+    t.setAttribute("data-look-ring", "1"); t.style.outline = "2px solid var(--accent)"; t.style.outlineOffset = "4px";
+    t.scrollIntoView({ block: "center" });
+  };
+  const draw = () => {
+    const row = bar.querySelector("#look-bar-row"); row.innerHTML = "";
+    row.appendChild(_lookSeg(o.f, draw));
+    const back = el(`<button style="${_LOOK_BTN};margin-left:auto">Back to the Test Lab</button>`);
+    back.addEventListener("click", () => { _lookBack(); navTo("profile"); setTimeout(() => { const b = document.getElementById("look-box"); if (b) { b.scrollIntoView({ block: "start" }); window.scrollBy(0, -72); } }, 420); });
+    row.appendChild(back);
+  };
+  draw(); document.body.appendChild(bar);
+  navTo(o.tab); setTimeout(ring, 480);
+}
+function lookFixesBox() {
+  const box = el(`<div class="lab-row" id="look-box" style="border:1px solid var(--accent);border-radius:10px;padding:10px;display:block;margin-bottom:8px"></div>`);
+  const acc = "look-accidents" in STAGED, calm = "press-no-bounce" in STAGED;
+  const head = t => el(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px"><span style="font-weight:700">${t}</span></div>`);
+  const line = t => el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${t}</span></div>`);
+  const draw = () => {
+    box.innerHTML = "";
+    box.appendChild(el(`<div style="font-weight:700">What changed, to look at · ${APP_BUILD}</div>`));
+    if (!acc && !calm) { box.appendChild(el(`<div class="set-d" style="margin-top:4px">Nothing to look at right now.</div>`)); return; }
+    if (!stagingOn()) { box.appendChild(el(`<div class="set-d" style="margin-top:4px">Turn staging on, just below, and the changes show here.</div>`)); return; }
+    box.appendChild(el(`<div class="set-d" style="margin-top:4px">Each change has a place to see it. Before and After flip it on the spot.</div>`));
+    if (acc) {
+      const h = head("Small fixes"); h.appendChild(_lookSeg("look-accidents", draw)); box.appendChild(h);
+      const show = (t, o) => { const r = line(t), b = el(`<button style="${_LOOK_BTN};flex:none">Show me</button>`); b.addEventListener("click", () => lookShow(Object.assign({ f: "look-accidents" }, o))); r.appendChild(b); box.appendChild(r); };
+      show("Home: the second line of the Next session tile was in the phone's own typeface.", { tab: "home", find: ".hero-tile .hero-sub", say: "The ringed line, under the session's name. Before, it is in the phone's own typeface. After, it is in the app's.", missing: "The tile has no second line right now, so there is nothing to ring." });
+      show("Stats: the By exercise percentages sit in one column.", { tab: "progress", find: ".st-list:not(.best)", say: "The percentages in the ringed list. Before, a row with no change beside it sits further right. After, they share one column.", missing: "By exercise has no rows yet, so there is nothing to ring." });
+      const dr = line("The trip date field in the app's typeface:"); box.appendChild(dr);
+      box.appendChild(el(`<input class="text-input" type="date" value="2026-12-24" aria-label="A sample trip date field" style="margin-top:6px">`));
+      box.appendChild(el(`<div class="set-d" style="margin-top:8px">Two lines reworded, as drafts for chat. Profile, under your tier: "the Progress tab" is now "the Stats tab". The plan screen: "handle taxis and hotel check-in" is now "handle taxis and the bill".</div>`));
+    }
+    if (calm) {
+      const h = head("The bounce"); h.appendChild(_lookSeg("press-no-bounce", draw)); box.appendChild(h);
+      box.appendChild(el(`<div class="set-d" style="margin-top:4px">Press each one and let go. Before, it comes up a little past its place and settles. After, it comes straight back.</div>`));
+      const pad = el(`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px">
+        <button class="choice" style="width:auto">Hola</button>
+        <span class="match" style="display:inline-block"><button class="tile">la cuenta</button></span>
+        <button class="word">pone</button>
+        <button class="num-chip"><span class="n">7</span><span>siete</span></button>
+        <button class="nkey" style="width:64px">5</button></div>`);
+      const chip = pad.querySelector(".num-chip");
+      ["pointerdown"].forEach(ev => chip.addEventListener(ev, () => chip.classList.add("press")));
+      ["pointerup", "pointerleave", "pointercancel"].forEach(ev => chip.addEventListener(ev, () => chip.classList.remove("press")));
+      box.appendChild(pad);
+      box.appendChild(el(`<div class="set-d" style="margin-top:12px">The session's gold bar. Before, it shoots a little past and settles. After, it stops where it should.</div>`));
+      const barRow = el(`<div style="display:flex;align-items:center;gap:12px;margin-top:8px"><div class="pbar"><i style="width:20%"></i></div><button style="${_LOOK_BTN};flex:none">Grow the bar</button></div>`);
+      let w = 20; barRow.querySelector("button").addEventListener("click", () => { w = w >= 92 ? 20 : w + 18; barRow.querySelector("i").style.width = w + "%"; });
+      box.appendChild(barRow);
+    }
+  };
+  draw();
+  return box;
+}
+

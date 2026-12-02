@@ -23,6 +23,7 @@
   --font-text: "Schibsted Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;   /* the small text. Inter until v668; Tom picked Schibsted Grotesk 12/1 ("big stays, small changes") */
   --w-head: 700;   /* the weight of headings and numbers (800 until v668; Tom 11/30, the rulebook's own tier). Labels under 12px, the door badge's "Trip", and the chapter numeral keep a plain 800 */
   --press-ease: cubic-bezier(.34,1.56,.64,1);   /* how a pressed control comes back up: it overshoots a little. press-no-bounce (Tom 12/1, staged) swaps it for the same move with no overshoot */
+  --bar-ease: cubic-bezier(.34,1.42,.5,1);   /* how the session's gold bar grows: it shoots a little past and settles (the 8.3 spring). press-no-bounce (staged) takes the overshoot off this too (Tom 12/1) */
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
@@ -86,8 +87,9 @@
 .app-version { text-align: center; color: var(--text-dim); font-size: 11px; font-weight: 700; opacity: .5; margin: 22px 0 6px; cursor: default; user-select: none; }
 
 /* THE LOOK AUDIT'S PLAIN ACCIDENTS (Tom 12/1, staged). config.js puts these classes on <html> when their switch is on.
-   press-no-bounce: the five presses (choices, matching tiles, word tiles, number chips, keypad keys) come back up without the overshoot. */
-html.calm-press { --press-ease: cubic-bezier(.34,1,.64,1); }
+   press-no-bounce: the five presses (choices, matching tiles, word tiles, number chips, keypad keys) come back up without the overshoot,
+   and the session's gold progress bar grows without shooting past (Tom 12/1: "lets not have it bounce"). */
+html.calm-press { --press-ease: cubic-bezier(.34,1,.64,1); --bar-ease: cubic-bezier(.34,1,.5,1); }
 /* look-accidents, 1: buttons and fields do not inherit a typeface by themselves, so any text in one that no rule names fell back to the
    phone's own (the Home tile's second line, the trip date field). :where keeps this weaker than every class rule that does name one. */
 :where(html.look-acc) button, :where(html.look-acc) input, :where(html.look-acc) select, :where(html.look-acc) textarea { font-family: inherit; }
@@ -462,7 +464,7 @@ body.home-lit .trip .sub { color: rgba(255,255,255,.9); text-shadow: 0 1px 6px r
 .dev-nav button { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--text-dim); min-width: 34px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .close-btn { background: none; border: none; color: var(--text-dim); font-size: 26px; cursor: pointer; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
 .pbar { flex: 1; height: 4px; background: var(--bg-elevated); border-radius: 99px; overflow: hidden; }   /* thin hairline per design/correct-feedback.html */
-.pbar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .5s cubic-bezier(.34,1.42,.5,1); }   /* §8.3 spring overshoot; gold = progress (green stays reserved for "correct"), per design/correct-feedback.html */
+.pbar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .5s var(--bar-ease); }   /* §8.3 spring overshoot; gold = progress (green stays reserved for "correct"), per design/correct-feedback.html */
 
 .retry-chip {
   display: inline-block; margin: 0 0 12px; padding: 6px 12px; border-radius: 999px;

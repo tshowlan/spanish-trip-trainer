@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v669";
+const APP_BUILD = "v670";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -21,7 +21,7 @@ const TRIP_BATCHES = [
 ];
 const STAGED = {
   "look-accidents": "The look audit's plain accidents (12/1): text inside buttons and the trip date field take the app's typeface where they fell back to the phone's own (Home's Next session tile, second line); on Stats the By exercise percentages sit in one column (a row with no change label used to sit further right) and the speed round's clock does not jitter; two stale lines reworded as Code's drafts (Profile says the Stats tab, not the Progress tab; the plan screen says handle taxis and the bill, not hotel check-in)",
-  "press-no-bounce": "A pressed answer, matching tile, word tile, number chip, or keypad key comes back up without the small bounce (the rulebook bans overshoot; judge it on your phone, the preview cannot play it)",
+  "press-no-bounce": "A pressed answer, matching tile, word tile, number chip, or keypad key comes back up without the small bounce, and the session's gold progress bar grows without shooting past (the rulebook bans overshoot; judge it on your phone, the preview cannot play it)",
   "chips-still": "A tapped number or day on an intro card no longer pushes the rows under it down, and the card should no longer move while your finger is on a chip (your two recordings 11/29; chapters 1 and 2)",
   "le-pedir": "The Table's line for asking a server (chat 11/29, your note): Perd\u00f3n, \u00bfpuedo pedir? becomes Perd\u00f3n, \u00bfle puedo pedir? / Excuse me, can I order from you? Le is chat's own Spanish, not found in print: your ear decides",
   "learn-resume": "A paused session opened from Learn asks first (Tom 11/26): Continue where you left off, or Start over. The sheet comes before the launch, which plays from the button you pick (your recording 11/26). Today its row starts it over without a word and the paused copy stays on Home. The pause still ends with the day",
