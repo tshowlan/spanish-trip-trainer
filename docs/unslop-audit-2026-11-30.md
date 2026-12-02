@@ -115,3 +115,16 @@ This is the largest finding and the one most likely to make screens feel uneven.
 6. **Onboarding:** the emoji, the empty lower half, and the 0 flame on the first screen.
 7. **Home's small marks:** the sparkle, the pills, the bare "−2" and "+1".
 8. **Arrows in button labels, and periods on short titles:** keep or drop?
+
+## Added 2026-12-01: an outside read of the new-word card
+
+Tom showed the new-word card to his partner and to a chat with no project context. Checked against the app:
+
+| Their point | Checked | Mark |
+|---|---|---|
+| The triangle background hurts the grey lines | Measured (dark theme, phone size, the field redrawn pixel by pixel behind each line): the worst spot behind any grey line is 6.7 to 1, most are 7.5 to 1. The usual minimum for small text is 4.5 to 1. The numbers pass with room. A busy texture can still feel heavier than the numbers say | **On purpose** (the field), contrast passes |
+| The capital gold label is a common AI default | Same as finding 2 above. Tom ruled 11/30: capitals stay | **Ruled** |
+| Everything sits in the top half | Same as finding 4 above (the empty lower half) | **Your call**, still open |
+| Seven lines in about five styles | Same as finding 1: the card uses eight text sizes | **Accident**, the scales step |
+| The answer is on screen, so the question tests nothing | By design: an introduction is never a test (Tom 10/4); the tap is not graded | **On purpose** |
+| The sound button and its hint disagree | New. The round button plays the word; the hint beside it ("Tap the sentence to hear it in context") is about the underlined sentence above. A stranger read the hint as the button's caption | **Your call** (layout and wording to chat) |
