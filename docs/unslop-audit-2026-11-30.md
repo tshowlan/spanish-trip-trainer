@@ -137,3 +137,7 @@ Tom: the grey sentence under each section title reads as vibe coded; apps normal
 - **The four lines hold three different things:** a definition ("What you got right in the last 14 days..."), an instruction ("Tap a place to see what is pulling it down", "Tap to see the month"), and meaning the figures do not carry themselves ("down 26" and "37 s over" only make sense after reading the line above).
 - **Proposed:** an info mark beside each title that opens the definition in a sheet (the app already has both pieces); the tap instructions move into the controls (Time already shows "The month" on its card); the figures say what they compare with. Mock first; wording is chat's.
 - **Seen in the same screenshot, for the list:** (1) Time's blurb scrolls under the clear top bar and shows through the wordmark. (2) Best sessions lists three rows that all end in "over" (slower than usual): correct by the ranking, odd under the word Best.
+
+## Added 2026-12-01: onboarding
+
+Tom: onboarding needs a full redesign (very old; many things have changed since it was designed). Its audit items (call 6, the uneven rows, the stale plan-screen line) move to that redesign and are not fixed one at a time. The scales pass skips onboarding.
