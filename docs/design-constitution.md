@@ -385,8 +385,10 @@ Scenario rehearsal is the strongest prep for real performance — The Rehearsal'
 ## Type
 
 - **Type split:** display font (Plus Jakarta Sans) for headings, phrases, buttons, labels, and ALL
-  display-scale text regardless of language; Inter for small supporting lines (13px translations,
-  sub-hints, captions). The split is scale-based, not language-based. *(cleanup passes)*
+  display-scale text regardless of language; Schibsted Grotesk for small supporting lines (13px
+  translations, sub-hints, captions). The split is scale-based, not language-based.
+  *(cleanup passes; small-text face changed from Inter on Tom's pick, 2026-12-01, v668. Chat to
+  confirm the wording.)*
 - **Weight tiers:** 600 control labels · 700 headings · 800 reserved for micro-labels under 12px.
   *(action-stack rulings)*
 - **No common ligatures in UI text:** the fi ligature ate wifi's dot — learners must see letters,
@@ -595,7 +597,7 @@ updates: machines, frames, slots, patterns, asks.
 
 - **The shell is issued, not assembled:** every design session starts by copying
   artifact-shell.html from the chat-design-pack — fonts at the app's full weights (Jakarta
-  400-800, Inter 400-600), live styles.css embedded, phone frame + field + chrome + caption +
+  400-800, Schibsted Grotesk 400-700; Inter 400-600 before v668), live styles.css embedded, phone frame + field + chrome + caption +
   state harness + build stamp, all pre-wired. The ritual script regenerates it. (The old base
   loaded fonts only to 700; every past artifact synthesized its boldest weight.)
 - **Resting states are shipped markup:** any state a screen can rest in is verbatim DOM-export
@@ -637,6 +639,8 @@ updates: machines, frames, slots, patterns, asks.
 ---
 
 ## Graveyard (superseded, dated — never silently deleted)
+
+- **2026-12-01 (v668) — Inter as the small-text face.** "Inter for small supporting lines (13px translations, sub-hints, captions)." Superseded on Tom's pick after the look audit (docs/unslop-audit-2026-11-30.md): Schibsted Grotesk takes its place; Plus Jakarta Sans is unchanged. Artifacts in design/ drawn before v668 still name Inter.
 
 - 2026-11-21 — The scenes' cast (Marina, Toni, Rosa, Andrés, Pau, Montse: named, recurring people and the arcs between them; "cast met first"; first names) and scenes as a second track beside Learn. Superseded by THE FOUR CHAPTERS: scenes are the form review takes, composed visits made of the learner's own due lines, the other speaker a role (chat 11/20, Tom 11/21). The scene craft laws stand. Andrés' taxi, never shipped, is released.
 - 2026-11-21 — The plan's goal as a fixed 23 sessions (chat 11/7). The goal is counted from the learner's deck (chat 11/20).

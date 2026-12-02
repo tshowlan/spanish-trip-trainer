@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v667";
+const APP_BUILD = "v668";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -20,8 +20,6 @@ const TRIP_BATCHES = [
   { key: "prices-hour", label: "Numbers \u00b7 Paying's prices" },   // the three number sessions are whole sessions on Learn; this plays the lines the batch changed inside Paying (Tom 11/29)
 ];
 const STAGED = {
-  "type-text": "Your pick 12/1 (Big stays, small changes): the small text is Schibsted Grotesk where it was Inter: the grey lines, translations, notes, hints, counts, and a few labels. Plus Jakarta Sans stays for everything large or pressable. Every screen",
-  "headings-700": "Headings and numbers at weight 700 where they were 800 (you agreed 11/30; the rulebook already says 700). Labels under 12px keep 800. Every screen",
   "chips-still": "A tapped number or day on an intro card no longer pushes the rows under it down, and the card should no longer move while your finger is on a chip (your two recordings 11/29; chapters 1 and 2)",
   "le-pedir": "The Table's line for asking a server (chat 11/29, your note): Perd\u00f3n, \u00bfpuedo pedir? becomes Perd\u00f3n, \u00bfle puedo pedir? / Excuse me, can I order from you? Le is chat's own Spanish, not found in print: your ear decides",
   "learn-resume": "A paused session opened from Learn asks first (Tom 11/26): Continue where you left off, or Start over. The sheet comes before the launch, which plays from the button you pick (your recording 11/26). Today its row starts it over without a word and the paused copy stays on Home. The pause still ends with the day",
@@ -98,11 +96,3 @@ function isStaged(feature) {
   if (!stagingOn()) return false;
   return STAGED_OPT_IN.includes(feature) ? stagedOn().includes(feature) : !stagedOff().includes(feature);
 }
-// TYPE (Tom picked 12/1, staged as "type-text"): Plus Jakarta Sans stays; Schibsted Grotesk takes Inter's place in the small text.
-// The 11/30 three-way trial (and its all-Schibsted option) is retired. applyType also sets the staged 700 weight.
-function applyType() {
-  const r = document.documentElement;
-  if (isStaged("type-text") && "type-text" in STAGED) r.setAttribute("data-type", "mix"); else r.removeAttribute("data-type");
-  r.classList.toggle("w700", isStaged("headings-700"));
-}
-applyType();

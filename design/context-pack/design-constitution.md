@@ -31,9 +31,13 @@ Duolingo's teacher is a mascot with a guilt schedule. Tripfluent's teacher is th
 
 Meet it in a scene before you meet it as words — the primer shows the moment, the guess comes before the reveal, so the phrase lands as the answer to a situation, not a vocabulary entry. Then the hands take over: grasp its meaning, build it from pieces, watch the frame vary so the pattern shows itself, and type it cold — the summit, because retrieval under mild pressure is what writes it in. The scaffolds dissolve as competence shows (tiles give way to the keyboard); misses move the ladder, never punish. And the phrase never retires: it comes back in exchanges, welds into new company, and appears in the review room next to phrases it will really stand beside in Spain. A phrase is DONE when it shows up beside strangers and still comes out cold.
 
+### Listening (chat, 2026-11-05)
+
+Listening is for the one hearing. In Spain the line comes once, at speed, and you will not ask for it again. The beat asks what was said. Its rung is the first hearing at natural speed; replays are allowed and cost. The beats stay identification; the lever is hearings and speed, never arcade pressure (a clock on listening lives in the speed round only); first-hear earns the full stability step and a replayed right answer half; the climbed rung plays at natural speed with the replay still allowed.
+
 ### Place frames (chat, 2026-10-27)
 
-The eight asks are universal. Each place session may carry one frame of its own, an opener with a slot that only works where that place serves you: the Counter's ¿Me pone ___?, the Table's Para mí, ___, Paying's ¿Me cobra? A place frame is chapter 2 content (frame plus slot) but not an ask, so "eight ways to ask" stands. The register rule, generalized from puede and ¿Me trae?: the mouth keeps the usted form; the ear is told the tú form once, in a GOOD TO KNOW. A traveler saying the usted form is never wrong. Spain and Mexico may differ on a place frame (poner is Spain's serving verb; Mexico's counter frame is ¿Me da?), so a place frame belongs to a pack, never to the engine.
+The eight asks are universal. Each place session may carry one frame of its own, an opener with a slot that only works where that place serves you: the Counter's ¿Me pone ___?, the Table's Para mí, ___, Paying's ¿Me cobra? A place frame is chapter 2 content (frame plus slot) but not an ask, so "eight ways to ask" stands. The register rule, generalized from puede and ¿Me trae?: the mouth keeps the usted form; the ear is told the tú form once, in a GOOD TO KNOW. A traveler saying the usted form is never wrong. Spain and Mexico may differ on a place frame (poner is Spain's serving verb; Mexico's counter frame is ¿Me da?), so a place frame belongs to a pack, never to the engine. One exception, until chapter 3 (chat 11/5b): the Street also carries the taxi's a-line (Al hotel, A la estación) with its own card, because the back seat of a taxi is a place in miniature with no session of its own. When transport gets its session in chapter 3, the card and both lines move there and the Street is back to one frame.
 
 ### How one session is shaped (the six minutes)
 
@@ -44,6 +48,32 @@ A session is one breath: arrive through a door that says where you are and why n
 Scenario rehearsal is the strongest prep for real performance — The Rehearsal's premise played straight, and Smarter Better Faster's finding that people who build mental models of upcoming situations perform them better. The review room is the learner rehearsing their actual trip.
 
 ### How six weeks moves a person (the arc)
+
+**The plan, said (chat, 2026-11-07).** The goal for a trip N days out is the first min(23, N) sessions of the two chapters, in their order; the pace spreads them to the trip at most one a day; the plan starts at the later of the day the date was set and 42 days out. It is said once at intake (one line by days out, no line says what you will not reach) and drawn on Learn as two gold hairlines across the chapter list, FOR THE TRIP under the goal's last session and BY TODAY under the pace's; behind or ahead is where the line sits, no sentence counts the gap. Home says nothing new. Readiness stays the snapshot composite; a projection to the trip day was declined (it reads 15 to 25 for three weeks of a steady journey).
+
+**What Barcelona taught (chat, 2026-11-16; the trip's notes outrank the desk).** *The traveler has a map in their hand.* The app never teaches asking a stranger where something is or how far. It teaches the two things a phone cannot do: confirm with a person, and tell a driver. ¿Está ___? asks the state of a thing in front of you (open, closed, free, included); far and near leave it as questions about places and stay as heard words. *The Table's frame is Para ___* with three fills (mí, compartir, llevar): one frame, the one-frame law intact. *An ask may be said for the table* (queremos, nos): the same ask, plural, taught once with a card, never a new frame. *Catalan is a layer over the Spain pack, never a fork:* the mouth keeps one language; the ear and the eye are told the other. It is keyed to a trip question, "Where in Spain?", whose only answers are ones that move content; signs gain a second face, a few greetings are heard-only, and it lives inside existing sessions. *Coverage measures the whole deck on every trip length:* Readiness says what you hold of what Spain will ask; the plan says what you can reach. Known sessions count as done and extend the goal.
+
+**A dietary Good to know (Tom's test, chat 2026-11-20).** It does one of three things: it teaches a Spanish word, it says something true of Spain in particular, or it vouches that this is the phrase said here. It never explains the learner's condition to them. A note that cannot be sourced is cut, not softened. The dietary lines themselves follow one rule (chat 2026-11-19): a "sin ___" line exists only where Spain itself labels food that way (sin gluten, sin lactosa, vegetariano); an allergy's sweep is the allergen menu. Every medical answer makes four moves: say it, ask about this dish, ask for the document, ask about the kitchen.
+
+**A near miss (chat 2026-11-20, on Tom's ask).** A wrong answer offered beside the right one must still be something a diner could plausibly ask. "Is the kitchen shared?" failed it; "Is the grill shared?" passes.
+
+**What is asked (chat 2026-11-20, on Tom's ask).** A question is taught only where its answer is not already in front of the learner. A price on the menu, a sign on the door, and a word on the plate are read, not asked.
+
+**A card's second option (chat 2026-11-23, on Tom's ask).** An introduction is never a test, so the pair is part of the card: its job is to make the learner read the meaning by setting it against the one thing it could be mistaken for. Five rules: (1) one step away: the opposite, the pair, or what an English speaker really confuses it with (la carta and la cuenta, hotel and hospital, lleva and tiene); (2) clearly wrong: never a near-synonym, never the same intent with the polarity flipped; (3) the same kind and shape as the right meaning; (4) the same every time; (5) written wins, and the neighbour rule is the fallback for cards nobody has written yet, every fallback listed so it gets read.
+
+**Three to a tag (chat 2026-11-23).** No composer tag holds more than three lines in a session, so one play can reach every line. A fourth is retagged or trimmed. "· N new" counts any line never shown.
+
+**What earns a card (chat 2026-11-24, on Tom's question; amends 11/23b).** A fixed line that belongs to no frame gets a card (Ya he terminado, Está bien así., ¿Me cobra?). A new word that rides a frame the learner owns rides the hint (pedir inside ¿Puedo ___?). A form the learner only hears never gets a card: at most one sentence in a note ties it to the verb the learner already says (¿Quieren? on the Queremos card; traigo on the ¿Me puede traer? card).
+
+**New sentence structures (chat with Tom, 2026-11-24; re-scoped the same day on Tom's word).** The app prepares a traveler for what they will meet; it does not teach every way to say a thing. The rule covers sentence STRUCTURE (a tense, a command, a shape the learner has not used), not vocabulary: a new verb or adjective inside a shape the learner owns is a word, and the card rules govern it. Before a line brings a new structure: (1) does a structure the learner owns do the same job? Then use that. A different job is a different job (saying something is missing from an order, against ordering a new one: Falta stays, Tom). (2) If not, is the phrase worth owning by itself? Then it is a fixed phrase on a card, never grammar, logged with its reason. (3) A later chapter may reuse a logged structure where its own content calls for it; no chapter is written to justify one, and a one-off may stay one for good. The register lives in docs/chapter-framework-1121.md; Code adds a row only when a line brings a tense, a command, or a sentence shape no earlier line has.
+
+**A row needs three (chat 2026-11-24; replaces "two or more", 11/20c).** A learner's own row at a place (Your table lines) needs three lines of their own. One or two stay woven into the place's session. ¿Lleva ___? is capped at three lines for a learner's allergies (their first three, in the order they chose); the declaring line still names every allergy. The cap counts allergies only: a learner whose gluten or vegetarian answer takes the tag past three is a logged exception (chat 11/24b), beside Part 2 words at eleven and the Counter at eighteen for a learner with three or more dietary answers.
+
+**The corner key and the empty readout (chat 2026-11-23 and 11/24; Tom's picks 2026-11-25).** A two-part number is entered with one separator key in the keypad's bottom-left corner: a comma for a price, a colon for the hour. It is a key like the others, never gold (gold already means new and yours). The digits never move. **A readout never shows the shape of an answer the ear is being tested on:** in Prices you'll hear and The hour it starts empty (a dim euro sign waits on a price), shows only what was tapped, and completes on the last right digit. No Enter key. Chapter 1's Numbers keep their dashes. Artifact: design/numbers-corner-key.html.
+
+**A learner's own lines are counted apart (chat 2026-11-23, sharpening three to a tag).** A learner's own dietary lines never share a composer tag with the session's lines: each dietary answer's lines carry a composer-only tag of their own (`ctag`). The frame taught is still ¿Tiene? or ¿Hay?; only the composer's count changes.
+
+**The Learn row (chat, 2026-11-07).** A row's drawer ends in Read the cards, the session's cards read-only; the row body plays.
 
 **Week by week, the mix tilts.** Early: survival essentials first, then scenario waves in demand order — mostly MEETING new phrases. Middle: the machines arrive and multiply what a person can say (seven frames × everything they've learned); learning and composing run side by side. Late: **the tilt inverts** — the review room's share grows as the countdown falls, until the final week is mostly REHEARSAL: composed stretches of the actual trip, run end to end, everything the person owns arranged in the day-shapes they'll live. The countdown doesn't just pace the person; it changes what kind of app this is as the date approaches. Six weeks out, Tripfluent is a teacher. One week out, it's a training camp.
 
@@ -106,6 +136,7 @@ Scenario rehearsal is the strongest prep for real performance — The Rehearsal'
   sitting, during the make, before the check); they may be the exercise.
 - **NARRATIVE IS ITALIC** (2026-08-31): every context line, verse, and finale renders in the display
   face's true italic (Plus Jakarta Sans italic axes self-hosted); Spanish, cues, and asks stay upright.
+  *(Tom tried italic Spanish inside a Good to know on 2026-11-23 and withdrew it on 11-24: "I don't think we need it after all." The law stands as written; the Spanish in a note is plain, with no marks.)*
 - **THE END LABEL mirrors the door** (2026-08-31): "END SCENE: CAFÉ · MORNING" (micro-caps) replaces
   "That's the scene"; the ledger keeps the numbers.
 - **THE SCOPE CEILING** (Tom, verbatim, 2026-09-03): a 3-sentence conversation with a stranger is the
@@ -162,6 +193,27 @@ Scenario rehearsal is the strongest prep for real performance — The Rehearsal'
 ---
 
 ---
+
+### THE FOUR CHAPTERS (chat with Tom, 2026-11-21; docs/chapter-framework-1121.md)
+
+| | Name | The unit | The learner | What comes back | On the plan |
+|---|---|---|---|---|---|
+| 1 | The words that get you by | a word | says, hears, or reads it | | yes |
+| 2 | The sentences that get things done | one ask, one answer | asks for what they need | one of a few answers | yes |
+| 3 | *(working)* The sentences that make it yours | one line | says how they want it, asks a simple question, is gracious | "vale," a short answer, a suggestion | no |
+| 4 | *(working)* The conversations that get it sorted | a task | gets a job done over several turns | questions they must answer to move on | no |
+
+**Scenes are not a chapter.** They are the form review takes: a composed visit to a place, made of the learner's own due lines in the order they happen. No cast; the other speaker is a role; the learner's trip is the story (ruled 11/20, Tom aligned).
+
+**The tests, asked in this order.** 1. Is it a single word or sign? Chapter 1. 2. Does the trip go wrong without it? Chapter 2. (You do not get the thing, you cannot pay, you eat what you must not, you do not understand what stands between you and the thing.) Safety lines are chapter 2 whatever else is true. 3. Is it one line, with a short answer? Chapter 3. It makes the trip more yours or more gracious, and the trip is fine without it. 4. Does it take several turns, each depending on the last? Chapter 4.
+
+**Chapter 3's moves.** How I want it; a simple question; for whom; the kind no, the kind word, and the small courtesy. The first three exist only where there is a choice (the Counter, the Table, the Shop; never the taxi, never Help). Courtesy can happen anywhere. A superlative is taught as a pattern the learner can reuse (muy + a word, the -ísimo ending), not a phrase list.
+
+**Chapter 4's unit is the task, and a task earns a place only where English runs out** (Tom, 11/21). The app teaches for the places that do not speak English: the hotel desk gets no session and no task.
+
+**The plan's goal is chapters 1 and 2.** Chapters 3 and 4 sit beyond the FOR THE TRIP line.
+
+*Standing beside older law (Code, 11/21): THE FIRST BUILD: THE SCENES and THE STRUCTURAL RULING: TWO TRACKS above describe scenes with a cast and as a track of their own. This section is the later ruling (docs/rulings-1120e-chapters.md, Part B1 and B2, accepted by Tom in the framework). What is retired is the cast: named, recurring people, the arcs between them, "cast met first", first names; the other speaker is a role. What stands is the scenes' craft: the place and the time of day, the one-line beats, the stanza form, the overheard line, the narrative italic, the End Scene label, the door. The five written scenes stay as they are until composed visits can replace them; no new cast scenes are written.*
 
 ## Color & light
 
@@ -333,8 +385,10 @@ Scenario rehearsal is the strongest prep for real performance — The Rehearsal'
 ## Type
 
 - **Type split:** display font (Plus Jakarta Sans) for headings, phrases, buttons, labels, and ALL
-  display-scale text regardless of language; Inter for small supporting lines (13px translations,
-  sub-hints, captions). The split is scale-based, not language-based. *(cleanup passes)*
+  display-scale text regardless of language; Schibsted Grotesk for small supporting lines (13px
+  translations, sub-hints, captions). The split is scale-based, not language-based.
+  *(cleanup passes; small-text face changed from Inter on Tom's pick, 2026-12-01, v668. Chat to
+  confirm the wording.)*
 - **Weight tiers:** 600 control labels · 700 headings · 800 reserved for micro-labels under 12px.
   *(action-stack rulings)*
 - **No common ligatures in UI text:** the fi ligature ate wifi's dot — learners must see letters,
@@ -543,7 +597,7 @@ updates: machines, frames, slots, patterns, asks.
 
 - **The shell is issued, not assembled:** every design session starts by copying
   artifact-shell.html from the chat-design-pack — fonts at the app's full weights (Jakarta
-  400-800, Inter 400-600), live styles.css embedded, phone frame + field + chrome + caption +
+  400-800, Schibsted Grotesk 400-700; Inter 400-600 before v668), live styles.css embedded, phone frame + field + chrome + caption +
   state harness + build stamp, all pre-wired. The ritual script regenerates it. (The old base
   loaded fonts only to 700; every past artifact synthesized its boldest weight.)
 - **Resting states are shipped markup:** any state a screen can rest in is verbatim DOM-export
@@ -586,6 +640,10 @@ updates: machines, frames, slots, patterns, asks.
 
 ## Graveyard (superseded, dated — never silently deleted)
 
+- **2026-12-01 (v668) — Inter as the small-text face.** "Inter for small supporting lines (13px translations, sub-hints, captions)." Superseded on Tom's pick after the look audit (docs/unslop-audit-2026-11-30.md): Schibsted Grotesk takes its place; Plus Jakarta Sans is unchanged. Artifacts in design/ drawn before v668 still name Inter.
+
+- 2026-11-21 — The scenes' cast (Marina, Toni, Rosa, Andrés, Pau, Montse: named, recurring people and the arcs between them; "cast met first"; first names) and scenes as a second track beside Learn. Superseded by THE FOUR CHAPTERS: scenes are the form review takes, composed visits made of the learner's own due lines, the other speaker a role (chat 11/20, Tom 11/21). The scene craft laws stand. Andrés' taxi, never shipped, is released.
+- 2026-11-21 — The plan's goal as a fixed 23 sessions (chat 11/7). The goal is counted from the learner's deck (chat 11/20).
 - 2026-07-24 — The silhouette and bubble stage options (listening family r5-r11, retired r12 by
   Tom's elimination; the silhouette's structure-preview idea may return as exercise content, not ground).
 - 2026-07-24 — The register concept (per-type field volumes, killed by Tom's "what's the point of

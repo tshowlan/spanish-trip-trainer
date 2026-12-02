@@ -1,4 +1,4 @@
-# Spain pack state (repo truth, 2026-10-27)
+# Spain pack state (repo truth, 2026-12-02)
 
 Auto-exported by tools/export-pack-state.mjs (context-pack ritual). Phrase lists are the
 taught-once law's ground truth: author against THIS, never memory. Atlas numbers merged from
@@ -48,7 +48,7 @@ tools/atlas-snapshot.json (2026-07-24).
 - atlas (2026-07-24): 2.7 min · in band 2-4 · difficulty 2.5 · ramp 3.6
 - phrases (4; first = anchor):
   1. ¿Dónde está el baño? — Where is the bathroom?  (4 tok)  [note: In Spain you will also hear el servicio for a restaurant loo. · kw: baño]
-  2. ¿Dónde está la estación? — Where is the station?  (4 tok)  [kw: estación]
+  2. ¿Dónde está la estación? — Where is the train station?  (4 tok)  [kw: estación]
   3. ¿Dónde está mi hotel? — Where is my hotel?  (4 tok)  [kw: hotel]
   4. ¿Dónde está la farmacia? — Where is the pharmacy?  (4 tok)  [kw: dónde, farmacia]
 - build-eligible (4-8 tok): 4/4
@@ -210,7 +210,7 @@ tools/atlas-snapshot.json (2026-07-24).
   4. cincuenta — fifty  (1 tok)
   5. cien — one hundred  (1 tok)
   6. el cambio — the change  (2 tok)  [kw: cambio]
-  7. ¿Me cobra, por favor? — Can I pay, please?  (4 tok)  [note: The everyday Spain way to ask to pay at a counter or bar. Literally 'will you charge me'. · kw: cobra]
+  7. ¿Me cobra, por favor? — Will you charge me, please?  (4 tok)  [note: The everyday Spain way to ask to pay at a counter or bar. Literally 'will you charge me'. · kw: cobra]
   8. ¿Tiene cambio de cincuenta? — Do you have change for a fifty?  (4 tok)  [kw: cambio, cincuenta]
   9. un billete de veinte — a twenty-euro note  (4 tok)  [note: Yes, the same word as a train ticket. Money and tickets are both 'billetes'. · kw: billete, veinte]
 - build-eligible (4-8 tok): 3/9

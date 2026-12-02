@@ -1,5 +1,6 @@
 /* Self-hosted fonts (latin subset).
-   Plus Jakarta Sans = headings + wordmark "Trip"; Inter = body;
+   Plus Jakarta Sans = headings + wordmark "Trip"; Schibsted Grotesk = the small text (v668, Tom 12/1);
+   Inter = the small text until v668: still declared for the approved design/ artifacts, no longer preloaded or precached;
    Playfair Display italic = wordmark "fluent"; Source Serif 4 = the chapter door's title and line (Tom 9/25). */
 @font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 800;font-display:swap;src:url('./fonts/plus-jakarta-sans.woff2') format('woff2');}
 @font-face{font-family:'Inter';font-style:normal;font-weight:400 800;font-display:swap;src:url('./fonts/inter.woff2') format('woff2');}
@@ -7,5 +8,4 @@
 @font-face{font-family:'Plus Jakarta Sans';font-style:italic;font-weight:400 800;font-display:swap;src:url('./fonts/plus-jakarta-sans-italic.woff2') format('woff2');}
 @font-face{font-family:'Source Serif 4';font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/source-serif-4-400.woff2') format('woff2');}
 @font-face{font-family:'Source Serif 4';font-style:normal;font-weight:600;font-display:swap;src:url('./fonts/source-serif-4-600.woff2') format('woff2');}
-/* Schibsted Grotesk: the type trial (Tom 11/30, Test Lab only). Declared here, fetched only by a phone that turns the trial on. */
 @font-face{font-family:'Schibsted Grotesk';font-style:normal;font-weight:400 900;font-display:swap;src:url('./fonts/schibsted-grotesk.woff2') format('woff2');}

@@ -20,8 +20,8 @@
 
   /* ---- type ---- */
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  --font-text: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  --w-head: 800;   /* the weight of headings and numbers. headings-700 (Tom 11/30, staged) drops it to the rulebook's 700; labels under 12px keep a plain 800 */
+  --font-text: "Schibsted Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;   /* the small text. Inter until v668; Tom picked Schibsted Grotesk 12/1 ("big stays, small changes") */
+  --w-head: 700;   /* the weight of headings and numbers (800 until v668; Tom 11/30, the rulebook's own tier). Labels under 12px, the door badge's "Trip", and the chapter numeral keep a plain 800 */
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
@@ -84,10 +84,6 @@
 
 .app-version { text-align: center; color: var(--text-dim); font-size: 11px; font-weight: 700; opacity: .5; margin: 22px 0 6px; cursor: default; user-select: none; }
 
-/* headings-700 (Tom 11/30, staged): config.js puts .w700 on <html> when the switch is on */
-html.w700 { --w-head: 700; }
-/* type-text (Tom's pick 12/1, staged): Plus Jakarta Sans stays; Schibsted Grotesk takes Inter's place. config.js sets data-type="mix" on <html>. */
-html[data-type="mix"] { --font-text: "Schibsted Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
 /* Display face for headings — matches the wordmark (Plus Jakarta Sans) */
 h1, h2, h3, .hero h1, .onb-card h2, .complete h2, .stage-head h2 { font-family: var(--font-display); font-weight: var(--w-head); letter-spacing: -0.02em; }
 
