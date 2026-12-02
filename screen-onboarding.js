@@ -283,7 +283,7 @@ function renderOnboarding(opts) {
       const dietary = draft.needs.includes("gluten_free") || draft.needs.includes("celiac") || draft.needs.includes("lactose_free") || draft.needs.includes("vegetarian") || draft.needs.includes("allergies");
       const outcomes = [];
       if (dietary) outcomes.push("order food that's safe for your diet");
-      outcomes.push("order food and drinks like a regular", "handle taxis and hotel check-in", "navigate markets and directions");
+      outcomes.push("order food and drinks like a regular", isStaged("look-accidents") ? "handle taxis and the bill" : "handle taxis and hotel check-in", "navigate markets and directions");   // Code's draft, staged: the hotel desk has no session (ruled 11/21)
       if (draft.needs.includes("chat")) outcomes.push("chat with locals and bartenders");
       outcomes.push("recover when a conversation goes sideways");
       const sessions = cram ? Math.max(6, days) : 24;

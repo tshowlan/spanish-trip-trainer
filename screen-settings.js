@@ -11,7 +11,7 @@ function renderProfile() {
   const tier = (typeof currentTier === "function") ? currentTier() : "Newcomer";
   wrap.appendChild(el(`<div class="profile-status">
     <div class="tier-name">${tier}</div>
-    <div class="tier-sub">Your trips and status detail live in the Progress tab.</div>
+    <div class="tier-sub">Your trips and status detail live in the ${isStaged("look-accidents") ? "Stats" : "Progress"} tab.</div>
   </div>`));
 
   // account
@@ -94,13 +94,13 @@ function renderProfile() {
     // THE SCENES (dev entry until the tilt wires the real one): play a scene with real state
   // STAGING (process change 9/8): unshipped increments live behind this switch until Tom's word
   const stg = el(`<div class="lab-row" style="border:1px solid var(--accent-2);border-radius:10px;padding:8px 10px;display:block"><label style="display:flex;justify-content:space-between;align-items:center"><span>Staging: play unshipped increments</span><input type="checkbox" id="lab-staging" ${stagingOn() ? "checked" : ""}></label><div id="lab-staged-list" style="margin-top:6px"></div></div>`);
-  stg.querySelector("#lab-staging").addEventListener("change", e => { try { localStorage.setItem("sts_staging", e.target.checked ? "1" : "0"); } catch (_) {} toast(e.target.checked ? "Staging on: unshipped increments are live for you" : "Staging off"); renderProfile(); });
+  stg.querySelector("#lab-staging").addEventListener("change", e => { try { localStorage.setItem("sts_staging", e.target.checked ? "1" : "0"); } catch (_) {} toast(e.target.checked ? "Staging on: unshipped increments are live for you" : "Staging off"); applyLook(); renderProfile(); });
   // each staged feature has its own switch, so two shapes can be compared one at a time
   if (!Object.keys(STAGED).length) stg.querySelector("#lab-staged-list").appendChild(el(`<div class="set-d" style="margin-top:4px">Nothing staged right now.</div>`));
   Object.keys(STAGED).forEach(f => {
     const optIn = STAGED_OPT_IN.includes(f);
     const row = el(`<label class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px"><span>${STAGED[f]}${optIn ? " (compare: off by default)" : ""}</span><input type="checkbox" ${isStaged(f) ? "checked" : ""} ${stagingOn() ? "" : "disabled"}></label>`);
-    row.querySelector("input").addEventListener("change", e => { if (optIn) setStagedOn(f, e.target.checked); else setStagedOff(f, !e.target.checked); toast(`${f}: ${e.target.checked ? "on" : "off"}`); });
+    row.querySelector("input").addEventListener("change", e => { if (optIn) setStagedOn(f, e.target.checked); else setStagedOff(f, !e.target.checked); toast(`${f}: ${e.target.checked ? "on" : "off"}`); applyLook(); });
     stg.querySelector("#lab-staged-list").appendChild(row);
   });
   wrap.appendChild(stg);

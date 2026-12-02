@@ -2080,6 +2080,17 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v669 (2026-12-01): the look audit's plain accidents, STAGED as two switches. Nothing changes with staging off.
+- `look-accidents` (class `look-acc` on <html>, set by config.js `applyLook()`):
+  - Typeface gaps: buttons and fields do not inherit a typeface, so text no rule named fell back to the phone's own. One `:where()` rule makes them inherit, weaker than every class rule. Measured across Home, Learn, Stats, Profile: exactly one learner-facing line changes (the Home tile's second line, Arial to Schibsted Grotesk), plus the trip date field and the Test Lab's own buttons. No control that names its typeface changed.
+  - Stats, By exercise: the audit said "numbers do not line up". The cause was not the digits: `.st-dl.none` gave up the change column, so a row with no change label put its percentage 52px further right than a row with one (Tom's screenshot: 69% against 100%, 0%, 40%). The column is kept when any row uses it; digits there are one width. A list where no row has a change is unchanged.
+  - The speed round's clock and score use one-width digits (both typefaces have them; measured).
+  - The toast and the toggle name what they animate (opacity + transform; left + background). No visible change.
+  - Two stale lines as Code's drafts (ledger A): Profile "live in the Stats tab" (was Progress); the plan screen "handle taxis and the bill" (was hotel check-in, which has no session since 11/21).
+- `press-no-bounce` (class `calm-press`): the five presses read `--press-ease`; the switch swaps cubic-bezier(.34,1.56,.64,1) for (.34,1,.64,1), same 120ms, no overshoot. The preview cannot play it: Tom's phone decides. The progress bar's spring is a ruled artifact and is untouched.
+- Found, not changed: Profile's Group mode row still says "In the Progress tab, share a code" and opens Stats, where there is no group section any more. A question for Tom (is Group mode still a feature?), not a wording fix.
+- Not done from the audit's accident list: rows of uneven height (onboarding trip type, Profile). That needs a content call, not a fix.
+
 ## v668 (2026-12-01): SHIPPED the typeface and the 700 weight. Live for everyone.
 - Tom: "ship both the typeface and the weight". The small text is Schibsted Grotesk where it was Inter (translations, notes, hints, counts, descriptions, a few labels); Plus Jakarta Sans is unchanged for everything large or pressable. Headings and numbers are 700 where they were 800 (65 rules through `--w-head`); labels under 12px, the door badge's "Trip", and the chapter numeral keep 800.
 - The two switches (`type-text`, `headings-700`) and `applyType()` are gone: `--font-text` and `--w-head` are set in :root. fonts/schibsted-grotesk.woff2 is preloaded (index.html) and precached (sw.js ASSETS) in Inter's place. Inter is still declared in fonts.css, because the approved artifacts in design/ name it, but the app no longer loads it. The two old single-weight Schibsted files are removed.

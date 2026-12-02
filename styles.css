@@ -22,6 +22,7 @@
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   --font-text: "Schibsted Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;   /* the small text. Inter until v668; Tom picked Schibsted Grotesk 12/1 ("big stays, small changes") */
   --w-head: 700;   /* the weight of headings and numbers (800 until v668; Tom 11/30, the rulebook's own tier). Labels under 12px, the door badge's "Trip", and the chapter numeral keep a plain 800 */
+  --press-ease: cubic-bezier(.34,1.56,.64,1);   /* how a pressed control comes back up: it overshoots a little. press-no-bounce (Tom 12/1, staged) swaps it for the same move with no overshoot */
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
@@ -84,6 +85,20 @@
 
 .app-version { text-align: center; color: var(--text-dim); font-size: 11px; font-weight: 700; opacity: .5; margin: 22px 0 6px; cursor: default; user-select: none; }
 
+/* THE LOOK AUDIT'S PLAIN ACCIDENTS (Tom 12/1, staged). config.js puts these classes on <html> when their switch is on.
+   press-no-bounce: the five presses (choices, matching tiles, word tiles, number chips, keypad keys) come back up without the overshoot. */
+html.calm-press { --press-ease: cubic-bezier(.34,1,.64,1); }
+/* look-accidents, 1: buttons and fields do not inherit a typeface by themselves, so any text in one that no rule names fell back to the
+   phone's own (the Home tile's second line, the trip date field). :where keeps this weaker than every class rule that does name one. */
+:where(html.look-acc) button, :where(html.look-acc) input, :where(html.look-acc) select, :where(html.look-acc) textarea { font-family: inherit; }
+/* look-accidents, 2: numbers in a column line up. By exercise: a row with no change label gave up that column's width, so its
+   percentage sat further right than its neighbours' (Tom's screenshot 12/1: 69% against 100%, 0%, 40%). The column is now kept
+   whenever any row in the list uses it, and the digits there are one width. The speed round's clock and score do not jitter as they tick. */
+html.look-acc .st-list:has(.st-dl:not(.none)) .st-dl.none { min-width: 52px; }
+html.look-acc .st-list:not(.best) .st-rt, html.look-acc .st-dl, html.look-acc .speed-timer, html.look-acc .speed-score { font-variant-numeric: tabular-nums; }
+/* look-accidents, 3: the two catch-all transitions name what they move (no change to see: the same two properties as before) */
+html.look-acc .toast { transition: opacity .3s, transform .3s; }
+html.look-acc .toggle i { transition: left .2s, background .2s; }
 /* Display face for headings — matches the wordmark (Plus Jakarta Sans) */
 h1, h2, h3, .hero h1, .onb-card h2, .complete h2, .stage-head h2 { font-family: var(--font-display); font-weight: var(--w-head); letter-spacing: -0.02em; }
 
@@ -591,7 +606,7 @@ body.home-lit .trip .sub { color: rgba(255,255,255,.9); text-shadow: 0 1px 6px r
   color: var(--text); border-radius: var(--radius); padding: 14px 16px; font-size: 15px;
   font-family: var(--font-display);       /* buttons don't inherit font (same fix as .btn) */
   font-weight: 500; min-height: 48px;     /* variants artifact .opt: 15/500, 48px target */
-  cursor: pointer; box-shadow: var(--shadow); transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s,
+  cursor: pointer; box-shadow: var(--shadow); transition: transform .12s var(--press-ease), box-shadow .12s,
     opacity 300ms cubic-bezier(.2,.7,.3,1), border-color 300ms, background 300ms;   /* option settle 300ms [tune], Sprint 2 ruling 1 */
 }
 .choice:active { transform: translateY(2px); box-shadow: var(--shadow-press); }   /* §2.1 push-down */
@@ -604,7 +619,7 @@ body.home-lit .trip .sub { color: rgba(255,255,255,.9); text-shadow: 0 1px 6px r
 .match .tile {
   background: var(--bg-card); border: 2px solid var(--border); color: var(--text);
   border-radius: 12px; padding: 14px 10px; font-weight: 700; cursor: pointer; font-size: 15px;
-  transition: transform .12s cubic-bezier(.34,1.56,.64,1), border-color .12s, background .12s;
+  transition: transform .12s var(--press-ease), border-color .12s, background .12s;
 }
 .match .tile:active { transform: translateY(2px); }
 .match .tile.sel { border-color: var(--accent-2); background: color-mix(in srgb, var(--accent) 16%, transparent); }
@@ -675,7 +690,7 @@ body.home-lit .trip .sub { color: rgba(255,255,255,.9); text-shadow: 0 1px 6px r
   border-radius: var(--radius-sm); padding: 8px 12px; font-size: 17px; font-weight: 500;
   cursor: pointer; box-shadow: var(--shadow);
   font-family: var(--font-display);       /* buttons don't inherit font (same fix as .btn) */
-  transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s;
+  transition: transform .12s var(--press-ease), box-shadow .12s;
 }
 .bank .word { background: var(--bg-elevated); color: var(--text-dim); }   /* tray sits quieter than placed tiles */
 .word:active { transform: translateY(2px); box-shadow: var(--shadow-press); }
@@ -2049,7 +2064,7 @@ img.scene-art { width: 286px; }
 .num-hand { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .num-hand-label { margin: 16px 0 8px; }
 .num-chip { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; min-height: 46px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text);
-  border-radius: var(--radius-sm); box-shadow: var(--shadow); cursor: pointer; font-family: var(--font-display); text-align: left; transition: transform .12s cubic-bezier(.34,1.56,.64,1), border-color 200ms; }
+  border-radius: var(--radius-sm); box-shadow: var(--shadow); cursor: pointer; font-family: var(--font-display); text-align: left; transition: transform .12s var(--press-ease), border-color 200ms; }
 .num-chip.press { transform: translateY(2px); box-shadow: var(--shadow-press); }   /* the press class, not :active (iOS keeps :active until the next touch: the grid shifted, Tom 11/4) */
 .num-chip .n { font-size: 19px; font-weight: var(--w-head); min-width: 30px; color: var(--accent); }
 .num-chip .w { font-size: 16px; font-weight: 500; }
@@ -2069,7 +2084,7 @@ img.scene-art { width: 286px; }
 .bills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .nkey { height: 64px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-sm); box-shadow: var(--shadow);
   font-family: var(--font-display); font-size: 24px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;
-  transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s, opacity 300ms, border-color 300ms, background 300ms; }
+  transition: transform .12s var(--press-ease), box-shadow .12s, opacity 300ms, border-color 300ms, background 300ms; }
 .nkey:active { transform: translateY(2px); box-shadow: var(--shadow-press); }
 .nkey.wordkey { font-size: 16px; font-weight: 500; }
 .nkey.empty { visibility: hidden; box-shadow: none; }
