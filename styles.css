@@ -86,11 +86,8 @@
 
 /* headings-700 (Tom 11/30, staged): config.js puts .w700 on <html> when the switch is on */
 html.w700 { --w-head: 700; }
-/* THE TYPE TRIAL (Tom 11/30, Test Lab only): his two picks from the type options page. config.js sets data-type on <html>.
-   mix = Plus Jakarta Sans stays, Schibsted Grotesk takes Inter's place · schibsted = Schibsted Grotesk for both */
+/* type-text (Tom's pick 12/1, staged): Plus Jakarta Sans stays; Schibsted Grotesk takes Inter's place. config.js sets data-type="mix" on <html>. */
 html[data-type="mix"] { --font-text: "Schibsted Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-html[data-type="schibsted"] { --font-display: "Schibsted Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; --font-text: "Schibsted Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-html[data-type] .door-badge .t1 { font-family: "Plus Jakarta Sans", system-ui, sans-serif; }   /* the badge's "Trip" is the wordmark: it never changes */
 /* Display face for headings — matches the wordmark (Plus Jakarta Sans) */
 h1, h2, h3, .hero h1, .onb-card h2, .complete h2, .stage-head h2 { font-family: var(--font-display); font-weight: var(--w-head); letter-spacing: -0.02em; }
 
