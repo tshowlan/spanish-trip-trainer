@@ -128,3 +128,12 @@ Tom showed the new-word card to his partner and to a chat with no project contex
 | Seven lines in about five styles | Same as finding 1: the card uses eight text sizes | **Accident**, the scales step |
 | The answer is on screen, so the question tests nothing | By design: an introduction is never a test (Tom 10/4); the tap is not graded | **On purpose** |
 | The sound button and its hint disagree | New. The round button plays the word; the hint beside it ("Tap the sentence to hear it in context") is about the underlined sentence above. A stranger read the hint as the button's caption | **Your call** (layout and wording to chat) |
+
+## Added 2026-12-01: the blurbs under Stats' section titles (Tom, from his phone)
+
+Tom: the grey sentence under each section title reads as vibe coded; apps normally put a small icon beside the title that opens the definition.
+
+- **The pattern:** capital label, grey two-line sentence, card, four times in a row (Places, Time, By exercise, Best sessions). The repetition is what reads as a template. Not in the first audit. **Your call**, Code agrees.
+- **The four lines hold three different things:** a definition ("What you got right in the last 14 days..."), an instruction ("Tap a place to see what is pulling it down", "Tap to see the month"), and meaning the figures do not carry themselves ("down 26" and "37 s over" only make sense after reading the line above).
+- **Proposed:** an info mark beside each title that opens the definition in a sheet (the app already has both pieces); the tap instructions move into the controls (Time already shows "The month" on its card); the figures say what they compare with. Mock first; wording is chat's.
+- **Seen in the same screenshot, for the list:** (1) Time's blurb scrolls under the clear top bar and shows through the wordmark. (2) Best sessions lists three rows that all end in "over" (slower than usual): correct by the ranking, odd under the word Best.
