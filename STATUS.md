@@ -2080,6 +2080,17 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v672 (2026-12-02): Home on one scale, STAGED as home-scales, a three-way (Before / A / B). Nothing changes with staging off.
+- The look audit's step 3, Home first. Measured at phone size: Home's resting face shows twelve text sizes (10, 10.5, 11.5, 12, 13, 14, 15, 16, 18, 21, 28, 38).
+- Finding: the app follows two scales. The written one in styles.css (`--text-xs` to `--text-3xl`: 12 14 16 20 25 31 39) matches 101 of the stylesheet's 401 literal sizes exactly. An unwritten one (11 13 15 18 22 28 38, each step about 1.2 times the last) matches 166. The type scale is not in the constitution or the design system doc, only in styles.css.
+- Trial A, the written scale: 28, 18, and 13 fall between steps. The larger step wraps the tile (20 puts "Prices you'll hear · Part 1" on two lines, 14 puts the second line on two), so they go down: place name 25, tile title 16, second line 12. Home ends on eight sizes (the button's 15 is a global control, left alone).
+- Trial B, the app's own scale: place name, tile title, second line, button, and the big number already sit on it. Only small labels and grey lines move, by a pixel. Home ends on exactly seven sizes. Code's pick, and the default.
+- Both: gaps go to the 4-point scale (under the title 20 to 24, tile margins 6/10 to 8/12, the presence line 18 to 16, and so on; nothing more than 4px).
+- How: `LOOK_CLASSES["home-scales"] = "sc-home"`; `scaleTrial()` reads localStorage `sts_scale_trial` (a or b) onto `<html data-scale>`; the rules sit in one block in styles.css before the display-face block. The Test Lab box has a "Home on one scale" section with Before / A / B and one Show me (rings the Next session tile, keeps the three buttons on screen).
+- Not covered: the sheets Home opens (readiness, practice options, the peek), the top bar and the tab bar (the shell gets its own pass).
+- Checked in the preview: the three states' sizes and block positions, a long title stays on one line in A and B, the box and the Show me bar flip all three, Back clears the ring.
+- If Tom picks B, the scale itself changes: the tokens in styles.css get the new steps, and the rule goes to chat for the rulebook.
+
 ## v671 (2026-12-02): SHIPPED look-accidents and press-no-bounce. Live for everyone.
 - Tom, after playing the Test Lab box: "im good with everything in the what changed, to look at box". Both switches left the STAGED list.
 - Live now: text inside buttons and fields takes the app's typeface (`button, input, select, textarea { font-family: inherit }`, element selectors, so class rules still win); Stats' By exercise percentages share one column and the speed round's clock and score use one-width digits; the toast and the toggle name the two properties they move.

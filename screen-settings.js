@@ -490,7 +490,7 @@ function lookShow(o) {   // o: { tab, find, say, f }
   };
   const draw = () => {
     const row = bar.querySelector("#look-bar-row"); row.innerHTML = "";
-    row.appendChild(_lookSeg(o.f, draw));
+    row.appendChild(o.seg ? o.seg(draw) : _lookSeg(o.f, draw));
     const back = el(`<button style="${_LOOK_BTN};margin-left:auto">Back to the Test Lab</button>`);
     back.addEventListener("click", () => { _lookBack(); navTo("profile"); setTimeout(() => { const b = document.getElementById("look-box"); if (b) { b.scrollIntoView({ block: "start" }); window.scrollBy(0, -72); } }, 420); });
     row.appendChild(back);
@@ -512,9 +512,9 @@ function lookFixesBox() {
     if (!stagingOn()) { box.appendChild(el(`<div class="set-d" style="margin-top:4px">Turn staging on, just below, and the changes show here.</div>`)); return; }
     box.appendChild(el(`<div class="set-d" style="margin-top:4px">Each change has a place to see it. Before and After flip it on the spot.</div>`));
     sections.forEach(sec => {
-      const h = head(sec.title); h.appendChild(_lookSeg(sec.f, draw)); box.appendChild(h);
+      const h = head(sec.title); h.appendChild(sec.seg ? sec.seg(draw) : _lookSeg(sec.f, draw)); box.appendChild(h);
       sec.rows({
-        show: (t, o) => { const r = line(t), b = el(`<button style="${_LOOK_BTN};flex:none">Show me</button>`); b.addEventListener("click", () => lookShow(Object.assign({ f: sec.f }, o))); r.appendChild(b); box.appendChild(r); },
+        show: (t, o) => { const r = line(t), b = el(`<button style="${_LOOK_BTN};flex:none">Show me</button>`); b.addEventListener("click", () => lookShow(Object.assign({ f: sec.f, seg: sec.seg }, o))); r.appendChild(b); box.appendChild(r); },
         note: t => box.appendChild(el(`<div class="set-d" style="margin-top:8px">${t}</div>`)),
         node: n => box.appendChild(n),
       });
@@ -523,4 +523,22 @@ function lookFixesBox() {
   draw();
   return box;
 }
-const LOOK_SECTIONS = [];
+// home-scales is a three-way: Before, A (the written scale), B (the app's own). The switch off is Before; A or B is kept in sts_scale_trial.
+function _scaleSeg(after) {
+  const cur = !isStaged("home-scales") ? "" : scaleTrial();
+  const seg = el(`<span style="display:inline-flex;gap:6px;flex:none"></span>`);
+  [["", "Before"], ["a", "A"], ["b", "B"]].forEach(([v, label]) => {
+    const b = el(`<button style="${cur === v ? _LOOK_HOT : _LOOK_BTN}">${label}</button>`);
+    b.addEventListener("click", () => { if (v) { try { localStorage.setItem("sts_scale_trial", v); } catch (_) {} } _lookSet("home-scales", !!v); after(); });
+    seg.appendChild(b);
+  });
+  return seg;
+}
+const LOOK_SECTIONS = [
+  { f: "home-scales", title: "Home on one scale", seg: _scaleSeg, rows: add => {
+    add.note("Home shows twelve text sizes. Two ways to bring them down to seven.");
+    add.note("A, the scale written down in the app's styles (but hardly used). The place name, the session tile's title, and its second line get smaller.");
+    add.note("B, the scale the app mostly follows already. Those three stay. Only small labels and grey lines move, by a pixel.");
+    add.show("See it on Home and flip between the three.", { tab: "home", find: ".hero-tile", say: "Flip between Before, A, and B. Watch the place name at the top and the two lines in the ringed tile: A makes them smaller, B leaves them. The gaps between blocks tidy up in both." });
+  } },
+];
