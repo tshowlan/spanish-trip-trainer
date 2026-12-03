@@ -2080,6 +2080,15 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v673 (2026-12-02): Tom picked scale B. Home locked to it, Learn staged on it. Both STAGED; nothing changes with staging off.
+- Tom, after flipping the three on Home: "i like b". A pick, not the ship word: home-scales stays staged.
+- The type scale is now named in styles.css: `--type-1` to `--type-7` (11 13 15 18 22 28 38), with a role beside each. The old `--text-*` names stay until the six rules that read them have had their screen's pass.
+- home-scales: trial A and the three-way are gone (`scaleTrial()`, `data-scale`, `_scaleSeg` removed); the switch is a plain Before / After on B. Home: twelve sizes to seven.
+- NEW learn-scales (`sc-learn`): the Journey and Topics lists. Nine sizes (9.5, 10.5, 11, 12, 12.5, 13, 15, 18, 24) to five (11, 13, 15, 18, 28). The title goes 24 to 28, the screen-title step, to match Home's place name (Stats and Profile are 26 today). The gold tags (NEXT, BY TODAY, FOR THE TRIP, Best said out loud, the bonus tag) go 9.5 to 11 with a tight line, so all 29 rows keep one height (62.5; they were 61.5). Gaps: 14 to 16 under the head, 3 to 4 in three places, 7 to 8 in two.
+- Not covered on Learn: the Phrases list, the sheets a row opens, the rows' own padding (12/14, left alone because the swipe and peek layouts sit on it).
+- The Test Lab box has two sections now, three Show me rows.
+- Checked in the preview: Home after = 11 13 15 18 22 28 38; Learn after = 11 13 15 18 28, Topics after = 11 13 15 28; no row or line wraps or overflows; Show me rings the title and a gold tag, Before / After flip, Back clears.
+
 ## v672 (2026-12-02): Home on one scale, STAGED as home-scales, a three-way (Before / A / B). Nothing changes with staging off.
 - The look audit's step 3, Home first. Measured at phone size: Home's resting face shows twelve text sizes (10, 10.5, 11.5, 12, 13, 14, 15, 16, 18, 21, 28, 38).
 - Finding: the app follows two scales. The written one in styles.css (`--text-xs` to `--text-3xl`: 12 14 16 20 25 31 39) matches 101 of the stylesheet's 401 literal sizes exactly. An unwritten one (11 13 15 18 22 28 38, each step about 1.2 times the last) matches 166. The type scale is not in the constitution or the design system doc, only in styles.css.

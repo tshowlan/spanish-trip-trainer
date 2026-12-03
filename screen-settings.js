@@ -523,22 +523,14 @@ function lookFixesBox() {
   draw();
   return box;
 }
-// home-scales is a three-way: Before, A (the written scale), B (the app's own). The switch off is Before; A or B is kept in sts_scale_trial.
-function _scaleSeg(after) {
-  const cur = !isStaged("home-scales") ? "" : scaleTrial();
-  const seg = el(`<span style="display:inline-flex;gap:6px;flex:none"></span>`);
-  [["", "Before"], ["a", "A"], ["b", "B"]].forEach(([v, label]) => {
-    const b = el(`<button style="${cur === v ? _LOOK_HOT : _LOOK_BTN}">${label}</button>`);
-    b.addEventListener("click", () => { if (v) { try { localStorage.setItem("sts_scale_trial", v); } catch (_) {} } _lookSet("home-scales", !!v); after(); });
-    seg.appendChild(b);
-  });
-  return seg;
-}
 const LOOK_SECTIONS = [
-  { f: "home-scales", title: "Home on one scale", seg: _scaleSeg, rows: add => {
-    add.note("Home shows twelve text sizes. Two ways to bring them down to seven.");
-    add.note("A, the scale written down in the app's styles (but hardly used). The place name, the session tile's title, and its second line get smaller.");
-    add.note("B, the scale the app mostly follows already. Those three stay. Only small labels and grey lines move, by a pixel.");
-    add.show("See it on Home and flip between the three.", { tab: "home", find: ".hero-tile", say: "Flip between Before, A, and B. Watch the place name at the top and the two lines in the ringed tile: A makes them smaller, B leaves them. The gaps between blocks tidy up in both." });
+  { f: "home-scales", title: "Home on one scale", rows: add => {
+    add.note("Home showed twelve text sizes. Now seven, on the scale you picked (B). The place name, the tile's two lines, the button, and the big number do not change. Small labels and grey lines move by a pixel, and the gaps between blocks tidy up.");
+    add.show("See it on Home.", { tab: "home", find: ".hero", say: "Flip Before and After. Watch the small things around the ringed dials: the side numbers, the labels under them, the chip under the big number. The blocks below shift by a few pixels." });
+  } },
+  { f: "learn-scales", title: "Learn on one scale", rows: add => {
+    add.note("Learn showed nine text sizes, the smallest 9.5. Now five, and nothing under 11.");
+    add.show("The title, and the chapter's heading.", { tab: "learn", find: ".learn-title", say: "Flip Before and After. The ringed title grows to the size of Home's place name. Under it, the chapter's small gold line, its count, and its grey line move by a pixel or less." });
+    add.show("The small gold tags on the rows.", { tab: "learn", find: ".lmeta .ear-tag, .next-tag, .plan-mark .lbl", say: "Flip Before and After. The ringed gold tag was 9.5, the smallest text in the app. After, it is 11. NEXT and BY TODAY further down the list change the same way.", missing: "No row on screen carries a gold tag right now. Scroll the list for NEXT or BY TODAY." });
   } },
 ];

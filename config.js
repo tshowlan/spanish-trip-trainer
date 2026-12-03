@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v672";
+const APP_BUILD = "v673";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -20,7 +20,8 @@ const TRIP_BATCHES = [
   { key: "prices-hour", label: "Numbers \u00b7 Paying's prices" },   // the three number sessions are whole sessions on Learn; this plays the lines the batch changed inside Paying (Tom 11/29)
 ];
 const STAGED = {
-  "home-scales": "Home on one scale (the look audit, step 3). Home shows twelve text sizes today. Two ways to tidy them, to compare in the What changed box above. A, the scale written down in the app's styles but hardly used: the place name, the session tile's title and its second line fall between its steps and get smaller (28 to 25, 18 to 16, 13 to 12). B, the scale the app mostly follows already: those stay as they are, and only small labels and grey lines move, by a pixel. Gaps go to the spacing scale in both. Home's resting face only, not the sheets it opens. This switch off = Before",
+  "learn-scales": "Learn on one scale (the look audit, step 3, second screen). Learn showed nine text sizes, the smallest 9.5; now five, and nothing under 11. The title Learn grows from 24 to 28 to match Home's place name. The small gold tags (NEXT, BY TODAY, Best said out loud) go from 9.5 to 11. Grey lines move by a pixel or less; a few gaps move by a pixel or two. The Journey and Topics lists only, not the sheets a row opens. See it in the What changed box above",
+  "home-scales": "Home on one scale (the look audit, step 3; you picked B on 12/2). Home showed twelve text sizes; now seven, on the scale most of the app already followed (11, 13, 15, 18, 22, 28, 38). The place name, the Next session tile's title and second line, the button, and the big number do not change. Small labels and grey lines move by a pixel, and the gaps between blocks go to the spacing scale. Home's resting face only, not the sheets it opens. See it in the What changed box above",
 // SHIPPED (Tom, 2026-12-02, v671): "look-accidents", the look audit's plain accidents: text inside buttons and the trip date field take the app's typeface; Stats' By exercise percentages sit in one column and the speed round's clock does not jitter; two stale lines reworded as Code's drafts (Profile says the Stats tab; the plan screen says handle taxis and the bill)
 // SHIPPED (Tom, 2026-12-02, v671): "press-no-bounce", a pressed answer, matching tile, word tile, number chip, or keypad key comes back up without the small bounce, and the session's gold progress bar grows without shooting past
   "chips-still": "A tapped number or day on an intro card no longer pushes the rows under it down, and the card should no longer move while your finger is on a chip (your two recordings 11/29; chapters 1 and 2)",
@@ -101,11 +102,9 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671.)
-const LOOK_CLASSES = { "home-scales": "sc-home" };
-function scaleTrial() { try { return localStorage.getItem("sts_scale_trial") === "a" ? "a" : "b"; } catch (_) { return "b"; } }   // which type scale home-scales shows: a = the written one, b = the app's own (Code's pick, so the default)
+const LOOK_CLASSES = { "home-scales": "sc-home", "learn-scales": "sc-learn" };
 function applyLook() {
   const cl = document.documentElement.classList;
   Object.keys(LOOK_CLASSES).forEach(f => cl.toggle(LOOK_CLASSES[f], (f in STAGED) && isStaged(f)));
-  document.documentElement.setAttribute("data-scale", scaleTrial());
 }
 applyLook();

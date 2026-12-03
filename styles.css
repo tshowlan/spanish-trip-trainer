@@ -24,7 +24,16 @@
   --w-head: 700;   /* the weight of headings and numbers (800 until v668; Tom 11/30, the rulebook's own tier). Labels under 12px, the door badge's "Trip", and the chapter numeral keep a plain 800 */
   --press-ease: cubic-bezier(.34,1,.64,1);   /* how a pressed control comes back up: straight back, no overshoot (Tom shipped 12/2, v671; was .34,1.56,.64,1, which went a little past and settled) */
   --bar-ease: cubic-bezier(.34,1,.5,1);   /* how the session's gold bar grows: it stops where it should (Tom shipped 12/2, v671; was the 8.3 spring .34,1.42,.5,1, which shot past) */
-  --text-2xs: 11px;   /* capital labels only (they read a size larger than they are). Proposed step, used by the staged home-scales (trial a) */
+  /* THE TYPE SCALE TOM PICKED (12/2, "i like b"): the seven sizes most of the app already used, each about 1.2 times the last.
+     Screens move onto it one at a time, staged (Home first, home-scales). The --text-* names below are the old written scale,
+     still read by six rules; they retire when their screens are done. */
+  --type-1: 11px;   /* capital labels, pills, the smallest marks */
+  --type-2: 13px;   /* small grey lines, notes, figures beside a label */
+  --type-3: 15px;   /* body lines and buttons */
+  --type-4: 18px;   /* a tile's or a row's title */
+  --type-5: 22px;   /* small headings and side figures */
+  --type-6: 28px;   /* a screen's title */
+  --type-7: 38px;   /* the one big number */
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
@@ -96,46 +105,45 @@ button, input, select, textarea { font-family: inherit; }
    uses it, and the digits there are one width. The speed round's clock and score do not jitter as they tick. */
 .st-list:has(.st-dl:not(.none)) .st-dl.none { min-width: 52px; }
 .st-list:not(.best) .st-rt, .st-dl, .speed-timer, .speed-score { font-variant-numeric: tabular-nums; }
-/* HOME ON ONE SCALE (the look audit, step 3; STAGED as home-scales, 12/2). config.js puts sc-home on <html> when the switch is on,
-   and data-scale="a" or "b" for which type scale is on trial. Home's resting face only (the sheets it opens are a later pass).
-   Measured first: Home shows twelve text sizes. The written scale (12 14 16 20 25 31 39) is used exactly by 101 of the stylesheet's
-   401 sizes; a second scale nobody wrote down (11 13 15 18 22 28 38, each step about 1.2 times the last) by 166. So two trials:
-     a = the written scale. Three of Home's main sizes fall between its steps (28, 18, 13); the larger step wraps the tile's lines, so they go down.
-     b = the app's own scale. The place name, the tile's two lines, the button, and the big number already sit on it; only small labels move, by a pixel.
-   Gaps go to the 4-point scale in both. Before -> after is in each comment. */
+/* HOME ON ONE SCALE (the look audit, step 3; STAGED as home-scales, 12/2). config.js puts sc-home on <html> when the switch is on.
+   Home's resting face only (the sheets it opens, the top bar, and the tab bar are later passes). Home showed twelve text sizes; on
+   the type scale (--type-1 to --type-7) it shows seven. The place name (28), the tile's title (18) and second line (13), the button
+   (15), and the big number (38) already sat on it; only small labels and grey lines move, by a pixel. Gaps go to the 4-point scale.
+   Tom picked this scale over the old written one after flipping both on Home (v672 trial; the written one shrank 28, 18, and 13).
+   Before -> after is in each comment. */
 html.sc-home .trip { margin: var(--space-1) 0 var(--space-5); }                       /* under the title block 20 -> 24 */
-html.sc-home .trip .sub { margin-top: var(--space-1); }                                /* 3 -> 4 */
+html.sc-home .trip .sub { font-size: var(--type-2); margin-top: var(--space-1); }      /* 14 -> 13; 3 -> 4 */
 html.sc-home .home .ring-card { gap: var(--space-2); }                                 /* 6 -> 8 */
-html.sc-home .home .ring-label { margin-top: var(--space-1); }                         /* with the gap, ring to label stays 12 */
-html.sc-home .home .dial-delta { margin-top: 0; }                                      /* with the gap, label to change stays 8 */
-html.sc-home .home .band-chip { padding: var(--space-1) var(--space-3); border-radius: 999px; }   /* sides 10 -> 12 */
+html.sc-home .home .ring-card.m-momentum .ring-num, html.sc-home .home .ring-card.m-retention .ring-num { font-size: var(--type-5); }   /* 21 -> 22 */
+html.sc-home .home .ring-num .pct { font-size: var(--type-3); }                        /* 16 -> 15 */
+html.sc-home .home .ring-label { font-size: var(--type-1); margin-top: var(--space-1); }   /* 10.5 -> 11; with the gap, ring to label stays 12 */
+html.sc-home .home .dial-delta { font-size: var(--type-2); margin-top: 0; }            /* 12 -> 13; with the gap, label to change stays 8 */
+html.sc-home .home .band-chip { font-size: var(--type-1); padding: var(--space-1) var(--space-3); border-radius: 999px; }   /* 11.5 -> 11; sides 10 -> 12 */
 html.sc-home .hero-tile { margin: var(--space-2) 0 var(--space-3); }                   /* 6 / 10 -> 8 / 12 */
 html.sc-home .hero-tile.as-button .hero-inner { padding: var(--space-4); }             /* bottom 14 -> 16 */
-html.sc-home .hero-tile .tile-pill { padding: 3px var(--space-2); }                    /* sides 9 -> 8 (3 above and below keeps the pill's height) */
-html.sc-home .whisper { margin-top: var(--space-4); gap: var(--space-2); }             /* above 14 -> 16; 7 -> 8 */
-html.sc-home .presence { margin-top: var(--space-4); gap: var(--space-2); }            /* 18 -> 16; 6 -> 8 */
+html.sc-home .hero-tile .tile-pill { font-size: var(--type-1); padding: 3px var(--space-2); }   /* 10 -> 11; sides 9 -> 8 (3 above and below keeps the pill's height) */
+html.sc-home .whisper { font-size: var(--type-2); margin-top: var(--space-4); gap: var(--space-2); }    /* 12.5 -> 13; above 14 -> 16; 7 -> 8 */
+html.sc-home .presence { font-size: var(--type-2); margin-top: var(--space-4); gap: var(--space-2); }   /* 12 -> 13; above 18 -> 16; 6 -> 8 */
 html.sc-home .whisper + .presence { margin-top: var(--space-3); }                      /* 10 -> 12 */
-/* a: the written scale */
-html.sc-home[data-scale="a"] .trip .dest { font-size: var(--text-xl); }                /* 28 -> 25 */
-html.sc-home[data-scale="a"] .home .ring-num { font-size: var(--text-3xl); }           /* 38 -> 39 */
-html.sc-home[data-scale="a"] .home .ring-card.m-momentum .ring-num, html.sc-home[data-scale="a"] .home .ring-card.m-retention .ring-num { font-size: var(--text-lg); }   /* 21 -> 20 */
-html.sc-home[data-scale="a"] .home .ring-label { font-size: var(--text-2xs); }         /* 10.5 -> 11 */
-html.sc-home[data-scale="a"] .home .band-chip { font-size: var(--text-xs); }           /* 11.5 -> 12 */
-html.sc-home[data-scale="a"] .hero-tile .tile-pill { font-size: var(--text-2xs); }     /* 10 -> 11 */
-html.sc-home[data-scale="a"] .hero-title { font-size: var(--text-base); }              /* 18 -> 16 (20 puts "Prices you'll hear · Part 1" on two lines) */
-html.sc-home[data-scale="a"] .hero-sub { font-size: var(--text-xs); }                  /* 13 -> 12 (14 puts the line on two lines) */
-html.sc-home[data-scale="a"] .whisper { font-size: var(--text-xs); }                   /* 12.5 -> 12 */
-/* b: the app's own scale (11 13 15 18 22 28 38) */
-html.sc-home[data-scale="b"] .trip .sub { font-size: 13px; }                           /* 14 -> 13 */
-html.sc-home[data-scale="b"] .home .ring-card.m-momentum .ring-num, html.sc-home[data-scale="b"] .home .ring-card.m-retention .ring-num { font-size: 22px; }   /* 21 -> 22 */
-html.sc-home[data-scale="b"] .home .ring-num .pct { font-size: 15px; }                 /* 16 -> 15 */
-html.sc-home[data-scale="b"] .home .ring-label { font-size: 11px; }                    /* 10.5 -> 11 */
-html.sc-home[data-scale="b"] .home .band-chip { font-size: 11px; }                     /* 11.5 -> 11 */
-html.sc-home[data-scale="b"] .home .dial-delta { font-size: 13px; }                    /* 12 -> 13 */
-html.sc-home[data-scale="b"] .hero-tile .tile-pill { font-size: 11px; }                /* 10 -> 11 */
-html.sc-home[data-scale="b"] .whisper { font-size: 13px; }                             /* 12.5 -> 13 */
-html.sc-home[data-scale="b"] .presence { font-size: 13px; }                            /* 12 -> 13 */
-html.sc-home[data-scale="b"] .home .backup-banner { font-size: 13px; }                 /* 14 -> 13 */
+html.sc-home .home .backup-banner { font-size: var(--type-2); }                        /* 14 -> 13 */
+/* LEARN ON ONE SCALE (the look audit, step 3, second screen; STAGED as learn-scales, 12/2). sc-learn on <html> when the switch is on.
+   The Journey list and the Topics list (not the sheets a row opens). Learn showed nine text sizes, down to 9.5; on the type scale
+   it shows five, and nothing under 11. The screen's title takes the same size as Home's place name, so the tabs' titles can agree
+   (Stats and Profile are 26 today; their passes come next). Before -> after is in each comment. */
+html.sc-learn .learn-head { margin-bottom: var(--space-4); }                           /* 14 -> 16 */
+html.sc-learn .learn-title { font-size: var(--type-6); }                               /* 24 -> 28, the screen-title step */
+html.sc-learn .segs { padding: var(--space-1); border-radius: var(--radius-md); }      /* 3 -> 4; corner 12 -> 14 (the button inside is 10, plus the 4) */
+html.sc-learn .chap-kicker { font-size: var(--type-1); margin-bottom: var(--space-1); }   /* 10.5 -> 11; 3 -> 4 */
+html.sc-learn .chap-whisper { font-size: var(--type-2); }                              /* 12 -> 13 */
+html.sc-learn .chap-blurb { font-size: var(--type-2); margin-top: var(--space-1); }    /* 12.5 -> 13; 2 -> 4 */
+html.sc-learn .lname-row { gap: var(--space-2); }                                      /* 7 -> 8 */
+html.sc-learn .next-tag, html.sc-learn .bonus-tag { font-size: var(--type-1); line-height: 1; padding: 2px var(--space-2); border-radius: 999px; }   /* 9.5 -> 11; 1.5 / 7 -> 2 / 8; the tight line keeps every row the same height */
+html.sc-learn .lmeta { margin-top: var(--space-1); }                                   /* 3 -> 4 */
+html.sc-learn .lmeta .ear-tag { font-size: var(--type-1); line-height: 1; }                            /* 9.5 -> 11 */
+html.sc-learn .plan-mark .lbl { font-size: var(--type-1); }                            /* 9.5 -> 11 */
+html.sc-learn .lock-hint { font-size: var(--type-2); gap: var(--space-2); padding: var(--space-1) var(--space-1) 0; }   /* 12 -> 13; 7 -> 8; 2 -> 4 */
+html.sc-learn .topics-intro { font-size: var(--type-2); margin-bottom: var(--space-4); }   /* 12.5 -> 13; 14 -> 16 */
+html.sc-learn .tsub { font-size: var(--type-1); margin-top: var(--space-1); }          /* 11.5 -> 11, the same as a session row's second line; 5 -> 4 */
 /* Display face for headings — matches the wordmark (Plus Jakarta Sans) */
 h1, h2, h3, .hero h1, .onb-card h2, .complete h2, .stage-head h2 { font-family: var(--font-display); font-weight: var(--w-head); letter-spacing: -0.02em; }
 
