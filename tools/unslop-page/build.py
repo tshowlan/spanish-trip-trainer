@@ -112,13 +112,14 @@ out.append(f'''<header class="top">
 <button type="button" data-f="call" id="f-call">Your calls</button>
 <button type="button" data-f="purpose" id="f-purpose">On purpose</button>
 </div></div>
-<nav class="jump" aria-label="Screens">{"".join(f'<a href="#{s[0]}">{e(s[1])}</a>' for s in screens)}<a href="#calls">The eight calls</a></nav>
+<nav class="jump" aria-label="Screens">{"".join(f'<a href="#{s[0]}">{e(s[1])}</a>' for s in screens)}<a href="#calls">The eight calls</a><a href="#why">Why one scale (added 2 Dec)</a></nav>
 </header>
 <section class="whole" id="whole">
 <h2>Across the whole app</h2>
 <p class="note">The largest finding, and it is not on any one screen. The app has its own scales for size and spacing and almost never uses them. All of this is <span class="chip accident">Accident</span>.</p>
 <dl class="scales">{"".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in scales)}</dl>
 </section>''')
+out.append(open("scale.html").read())   # added 2 December: why one scale, with sources (Tom's question)
 for sid, title, img, note, fs in screens:
     pins = "".join(f'<button type="button" class="pin {m}" style="left:{x}%;top:{y}%" data-k="{sid}-{i+1}" data-m="{m}" aria-label="Finding {i+1}: {e(t)}">{i+1}</button>' for i, (x, y, m, t, d) in enumerate(fs))
     items = "".join(f'<li class="f {m}" data-k="{sid}-{i+1}" data-m="{m}" tabindex="0"><span class="n">{i+1}</span><div><p class="t">{e(t)}</p>{f"<p class=d>{e(d)}</p>" if d else ""}<span class="chip {m}">{LABEL[m]}</span></div></li>' for i, (x, y, m, t, d) in enumerate(fs))

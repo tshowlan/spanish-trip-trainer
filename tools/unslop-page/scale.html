@@ -1,0 +1,76 @@
+<section class="why" id="why">
+<p class="kicker">Added 2 December 2026 · build v674 · on Tom’s question</p>
+<h2>Why a short list of sizes, and is it the right call?</h2>
+<p class="note">Since this audit: the typeface and the 700 weight shipped (v668), the plain accidents and the bounce shipped (v671), and Tom picked a type scale of seven sizes. Home and Learn are staged on it. He then asked for the proof. This section is the answer, with its limits.</p>
+
+<h3>What the evidence is, and is not</h3>
+<p>No study shows that seven sizes beat twelve. Nobody has run that test. The case rests on three pieces of reasoning and on what the people who make the phones do. Where a claim below comes from a source, the source is linked. Where it is my own measurement of this app, it says so.</p>
+
+<h3>1. Size is a signal, so equal things should be equal</h3>
+<p>Readers take size as a mark of importance. Nielsen Norman Group, a long-standing usability research firm, puts it this way: “size can be used as a marker for importance.” So when three things of the same rank come in three sizes, the screen says something nobody meant. The four tabs’ titles are the clearest case in this app.</p>
+<div class="spec" aria-label="The four tab titles today and on the scale">
+  <div class="spec-row"><span class="spec-k">Today</span>
+    <span class="t" style="font-size:28px">Spain<i>28</i></span><span class="t" style="font-size:24px">Learn<i>24</i></span><span class="t" style="font-size:26px">Stats<i>26</i></span><span class="t" style="font-size:26px">Profile<i>26</i></span></div>
+  <div class="spec-row"><span class="spec-k">On the scale</span>
+    <span class="t" style="font-size:28px">Spain<i>28</i></span><span class="t" style="font-size:28px">Learn<i>28</i></span><span class="t" style="font-size:28px">Stats<i>28</i></span><span class="t" style="font-size:28px">Profile<i>28</i></span></div>
+</div>
+<p class="cap">Measured in the app. Four tabs, three title sizes. Nobody chose 24 for Learn and 26 for Stats.</p>
+<p><b>Should Learn match Spain?</b> In Apple’s own iPhone apps, a main screen’s title is one size: 34 points before you scroll. That is the precedent. There is a fair second reading: “Spain” is a place name over a photo, more a headline than a title. On that reading Spain stays 28 and Learn, Stats, and Profile all take 22, the next step down. Either way it is one decision in place of three accidents. I staged 28 because Stats and Profile at 26 are already closer to 28 than to 22. If you prefer the second reading, say so and I will stage that.</p>
+
+<h3>2. A difference too small to read as meant reads as a slip</h3>
+<p>The small labels in the app came in four sizes: 10, 10.5, 11, and 11.5. Try to rank these four by size.</p>
+<div class="spec">
+  <div class="spec-row"><span class="spec-k">Today</span>
+    <span class="lab" style="font-size:10px">Next session</span><span class="lab" style="font-size:10.5px">Momentum</span><span class="lab" style="font-size:11px">Places</span><span class="lab" style="font-size:11.5px">By today</span></div>
+  <div class="spec-row"><span class="spec-k">The scale</span>
+    <span class="step" style="font-size:11px">11</span><span class="step" style="font-size:13px">13</span><span class="step" style="font-size:15px">15</span><span class="step" style="font-size:18px">18</span><span class="step" style="font-size:22px">22</span><span class="step" style="font-size:28px">28</span><span class="step" style="font-size:38px">38</span></div>
+</div>
+<p class="cap">Top: four label sizes from the app, half a pixel apart. Bottom: the seven steps Tom picked. Each step is about 1.2 times the one before, so every step is a difference you can see.</p>
+<p>If a difference cannot be seen as a choice, it does no work as a signal. What it does is make edges and rows fail to line up by a hair, which is the “slightly off everywhere” feeling this audit opened with. The checklist this audit applies asks for the same thing in its own words: “A few sizes from a scale,” and “equal things have equal sizes.”</p>
+
+<h3>3. There is a floor, and the app was under it</h3>
+<p>Apple’s guidelines give 11 points as the smallest text size for an iPhone app. Tripfluent had text at 9.5 (the gold tags on Learn) and 10 (the Next session pill). The scale starts at 11.</p>
+
+<h3>What the phone makers do</h3>
+<p>Apple gives every iPhone app a fixed list of text styles. Here it is beside the scale Tom picked.</p>
+<div class="ladders">
+  <div class="ladder"><p class="ladder-k">Apple, iPhone text styles</p>
+    <ol><li><b>34</b> Large Title</li><li class="hit"><b>28</b> Title 1</li><li class="hit"><b>22</b> Title 2</li><li><b>20</b> Title 3</li><li><b>17</b> Headline, Body</li><li><b>16</b> Callout</li><li class="hit"><b>15</b> Subhead</li><li class="hit"><b>13</b> Footnote</li><li><b>12</b> Caption 1</li><li class="hit"><b>11</b> Caption 2</li></ol></div>
+  <div class="ladder"><p class="ladder-k">Tripfluent, picked 2 December</p>
+    <ol><li><b>38</b> The one big number</li><li class="hit"><b>28</b> A screen’s title</li><li class="hit"><b>22</b> Small headings, side figures</li><li><b>18</b> A tile’s or a row’s title</li><li class="hit"><b>15</b> Body lines, buttons</li><li class="hit"><b>13</b> Small grey lines</li><li class="hit"><b>11</b> Capital labels, pills</li></ol></div>
+</div>
+<p class="cap">Marked rows are sizes the two lists share: five of Tripfluent’s seven. Apple’s list has eleven styles in ten sizes, for every app on the phone. The whole Tripfluent stylesheet had 36.</p>
+<ul class="pts">
+  <li><b>Apple</b> also says its text styles “form a typographic hierarchy you can use to express the different levels of importance.” That is the same reasoning as point 1, from the maker of the phone.</li>
+  <li><b>Google</b> does the same for Android: fifteen named text styles in five groups. I could not load Google’s own table of sizes, so no numbers from it appear here.</li>
+  <li><b>Nielsen Norman Group</b> is stricter than any of this: “Use no more than 3 sizes” to rank things on one screen. Seven sizes across a whole app, with three or four on any one screen, sits inside that advice.</li>
+  <li><b>Other big apps.</b> I looked for the published type scales of Duolingo, Spotify, and Airbnb and did not find their own documents. Write-ups by other people exist, and they disagree with each other, so none are quoted. What can be said: an app built from Apple’s standard parts gets Apple’s list for free.</li>
+</ul>
+
+<h3>Tom’s catch: the gold tags on Learn</h3>
+<p>The first staged version raised the gold tags from 9.5 to 11 and left the grey words beside them at 11. Tom asked whether it was odd that only the tag grew. It was. Capital letters are all tall letters, and lowercase is mostly short ones, so at the same size a line of capitals looks bigger than the words next to it.</p>
+<div class="spec rows">
+  <div class="rowspec"><span class="spec-k">Before</span><span class="meta" style="font-size:11px">9 sounds · <b style="font-size:9.5px">Best said out loud</b></span><span class="m">capitals 7.1 tall, digits 7.7</span></div>
+  <div class="rowspec"><span class="spec-k">First try</span><span class="meta" style="font-size:11px">9 sounds · <b style="font-size:11px">Best said out loud</b></span><span class="m">capitals 8.2, digits 7.7: the tag now leads</span></div>
+  <div class="rowspec"><span class="spec-k">Staged now</span><span class="meta" style="font-size:13px">9 sounds · <b style="font-size:11px">Best said out loud</b></span><span class="m">capitals 8.2, digits 9.1</span></div>
+</div>
+<p class="cap">Heights in pixels, measured in the app’s own typefaces. The old 9.5 was doing a job: it kept the capitals just under the height of the digits beside them.</p>
+<p>The fix keeps the tag at 11, which is the floor, and moves the grey line to 13, where the scale puts small grey lines anyway. The tag sits just under the digits again. A row’s title is 15 and its second line 13. An iPhone’s own lists use 17 and 15, the same proportion. The cost: each row is 2.5 pixels taller, about 70 pixels over the whole Journey list.</p>
+
+<h3>Where this matters, and where it does not</h3>
+<ul class="pts">
+  <li><b>You will see:</b> the tabs’ titles agreeing, nothing smaller than 11, and second lines that are easier to read.</li>
+  <li><b>You will not see, one at a time:</b> a label moving from 10.5 to 11, or a gap from 7 to 8. Those are housekeeping. Their value is that every later screen is built from seven sizes and one set of gaps, so new strays stop appearing.</li>
+  <li><b>If that trade does not convince you,</b> a smaller version is fair: fix the floor and the titles, and leave the half-pixel sizes where they are. The app would look the same to almost everyone. It would keep 36 sizes in its stylesheet.</li>
+</ul>
+
+<h3>Sources</h3>
+<ul class="src">
+  <li>Apple, Human Interface Guidelines, Typography: the text styles, their sizes, and the 11 point minimum. <a href="https://developer.apple.com/design/human-interface-guidelines/typography">developer.apple.com</a></li>
+  <li>Nielsen Norman Group, Visual Hierarchy in UX: size as a marker of importance, and no more than three sizes. <a href="https://www.nngroup.com/articles/visual-hierarchy-ux-definition/">nngroup.com</a></li>
+  <li>Erik Kennedy, iOS Font Size Guidelines: titles at 34 before scrolling, list rows at 17 and 15, measured from Apple’s own apps. <a href="https://www.learnui.design/blog/ios-font-size-guidelines.html">learnui.design</a></li>
+  <li>Google, Material 3 typography for Android: fifteen named styles. <a href="https://developer.android.com/reference/kotlin/androidx/compose/material3/Typography">developer.android.com</a></li>
+  <li>Damir Sokolovsky, unslop: the checklist this audit applies. <a href="https://github.com/heydamir/unslop">github.com/heydamir/unslop</a></li>
+  <li>The counts and heights for Tripfluent were measured in the app at phone size (393 by 793) on 2 December 2026.</li>
+</ul>
+</section>

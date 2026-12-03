@@ -529,8 +529,8 @@ const LOOK_SECTIONS = [
     add.show("See it on Home.", { tab: "home", find: ".hero", say: "Flip Before and After. Watch the small things around the ringed dials: the side numbers, the labels under them, the chip under the big number. The blocks below shift by a few pixels." });
   } },
   { f: "learn-scales", title: "Learn on one scale", rows: add => {
-    add.note("Learn showed nine text sizes, the smallest 9.5. Now five, and nothing under 11.");
+    add.note("Learn showed nine text sizes, the smallest 9.5. Now five, and nothing under 11. Changed 12/2 on your note: the grey line beside a gold tag grows too (11 to 13), so the tag no longer reads bigger than its neighbours.");
     add.show("The title, and the chapter's heading.", { tab: "learn", find: ".learn-title", say: "Flip Before and After. The ringed title grows to the size of Home's place name. Under it, the chapter's small gold line, its count, and its grey line move by a pixel or less." });
-    add.show("The small gold tags on the rows.", { tab: "learn", find: ".lmeta .ear-tag, .next-tag, .plan-mark .lbl", say: "Flip Before and After. The ringed gold tag was 9.5, the smallest text in the app. After, it is 11. NEXT and BY TODAY further down the list change the same way.", missing: "No row on screen carries a gold tag right now. Scroll the list for NEXT or BY TODAY." });
+    add.show("The small gold tags on the rows.", { tab: "learn", find: ".lmeta .ear-tag, .next-tag, .plan-mark .lbl", say: "Flip Before and After. The ringed gold tag was 9.5, the smallest text in the app. After, it is 11, and the grey words beside it go from 11 to 13, so the tag sits just under them as it did before. NEXT and BY TODAY further down change the same way.", missing: "No row on screen carries a gold tag right now. Scroll the list for NEXT or BY TODAY." });
   } },
 ];

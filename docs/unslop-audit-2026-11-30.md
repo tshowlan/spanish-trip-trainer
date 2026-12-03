@@ -141,3 +141,22 @@ Tom: the grey sentence under each section title reads as vibe coded; apps normal
 ## Added 2026-12-01: onboarding
 
 Tom: onboarding needs a full redesign (very old; many things have changed since it was designed). Its audit items (call 6, the uneven rows, the stale plan-screen line) move to that redesign and are not fixed one at a time. The scales pass skips onboarding.
+
+## Added 2026-12-02: why a short list of sizes, and the proof (Tom's question)
+
+Tom picked a type scale of seven sizes (11, 13, 15, 18, 22, 28, 38) and then asked for the proof: why not many sizes, sources, and whether major apps work this way. The full answer, with drawn examples, is the "Why a short list of sizes" section of the audit page. In short:
+
+**What the evidence is and is not.** No study shows seven sizes beat twelve. The case is three pieces of reasoning plus what the phone makers do.
+
+1. **Size is a signal, so equal things should be equal.** NN/g: "size can be used as a marker for importance." The four tabs' titles are 28, 24, 26, 26: three sizes for one rank, none chosen. In Apple's own apps a main screen's title is one size (34 before scrolling). A fair second reading: "Spain" is a headline, not a title, so it stays 28 and Learn, Stats, Profile all take 22. Staged: 28 for all, because 26 is nearer 28.
+2. **A difference too small to read as meant reads as a slip.** The small labels came in 10, 10.5, 11, 11.5. On the scale each step is about 1.2 times the last, so every step can be seen. unslop: "A few sizes from a scale"; "equal things have equal sizes".
+3. **There is a floor.** Apple's minimum for iOS is 11 points. The app had 9.5 and 10.
+
+**The phone makers.** Apple's iOS text styles: 34, 28, 22, 20, 17, 17, 16, 15, 13, 12, 11 (eleven styles, ten sizes, for every app). Five of Tripfluent's seven are on that list (11, 13, 15, 22, 28). Google's Material 3 names fifteen styles in five groups (its size table would not load, so no numbers). NN/g is stricter: "Use no more than 3 sizes" on one screen. Duolingo's, Spotify's, and Airbnb's own published scales were not found; third-party write-ups disagree with each other and are not quoted.
+
+**Tom's catch, the gold tags.** Raising the tag from 9.5 to 11 beside an 11 grey line made the tag read bigger: capitals at 11 stand 8.2px, the line's digits 7.7. The old 9.5 kept the capitals (7.1) just under the digits. Fix staged in v674: tag 11 (the floor), grey line 13 (digits 9.1). Row title 15 over second line 13 is the proportion of an iPhone list row (17 over 15).
+
+**Where it matters.** Visible: the titles agreeing, nothing under 11, second lines easier to read. Not visible one at a time: 10.5 to 11, a gap from 7 to 8. Those are housekeeping whose value is that later screens are built from seven sizes. A smaller version (floor and titles only) is a fair call.
+
+Sources, read 12/2: Apple HIG Typography (developer.apple.com/design/human-interface-guidelines/typography); NN/g, Visual Hierarchy in UX (nngroup.com/articles/visual-hierarchy-ux-definition); Erik Kennedy, iOS Font Size Guidelines (learnui.design/blog/ios-font-size-guidelines.html); Android Compose Material 3 Typography reference; unslop SKILL.md (github.com/heydamir/unslop).
+
