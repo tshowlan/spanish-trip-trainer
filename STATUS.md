@@ -2080,6 +2080,15 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v671 (2026-12-02): SHIPPED look-accidents and press-no-bounce. Live for everyone.
+- Tom, after playing the Test Lab box: "im good with everything in the what changed, to look at box". Both switches left the STAGED list.
+- Live now: text inside buttons and fields takes the app's typeface (`button, input, select, textarea { font-family: inherit }`, element selectors, so class rules still win); Stats' By exercise percentages share one column and the speed round's clock and score use one-width digits; the toast and the toggle name the two properties they move.
+- Live now: no bounce. `--press-ease` is cubic-bezier(.34,1,.64,1) and `--bar-ease` is cubic-bezier(.34,1,.5,1) in :root (the five presses and the session's gold bar). The 8.3 spring on the bar (design/correct-feedback.html) is retired: note sent to chat.
+- Two reworded lines are live as Code's drafts, chat's voice pass owed: Profile "Your trips and status detail live in the Stats tab."; the plan screen "handle taxis and the bill".
+- The `look-acc` and `calm-press` classes are gone. `applyLook()` stays as an empty table (`LOOK_CLASSES` in config.js) and the Test Lab box stays as an empty frame (`LOOK_SECTIONS` in screen-settings.js; it reads "Nothing to look at right now."), ready for the next staged look change.
+- Checked in the preview with staging off: both curves read the calm values, the Home tile's second line is Schibsted Grotesk, Profile says the Stats tab, no leftover classes.
+- Still open, Tom's call: Profile's Group mode row says "In the Progress tab" and opens Stats, where there is no group section.
+
 ## v670 (2026-12-01): a "What changed, to look at" box in the Test Lab; the progress bar joins press-no-bounce. Still STAGED.
 - Tom: he did not know where to look for the two switches, and asked for buttons that show what changed "instead of combing through the app". New box at the top of the Test Lab's staging area (`lookFixesBox()` in screen-settings.js), shown with staging on:
   - Small fixes, with Before / After (the look-accidents switch): Show me for the Home tile's second line and for Stats' By exercise column. Show me goes to that tab, rings the thing in gold, and keeps a small bar on screen with Before / After and Back to the Test Lab (`lookShow()`; the bar lives on <body>, outside #app). A sample trip date field and the two reworded lines sit in the box.

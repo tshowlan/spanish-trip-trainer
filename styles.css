@@ -22,8 +22,8 @@
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   --font-text: "Schibsted Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;   /* the small text. Inter until v668; Tom picked Schibsted Grotesk 12/1 ("big stays, small changes") */
   --w-head: 700;   /* the weight of headings and numbers (800 until v668; Tom 11/30, the rulebook's own tier). Labels under 12px, the door badge's "Trip", and the chapter numeral keep a plain 800 */
-  --press-ease: cubic-bezier(.34,1.56,.64,1);   /* how a pressed control comes back up: it overshoots a little. press-no-bounce (Tom 12/1, staged) swaps it for the same move with no overshoot */
-  --bar-ease: cubic-bezier(.34,1.42,.5,1);   /* how the session's gold bar grows: it shoots a little past and settles (the 8.3 spring). press-no-bounce (staged) takes the overshoot off this too (Tom 12/1) */
+  --press-ease: cubic-bezier(.34,1,.64,1);   /* how a pressed control comes back up: straight back, no overshoot (Tom shipped 12/2, v671; was .34,1.56,.64,1, which went a little past and settled) */
+  --bar-ease: cubic-bezier(.34,1,.5,1);   /* how the session's gold bar grows: it stops where it should (Tom shipped 12/2, v671; was the 8.3 spring .34,1.42,.5,1, which shot past) */
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
@@ -86,21 +86,15 @@
 
 .app-version { text-align: center; color: var(--text-dim); font-size: 11px; font-weight: 700; opacity: .5; margin: 22px 0 6px; cursor: default; user-select: none; }
 
-/* THE LOOK AUDIT'S PLAIN ACCIDENTS (Tom 12/1, staged). config.js puts these classes on <html> when their switch is on.
-   press-no-bounce: the five presses (choices, matching tiles, word tiles, number chips, keypad keys) come back up without the overshoot,
-   and the session's gold progress bar grows without shooting past (Tom 12/1: "lets not have it bounce"). */
-html.calm-press { --press-ease: cubic-bezier(.34,1,.64,1); --bar-ease: cubic-bezier(.34,1,.5,1); }
-/* look-accidents, 1: buttons and fields do not inherit a typeface by themselves, so any text in one that no rule names fell back to the
-   phone's own (the Home tile's second line, the trip date field). :where keeps this weaker than every class rule that does name one. */
-:where(html.look-acc) button, :where(html.look-acc) input, :where(html.look-acc) select, :where(html.look-acc) textarea { font-family: inherit; }
-/* look-accidents, 2: numbers in a column line up. By exercise: a row with no change label gave up that column's width, so its
-   percentage sat further right than its neighbours' (Tom's screenshot 12/1: 69% against 100%, 0%, 40%). The column is now kept
-   whenever any row in the list uses it, and the digits there are one width. The speed round's clock and score do not jitter as they tick. */
-html.look-acc .st-list:has(.st-dl:not(.none)) .st-dl.none { min-width: 52px; }
-html.look-acc .st-list:not(.best) .st-rt, html.look-acc .st-dl, html.look-acc .speed-timer, html.look-acc .speed-score { font-variant-numeric: tabular-nums; }
-/* look-accidents, 3: the two catch-all transitions name what they move (no change to see: the same two properties as before) */
-html.look-acc .toast { transition: opacity .3s, transform .3s; }
-html.look-acc .toggle i { transition: left .2s, background .2s; }
+/* THE LOOK AUDIT'S PLAIN ACCIDENTS (Tom shipped 12/2, v671; staged v669-670 as look-accidents and press-no-bounce).
+   1: buttons and fields do not inherit a typeface by themselves, so any text in one that no rule names fell back to the phone's own
+   (the Home tile's second line, the trip date field). Element selectors only, so every class rule that names a typeface still wins. */
+button, input, select, textarea { font-family: inherit; }
+/* 2: numbers in a column line up. By exercise: a row with no change label gave up that column's width, so its percentage sat further
+   right than its neighbours' (Tom's screenshot 12/1: 69% against 100%, 0%, 40%). The column is kept whenever any row in the list
+   uses it, and the digits there are one width. The speed round's clock and score do not jitter as they tick. */
+.st-list:has(.st-dl:not(.none)) .st-dl.none { min-width: 52px; }
+.st-list:not(.best) .st-rt, .st-dl, .speed-timer, .speed-score { font-variant-numeric: tabular-nums; }
 /* Display face for headings — matches the wordmark (Plus Jakarta Sans) */
 h1, h2, h3, .hero h1, .onb-card h2, .complete h2, .stage-head h2 { font-family: var(--font-display); font-weight: var(--w-head); letter-spacing: -0.02em; }
 
@@ -464,7 +458,7 @@ body.home-lit .trip .sub { color: rgba(255,255,255,.9); text-shadow: 0 1px 6px r
 .dev-nav button { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--text-dim); min-width: 34px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .close-btn { background: none; border: none; color: var(--text-dim); font-size: 26px; cursor: pointer; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
 .pbar { flex: 1; height: 4px; background: var(--bg-elevated); border-radius: 99px; overflow: hidden; }   /* thin hairline per design/correct-feedback.html */
-.pbar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .5s var(--bar-ease); }   /* §8.3 spring overshoot; gold = progress (green stays reserved for "correct"), per design/correct-feedback.html */
+.pbar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .5s var(--bar-ease); }   /* gold = progress (green stays reserved for "correct"), per design/correct-feedback.html; its 8.3 spring overshoot is retired (Tom 12/2, v671) */
 
 .retry-chip {
   display: inline-block; margin: 0 0 12px; padding: 6px 12px; border-radius: 999px;
@@ -778,7 +772,7 @@ body.in-runner .footer { background: transparent; border-top: none; }
   position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-20px);
   background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
   padding: 12px 18px; border-radius: 99px; font-weight: 700; font-size: 14px;
-  opacity: 0; transition: all .3s; z-index: 50; max-width: 90%; text-align: center;   /* every toast centred (Tom 10/31) */
+  opacity: 0; transition: opacity .3s, transform .3s; z-index: 50; max-width: 90%; text-align: center;   /* every toast centred (Tom 10/31) */
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -820,7 +814,7 @@ body.in-runner .footer { background: transparent; border-top: none; }
 .soon { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
   color: var(--accent-2); background: color-mix(in srgb, var(--accent) 16%, transparent); padding: 5px 9px; border-radius: 8px; white-space: nowrap; }
 .toggle { width: 52px; height: 30px; border-radius: 99px; border: none; background: var(--bg-elevated); cursor: pointer; position: relative; flex: none; transition: background .2s; }
-.toggle i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--text-dim); transition: all .2s; }
+.toggle i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--text-dim); transition: left .2s, background .2s; }
 .toggle.on { background: var(--primary); }
 .toggle.on i { left: 25px; background: #fff; }
 

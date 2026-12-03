@@ -11,7 +11,7 @@ function renderProfile() {
   const tier = (typeof currentTier === "function") ? currentTier() : "Newcomer";
   wrap.appendChild(el(`<div class="profile-status">
     <div class="tier-name">${tier}</div>
-    <div class="tier-sub">Your trips and status detail live in the ${isStaged("look-accidents") ? "Stats" : "Progress"} tab.</div>
+    <div class="tier-sub">Your trips and status detail live in the Stats tab.</div>
   </div>`));
 
   // account
@@ -500,44 +500,27 @@ function lookShow(o) {   // o: { tab, find, say, f }
 }
 function lookFixesBox() {
   const box = el(`<div class="lab-row" id="look-box" style="border:1px solid var(--accent);border-radius:10px;padding:10px;display:block;margin-bottom:8px"></div>`);
-  const acc = "look-accidents" in STAGED, calm = "press-no-bounce" in STAGED;
   const head = t => el(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px"><span style="font-weight:700">${t}</span></div>`);
   const line = t => el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${t}</span></div>`);
+  // one entry per staged look change: { f: its switch, title, rows(add) }. add.show(text, {tab, find, say, missing}) is a Show me row,
+  // add.note(text) a plain line, add.node(element) anything else. Empty since v671 (look-accidents and press-no-bounce shipped).
+  const sections = LOOK_SECTIONS.filter(s => s.f in STAGED);
   const draw = () => {
     box.innerHTML = "";
     box.appendChild(el(`<div style="font-weight:700">What changed, to look at · ${APP_BUILD}</div>`));
-    if (!acc && !calm) { box.appendChild(el(`<div class="set-d" style="margin-top:4px">Nothing to look at right now.</div>`)); return; }
+    if (!sections.length) { box.appendChild(el(`<div class="set-d" style="margin-top:4px">Nothing to look at right now.</div>`)); return; }
     if (!stagingOn()) { box.appendChild(el(`<div class="set-d" style="margin-top:4px">Turn staging on, just below, and the changes show here.</div>`)); return; }
     box.appendChild(el(`<div class="set-d" style="margin-top:4px">Each change has a place to see it. Before and After flip it on the spot.</div>`));
-    if (acc) {
-      const h = head("Small fixes"); h.appendChild(_lookSeg("look-accidents", draw)); box.appendChild(h);
-      const show = (t, o) => { const r = line(t), b = el(`<button style="${_LOOK_BTN};flex:none">Show me</button>`); b.addEventListener("click", () => lookShow(Object.assign({ f: "look-accidents" }, o))); r.appendChild(b); box.appendChild(r); };
-      show("Home: the second line of the Next session tile was in the phone's own typeface.", { tab: "home", find: ".hero-tile .hero-sub", say: "The ringed line, under the session's name. Before, it is in the phone's own typeface. After, it is in the app's.", missing: "The tile has no second line right now, so there is nothing to ring." });
-      show("Stats: the By exercise percentages sit in one column.", { tab: "progress", find: ".st-list:not(.best)", say: "The percentages in the ringed list. Before, a row with no change beside it sits further right. After, they share one column.", missing: "By exercise has no rows yet, so there is nothing to ring." });
-      const dr = line("The trip date field in the app's typeface:"); box.appendChild(dr);
-      box.appendChild(el(`<input class="text-input" type="date" value="2026-12-24" aria-label="A sample trip date field" style="margin-top:6px">`));
-      box.appendChild(el(`<div class="set-d" style="margin-top:8px">Two lines reworded, as drafts for chat. Profile, under your tier: "the Progress tab" is now "the Stats tab". The plan screen: "handle taxis and hotel check-in" is now "handle taxis and the bill".</div>`));
-    }
-    if (calm) {
-      const h = head("The bounce"); h.appendChild(_lookSeg("press-no-bounce", draw)); box.appendChild(h);
-      box.appendChild(el(`<div class="set-d" style="margin-top:4px">Press each one and let go. Before, it comes up a little past its place and settles. After, it comes straight back.</div>`));
-      const pad = el(`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px">
-        <button class="choice" style="width:auto">Hola</button>
-        <span class="match" style="display:inline-block"><button class="tile">la cuenta</button></span>
-        <button class="word">pone</button>
-        <button class="num-chip"><span class="n">7</span><span>siete</span></button>
-        <button class="nkey" style="width:64px">5</button></div>`);
-      const chip = pad.querySelector(".num-chip");
-      ["pointerdown"].forEach(ev => chip.addEventListener(ev, () => chip.classList.add("press")));
-      ["pointerup", "pointerleave", "pointercancel"].forEach(ev => chip.addEventListener(ev, () => chip.classList.remove("press")));
-      box.appendChild(pad);
-      box.appendChild(el(`<div class="set-d" style="margin-top:12px">The session's gold bar. Before, it shoots a little past and settles. After, it stops where it should.</div>`));
-      const barRow = el(`<div style="display:flex;align-items:center;gap:12px;margin-top:8px"><div class="pbar"><i style="width:20%"></i></div><button style="${_LOOK_BTN};flex:none">Grow the bar</button></div>`);
-      let w = 20; barRow.querySelector("button").addEventListener("click", () => { w = w >= 92 ? 20 : w + 18; barRow.querySelector("i").style.width = w + "%"; });
-      box.appendChild(barRow);
-    }
+    sections.forEach(sec => {
+      const h = head(sec.title); h.appendChild(_lookSeg(sec.f, draw)); box.appendChild(h);
+      sec.rows({
+        show: (t, o) => { const r = line(t), b = el(`<button style="${_LOOK_BTN};flex:none">Show me</button>`); b.addEventListener("click", () => lookShow(Object.assign({ f: sec.f }, o))); r.appendChild(b); box.appendChild(r); },
+        note: t => box.appendChild(el(`<div class="set-d" style="margin-top:8px">${t}</div>`)),
+        node: n => box.appendChild(n),
+      });
+    });
   };
   draw();
   return box;
 }
-
+const LOOK_SECTIONS = [];
