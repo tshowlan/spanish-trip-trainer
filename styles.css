@@ -27,7 +27,8 @@
   /* THE TYPE SCALE TOM PICKED (12/2, "i like b"): the seven sizes most of the app already used, each about 1.2 times the last.
      Screens move onto it one at a time, staged (Home first, home-scales). The --text-* names below are the old written scale,
      still read by six rules; they retire when their screens are done. */
-  --type-1: 11px;   /* capital labels, pills, the smallest marks */
+  --type-1: 11px;   /* capital labels, pills, a row's second line */
+  --type-1-caps: 9.5px;   /* only a capital tag set inside an 11px line, so its capitals stand level with the line's tall letters (measured 12/2) */
   --type-2: 13px;   /* small grey lines, notes, figures beside a label */
   --type-3: 15px;   /* body lines and buttons */
   --type-4: 18px;   /* a tile's or a row's title */
@@ -128,7 +129,7 @@ html.sc-home .whisper + .presence { margin-top: var(--space-3); }               
 html.sc-home .home .backup-banner { font-size: var(--type-2); }                        /* 14 -> 13 */
 /* LEARN ON ONE SCALE (the look audit, step 3, second screen; STAGED as learn-scales, 12/2). sc-learn on <html> when the switch is on.
    The Journey list and the Topics list (not the sheets a row opens). Learn showed nine text sizes, down to 9.5; on the type scale
-   it shows five, nothing under 11, and no sentence-case line under 13 (11 is for capital labels only). The screen's title takes the same size as Home's place name, so the tabs' titles can agree
+   it shows six: the five steps it uses, and the 9.5 gold tag inside a row's grey line (see below). The screen's title takes the same size as Home's place name, so the tabs' titles can agree
    (Stats and Profile are 26 today; their passes come next). Before -> after is in each comment. */
 html.sc-learn .learn-head { margin-bottom: var(--space-4); }                           /* 14 -> 16 */
 html.sc-learn .learn-title { font-size: var(--type-6); }                               /* 24 -> 28, the screen-title step */
@@ -138,14 +139,16 @@ html.sc-learn .chap-whisper { font-size: var(--type-2); }                       
 html.sc-learn .chap-blurb { font-size: var(--type-2); margin-top: var(--space-1); }    /* 12.5 -> 13; 2 -> 4 */
 html.sc-learn .lname-row { gap: var(--space-2); }                                      /* 7 -> 8 */
 html.sc-learn .next-tag, html.sc-learn .bonus-tag { font-size: var(--type-1); line-height: 1; padding: 2px var(--space-2); border-radius: 999px; }   /* 9.5 -> 11; 1.5 / 7 -> 2 / 8; the tight line keeps every row the same height */
-html.sc-learn .lmeta { font-size: var(--type-2); margin-top: var(--space-1); }         /* 11 -> 13; 3 -> 4. Tom 12/2: the tag grew and the words beside it did not.
-   Measured: capitals at 11 stand 8.2px tall, taller than every character of an 11px grey line (digits 7.7), so the tag read as the bigger text.
-   At 13 the line's digits stand 9.1 and the tag sits just under them, the balance the old 9.5 tag had against the 11 line (7.1 against 7.7) */
-html.sc-learn .lmeta .ear-tag { font-size: var(--type-1); line-height: 1; }                            /* 9.5 -> 11 */
+html.sc-learn .lmeta { margin-top: var(--space-1); }                                   /* 3 -> 4. The line itself stays 11 */
+/* THE GOLD TAG INSIDE A ROW'S GREY LINE stays 9.5 (Tom 12/2, two notes). Tried 11 beside the 11 line: the tag read bigger than its
+   neighbours (capitals at 11 stand 8.2px, the line's digits 7.7). Tried the line at 13: rows grew 3.5px and "7 words · BEST WITH
+   SOUND · 7 to review" wrapped on his phone. Measured, the old 9.5 was right: its capitals stand 7.1px, level with the 11 line's
+   tall letters, so it is no smaller to read than the words beside it. The one size off the scale, named --type-1-caps. */
+html.sc-learn .lmeta .ear-tag { font-size: var(--type-1-caps); }                      /* 9.5, unchanged */
 html.sc-learn .plan-mark .lbl { font-size: var(--type-1); }                            /* 9.5 -> 11 */
 html.sc-learn .lock-hint { font-size: var(--type-2); gap: var(--space-2); padding: var(--space-1) var(--space-1) 0; }   /* 12 -> 13; 7 -> 8; 2 -> 4 */
 html.sc-learn .topics-intro { font-size: var(--type-2); margin-bottom: var(--space-4); }   /* 12.5 -> 13; 14 -> 16 */
-html.sc-learn .tsub { font-size: var(--type-2); margin-top: var(--space-1); }          /* 11.5 -> 13, the same as a session row's second line; 5 -> 4 */
+html.sc-learn .tsub { font-size: var(--type-1); margin-top: var(--space-1); }          /* 11.5 -> 11, the same as a session row's second line; 5 -> 4 */
 /* Display face for headings — matches the wordmark (Plus Jakarta Sans) */
 h1, h2, h3, .hero h1, .onb-card h2, .complete h2, .stage-head h2 { font-family: var(--font-display); font-weight: var(--w-head); letter-spacing: -0.02em; }
 

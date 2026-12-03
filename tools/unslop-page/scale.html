@@ -1,5 +1,5 @@
 <section class="why" id="why">
-<p class="kicker">Added 2 December 2026 · build v674 · on Tom’s question</p>
+<p class="kicker">Added 2 December 2026 · build v675 · on Tom’s question</p>
 <h2>Why a short list of sizes, and is it the right call?</h2>
 <p class="note">Since this audit: the typeface and the 700 weight shipped (v668), the plain accidents and the bounce shipped (v671), and Tom picked a type scale of seven sizes. Home and Learn are staged on it. He then asked for the proof. This section is the answer, with its limits.</p>
 
@@ -29,7 +29,7 @@
 <p>If a difference cannot be seen as a choice, it does no work as a signal. What it does is make edges and rows fail to line up by a hair, which is the “slightly off everywhere” feeling this audit opened with. The checklist this audit applies asks for the same thing in its own words: “A few sizes from a scale,” and “equal things have equal sizes.”</p>
 
 <h3>3. There is a floor, and the app was under it</h3>
-<p>Apple’s guidelines give 11 points as the smallest text size for an iPhone app. Tripfluent had text at 9.5 (the gold tags on Learn) and 10 (the Next session pill). The scale starts at 11.</p>
+<p>Apple’s guidelines give 11 points as the smallest text size for an iPhone app. Tripfluent had labels at 9.5 (NEXT and BY TODAY on Learn) and 10 (the Next session pill). Those go to 11, where the scale starts. One 9.5 is kept on purpose, and the next-but-one part explains why: the gold tag inside a session row’s grey line.</p>
 
 <h3>What the phone makers do</h3>
 <p>Apple gives every iPhone app a fixed list of text styles. Here it is beside the scale Tom picked.</p>
@@ -47,21 +47,22 @@
   <li><b>Other big apps.</b> I looked for the published type scales of Duolingo, Spotify, and Airbnb and did not find their own documents. Write-ups by other people exist, and they disagree with each other, so none are quoted. What can be said: an app built from Apple’s standard parts gets Apple’s list for free.</li>
 </ul>
 
-<h3>Tom’s catch: the gold tags on Learn</h3>
-<p>The first staged version raised the gold tags from 9.5 to 11 and left the grey words beside them at 11. Tom asked whether it was odd that only the tag grew. It was. Capital letters are all tall letters, and lowercase is mostly short ones, so at the same size a line of capitals looks bigger than the words next to it.</p>
+<h3>Tom’s two catches: the gold tag inside a row</h3>
+<p>This is where the rule met the app and the app was right. I raised the gold tag from 9.5 to 11 because 9.5 was “under the floor”. Tom asked whether it was odd that only the tag grew. It was: capital letters are all tall letters and lowercase is mostly short ones, so at the same size a line of capitals looks bigger than the words beside it. I then grew the grey line to 13 to restore the balance. Tom’s phone showed the cost: taller tiles, and the gold words wrapping onto a second line.</p>
 <div class="spec rows">
-  <div class="rowspec"><span class="spec-k">Before</span><span class="meta" style="font-size:11px">9 sounds · <b style="font-size:9.5px">Best said out loud</b></span><span class="m">capitals 7.1 tall, digits 7.7</span></div>
-  <div class="rowspec"><span class="spec-k">First try</span><span class="meta" style="font-size:11px">9 sounds · <b style="font-size:11px">Best said out loud</b></span><span class="m">capitals 8.2, digits 7.7: the tag now leads</span></div>
-  <div class="rowspec"><span class="spec-k">Staged now</span><span class="meta" style="font-size:13px">9 sounds · <b style="font-size:11px">Best said out loud</b></span><span class="m">capitals 8.2, digits 9.1</span></div>
+  <div class="rowspec"><span class="spec-k">Live, and kept</span><span class="meta" style="font-size:11px">7 words · <b style="font-size:9.5px">Best with sound</b> · <em>7 to review</em></span><span class="m">capitals 7.1 tall, digits 7.7</span></div>
+  <div class="rowspec"><span class="spec-k">First try</span><span class="meta" style="font-size:11px">7 words · <b style="font-size:11px">Best with sound</b> · <em>7 to review</em></span><span class="m">capitals 8.2, digits 7.7: the tag leads</span></div>
+  <div class="rowspec"><span class="spec-k">Second try</span><span class="meta" style="font-size:13px">7 words · <b style="font-size:11px">Best with sound</b> · <em>7 to review</em></span><span class="m">balanced, but 3.5 taller and it wrapped</span></div>
 </div>
-<p class="cap">Heights in pixels, measured in the app’s own typefaces. The old 9.5 was doing a job: it kept the capitals just under the height of the digits beside them.</p>
-<p>The fix keeps the tag at 11, which is the floor, and moves the grey line to 13, where the scale puts small grey lines anyway. The tag sits just under the digits again. A row’s title is 15 and its second line 13. An iPhone’s own lists use 17 and 15, the same proportion. The cost: each row is 2.5 pixels taller, about 70 pixels over the whole Journey list.</p>
+<p class="cap">Heights in pixels, measured in the app’s own typefaces. In the row’s real width the third line breaks in two.</p>
+<p>The measurement settles it. Capitals at 9.5 stand 7.1 pixels tall, level with the tall letters of the 11 pixel line they sit in. The tag was never harder to read than its neighbours. A floor on text size is really a floor on how tall the letters are, and capitals reach that height at a smaller size number. So the row stays exactly as it is live, and 9.5 is written down as the one size off the scale, for a capital tag set inside an 11 pixel line. The standalone gold marks (NEXT, BY TODAY, FOR THE TRIP) have no line of small words to balance against, and they do go to 11.</p>
+<p>What I got wrong, twice: I applied the number without measuring the letters, and I checked for wrapping with a made-up learner whose row said “7 new”, not “7 to review”. From here on, a row is checked with its longest real line before it is staged.</p>
 
 <h3>Where this matters, and where it does not</h3>
 <ul class="pts">
-  <li><b>You will see:</b> the tabs’ titles agreeing, nothing smaller than 11, and second lines that are easier to read.</li>
+  <li><b>You will see:</b> the tabs’ titles agreeing, and the small standalone labels no smaller than 11.</li>
   <li><b>You will not see, one at a time:</b> a label moving from 10.5 to 11, or a gap from 7 to 8. Those are housekeeping. Their value is that every later screen is built from seven sizes and one set of gaps, so new strays stop appearing.</li>
-  <li><b>If that trade does not convince you,</b> a smaller version is fair: fix the floor and the titles, and leave the half-pixel sizes where they are. The app would look the same to almost everyone. It would keep 36 sizes in its stylesheet.</li>
+  <li><b>If that trade does not convince you,</b> a smaller version is fair: fix the small labels and the titles, and leave the half-pixel sizes where they are. The app would look the same to almost everyone. It would keep 36 sizes in its stylesheet.</li>
 </ul>
 
 <h3>Sources</h3>

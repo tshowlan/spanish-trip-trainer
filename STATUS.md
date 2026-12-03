@@ -2080,6 +2080,14 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v675 (2026-12-02): learn-scales: the session row goes back to how it is live. Still STAGED.
+- Tom, from his phone (screenshot): "What was the rationale on increasing the size of the session tiles? Also I don't like how the gold lettering wraps to two lines now". There was no rationale for taller tiles: it was a side effect of v674's grey line at 13. And "7 words · BEST WITH SOUND · 7 to review" wrapped on his phone.
+- My miss: the wrap check ran on a made-up learner whose row said "7 new". His real row says "7 to review". Check a row with its longest real line before staging.
+- Outcome: the row is as live. Grey line 11, gold tag inside it 9.5 (`--type-1-caps`, the one size off the scale, with the measurement in its comment: capitals at 9.5 stand 7.1px, level with the 11 line's tall letters). Rows are 62.5 (61.5 live; the 1px is the 3 to 4 gap). Topics' second line is 11.
+- Still staged in learn-scales: the title 24 to 28; NEXT, BY TODAY, FOR THE TRIP 9.5 to 11; the chapter's small lines; the gaps.
+- Checked in the preview with "7 to review" put into the Best with sound row: one line at 393 and at 375 wide.
+- The audit page's tag section and docs/unslop-audit-2026-11-30.md now tell this outcome.
+
 ## v674 (2026-12-02): learn-scales: the grey line beside a gold tag grows with it; the case for one scale written into the look audit. Still STAGED.
 - Tom: "isnt it odd that thats just bigger and not the other words next to it on the line?" Measured in the app's typefaces (canvas, cap and digit heights): the old 9.5 tag's capitals stood 7.1px against the 11px grey line's digits at 7.7; at 11 the capitals stand 8.2, taller than everything beside them. He was right.
 - Fix, staged in learn-scales: `.lmeta` and `.tsub` go to `--type-2` (13); the tag stays 11. Capitals 8.2 against digits 9.1, the old balance. Rule of thumb now in the block's comment: 11 is for capital labels only, no sentence-case line under 13. Rows 65 tall (were 61.5 live), all 29 equal; the widest second line is 213 of 231px; nothing wraps.

@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v674";
+const APP_BUILD = "v675";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -20,7 +20,7 @@ const TRIP_BATCHES = [
   { key: "prices-hour", label: "Numbers \u00b7 Paying's prices" },   // the three number sessions are whole sessions on Learn; this plays the lines the batch changed inside Paying (Tom 11/29)
 ];
 const STAGED = {
-  "learn-scales": "Learn on one scale (the look audit, step 3, second screen). Learn showed nine text sizes, the smallest 9.5; now five, and nothing under 11. The title Learn grows from 24 to 28 to match Home's place name. The small gold tags (NEXT, BY TODAY, Best said out loud) go from 9.5 to 11, and the grey line beside them from 11 to 13, so the tag does not read bigger than the words next to it (your note 12/2). Each row is 2.5 pixels taller. The Journey and Topics lists only, not the sheets a row opens. See it in the What changed box above",
+  "learn-scales": "Learn on one scale (the look audit, step 3, second screen). The title Learn grows from 24 to 28 to match Home's place name. NEXT, BY TODAY, and FOR THE TRIP go from 9.5 to 11. The chapter's small lines move by a pixel or less. A session row is back to how it is live (your two notes 12/2): its grey line stays 11 and the gold tag inside it stays 9.5, so nothing wraps and the tiles are 1 pixel taller, not 3.5. The Journey and Topics lists only. See it in the What changed box above",
   "home-scales": "Home on one scale (the look audit, step 3; you picked B on 12/2). Home showed twelve text sizes; now seven, on the scale most of the app already followed (11, 13, 15, 18, 22, 28, 38). The place name, the Next session tile's title and second line, the button, and the big number do not change. Small labels and grey lines move by a pixel, and the gaps between blocks go to the spacing scale. Home's resting face only, not the sheets it opens. See it in the What changed box above",
 // SHIPPED (Tom, 2026-12-02, v671): "look-accidents", the look audit's plain accidents: text inside buttons and the trip date field take the app's typeface; Stats' By exercise percentages sit in one column and the speed round's clock does not jitter; two stale lines reworded as Code's drafts (Profile says the Stats tab; the plan screen says handle taxis and the bill)
 // SHIPPED (Tom, 2026-12-02, v671): "press-no-bounce", a pressed answer, matching tile, word tile, number chip, or keypad key comes back up without the small bounce, and the session's gold progress bar grows without shooting past
