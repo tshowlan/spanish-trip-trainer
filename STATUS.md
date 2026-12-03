@@ -2080,6 +2080,14 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v676 (2026-12-02): SHIPPED home-scales and learn-scales. Live for everyone.
+- Tom, after the row was put back and the proof was written up: "okay whats in the what changed, to look at is good with me now". Both switches left the STAGED list.
+- Live: the type scale `--type-1`..`--type-7` (11 13 15 18 22 28 38) on Home's resting face and on Learn's Journey and Topics lists. Home: twelve text sizes to seven. Learn: the title 28 (was 24); NEXT, BY TODAY, FOR THE TRIP 11 (were 9.5); the chapter's kicker, count, and blurb on the scale; a session row as before but for 1px of gap (grey line 11, the gold tag inside it 9.5 = `--type-1-caps`).
+- How: the two blocks moved to the END of styles.css with the `html.sc-home` / `html.sc-learn` prefixes removed, so they win by order over the older rules for the same elements. `LOOK_CLASSES` and `LOOK_SECTIONS` are empty again; the Test Lab box reads "Nothing to look at right now."
+- Proof it matches what Tom approved: in one page, every element under main, the top bar, and the tab bar was measured (font, line, margins, padding, gaps, corner, height) under the approved stylesheet with the classes on, then under the new one. Zero differences on Home (100 elements), Journey (489), Topics (123), Stats (140), Profile (257).
+- Titles: the tabs are now Home 28, Learn 28, Stats 26, Profile 26. Stats and Profile are the next passes.
+- Chat: the Type scale line for the rulebook is now due (ledger).
+
 ## v675 (2026-12-02): learn-scales: the session row goes back to how it is live. Still STAGED.
 - Tom, from his phone (screenshot): "What was the rationale on increasing the size of the session tiles? Also I don't like how the gold lettering wraps to two lines now". There was no rationale for taller tiles: it was a side effect of v674's grey line at 13. And "7 words · BEST WITH SOUND · 7 to review" wrapped on his phone.
 - My miss: the wrap check ran on a made-up learner whose row said "7 new". His real row says "7 to review". Check a row with its longest real line before staging.

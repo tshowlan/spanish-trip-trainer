@@ -523,14 +523,4 @@ function lookFixesBox() {
   draw();
   return box;
 }
-const LOOK_SECTIONS = [
-  { f: "home-scales", title: "Home on one scale", rows: add => {
-    add.note("Home showed twelve text sizes. Now seven, on the scale you picked (B). The place name, the tile's two lines, the button, and the big number do not change. Small labels and grey lines move by a pixel, and the gaps between blocks tidy up.");
-    add.show("See it on Home.", { tab: "home", find: ".hero", say: "Flip Before and After. Watch the small things around the ringed dials: the side numbers, the labels under them, the chip under the big number. The blocks below shift by a few pixels." });
-  } },
-  { f: "learn-scales", title: "Learn on one scale", rows: add => {
-    add.note("The title and the standalone gold marks change. A session row is back to how it is live (your notes 12/2): the grey line stays 11, the gold tag inside it stays 9.5, nothing wraps.");
-    add.show("The title, and the chapter's heading.", { tab: "learn", find: ".learn-title", say: "Flip Before and After. The ringed title grows to the size of Home's place name. Under it, the chapter's small gold line, its count, and its grey line move by a pixel or less." });
-    add.show("NEXT, on the row that is up next.", { tab: "learn", find: ".next-tag", say: "Flip Before and After. The ringed NEXT was 9.5 and is 11. BY TODAY and FOR THE TRIP, at the right end of their lines further down, change the same way. The gold words inside a row's grey line do not change.", missing: "No row is marked NEXT right now. Look for BY TODAY at the right end of a line in the list." });
-  } },
-];
+const LOOK_SECTIONS = [];   // empty since v676 (home-scales and learn-scales shipped). The next staged look change adds its section here

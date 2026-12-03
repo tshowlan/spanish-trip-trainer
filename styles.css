@@ -25,7 +25,7 @@
   --press-ease: cubic-bezier(.34,1,.64,1);   /* how a pressed control comes back up: straight back, no overshoot (Tom shipped 12/2, v671; was .34,1.56,.64,1, which went a little past and settled) */
   --bar-ease: cubic-bezier(.34,1,.5,1);   /* how the session's gold bar grows: it stops where it should (Tom shipped 12/2, v671; was the 8.3 spring .34,1.42,.5,1, which shot past) */
   /* THE TYPE SCALE TOM PICKED (12/2, "i like b"): the seven sizes most of the app already used, each about 1.2 times the last.
-     Screens move onto it one at a time, staged (Home first, home-scales). The --text-* names below are the old written scale,
+     Screens move onto it one at a time, staged first (Home and Learn shipped v676). The --text-* names below are the old written scale,
      still read by six rules; they retire when their screens are done. */
   --type-1: 11px;   /* capital labels, pills, a row's second line */
   --type-1-caps: 9.5px;   /* only a capital tag set inside an 11px line, so its capitals stand level with the line's tall letters (measured 12/2) */
@@ -106,49 +106,6 @@ button, input, select, textarea { font-family: inherit; }
    uses it, and the digits there are one width. The speed round's clock and score do not jitter as they tick. */
 .st-list:has(.st-dl:not(.none)) .st-dl.none { min-width: 52px; }
 .st-list:not(.best) .st-rt, .st-dl, .speed-timer, .speed-score { font-variant-numeric: tabular-nums; }
-/* HOME ON ONE SCALE (the look audit, step 3; STAGED as home-scales, 12/2). config.js puts sc-home on <html> when the switch is on.
-   Home's resting face only (the sheets it opens, the top bar, and the tab bar are later passes). Home showed twelve text sizes; on
-   the type scale (--type-1 to --type-7) it shows seven. The place name (28), the tile's title (18) and second line (13), the button
-   (15), and the big number (38) already sat on it; only small labels and grey lines move, by a pixel. Gaps go to the 4-point scale.
-   Tom picked this scale over the old written one after flipping both on Home (v672 trial; the written one shrank 28, 18, and 13).
-   Before -> after is in each comment. */
-html.sc-home .trip { margin: var(--space-1) 0 var(--space-5); }                       /* under the title block 20 -> 24 */
-html.sc-home .trip .sub { font-size: var(--type-2); margin-top: var(--space-1); }      /* 14 -> 13; 3 -> 4 */
-html.sc-home .home .ring-card { gap: var(--space-2); }                                 /* 6 -> 8 */
-html.sc-home .home .ring-card.m-momentum .ring-num, html.sc-home .home .ring-card.m-retention .ring-num { font-size: var(--type-5); }   /* 21 -> 22 */
-html.sc-home .home .ring-num .pct { font-size: var(--type-3); }                        /* 16 -> 15 */
-html.sc-home .home .ring-label { font-size: var(--type-1); margin-top: var(--space-1); }   /* 10.5 -> 11; with the gap, ring to label stays 12 */
-html.sc-home .home .dial-delta { font-size: var(--type-2); margin-top: 0; }            /* 12 -> 13; with the gap, label to change stays 8 */
-html.sc-home .home .band-chip { font-size: var(--type-1); padding: var(--space-1) var(--space-3); border-radius: 999px; }   /* 11.5 -> 11; sides 10 -> 12 */
-html.sc-home .hero-tile { margin: var(--space-2) 0 var(--space-3); }                   /* 6 / 10 -> 8 / 12 */
-html.sc-home .hero-tile.as-button .hero-inner { padding: var(--space-4); }             /* bottom 14 -> 16 */
-html.sc-home .hero-tile .tile-pill { font-size: var(--type-1); padding: 3px var(--space-2); }   /* 10 -> 11; sides 9 -> 8 (3 above and below keeps the pill's height) */
-html.sc-home .whisper { font-size: var(--type-2); margin-top: var(--space-4); gap: var(--space-2); }    /* 12.5 -> 13; above 14 -> 16; 7 -> 8 */
-html.sc-home .presence { font-size: var(--type-2); margin-top: var(--space-4); gap: var(--space-2); }   /* 12 -> 13; above 18 -> 16; 6 -> 8 */
-html.sc-home .whisper + .presence { margin-top: var(--space-3); }                      /* 10 -> 12 */
-html.sc-home .home .backup-banner { font-size: var(--type-2); }                        /* 14 -> 13 */
-/* LEARN ON ONE SCALE (the look audit, step 3, second screen; STAGED as learn-scales, 12/2). sc-learn on <html> when the switch is on.
-   The Journey list and the Topics list (not the sheets a row opens). Learn showed nine text sizes, down to 9.5; on the type scale
-   it shows six: the five steps it uses, and the 9.5 gold tag inside a row's grey line (see below). The screen's title takes the same size as Home's place name, so the tabs' titles can agree
-   (Stats and Profile are 26 today; their passes come next). Before -> after is in each comment. */
-html.sc-learn .learn-head { margin-bottom: var(--space-4); }                           /* 14 -> 16 */
-html.sc-learn .learn-title { font-size: var(--type-6); }                               /* 24 -> 28, the screen-title step */
-html.sc-learn .segs { padding: var(--space-1); border-radius: var(--radius-md); }      /* 3 -> 4; corner 12 -> 14 (the button inside is 10, plus the 4) */
-html.sc-learn .chap-kicker { font-size: var(--type-1); margin-bottom: var(--space-1); }   /* 10.5 -> 11; 3 -> 4 */
-html.sc-learn .chap-whisper { font-size: var(--type-2); }                              /* 12 -> 13 */
-html.sc-learn .chap-blurb { font-size: var(--type-2); margin-top: var(--space-1); }    /* 12.5 -> 13; 2 -> 4 */
-html.sc-learn .lname-row { gap: var(--space-2); }                                      /* 7 -> 8 */
-html.sc-learn .next-tag, html.sc-learn .bonus-tag { font-size: var(--type-1); line-height: 1; padding: 2px var(--space-2); border-radius: 999px; }   /* 9.5 -> 11; 1.5 / 7 -> 2 / 8; the tight line keeps every row the same height */
-html.sc-learn .lmeta { margin-top: var(--space-1); }                                   /* 3 -> 4. The line itself stays 11 */
-/* THE GOLD TAG INSIDE A ROW'S GREY LINE stays 9.5 (Tom 12/2, two notes). Tried 11 beside the 11 line: the tag read bigger than its
-   neighbours (capitals at 11 stand 8.2px, the line's digits 7.7). Tried the line at 13: rows grew 3.5px and "7 words · BEST WITH
-   SOUND · 7 to review" wrapped on his phone. Measured, the old 9.5 was right: its capitals stand 7.1px, level with the 11 line's
-   tall letters, so it is no smaller to read than the words beside it. The one size off the scale, named --type-1-caps. */
-html.sc-learn .lmeta .ear-tag { font-size: var(--type-1-caps); }                      /* 9.5, unchanged */
-html.sc-learn .plan-mark .lbl { font-size: var(--type-1); }                            /* 9.5 -> 11 */
-html.sc-learn .lock-hint { font-size: var(--type-2); gap: var(--space-2); padding: var(--space-1) var(--space-1) 0; }   /* 12 -> 13; 7 -> 8; 2 -> 4 */
-html.sc-learn .topics-intro { font-size: var(--type-2); margin-bottom: var(--space-4); }   /* 12.5 -> 13; 14 -> 16 */
-html.sc-learn .tsub { font-size: var(--type-1); margin-top: var(--space-1); }          /* 11.5 -> 11, the same as a session row's second line; 5 -> 4 */
 /* Display face for headings — matches the wordmark (Plus Jakarta Sans) */
 h1, h2, h3, .hero h1, .onb-card h2, .complete h2, .stage-head h2 { font-family: var(--font-display); font-weight: var(--w-head); letter-spacing: -0.02em; }
 
@@ -2645,3 +2602,48 @@ html, body, button, input, textarea { font-variant-ligatures: no-common-ligature
 :root[data-theme="light"] .cer-layer.glow-c .cer-tint { background: radial-gradient(70% 46% at 50% 0%, rgba(201,106,43,.45) 0%, rgba(207,116,48,.22) 22%, rgba(224,149,43,.08) 48%, rgba(0,0,0,0) 80%); }
 .band-chip.holding { color: var(--text-dim); background: var(--bg-elevated); border-color: transparent; }
    /* the still ceremony: the dial's chip says Holding (Tom 11/5, option C) */
+
+/* HOME ON ONE SCALE (the look audit, step 3; Tom SHIPPED 12/2, v676; staged v672-675 as home-scales).
+   These rules sit at the end of the stylesheet so they win over the older rules above them for the same elements.
+   Home's resting face only (the sheets it opens, the top bar, and the tab bar are later passes). Home showed twelve text sizes; on
+   the type scale (--type-1 to --type-7) it shows seven. The place name (28), the tile's title (18) and second line (13), the button
+   (15), and the big number (38) already sat on it; only small labels and grey lines move, by a pixel. Gaps go to the 4-point scale.
+   Tom picked this scale over the old written one after flipping both on Home (v672 trial; the written one shrank 28, 18, and 13).
+   Before -> after is in each comment. */
+.trip { margin: var(--space-1) 0 var(--space-5); }                       /* under the title block 20 -> 24 */
+.trip .sub { font-size: var(--type-2); margin-top: var(--space-1); }      /* 14 -> 13; 3 -> 4 */
+.home .ring-card { gap: var(--space-2); }                                 /* 6 -> 8 */
+.home .ring-card.m-momentum .ring-num, .home .ring-card.m-retention .ring-num { font-size: var(--type-5); }   /* 21 -> 22 */
+.home .ring-num .pct { font-size: var(--type-3); }                        /* 16 -> 15 */
+.home .ring-label { font-size: var(--type-1); margin-top: var(--space-1); }   /* 10.5 -> 11; with the gap, ring to label stays 12 */
+.home .dial-delta { font-size: var(--type-2); margin-top: 0; }            /* 12 -> 13; with the gap, label to change stays 8 */
+.home .band-chip { font-size: var(--type-1); padding: var(--space-1) var(--space-3); border-radius: 999px; }   /* 11.5 -> 11; sides 10 -> 12 */
+.hero-tile { margin: var(--space-2) 0 var(--space-3); }                   /* 6 / 10 -> 8 / 12 */
+.hero-tile.as-button .hero-inner { padding: var(--space-4); }             /* bottom 14 -> 16 */
+.hero-tile .tile-pill { font-size: var(--type-1); padding: 3px var(--space-2); }   /* 10 -> 11; sides 9 -> 8 (3 above and below keeps the pill's height) */
+.whisper { font-size: var(--type-2); margin-top: var(--space-4); gap: var(--space-2); }    /* 12.5 -> 13; above 14 -> 16; 7 -> 8 */
+.presence { font-size: var(--type-2); margin-top: var(--space-4); gap: var(--space-2); }   /* 12 -> 13; above 18 -> 16; 6 -> 8 */
+.whisper + .presence { margin-top: var(--space-3); }                      /* 10 -> 12 */
+.home .backup-banner { font-size: var(--type-2); }                        /* 14 -> 13 */
+/* LEARN ON ONE SCALE (the look audit, step 3, second screen; Tom SHIPPED 12/2, v676; staged v673-675 as learn-scales).
+   The Journey list and the Topics list (not the sheets a row opens). Learn showed nine text sizes, down to 9.5; on the type scale
+   it shows six: the five steps it uses, and the 9.5 gold tag inside a row's grey line (see below). The screen's title takes the same size as Home's place name, so the tabs' titles can agree
+   (Stats and Profile are 26 today; their passes come next). Before -> after is in each comment. */
+.learn-head { margin-bottom: var(--space-4); }                           /* 14 -> 16 */
+.learn-title { font-size: var(--type-6); }                               /* 24 -> 28, the screen-title step */
+.segs { padding: var(--space-1); border-radius: var(--radius-md); }      /* 3 -> 4; corner 12 -> 14 (the button inside is 10, plus the 4) */
+.chap-kicker { font-size: var(--type-1); margin-bottom: var(--space-1); }   /* 10.5 -> 11; 3 -> 4 */
+.chap-whisper { font-size: var(--type-2); }                              /* 12 -> 13 */
+.chap-blurb { font-size: var(--type-2); margin-top: var(--space-1); }    /* 12.5 -> 13; 2 -> 4 */
+.lname-row { gap: var(--space-2); }                                      /* 7 -> 8 */
+.next-tag, .bonus-tag { font-size: var(--type-1); line-height: 1; padding: 2px var(--space-2); border-radius: 999px; }   /* 9.5 -> 11; 1.5 / 7 -> 2 / 8; the tight line keeps every row the same height */
+.lmeta { margin-top: var(--space-1); }                                   /* 3 -> 4. The line itself stays 11 */
+/* THE GOLD TAG INSIDE A ROW'S GREY LINE stays 9.5 (Tom 12/2, two notes). Tried 11 beside the 11 line: the tag read bigger than its
+   neighbours (capitals at 11 stand 8.2px, the line's digits 7.7). Tried the line at 13: rows grew 3.5px and "7 words · BEST WITH
+   SOUND · 7 to review" wrapped on his phone. Measured, the old 9.5 was right: its capitals stand 7.1px, level with the 11 line's
+   tall letters, so it is no smaller to read than the words beside it. The one size off the scale, named --type-1-caps. */
+.lmeta .ear-tag { font-size: var(--type-1-caps); }                      /* 9.5, unchanged */
+.plan-mark .lbl { font-size: var(--type-1); }                            /* 9.5 -> 11 */
+.lock-hint { font-size: var(--type-2); gap: var(--space-2); padding: var(--space-1) var(--space-1) 0; }   /* 12 -> 13; 7 -> 8; 2 -> 4 */
+.topics-intro { font-size: var(--type-2); margin-bottom: var(--space-4); }   /* 12.5 -> 13; 14 -> 16 */
+.tsub { font-size: var(--type-1); margin-top: var(--space-1); }          /* 11.5 -> 11, the same as a session row's second line; 5 -> 4 */
