@@ -167,7 +167,23 @@ function renderStats(opts) {
   if (d.zero) wrap.appendChild(el(`<div class="st-fills">${STATS_LINES.zero}</div>`));
   app.appendChild(wrap);
 }
-function _stHead(t, sub) { return el(`<div class="st-headwrap"><div class="st-head">${t}</div>${sub ? `<div class="st-subline">${sub}</div>` : ""}</div>`); }
+function _stHead(t, sub) {
+  // stats-look (staged, Tom 12/1 and 12/4): the line under a section's title moves behind an info mark beside the title.
+  // The words are the same ones (STATS_LINES); they open in a small sheet.
+  if (sub && isStaged("stats-look")) {
+    const h = el(`<div class="st-headwrap"><div class="st-head"><span>${t}</span><button class="st-info" aria-label="What ${t} shows">${icon("info", 16)}</button></div></div>`);
+    h.querySelector(".st-info").addEventListener("click", () => statsInfoSheet(t, sub));
+    return h;
+  }
+  return el(`<div class="st-headwrap"><div class="st-head">${t}</div>${sub ? `<div class="st-subline">${sub}</div>` : ""}</div>`);
+}
+function statsInfoSheet(title, text) {
+  document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
+  const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div><div class="sheet-title">${title}</div><div class="st-info-body">${text}</div></div></div>`);
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("show"));
+  _stSheetClose(wrap);
+}
 
 /* ---- closing a Stats sheet: the scrim closes on a tap or a touch; the drag down is every sheet's now (ui.js sheetDrag, Tom 11/2) ---- */
 function _stSheetClose(wrap) {

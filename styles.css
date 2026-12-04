@@ -2647,3 +2647,44 @@ html, body, button, input, textarea { font-variant-ligatures: no-common-ligature
 .lock-hint { font-size: var(--type-2); gap: var(--space-2); padding: var(--space-1) var(--space-1) 0; }   /* 12 -> 13; 7 -> 8; 2 -> 4 */
 .topics-intro { font-size: var(--type-2); margin-bottom: var(--space-4); }   /* 12.5 -> 13; 14 -> 16 */
 .tsub { font-size: var(--type-1); margin-top: var(--space-1); }          /* 11.5 -> 11, the same as a session row's second line; 5 -> 4 */
+
+/* STATS, TIDIED (the look audit, step 3, third screen; STAGED as stats-look, 12/4). config.js puts sc-stats on <html> when the switch is on.
+   Two things. (1) The grey line under a section's title moves behind an info mark beside the title (Tom 12/1: "apps normally have an
+   icon for them to press"); screen-stats.js draws the mark and its sheet. (2) Sizes go to the type scale and gaps to the 4-point scale.
+   Tom's rule from Learn holds here: no tile or row gets taller and nothing wraps, so where a size grows, its line height is pinned to
+   what it was. The hero's 64 is left alone (a display size above the scale; his call if it ever moves). The sheets are a later pass.
+   Before -> after is in each comment. */
+html.sc-stats .stats-screen .screen-head { margin-bottom: var(--space-4); }            /* 14 -> 16 */
+html.sc-stats .stats-screen .screen-head h2 { font-size: var(--type-6); line-height: 33px; }   /* 26 -> 28, the screen-title step; same line box */
+html.sc-stats .st-hero { padding: var(--space-5) var(--space-4) var(--space-4); margin-top: var(--space-2); }   /* bottom 18 -> 16; above 6 -> 8 */
+html.sc-stats .st-n .pct { font-size: var(--type-6); }                                 /* 30 -> 28 */
+html.sc-stats .st-cap { font-size: var(--type-1); line-height: 14.5px; }               /* 12 -> 11, a capital label like the section titles */
+html.sc-stats .st-sub { margin-top: var(--space-2); }                                  /* 10 -> 8 */
+html.sc-stats .st-headwrap { margin: var(--space-5) 0 var(--space-3); }                /* under the title 10 -> 12 */
+html.sc-stats .st-head { display: flex; align-items: center; }                         /* the mark sits 6px after the title (its own padding less its margin) */
+html.sc-stats .st-info { display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--text-dim);
+  padding: 10px; margin: -10px -4px; cursor: pointer; }                                 /* a 36px place to tap that adds nothing to the header's height */
+html.sc-stats .st-info:active { color: var(--text); }
+.st-info-body { font-size: var(--type-3); line-height: 1.5; color: var(--text); margin: 0 0 var(--space-2); }   /* the sheet's words, at body size */
+html.sc-stats .st-subline { font-size: var(--type-2); }                                /* 12.5 -> 13 (it now shows only inside the sheets) */
+html.sc-stats .st-grid { gap: var(--space-3); }                                        /* 10 -> 12 */
+html.sc-stats .st-pl .st-nm { font-size: var(--type-2); line-height: 15px; }           /* 12.5 -> 13 */
+html.sc-stats .st-pl .st-sc { font-size: var(--type-5); line-height: 23px; }           /* 21 -> 22 */
+html.sc-stats .st-pl.ny .st-sc, html.sc-stats .st-pl .st-sc.kn { font-size: var(--type-2); line-height: 13px; }   /* Not yet, Known: 12 -> 13 */
+html.sc-stats .st-d { font-size: var(--type-1); line-height: 13px; }                   /* the days under the bars: 10.5 -> 11 */
+html.sc-stats .st-line { font-size: var(--type-2); line-height: 15px; }                /* 12.5 -> 13 */
+html.sc-stats .st-fills { font-size: var(--type-2); }                                  /* 12.5 -> 13 */
+/* .st-totals stays 12.5 for now: measured, "48 sessions since July. 458 exercises since Oct 6, 417 right." fills 341 of 353px at 12.5 and breaks in two at 13.
+   It is a sentence that will break anyway once the numbers grow, so it wants another shape, not another size (with Tom's Stats work) */
+html.sc-stats .st-row { gap: var(--space-3); }                                         /* 10 -> 12 */
+html.sc-stats .st-rnm { font-size: var(--type-3); line-height: 17px; }                 /* a row's name: 14 -> 15 */
+html.sc-stats .st-list.best .st-rnm { min-width: 0; }
+html.sc-stats .st-list.best .st-rnm > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* a session's name never wraps, as on Learn. Measured: the longest
+   name beside "4 min 41 s under" fits whole at 15; only beside a ten-minute margin would its last letters be cut, where at 14 it just fit */
+html.sc-stats .st-list:not(.best) .st-rt { font-size: var(--type-4); line-height: 21px; }   /* a row's figure: 17 -> 18 */
+html.sc-stats .st-dl { font-size: var(--type-2); min-width: 56px; }                    /* up 4, steady: 12 -> 13; its column 52 -> 56 */
+html.sc-stats .st-list:has(.st-dl:not(.none)) .st-dl.none { min-width: 56px; }
+html.sc-stats .st-dl.none { min-width: 0; }
+html.sc-stats .st-list.best .st-rnm small { font-size: var(--type-1); line-height: 14px; gap: var(--space-3); }   /* 11.5 -> 11; 14 -> 12 */
+html.sc-stats .arch-meta { font-size: var(--type-2); }                                 /* a past trip's date: 12 -> 13 */
+

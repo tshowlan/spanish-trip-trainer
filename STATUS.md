@@ -2080,6 +2080,17 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v677 (2026-12-04): Stats tidied, STAGED as stats-look. Nothing changes with staging off.
+- Tom 12/4: "lets keep group mode for now, i still think it could be valuable but we need to improve stats before making that decision. And yes lets go to stats" (yes to one staged version covering the sizes and the blurbs together).
+- The blurbs: with the switch on, `_stHead()` in screen-stats.js draws a small info mark beside a section's title in place of the grey line under it; `statsInfoSheet(title, text)` opens the same words (STATS_LINES, unchanged) in a sheet at body size. New `info` icon in ui.js (own drawing). The mark is a 36px place to tap that adds nothing to the header's height. The page is about 118px shorter with four sections.
+- Sizes (`sc-stats`, block at the end of styles.css): title 26 to 28; percent sign 30 to 28; the hero's capital line 12 to 11; place names 12.5 to 13, scores 21 to 22, Not yet / Known 12 to 13; days under the bars 10.5 to 11; the week line 12.5 to 13; a row's name 14 to 15, its figure 17 to 18, up / down 12 to 13 (its column 52 to 56); a best session's small line 11.5 to 11. Stats shows 11 13 15 18 22 28 and the hero's 64 (thirteen sizes before).
+- Tom's rule from Learn applied and measured: where a size grows its line height is pinned, so squares are 106 (were 106.1), exercise rows 44 (44.5), best rows 56 (56), the Time card 131 (131). The hero card is 4px shorter.
+- Left alone on purpose: the hero's 64 (a display size above the scale); the Totals sentence at 12.5 (at 13 it breaks in two: it wants another shape, not another size); card paddings of 14; the sheets a square or the month opens.
+- Tested with the Test Lab's full preview state plus the longest real lines put in: "Prices you'll hear · Part 1" beside "4 min 41 s under", "down 12", at 393 and 375 wide. A best session's name can no longer wrap (ellipsis, as on Learn).
+- Test Lab box: "Stats, tidied" with Before / After and three Show me rows. A flip redraws Stats where it stands and rings the thing again (`_statsSeg`, `_lookCur`).
+- Found on the way: the preview server had stopped and the pane was showing a cached copy of the old build. Check the build stamp before trusting a measurement.
+- Group mode: kept. Its Profile row still says "In the Progress tab" and opens Stats, which has no group section; left as is until Stats is improved (Tom's call).
+
 ## v676 (2026-12-02): SHIPPED home-scales and learn-scales. Live for everyone.
 - Tom, after the row was put back and the proof was written up: "okay whats in the what changed, to look at is good with me now". Both switches left the STAGED list.
 - Live: the type scale `--type-1`..`--type-7` (11 13 15 18 22 28 38) on Home's resting face and on Learn's Journey and Topics lists. Home: twelve text sizes to seven. Learn: the title 28 (was 24); NEXT, BY TODAY, FOR THE TRIP 11 (were 9.5); the chapter's kicker, count, and blurb on the scale; a session row as before but for 1px of gap (grey line 11, the gold tag inside it 9.5 = `--type-1-caps`).

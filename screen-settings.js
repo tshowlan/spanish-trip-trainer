@@ -474,7 +474,9 @@ function _lookSeg(f, after) {
   seg.children[1].addEventListener("click", () => { _lookSet(f, true); after(); });
   return seg;
 }
+let _lookCur = null;   // the Show me on screen now: a flip that redraws its screen rings the thing again
 function _lookBack() {
+  _lookCur = null;
   const bar = document.getElementById("look-bar"); if (bar) bar.remove();
   document.querySelectorAll("[data-look-ring]").forEach(e => { e.style.outline = ""; e.style.outlineOffset = ""; e.removeAttribute("data-look-ring"); });
 }
@@ -482,12 +484,14 @@ function lookShow(o) {   // o: { tab, find, say, f }
   _lookBack();
   const bar = el(`<div id="look-bar" style="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 104px);z-index:400;background:#14182e;border:1px solid var(--accent);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-family:var(--font-text);font-size:13px;line-height:1.4;color:#f6f4ea"><div></div><div id="look-bar-row" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center"></div></div>`);
   bar.firstElementChild.textContent = o.say;
-  const ring = () => {
+  const ring = still => {
     const t = document.querySelector(o.find);
     if (!t) { bar.firstElementChild.textContent = o.missing || o.say; return; }
+    bar.firstElementChild.textContent = o.say;
     t.setAttribute("data-look-ring", "1"); t.style.outline = "2px solid var(--accent)"; t.style.outlineOffset = "4px";
-    t.scrollIntoView({ block: "center" });
+    if (!still) t.scrollIntoView({ block: "center" });
   };
+  _lookCur = { ring };
   const draw = () => {
     const row = bar.querySelector("#look-bar-row"); row.innerHTML = "";
     row.appendChild(o.seg ? o.seg(draw) : _lookSeg(o.f, draw));
@@ -523,4 +527,22 @@ function lookFixesBox() {
   draw();
   return box;
 }
-const LOOK_SECTIONS = [];   // empty since v676 (home-scales and learn-scales shipped). The next staged look change adds its section here
+// stats-look changes what the Stats screen draws (the info marks), so a flip redraws Stats where it stands and rings the thing again
+function _statsSeg(after) {
+  return _lookSeg("stats-look", () => {
+    if (document.querySelector(".stats-screen")) {
+      const sc = document.scrollingElement, y = sc ? sc.scrollTop : 0;
+      renderStats(); if (sc) sc.scrollTop = y;
+      if (_lookCur) _lookCur.ring(true);
+    }
+    after();
+  });
+}
+const LOOK_SECTIONS = [
+  { f: "stats-look", title: "Stats, tidied", seg: _statsSeg, rows: add => {
+    add.note("The grey line under each section title moves behind a small info mark. Tap the mark and the same words open in a sheet. Sizes go to the scale. No tile or row is taller, nothing wraps, and the big percentage is untouched.");
+    add.show("The info marks, in place of the grey lines.", { tab: "progress", find: ".st-headwrap", say: "Flip Before and After. Before, a grey line sits under PLACES. After, a small mark sits beside it: tap the mark to read the same words. Time, By exercise, and Best sessions change the same way." });
+    add.show("The title and the big card.", { tab: "progress", find: ".screen-head h2", say: "Flip Before and After. The ringed title grows from 26 to 28, the size of Learn and Spain. In the card under it, the capital line and the percent sign shrink by a pixel or two. The big number stays." });
+    add.show("The rows under By exercise.", { tab: "progress", find: ".st-list:not(.best)", say: "Flip Before and After. Each name and percentage in the ringed list grows by a pixel, and up or down beside it by one. The rows keep their height.", missing: "By exercise has no rows yet, so there is nothing to ring there." });
+  } },
+];
