@@ -2661,6 +2661,13 @@ html.sc-stats .st-n .pct { font-size: var(--type-6); }                          
 html.sc-stats .st-cap { font-size: var(--type-1); line-height: 14.5px; }               /* 12 -> 11, a capital label like the section titles */
 html.sc-stats .st-sub { margin-top: var(--space-2); }                                  /* 10 -> 8 */
 html.sc-stats .st-headwrap { margin: var(--space-5) 0 var(--space-3); }                /* under the title 10 -> 12 */
+/* Tom 12/5: "I don't like the font for places and time, can we switch in Jakarta sans there?" The section titles (and the two labels cut
+   from the same cloth: the hero's capital line, a sheet's small heads) take the face, weight, and spacing of the app's other capital labels
+   (Home's MOMENTUM, Learn's CHAPTER 1): Plus Jakarta Sans 600, .06em. They were Schibsted Grotesk 700, .5px. */
+html.sc-stats .st-head, html.sc-stats .st-cap, html.sc-stats .st-shhead { font-family: var(--font-display); font-weight: 600; letter-spacing: .06em; }
+/* The same note read the other way: the words INSIDE Places and Time (a square's name, Not yet / Known, the days under the bars, the week line,
+   The month). Both are pressable tiles, where the type split already asks for Plus Jakarta Sans; they were Schibsted Grotesk beside Jakarta numbers. */
+html.sc-stats .st-pl, html.sc-stats .st-tw, html.sc-stats .st-pl.ny .st-sc, html.sc-stats .st-pl .st-sc.kn { font-family: var(--font-display); }
 html.sc-stats .st-head { display: flex; align-items: center; }                         /* the mark sits 6px after the title (its own padding less its margin) */
 html.sc-stats .st-info { display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--text-dim);
   padding: 10px; margin: -10px -4px; cursor: pointer; }                                 /* a 36px place to tap that adds nothing to the header's height */

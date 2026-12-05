@@ -2080,6 +2080,13 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v678 (2026-12-05): stats-look: Places and Time in Plus Jakarta Sans. Still STAGED.
+- Tom: "I don't like the font for places and time, can we switch in Jakarta sans there?" Read both ways and both done, inside stats-look: (1) the section titles, the hero's capital line, and a sheet's small heads take the app's capital-label style (Jakarta 600, .06em; were Schibsted 700, .5px); (2) the words inside the Places squares and the Time card (a square's name, Not yet / Known, the days, the week line, The month) are Jakarta. Both tiles are pressable, where the type split already asks for Jakarta; they were Schibsted beside Jakarta numbers.
+- Heights unchanged (squares 106, Time card 131); the week line stays on one line at 393 and 375.
+- By exercise and Best sessions rows, the hero's grey line, and Totals are still Schibsted: not asked.
+- A fourth Show me row rings the squares for this.
+- Tom also asked for Stats references because the tab "still looks rather vibe coded". Answered in chat with apps to look at and a read of what makes it look generated (everything is the same dark card, gold on every number, a capital label over each box, numbers with no sentence). Next step offered: he picks one or two references, Code mocks two or three directions for Stats before building anything.
+
 ## v677 (2026-12-04): Stats tidied, STAGED as stats-look. Nothing changes with staging off.
 - Tom 12/4: "lets keep group mode for now, i still think it could be valuable but we need to improve stats before making that decision. And yes lets go to stats" (yes to one staged version covering the sizes and the blurbs together).
 - The blurbs: with the switch on, `_stHead()` in screen-stats.js draws a small info mark beside a section's title in place of the grey line under it; `statsInfoSheet(title, text)` opens the same words (STATS_LINES, unchanged) in a sheet at body size. New `info` icon in ui.js (own drawing). The mark is a 36px place to tap that adds nothing to the header's height. The page is about 118px shorter with four sections.
