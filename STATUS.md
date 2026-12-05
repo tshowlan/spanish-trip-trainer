@@ -2080,6 +2080,20 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v679 (2026-12-05): Stats redrawn in tiles, STAGED as stats-tiles, with three trial top tiles. Nothing changes with staging off.
+- Tom on the three drawn directions: "i like C as well, i think we just need to hero up the top section". Built for real behind a switch so he judges it with his own numbers; the top tile comes in three shapes to flip between (Before / 1 / 2 / 3 in the Test Lab box; `sts_stats_hero`, default 2).
+- `_statsTiles(wrap, d, preview)` in screen-stats.js takes over after the title when the switch is on. Nothing new is measured; `statsData()` gained `days14` (answers per day for the fortnight), `prevRate` (the fortnight before, null under 20 answers), `tot` (the totals as figures), and `hero.ok`.
+  - Top tile, "Last 14 days". 1: the 64px number and three quick figures (Right 417/458, Sessions, All time). 2: the number beside the fortnight day by day, one line ("Up 3 on the two weeks before."), then the quick figures. 3: a 148px dial with a figure on each side.
+  - Places: one tile, a row per place (icon, name, "2 fading" / "All strong" / "Not started" / "Known", a ten-step bar from 0 to 100 with a mark at the score, the score). A row opens the place's sheet as the squares did.
+  - Trends: an arrow chip, a name, a figure per kind of exercise (By exercise's data); up is green, down and steady are grey.
+  - Time (this week's total and seven bars, opens the month) beside Quickest (the best session; opens a sheet with the five, `statsBestSheet`).
+  - All time: sessions, exercises, right as three figures, with one line saying since when (ends the sentence that broke in two).
+- Colours follow Home's dials: gold a score, blue activity, green strength. Gold is now on the hero and the fading counts only.
+- Sizes: 11 13 15 18 22 28 and the hero's 64 (38 in the dial). Styles are the `.sx-*` block at the end of styles.css.
+- Checked in the preview with the Test Lab's zero, first-week, and full states, all three top tiles, at 393 and 375 wide: nothing overflows or wraps; the flip redraws Stats in place; Back clears the ring. Not checked: the light theme, and Tom's real numbers.
+- All wording in the tiles is Code's draft (`STATS_TILE_WORDS`), listed for chat in the ledger.
+- stats-look (the tidy-up of today's layout) stays staged beside it, labelled "the layout it has today"; it retires if the tiles ship.
+
 ## 2026-12-05 (no build): three directions for Stats, drawn. Nothing built.
 - Tom confirmed the Jakarta change in stats-look ("yes that jakarta change looks good"); stats-look stays STAGED and unshipped while Stats is redrawn.
 - His references: Whoop's Whoop Age page (a range bar with a mark for now and a mark for the average, and at the right what each row is worth to the headline number) and Apple Fitness' Summary (tiles of different sizes, quick figures beside the picture, Trends as arrow + name + figure).

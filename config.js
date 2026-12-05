@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v678";
+const APP_BUILD = "v679";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -20,6 +20,7 @@ const TRIP_BATCHES = [
   { key: "prices-hour", label: "Numbers \u00b7 Paying's prices" },   // the three number sessions are whole sessions on Learn; this plays the lines the batch changed inside Paying (Tom 11/29)
 ];
 const STAGED = {
+  "stats-tiles": "Stats, redrawn in tiles (direction C, which you picked 12/5, from your Whoop and Apple Fitness screenshots). A bigger top tile for the last 14 days, in three trial shapes to flip between in the What changed box. Places as one tile: a row each, a bar from 0 to 100 with a mark where your score sits, and how many words are fading. Trends: an arrow, a name, a figure for each kind of exercise. Time and your quickest session side by side. Totals as three figures. Gold is a score, blue is activity, green is strength. Nothing new is measured. The words are drafts for chat. This switch off = Stats as it is today",
   "stats-look": "Stats, tidied (the look audit, step 3, third screen). The grey line under each section title (Places, Time, By exercise, Best sessions) moves behind a small info mark beside the title: tap it and the same words open in a sheet. The page is about 150 pixels shorter. Places and Time are in Plus Jakarta Sans (your note 12/5): the section titles, and the words inside the squares and the Time card (Counter, Not yet, the days, the week line, The month). Sizes go to the scale: the title Stats 26 to 28 like the other tabs, small labels and grey lines by a pixel or less. No tile or row is taller, nothing wraps. The big 91% is untouched. Not the sheets a square or the month opens. See it in the What changed box above",
 // SHIPPED (Tom, 2026-12-02, v676): "home-scales", Home on one type scale (11, 13, 15, 18, 22, 28, 38): twelve text sizes to seven; small labels and grey lines move by a pixel; gaps on the spacing scale
 // SHIPPED (Tom, 2026-12-02, v676): "learn-scales", Learn on the same scale: the title 24 to 28, NEXT / BY TODAY / FOR THE TRIP 9.5 to 11, the chapter's small lines by a pixel; a session row unchanged but for 1 pixel of gap (grey line 11, the gold tag inside it 9.5)

@@ -93,8 +93,15 @@ function statsData() {
     else if (firstRecord === firstSessionDay) totalsLine = `Since ${_stShortDate(firstRecord + "T12:00:00")}: ${all.n} session${all.n === 1 ? "" : "s"}, ${rAll.n} exercises, ${rAll.ok} right.`;
     else totalsLine = `${all.n} session${all.n === 1 ? "" : "s"} since ${sinceMonth}. ${rAll.n} exercises since ${_stShortDate(firstRecord + "T12:00:00")}, ${rAll.ok} right.`;
   }
+  // stats-tiles: the fortnight day by day, the fortnight before it, and the totals as figures
+  const days14 = []; for (let i = 13; i >= 0; i--) { const dd = daysAgoStr(i); let n = 0, ok = 0; Object.values(S[dd] || {}).forEach(e => { n += e.n || 0; ok += e.ok || 0; }); days14.push({ day: dd, n, ok }); }
+  const since28 = daysAgoStr(27), rPrev = sumK(dd => dd >= since28 && dd < since14);
+  const prevRate = rPrev.n >= 20 ? Math.round(100 * rPrev.ok / rPrev.n) : null;   // too few answers say nothing
+  const tot = sessions.length ? { sessions: all.n, exercises: rAll.n, right: rAll.ok,
+    sinceSessions: new Date(firstAt).toLocaleDateString("en-US", { month: "long" }), sinceRecord: firstRecord ? _stShortDate(firstRecord + "T12:00:00") : null, same: firstRecord === firstSessionDay } : null;
   return {
-    hero: { rate: heroRate, all: allRate, n: win.n, ph: rWin.n },
+    days14, prevRate, tot,
+    hero: { rate: heroRate, all: allRate, n: win.n, ph: rWin.n, ok: rWin.ok },
     places, week, byDay, firstTimed, rows, best,
     counting: firstRecord ? _stShortDate(firstRecord + "T12:00:00") : _stShortDate(todayStr() + "T12:00:00"),
     recordEmpty: !recordDays.length,
@@ -119,6 +126,7 @@ function renderStats(opts) {
   const app = $("#app"); app.innerHTML = "";
   const wrap = el(`<div class="screen tab-screen stats-screen"></div>`);
   wrap.appendChild(el(`<div class="screen-head"><h2>Stats</h2></div>`));
+  if (isStaged("stats-tiles")) { wrap.classList.add("stats-tiles"); _statsTiles(wrap, d, preview); app.appendChild(wrap); return; }
   // the hero
   const h = d.hero;
   wrap.appendChild(el(`<div class="st-hero solid-card">
@@ -253,12 +261,118 @@ function statsPreviewData(which) {
   const base = statsData();
   const P = (over) => STATS_PLACES.map(p => Object.assign({ key: p.key, name: p.name, icon: p.icon, items: [], lessons: [], met: [] }, over[p.key] || { notYet: true }));
   const week = (mins) => base.week.map((w, i) => Object.assign({}, w, { ms: (mins[i] || 0) * 60000 }));
-  if (which === "zero") return { hero: { rate: null }, places: P({}), week: week([]), byDay: {}, firstTimed: null, rows: [], best: [], counting: base.counting, recordEmpty: true, totals: null, trips: [], zero: true };
-  if (which === "week1") return { hero: { rate: 88, all: 88, n: 4, ph: 61 }, places: P({ counter: { score: 54 }, table: { score: 41 } }), week: week([0, 12, 0, 18, 9, 0, 22]), byDay: {}, firstTimed: daysAgoStr(5),
+  const fortnight = (ns, oks) => base.days14.map((x, i) => ({ day: x.day, n: ns[i] || 0, ok: oks[i] || 0 }));
+  if (which === "zero") return { days14: fortnight([], []), prevRate: null, tot: null, hero: { rate: null }, places: P({}), week: week([]), byDay: {}, firstTimed: null, rows: [], best: [], counting: base.counting, recordEmpty: true, totals: null, trips: [], zero: true };
+  if (which === "week1") return { days14: fortnight([0,0,0,0,0,0,0,0,14,0,19,12,0,16], [0,0,0,0,0,0,0,0,12,0,17,10,0,15]), prevRate: null, tot: { sessions: 4, exercises: 61, right: 54, sinceSessions: "November", sinceRecord: "Nov 10", same: true },
+    hero: { rate: 88, all: 88, n: 4, ph: 61, ok: 54 }, places: P({ counter: { score: 54, fading: 4 }, table: { score: 41, fading: 6 } }), week: week([0, 12, 0, 18, 9, 0, 22]), byDay: {}, firstTimed: daysAgoStr(5),
     rows: [{ name: "Listening", rate: 94, change: null }, { name: "Picking", rate: 91, change: null }, { name: "Building", rate: 82, change: null }], best: [], counting: base.counting, recordEmpty: false,
     totals: { line: "Since Nov 10: 4 sessions, 61 exercises, 54 right." }, trips: [], zero: false };
-  return { hero: { rate: 91, all: 90, n: 22, ph: 458 }, places: P({ counter: { score: 88, solid: true }, table: { score: 85 }, street: { score: 91 }, shop: { score: 79 }, paying: { score: 83 } }), week: week([14, 22, 0, 31, 9, 18, 27]), byDay: {}, firstTimed: daysAgoStr(27),
+  return { days14: fortnight([38,0,41,22,0,35,52,30,0,44,28,61,40,67], [34,0,38,20,0,31,48,27,0,41,25,56,36,61]), prevRate: 88, tot: { sessions: 48, exercises: 458, right: 417, sinceSessions: "July", sinceRecord: "Oct 6", same: false },
+    hero: { rate: 91, all: 90, n: 22, ph: 458, ok: 417 }, places: P({ counter: { score: 88, solid: true, fading: 2 }, table: { score: 85, fading: 1 }, street: { score: 91, fading: 0 }, shop: { score: 79, fading: 3 }, paying: { score: 83, fading: 1 } }), week: week([14, 22, 0, 31, 9, 18, 27]), byDay: {}, firstTimed: daysAgoStr(27),
     rows: [{ name: "Listening", rate: 96, change: "steady" }, { name: "Picking", rate: 93, change: "up 4" }, { name: "Building", rate: 85, change: "down 3" }, { name: "Typing", rate: 88, change: "steady" }],
     best: [{ name: "Help", delta: 35000, ms: 161000, right: "23 of 23", date: "Oct 30" }, { name: "Counter", delta: 29000, ms: 252000, right: "30 of 30", date: "Oct 25" }, { name: "Street", delta: 20000, ms: 185000, right: "23 of 23", date: "Oct 28" }, { name: "Review", delta: 12000, ms: 80000, right: "12 of 12", date: "Oct 29" }, { name: "Counter words · Part 2", delta: -8000, ms: 122000, right: "14 of 14", date: "Oct 22" }],
     counting: base.counting, recordEmpty: false, totals: { line: "48 sessions since July. 458 exercises since Oct 6, 417 right." }, trips: [], zero: false };
 }
+
+/* ============================== STATS IN TILES (STAGED "stats-tiles"; Tom 12/5, direction C of the three drawn) ==============================
+   His references: Apple Fitness for the tiles (different sizes, the title inside the tile, quick figures beside the picture, Trends as
+   an arrow, a name, and a figure) and Whoop for the range (a bar from 0 to 100 with a mark where you are). Nothing new is measured:
+   every figure comes from statsData(). Colours carry Home's meanings: gold a score, blue activity, green strength; down is grey.
+   The top tile has three trial shapes ("we just need to hero up the top section"), kept in localStorage sts_stats_hero (1, 2, 3).
+   The words in the tiles are Code's drafts for chat. */
+const STATS_TILE_WORDS = {
+  heroTitle: "Last 14 days",
+  right: "Right", sessions: "Sessions", exercises: "Exercises", allTime: "All time",
+  up: n => `Up ${n} on the two weeks before.`, down: n => `Down ${n} on the two weeks before.`, level: "Level with the two weeks before.",
+  placesKey: "your score, out of 100",
+  fading: n => `${n} fading`, strong: "All strong", notYet: "Not started", known: "Known",
+  trendsLine: "The last 14 days against your own average.",
+  week: "This week", quickest: "Quickest", under: t => `${t} under your usual.`, over: t => `${t} over your usual.`,
+  totals: "All time", tSessions: "sessions", tExercises: "exercises", tRight: "right",
+};
+function statsHero() { try { const v = localStorage.getItem("sts_stats_hero"); return v === "1" || v === "3" ? v : "2"; } catch (_) { return "2"; } }
+function _stClock(ms) { const sec = Math.round(ms / 1000); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; }
+function _stRange(score) {   // ten steps: four where words fade, three in the middle, three strong; a mark where the score sits
+  const steps = Array.from({ length: 10 }, (_, k) => `<i class="${k < 4 ? "f" : k < 7 ? "m" : "s"}"></i>`).join("");
+  return `<span class="sx-rg"><span class="sx-rg-t">${steps}</span>${score == null ? "" : `<span class="sx-rg-now" style="left:${Math.max(2, Math.min(98, score))}%"></span>`}</span>`;
+}
+function _statsTiles(wrap, d, preview) {
+  const W = STATS_TILE_WORDS, h = d.hero, chev = icon("caret-right", 14);
+  // ---- the top tile, three trial shapes
+  const variant = statsHero(), has = h.rate != null;
+  const emptyLine = d.zero ? "Your first session sets this." : d.recordEmpty ? STATS_LINES.counting(d.counting) : `No sessions in the last 14 days.${h.all != null ? ` ${h.all}% all time.` : ""}`;
+  const quick = has ? `<dl class="sx-qs"><div><dt>${W.right}</dt><dd class="gold">${h.ok}<i>/${h.ph}</i></dd></div><div><dt>${W.sessions}</dt><dd class="blue">${h.n}</dd></div><div><dt>${W.allTime}</dt><dd>${h.all}<i>%</i></dd></div></dl>` : "";
+  const diff = has && d.prevRate != null ? h.rate - d.prevRate : null;
+  const say = diff == null ? "" : `<p class="sx-say">${Math.abs(diff) <= 2 ? W.level : diff > 0 ? W.up(diff) : W.down(-diff)}</p>`;
+  const maxN = Math.max(1, ...(d.days14 || []).map(x => x.n));
+  const strip = `<div class="sx-strip" aria-hidden="true">${(d.days14 || []).map(x => `<i class="${x.n ? "on" : ""}" style="height:${x.n ? Math.max(4, Math.round(36 * x.n / maxN)) : 3}px"></i>`).join("")}</div>`;
+  let top;
+  if (!has) top = `<div class="sx-tile sx-hero"><div class="sx-h"><span>${W.heroTitle}</span></div><div class="sx-big dim">&ndash;</div><p class="sx-sub">${emptyLine}</p></div>`;
+  else if (variant === "1") top = `<div class="sx-tile sx-hero h1"><div class="sx-h"><span>${W.heroTitle}</span></div><div class="sx-big">${h.rate}<i>%</i></div>${quick}</div>`;
+  else if (variant === "3") {
+    const c = 2 * Math.PI * 62, off = c * (1 - h.rate / 100);
+    top = `<div class="sx-tile sx-hero h3"><div class="sx-h"><span>${W.heroTitle}</span></div><div class="sx-dial">
+      <div class="sx-flank"><b class="blue">${h.n}</b><span>${W.sessions}</span></div>
+      <svg viewBox="0 0 148 148" width="148" height="148" role="img" aria-label="${h.rate} percent right"><circle cx="74" cy="74" r="62" fill="none" class="sx-ring-bg" stroke-width="11"/><circle cx="74" cy="74" r="62" fill="none" class="sx-ring-fg" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 74 74)"/><text x="74" y="87" text-anchor="middle" class="sx-ring-n">${h.rate}<tspan class="sx-ring-p" dx="2" dy="-12">%</tspan></text></svg>
+      <div class="sx-flank"><b>${h.all}<i>%</i></b><span>${W.allTime}</span></div></div><p class="sx-sub c">${h.ok} of ${h.ph} ${W.right.toLowerCase()}</p></div>`;
+  } else top = `<div class="sx-tile sx-hero h2"><div class="sx-h"><span>${W.heroTitle}</span></div><div class="sx-row"><div class="sx-big">${h.rate}<i>%</i></div>${strip}</div>${say}${quick}</div>`;
+  wrap.appendChild(el(top));
+  // ---- places: one tile, a row and a range each
+  const pl = el(`<div class="sx-tile"><div class="sx-h"><span>Places</span><span class="sx-key"><i></i>${W.placesKey}</span></div><div class="sx-plist"></div></div>`);
+  d.places.forEach(p => {
+    const fading = (p.met || []).filter(m => m.strength < RETENTION_FADE).length;
+    const sub = p.known ? W.known : p.notYet ? W.notYet : p.fading != null ? (p.fading ? W.fading(p.fading) : W.strong) : fading ? W.fading(fading) : W.strong;
+    const isFade = !p.known && !p.notYet && (p.fading != null ? p.fading > 0 : fading > 0);
+    const row = el(`<button class="sx-prow${p.notYet ? " ny" : ""}${p.solid ? " solid" : ""}" aria-label="${p.name}"><span class="sx-pi">${icon(p.icon, 20)}</span><span class="sx-pt"><span>${p.name}</span><em class="${isFade ? "fade" : ""}">${sub}</em></span>${_stRange(p.notYet || p.known ? null : p.score)}<b class="sx-pn">${p.notYet || p.known ? "" : p.score}</b></button>`);
+    row.addEventListener("click", () => preview ? toast("A preview: the real rows open the place") : statsPlaceSheet(p));
+    pl.querySelector(".sx-plist").appendChild(row);
+  });
+  wrap.appendChild(pl);
+  // ---- trends: an arrow, a name, a figure
+  const arrow = k => k === "up" ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>` : k === "down" ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>` : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>`;
+  const tr = el(`<div class="sx-tile"><div class="sx-h"><span>Trends</span></div></div>`);
+  if (d.rows.length) {
+    tr.appendChild(el(`<div class="sx-trs">${d.rows.map(r => { const k = r.change && r.change.startsWith("up") ? "up" : r.change && r.change.startsWith("down") ? "down" : "flat"; return `<div class="sx-tr ${k}"><span class="sx-ta">${arrow(k)}</span><span class="sx-tt"><span>${r.name}</span><b>${r.rate}%</b></span></div>`; }).join("")}</div>`));
+    tr.appendChild(el(`<p class="sx-sub">${W.trendsLine}</p>`));
+  } else tr.appendChild(el(`<p class="sx-sub">${d.recordEmpty ? STATS_LINES.counting(d.counting) : "Nothing in the last 14 days."}</p>`));
+  wrap.appendChild(tr);
+  // ---- time and the quickest session, side by side
+  const weekMs = d.week.reduce((a, w) => a + w.ms, 0), any = d.week.some(w => w.ms > 0), max = Math.max(1, ...d.week.map(w => w.ms));
+  const wm = Math.round(weekMs / 60000), wh = Math.floor(wm / 60), wr = wm % 60;
+  const weekFig = !any ? "&ndash;" : wh ? `${wh}<i>h</i>${wr ? ` ${wr}<i>min</i>` : ""}` : `${wm}<i>min</i>`;
+  const pair = el(`<div class="sx-pair"></div>`);
+  const tw = el(`<button class="sx-tile" aria-label="See the month"><div class="sx-h"><span>Time</span>${chev}</div><p class="sx-k">${W.week}</p><p class="sx-n blue${any ? "" : " dim"}">${weekFig}</p>
+    <div class="sx-bars">${d.week.map((w, i) => `<span><i class="${w.ms ? "on" : ""}" style="height:${w.ms ? Math.max(4, Math.round(40 * w.ms / max)) : 3}px"></i><em class="${i === 6 ? "today" : ""}">${w.label.slice(0, 1)}</em></span>`).join("")}</div></button>`);
+  tw.addEventListener("click", () => preview ? toast("A preview: the real tile opens the month") : statsMonthSheet(d));
+  pair.appendChild(tw);
+  const b = d.best[0];
+  const bt = el(b ? `<button class="sx-tile" aria-label="See your best sessions"><div class="sx-h"><span>${W.quickest}</span>${chev}</div><p class="sx-k two">${b.name}</p><p class="sx-n green">${_stClock(b.ms)}</p><p class="sx-sub">${b.date}. ${b.right} right, ${b.delta < 0 ? W.over(_stDur(-b.delta)) : W.under(_stDur(b.delta))}</p></button>`
+    : `<div class="sx-tile"><div class="sx-h"><span>${W.quickest}</span></div><p class="sx-n dim">&ndash;</p><p class="sx-sub">${STATS_LINES.counting(d.counting)}</p></div>`);
+  if (b) bt.addEventListener("click", () => statsBestSheet(d));
+  pair.appendChild(bt);
+  wrap.appendChild(pair);
+  // ---- totals as figures (the sentence broke in two)
+  if (d.tot) {
+    const t = d.tot, note = t.sinceRecord == null ? `Since ${t.sinceSessions}.` : t.same ? `Since ${t.sinceRecord}.` : `Sessions since ${t.sinceSessions}. Exercises counted since ${t.sinceRecord}.`;
+    wrap.appendChild(el(`<div class="sx-tile"><div class="sx-h"><span>${W.totals}</span></div><dl class="sx-tot"><div><dd>${t.sessions}</dd><dt>${W.tSessions}</dt></div>${t.sinceRecord == null ? "" : `<div><dd>${t.exercises}</dd><dt>${W.tExercises}</dt></div><div><dd>${t.right}</dd><dt>${W.tRight}</dt></div>`}</dl><p class="sx-sub">${note}</p></div>`));
+  }
+  // ---- trips, as before
+  if (d.trips.length) {
+    wrap.appendChild(_stHead("Trips"));
+    d.trips.slice().reverse().forEach(t => {
+      const di = destInfo(t.destination), band = readinessBand(t.readinessAtDeparture);
+      wrap.appendChild(el(`<div class="archive-row"><div class="arch-dest">${di.flag} ${di.label}</div><div class="arch-meta">${t.tripDate}</div><div class="arch-score ${band.cls}">${t.readinessAtDeparture}%</div></div>`));
+    });
+  }
+  if (d.zero) wrap.appendChild(el(`<div class="st-fills">${STATS_LINES.zero}</div>`));
+}
+/* the five best sessions, behind the Quickest tile (the list Stats shows on the page today) */
+function statsBestSheet(d) {
+  document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
+  const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div><div class="sheet-title">Best sessions</div><div class="st-subline">${STATS_LINES.best}</div>
+    <div class="st-list best" style="margin-top:12px">${d.best.map((b, i) => `<div class="st-row"><span class="st-rk">${i + 1}</span><span class="st-rnm"><span>${b.name}</span><small><b>${b.right}</b><span>${_stDur(b.ms)}</span><span>${b.date}</span></small></span><span class="st-rt${b.delta < 0 ? " over" : ""}">${_stDur(Math.abs(b.delta))} ${b.delta < 0 ? "over" : "under"}</span></div>`).join("")}</div></div></div>`);
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("show"));
+  _stSheetClose(wrap);
+}
+
