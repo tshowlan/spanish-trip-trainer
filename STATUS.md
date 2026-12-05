@@ -2080,6 +2080,13 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## 2026-12-05 (no build): three directions for Stats, drawn. Nothing built.
+- Tom confirmed the Jakarta change in stats-look ("yes that jakarta change looks good"); stats-look stays STAGED and unshipped while Stats is redrawn.
+- His references: Whoop's Whoop Age page (a range bar with a mark for now and a mark for the average, and at the right what each row is worth to the headline number) and Apple Fitness' Summary (tiles of different sizes, quick figures beside the picture, Trends as arrow + name + figure).
+- Page: "Tripfluent Stats Directions", https://claude.ai/artifact/Mu5s3wu9sSgsDWM9c4pBcH (generator in tools/stats-directions/). A = ranges, Stats explains Readiness (needs chat's ruling on how points add up, per-place history recorded from now, and a call on Home's readiness sheet). B = tiles, the same facts (nothing new measured). C = tiles with ranges inside Places and the fading count per place (all computable today). Code's pick: C now, A's question to chat.
+- Checked against the code before drawing: readiness = 0.40 coverage + 0.40 retention + 0.20 recency (scoring.js); scoreHistory keeps daily readiness, momentum, retention, coverage, recency for 120 days but no per-place scores; By exercise already has 14 days against the eight weeks before; place weights exist.
+- Colours in the drawings follow Home's dials: gold readiness and scores, blue activity, green strength; down is grey.
+
 ## v678 (2026-12-05): stats-look: Places and Time in Plus Jakarta Sans. Still STAGED.
 - Tom: "I don't like the font for places and time, can we switch in Jakarta sans there?" Read both ways and both done, inside stats-look: (1) the section titles, the hero's capital line, and a sheet's small heads take the app's capital-label style (Jakarta 600, .06em; were Schibsted 700, .5px); (2) the words inside the Places squares and the Time card (a square's name, Not yet / Known, the days, the week line, The month) are Jakarta. Both tiles are pressable, where the type split already asks for Jakarta; they were Schibsted beside Jakarta numbers.
 - Heights unchanged (squares 106, Time card 131); the week line stays on one line at 393 and 375.
