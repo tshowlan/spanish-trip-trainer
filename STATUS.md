@@ -2080,6 +2080,12 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v687 (2026-12-09): the change figure under a dial centres on its digits. STAGED as delta-centred.
+- Tom: "should the -19 in momentum be more centered so the - doesn't make the 19 off center?" Yes. Measured with "−19" and "+4" put under the two side dials: the digits' middle sat 4px right of the dial's middle (68 against 64; 333 against 329), because the sign counted toward the width.
+- `_dialDelta()` in screen-home.js now wraps the sign in `<span class="sg">` (no visible change by itself). With the switch on (`html.dc`), the sign is taken out of the flow and hangs to the left, so the digits centre under the dial: 64 against 64 and 329 against 329. The same idea already centres the big dial's number while its % hangs outside.
+- Heights and positions otherwise unchanged (the line's top, the card's height).
+- Test Lab box: "The change figure under a dial", Before / After and one Show me (it rings a figure when a side dial shows one).
+
 ## v686 (2026-12-08): Mix keeps the dial numbers in Jakarta. STAGED.
 - Tom: "did the dial number font change to Lato in mix? it should remain as jakarta". It had (v685 left all numbers Lato and said so). Now in Mix the dial numbers are Jakarta wherever a dial is drawn (`.ring-num`, `.rd-num`, `.rv-num`), and so are the one big headline number on Stats (`.st-n`, `.sx-big`) and at a session's end (`.complete .big`), as the same kind of number. The labels under the dials, the small change figures, the quick figures, and scores in rows stay Lato.
 - Checked in the preview: all three dial numbers and the percent sign are Jakarta, Momentum / Retention and the +4 are Lato; heights as before.

@@ -546,6 +546,9 @@ function _faceSeg(after) {
   return seg;
 }
 const LOOK_SECTIONS = [
+  { f: "delta-centred", title: "The change figure under a dial", rows: add => {
+    add.show("See it on Home.", { tab: "home", find: ".dial-delta:not(.empty)", say: "Flip Before and After. Before, the minus or plus sign counts toward the width, so the digits sit right of the dial's middle. After, the sign hangs to the left and the digits sit under the middle.", missing: "Neither side dial shows a change figure right now, so there is nothing to ring." });
+  } },
   { f: "text-face", title: "Lato for more of the app", seg: _faceSeg, rows: add => {
     add.note("Today: Plus Jakarta Sans for titles, buttons, and numbers, Lato for the small text. All Lato: everything in Lato. Mix (your note 12/8): Lato for most things, Plus Jakarta Sans kept for the biggest words.");
     add.note("In Mix, Jakarta keeps: the tab headers (Learn, Stats, Profile), Spain, the Next session title, the chapter's name, a tile's or sheet's title, and the big phrase and prompt inside a session. The dial numbers and the big number on Stats are Jakarta too (your note). Lato takes: buttons, Momentum and Retention, the tab names, session names, and the smaller figures.");
