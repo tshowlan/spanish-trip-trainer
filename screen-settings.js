@@ -527,40 +527,20 @@ function lookFixesBox() {
   draw();
   return box;
 }
-// stats-look changes what the Stats screen draws (the info marks), so a flip redraws Stats where it stands and rings the thing again
-function _statsSeg(after) {
-  return _lookSeg("stats-look", () => {
-    if (document.querySelector(".stats-screen")) {
-      const sc = document.scrollingElement, y = sc ? sc.scrollTop : 0;
-      renderStats(); if (sc) sc.scrollTop = y;
-      if (_lookCur) _lookCur.ring(true);
-    }
+// a look switch that changes what Stats draws: a flip redraws Stats where it stands and rings the thing again
+function _redrawSeg(f) {
+  return after => _lookSeg(f, () => {
+    if (document.querySelector(".stats-screen")) { const sc = document.scrollingElement, y = sc ? sc.scrollTop : 0; renderStats(); if (sc) sc.scrollTop = y; if (_lookCur) _lookCur.ring(true); }
     after();
   });
 }
-// stats-tiles: Before (the switch off) or one of three top tiles (kept in sts_stats_hero). A flip redraws Stats where it stands.
-function _statsTilesSeg(after) {
-  const cur = !isStaged("stats-tiles") ? "" : statsHero();
-  const seg = el(`<span style="display:inline-flex;gap:6px;flex:none"></span>`);
-  [["", "Before"], ["1", "1"], ["2", "2"], ["3", "3"]].forEach(([v, label]) => {
-    const b = el(`<button style="${cur === v ? _LOOK_HOT : _LOOK_BTN}">${label}</button>`);
-    b.addEventListener("click", () => {
-      if (v) { try { localStorage.setItem("sts_stats_hero", v); } catch (_) {} }
-      _lookSet("stats-tiles", !!v);
-      if (document.querySelector(".stats-screen")) { const sc = document.scrollingElement, y = sc ? sc.scrollTop : 0; renderStats(); if (sc) sc.scrollTop = y; if (_lookCur) _lookCur.ring(true); }
-      after();
-    });
-    seg.appendChild(b);
-  });
-  return seg;
-}
 const LOOK_SECTIONS = [
-  { f: "stats-tiles", title: "Stats, redrawn", seg: _statsTilesSeg, rows: add => {
-    add.note("Direction C, with your own numbers. Before is Stats as it is today. 1, 2, and 3 are three shapes for a bigger top tile; everything under it is the same in all three.");
-    add.note("1: the big number, with three quick figures under it. 2: the big number beside your fortnight day by day, and one line on how it compares with the fortnight before. 3: a large dial with a figure on each side.");
-    add.show("See it on Stats and flip between them.", { tab: "progress", find: ".sx-hero, .st-hero", say: "Flip Before, 1, 2, 3. The ringed tile at the top is what changes between 1, 2, and 3. Then scroll: Places with a bar each, Trends, Time beside your quickest session, and the totals." });
+  { f: "stats-tiles", title: "Stats, redrawn", seg: _redrawSeg("stats-tiles"), rows: add => {
+    add.note("Direction C, with your own numbers, and the top tile you picked (the big number beside your fortnight). Before is Stats as it is today.");
+    add.show("The top tile. Tap it for the fortnight day by day.", { tab: "progress", find: ".sx-hero, .st-hero", say: "Flip Before and After. After: the ringed tile now opens when you tap it, with each day you played. The line under the number reads \"from the two weeks prior\" (your wording)." });
+    add.show("Places, Trends, and the rest.", { tab: "progress", find: ".sx-plist, .st-grid", say: "Flip Before and After. Each place is a row with a bar from 0 to 100 and a mark at your score. Under it: Trends, Time beside your quickest session, and the totals." });
   } },
-  { f: "stats-look", title: "Stats, tidied (the layout it has today)", seg: _statsSeg, rows: add => {
+  { f: "stats-look", title: "Stats, tidied (the layout it has today)", seg: _redrawSeg("stats-look"), rows: add => {
     add.note("The grey line under each section title moves behind a small info mark. Tap the mark and the same words open in a sheet. Sizes go to the scale. No tile or row is taller, nothing wraps, and the big percentage is untouched.");
     add.show("The info marks, in place of the grey lines.", { tab: "progress", find: ".st-headwrap", say: "Flip Before and After. Before, a grey line sits under PLACES. After, a small mark sits beside it: tap the mark to read the same words. Time, By exercise, and Best sessions change the same way." });
     add.show("Places and Time in Plus Jakarta Sans (your note 12/5).", { tab: "progress", find: ".st-grid", say: "Flip Before and After. The names in the ringed squares (Counter, Table, Not yet) change typeface, and so do the titles PLACES and TIME, the days under the bars, and the line under them. The numbers were already in it." });

@@ -278,45 +278,42 @@ function statsPreviewData(which) {
    His references: Apple Fitness for the tiles (different sizes, the title inside the tile, quick figures beside the picture, Trends as
    an arrow, a name, and a figure) and Whoop for the range (a bar from 0 to 100 with a mark where you are). Nothing new is measured:
    every figure comes from statsData(). Colours carry Home's meanings: gold a score, blue activity, green strength; down is grey.
-   The top tile has three trial shapes ("we just need to hero up the top section"), kept in localStorage sts_stats_hero (1, 2, 3).
+   The top tile ("we just need to hero up the top section"): three shapes were tried (v679); Tom picked the second on 12/8, the big number
+   beside the fortnight day by day with one line against the fortnight before. Tapping it opens the fortnight day by day (his question 12/8).
    The words in the tiles are Code's drafts for chat. */
 const STATS_TILE_WORDS = {
   heroTitle: "Last 14 days",
   right: "Right", sessions: "Sessions", exercises: "Exercises", allTime: "All time",
-  up: n => `Up ${n} on the two weeks before.`, down: n => `Down ${n} on the two weeks before.`, level: "Level with the two weeks before.",
+  up: n => `Up ${n} from the two weeks prior.`, down: n => `Down ${n} from the two weeks prior.`, level: "Level with the two weeks prior.",   // Tom 12/8: "on the two weeks before" read oddly
+  dayLine: (ok, n) => `${ok} of ${n} right`, noDays: "Nothing in the last 14 days.",
   placesKey: "your score, out of 100",
   fading: n => `${n} fading`, strong: "All strong", notYet: "Not started", known: "Known",
   trendsLine: "The last 14 days against your own average.",
   week: "This week", quickest: "Quickest", under: t => `${t} under your usual.`, over: t => `${t} over your usual.`,
   totals: "All time", tSessions: "sessions", tExercises: "exercises", tRight: "right",
 };
-function statsHero() { try { const v = localStorage.getItem("sts_stats_hero"); return v === "1" || v === "3" ? v : "2"; } catch (_) { return "2"; } }
 function _stClock(ms) { const sec = Math.round(ms / 1000); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; }
+function _stStrip(days, tall) {   // the fortnight as fourteen bars: answers per day, today at the right
+  const maxN = Math.max(1, ...(days || []).map(x => x.n));
+  return `<div class="sx-strip" aria-hidden="true" style="height:${tall + 4}px">${(days || []).map(x => `<i class="${x.n ? "on" : ""}" style="height:${x.n ? Math.max(4, Math.round(tall * x.n / maxN)) : 3}px"></i>`).join("")}</div>`;
+}
 function _stRange(score) {   // ten steps: four where words fade, three in the middle, three strong; a mark where the score sits
   const steps = Array.from({ length: 10 }, (_, k) => `<i class="${k < 4 ? "f" : k < 7 ? "m" : "s"}"></i>`).join("");
   return `<span class="sx-rg"><span class="sx-rg-t">${steps}</span>${score == null ? "" : `<span class="sx-rg-now" style="left:${Math.max(2, Math.min(98, score))}%"></span>`}</span>`;
 }
 function _statsTiles(wrap, d, preview) {
   const W = STATS_TILE_WORDS, h = d.hero, chev = icon("caret-right", 14);
-  // ---- the top tile, three trial shapes
-  const variant = statsHero(), has = h.rate != null;
+  // ---- the top tile: the number, its fortnight, one line against the fortnight before, three quick figures
+  const has = h.rate != null;
   const emptyLine = d.zero ? "Your first session sets this." : d.recordEmpty ? STATS_LINES.counting(d.counting) : `No sessions in the last 14 days.${h.all != null ? ` ${h.all}% all time.` : ""}`;
   const quick = has ? `<dl class="sx-qs"><div><dt>${W.right}</dt><dd class="gold">${h.ok}<i>/${h.ph}</i></dd></div><div><dt>${W.sessions}</dt><dd class="blue">${h.n}</dd></div><div><dt>${W.allTime}</dt><dd>${h.all}<i>%</i></dd></div></dl>` : "";
   const diff = has && d.prevRate != null ? h.rate - d.prevRate : null;
   const say = diff == null ? "" : `<p class="sx-say">${Math.abs(diff) <= 2 ? W.level : diff > 0 ? W.up(diff) : W.down(-diff)}</p>`;
-  const maxN = Math.max(1, ...(d.days14 || []).map(x => x.n));
-  const strip = `<div class="sx-strip" aria-hidden="true">${(d.days14 || []).map(x => `<i class="${x.n ? "on" : ""}" style="height:${x.n ? Math.max(4, Math.round(36 * x.n / maxN)) : 3}px"></i>`).join("")}</div>`;
-  let top;
-  if (!has) top = `<div class="sx-tile sx-hero"><div class="sx-h"><span>${W.heroTitle}</span></div><div class="sx-big dim">&ndash;</div><p class="sx-sub">${emptyLine}</p></div>`;
-  else if (variant === "1") top = `<div class="sx-tile sx-hero h1"><div class="sx-h"><span>${W.heroTitle}</span></div><div class="sx-big">${h.rate}<i>%</i></div>${quick}</div>`;
-  else if (variant === "3") {
-    const c = 2 * Math.PI * 62, off = c * (1 - h.rate / 100);
-    top = `<div class="sx-tile sx-hero h3"><div class="sx-h"><span>${W.heroTitle}</span></div><div class="sx-dial">
-      <div class="sx-flank"><b class="blue">${h.n}</b><span>${W.sessions}</span></div>
-      <svg viewBox="0 0 148 148" width="148" height="148" role="img" aria-label="${h.rate} percent right"><circle cx="74" cy="74" r="62" fill="none" class="sx-ring-bg" stroke-width="11"/><circle cx="74" cy="74" r="62" fill="none" class="sx-ring-fg" stroke-width="11" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 74 74)"/><text x="74" y="87" text-anchor="middle" class="sx-ring-n">${h.rate}<tspan class="sx-ring-p" dx="2" dy="-12">%</tspan></text></svg>
-      <div class="sx-flank"><b>${h.all}<i>%</i></b><span>${W.allTime}</span></div></div><p class="sx-sub c">${h.ok} of ${h.ph} ${W.right.toLowerCase()}</p></div>`;
-  } else top = `<div class="sx-tile sx-hero h2"><div class="sx-h"><span>${W.heroTitle}</span></div><div class="sx-row"><div class="sx-big">${h.rate}<i>%</i></div>${strip}</div>${say}${quick}</div>`;
-  wrap.appendChild(el(top));
+  const top = !has ? `<div class="sx-tile sx-hero"><div class="sx-h"><span>${W.heroTitle}</span></div><div class="sx-big dim">&ndash;</div><p class="sx-sub">${emptyLine}</p></div>`
+    : `<div class="sx-tile sx-hero tap" role="button" tabindex="0" aria-label="See the last 14 days, day by day"><div class="sx-h"><span>${W.heroTitle}</span>${chev}</div><div class="sx-row"><div class="sx-big">${h.rate}<i>%</i></div>${_stStrip(d.days14, 36)}</div>${say}${quick}</div>`;
+  const topEl = el(top);
+  if (has) { const open = () => preview ? toast("A preview: the real tile opens your fortnight") : statsFortnightSheet(d); topEl.addEventListener("click", open); topEl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } }); }
+  wrap.appendChild(topEl);
   // ---- places: one tile, a row and a range each
   const pl = el(`<div class="sx-tile"><div class="sx-h"><span>Places</span><span class="sx-key"><i></i>${W.placesKey}</span></div><div class="sx-plist"></div></div>`);
   d.places.forEach(p => {
@@ -371,6 +368,20 @@ function statsBestSheet(d) {
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div><div class="sheet-title">Best sessions</div><div class="st-subline">${STATS_LINES.best}</div>
     <div class="st-list best" style="margin-top:12px">${d.best.map((b, i) => `<div class="st-row"><span class="st-rk">${i + 1}</span><span class="st-rnm"><span>${b.name}</span><small><b>${b.right}</b><span>${_stDur(b.ms)}</span><span>${b.date}</span></small></span><span class="st-rt${b.delta < 0 ? " over" : ""}">${_stDur(Math.abs(b.delta))} ${b.delta < 0 ? "over" : "under"}</span></div>`).join("")}</div></div></div>`);
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("show"));
+  _stSheetClose(wrap);
+}
+/* the fortnight day by day, behind the top tile: the bars again, larger, then each day you played, newest first */
+function statsFortnightSheet(d) {
+  document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
+  const W = STATS_TILE_WORDS, days = d.days14 || [], played = days.filter(x => x.n > 0).reverse();
+  const label = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const ends = days.length ? `<div class="sx-ends"><span>${_stShortDate(days[0].day + "T12:00:00")}</span><span>Today</span></div>` : "";
+  const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div><div class="sheet-title">${W.heroTitle}</div>
+    <div class="sx-sheetstrip">${_stStrip(days, 64)}${ends}</div>
+    ${played.length ? played.map(x => `<div class="st-shrow"><span>${label(x.day)}<small>${W.dayLine(x.ok, x.n)}</small></span><b>${Math.round(100 * x.ok / x.n)}%</b></div>`).join("") : `<div class="st-shempty">${W.noDays}</div>`}
+  </div></div>`);
   document.body.appendChild(wrap);
   requestAnimationFrame(() => wrap.classList.add("show"));
   _stSheetClose(wrap);
