@@ -2080,6 +2080,13 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v682 (2026-12-08): text-face trial: Lato and Cabin drawn to today's letter height. Still a trial, off until picked.
+- Tom: "i like Lato but it seems smaller than the other texts, do we need to bump it up in size to be more similar to the other ones for comparison?" Yes. Measured: a lowercase x stands 0.527 of the size in Schibsted Grotesk, 0.506 in Lato, 0.490 in Cabin.
+- The trial faces are now the app's own `@font-face` rules ("Lato Fit", "Cabin Fit") pointing at the same files on Google's font service, with `size-adjust` 104.1% and 107.6%. At 13px all three now measure 6.85 to 6.86px of x-height. The injected Google stylesheet link is gone; the files are fetched only when a rule uses the names, which is only while a trial is on.
+- Drawn larger, a line also stood a hair taller (a Learn row went 62.5 to 63). The faces carry ascent / descent overrides so the line box equals Schibsted's: with Lato, Learn rows 62.5, Home's tile 135, Stats' page length, all as today.
+- Needs Safari 17 or later for `size-adjust` (Tom's phone is on iOS 27).
+- If Lato is picked for good, the same numbers go into its hosted `@font-face`, so the whole app keeps its sizes.
+
 ## v681 (2026-12-08): a trial of the small text in a typeface after the Delta app. Off until Tom picks one. STAGED.
 - Tom sent a screenshot of the Fly Delta app (the airline) and asked to see the app's small text in its typeface in place of Schibsted Grotesk.
 - Delta's face is not named by Delta. From the screenshot it reads as Whitney (Hoefler&Co, a paid typeface): compact, humanist, one-storey g, a J that drops under the line. Not confirmed; Code's read.

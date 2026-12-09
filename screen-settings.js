@@ -549,6 +549,7 @@ const LOOK_SECTIONS = [
   { f: "text-face", title: "Small text, after the Delta app", seg: _faceSeg, rows: add => {
     add.note("Delta's own typeface is a paid one, so these are the two free ones that measure closest to your screenshot. Only the small text changes (grey lines, notes, translations). Titles, buttons, and numbers stay in Plus Jakarta Sans.");
     add.note("Lato is the nearest in shape. It has only regular and bold, so a few semi-bold words turn bold. Cabin has every weight and draws a little darker. Both are narrower than today's.");
+    add.note("Changed 12/8 on your note: each is now drawn a little larger (Lato 4%, Cabin 8%), so its lowercase letters stand as tall as today's. What differs now is the shape, not the size.");
     add.show("See it on Home.", { tab: "home", find: ".hero-tile .hero-sub", say: "Flip Today, Lato, Cabin. The ringed line, the line under the place name, and the time in Spain change. Give it a second the first time: the typeface has to arrive." });
     add.show("See it on Learn.", { tab: "learn", find: ".chap-blurb", say: "Flip Today, Lato, Cabin. The ringed grey line and the small line on every session row change." });
   } },

@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v681";
+const APP_BUILD = "v682";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -20,7 +20,7 @@ const TRIP_BATCHES = [
   { key: "prices-hour", label: "Numbers \u00b7 Paying's prices" },   // the three number sessions are whole sessions on Learn; this plays the lines the batch changed inside Paying (Tom 11/29)
 ];
 const STAGED = {
-  "text-face": "A trial, off until you pick one in the What changed box: the small grey text in another typeface, after the Delta app (your screenshot 12/8). Delta's own is a paid typeface (it looks like Whitney), so these are the two free ones that measure closest to it: Lato and Cabin. Both are narrower than today's Schibsted Grotesk. While on trial they load from Google's font service, not from the app",
+  "text-face": "A trial, off until you pick one in the What changed box: the small grey text in another typeface, after the Delta app (your screenshot 12/8). Delta's own is a paid typeface (it looks like Whitney), so these are the two free ones that measure closest to it: Lato and Cabin. Each is drawn a little larger than its number (Lato 4%, Cabin 8%) so its lowercase letters stand as tall as today's Schibsted Grotesk and the comparison is fair (your note 12/8). Both are still narrower. While on trial they load from Google's font service, not from the app",
   "stats-tiles": "Stats, redrawn in tiles (direction C, which you picked 12/5, from your Whoop and Apple Fitness screenshots). A bigger top tile for the last 14 days (the shape you picked 12/8: the big number beside your fortnight day by day); tap it for each day. Places as one tile: a row each, a bar from 0 to 100 with a mark where your score sits, and how many words are fading. Trends: an arrow, a name, a figure for each kind of exercise. Time and your quickest session side by side. Totals as three figures. Gold is a score, blue is activity, green is strength. Nothing new is measured. The words are drafts for chat. This switch off = Stats as it is today",
   "stats-look": "Stats, tidied (the look audit, step 3, third screen). The grey line under each section title (Places, Time, By exercise, Best sessions) moves behind a small info mark beside the title: tap it and the same words open in a sheet. The page is about 150 pixels shorter. Places and Time are in Plus Jakarta Sans (your note 12/5): the section titles, and the words inside the squares and the Time card (Counter, Not yet, the days, the week line, The month). Sizes go to the scale: the title Stats 26 to 28 like the other tabs, small labels and grey lines by a pixel or less. No tile or row is taller, nothing wraps. The big 91% is untouched. Not the sheets a square or the month opens. See it in the What changed box above",
 // SHIPPED (Tom, 2026-12-02, v676): "home-scales", Home on one type scale (11, 13, 15, 18, 22, 28, 38): twelve text sizes to seven; small labels and grey lines move by a pixel; gaps on the spacing scale
@@ -114,11 +114,6 @@ function applyLook() {
   const face = ("text-face" in STAGED) && isStaged("text-face") ? textFace() : "";
   if (face) {
     document.documentElement.setAttribute("data-text-face", face);
-    if (!document.getElementById("trial-faces")) {   // the two trial typefaces come from Google's font service, only while one is on trial
-      const l = document.createElement("link"); l.id = "trial-faces"; l.rel = "stylesheet";
-      l.href = "https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Cabin:wght@400..700&display=swap";
-      document.head.appendChild(l);
-    }
   } else document.documentElement.removeAttribute("data-text-face");
 }
 applyLook();

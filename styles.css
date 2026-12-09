@@ -2764,6 +2764,13 @@ button.sx-tile { cursor: pointer; } button.sx-tile:active { transform: translate
    screenshot (line widths against capital height, eight lines), the closest free ones are Cabin (0.9% off) and Lato (1.5% off); Schibsted
    Grotesk runs 9.6% wider. config.js sets data-text-face and loads the two from Google's font service while one is on trial.
    Lato there has only regular and bold, so the app's 500 draws as regular and its 600 as bold. */
-html[data-text-face="lato"] { --font-text: "Lato", "Schibsted Grotesk", system-ui, -apple-system, sans-serif; }
-html[data-text-face="cabin"] { --font-text: "Cabin", "Schibsted Grotesk", system-ui, -apple-system, sans-serif; }
-
+/* Tom 12/8: "it seems smaller than the other texts, do we need to bump it up in size". Measured: a lowercase x stands 0.527 of the size in
+   Schibsted Grotesk, 0.506 in Lato, 0.490 in Cabin. size-adjust draws each trial face larger by that ratio, so at the same size number
+   the lowercase letters are the same height and only the shapes differ. The files stay at Google's font service and are fetched only
+   when a rule uses these names, which happens only while a trial is on. Drawn larger, a line of Lato would also stand a hair taller
+   (a Learn row grew half a pixel), so its line box is pinned to Schibsted's: no row or tile changes height. */
+@font-face { font-family: "Lato Fit"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 104.1%; ascent-override: 96.5%; descent-override: 21.4%; line-gap-override: 0%; src: url(https://fonts.gstatic.com/s/lato/v25/S6uyw4BMUTPHjx4wXiWtFCc.woff2) format("woff2"); }
+@font-face { font-family: "Lato Fit"; font-style: normal; font-weight: 700; font-display: swap; size-adjust: 104.1%; ascent-override: 96.5%; descent-override: 21.4%; line-gap-override: 0%; src: url(https://fonts.gstatic.com/s/lato/v25/S6u9w4BMUTPHh6UVSwiPGQ3q5d0.woff2) format("woff2"); }
+@font-face { font-family: "Cabin Fit"; font-style: normal; font-weight: 400 700; font-display: swap; size-adjust: 107.6%; ascent-override: 90%; descent-override: 24%; line-gap-override: 0%; src: url(https://fonts.gstatic.com/s/cabin/v35/u-4i0qWljRw-PfU81xCKCpdpbgZJl6XvqdnsF3-OAw.woff2) format("woff2"); }
+html[data-text-face="lato"] { --font-text: "Lato Fit", "Schibsted Grotesk", system-ui, -apple-system, sans-serif; }
+html[data-text-face="cabin"] { --font-text: "Cabin Fit", "Schibsted Grotesk", system-ui, -apple-system, sans-serif; }
