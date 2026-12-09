@@ -2080,6 +2080,14 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v691 (2026-12-09): a Test Lab view: Stats as it stood on the day the trip began. A lab tool; nothing changes for anyone else.
+- Tom: "One solve right now for stats can be in the test lab have a toggle to make my numbers back to when my trip began". His numbers faded toward zero after the trip, which makes the staged Stats hard to judge.
+- Test Lab, under the Stats preview buttons: "On, and show me Stats" / "Off" (localStorage `sts_stats_asof`), with the trip's first day beside it (`statsTripStart()`: the last finished trip to this destination in `state.archive`, else `profile.completedTripDate`; "no finished trip found" if neither).
+- With it on, `statsData()` counts every window back from that day (the 14 days, the fortnight before, the week's bars, Trends' windows), leaves out sessions and answers after it, and reads each place's strengths with the clock stopped there: `itemStrength(s, asOf)` and `_daysAgo(dateStr, asOf)` in srs.js take an optional day and are unchanged without it. A line at the top of Stats says it is a Test Lab view and which day.
+- Only what Stats draws changes. Nothing is saved, Home's dials are untouched, and playing a session records as normal.
+- Limit, said to Tom: a word practised after that day shows as fresh, because its record has moved on. Words untouched since are exact.
+- Checked in the preview with a finished trip put in memory 25 days back: a word last right 30 days ago with a 6-day interval reads 0.4 today and 23.7 as of the trip's first day (the formula gives 23.7); the 14-day figures, the week, and the session count all shift to the earlier window; the line shows in both layouts; the two buttons set and clear the switch.
+
 ## v690 (2026-12-09): SHIPPED Mix: Lato for most things, Jakarta for the biggest words. Live for everyone. Also the order line's echo cut.
 - Tom: "Let's move forward with mix." Asked about the one file it needed, he chose "Download, ship Mix now".
 - Downloaded with his OK into an empty scratch folder, checked (woff2 signature, 184,076 bytes as announced): lato-semibold.woff2 from cdn.jsdelivr.net (npm lato-font 3.0.0, Lato 2, OFL). Trimmed with fontTools to the Latin range the other two Lato files cover: fonts/lato-600.woff2, 32,908 bytes, 534 glyphs, weight class 600, has ¿ ñ á − · €.

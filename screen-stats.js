@@ -37,10 +37,20 @@ function _stPlaceItems(p) {
   lessons.forEach(l => { if (l.sounds) return; if (state.lessons[l.id] && state.lessons[l.id].known) return; (l.items || []).forEach(it => { if (it.card || !it.id || seen.has(it.id)) return; seen.add(it.id); items.push(it); }); });   // a Known session's items are not in the score (chat 11/5)
   return { lessons, items };
 }
+/* STATS AS OF THE DAY THE TRIP BEGAN (a Test Lab view, Tom 12/9: "in the test lab have a toggle to make my numbers back to when my trip
+   began"). His numbers faded toward zero after the trip, which makes Stats hard to judge. With the Test Lab switch on, Stats is drawn as
+   it stood on the trip's first day: strengths are read with the clock stopped there, and sessions and answers after that day are left
+   out. Only what Stats draws changes; nothing is saved or recomputed anywhere else. Not exact for a word practised after that day: its
+   record has moved on, so it shows as fresh. */
+function statsTripStart() {   // the first day of the last finished trip to this destination, or null
+  const a = (state.archive || []).filter(x => x.destination === state.active), last = a[a.length - 1];
+  return (last && last.tripDate) || (state.profile && state.profile.completedTripDate) || null;
+}
+function statsAsOf() { try { if (localStorage.getItem("sts_stats_asof") !== "1") return null; } catch (_) { return null; } return statsTripStart(); }
 // a place's state: { score, known, solid, items, lessons } or { notYet: true }
-function statsPlace(p) {
+function statsPlace(p, asOf) {
   const { lessons, items } = _stPlaceItems(p);
-  const met = items.map(it => { const st = learnPeek(it); return st && st.exposures >= 1 ? { it, st, strength: Math.round(itemStrength(st)) } : null; }).filter(Boolean);
+  const met = items.map(it => { const st = learnPeek(it); return st && st.exposures >= 1 ? { it, st, strength: Math.round(itemStrength(st, asOf)) } : null; }).filter(Boolean);
   const known = lessons.length > 0 && lessons.every(l => state.lessons[l.id] && state.lessons[l.id].known);
   if (!met.length && !known) return { notYet: true, items, lessons, met };
   const score = met.length ? Math.round(met.reduce((a, m) => a + m.strength, 0) / met.length) : 100;
@@ -50,20 +60,21 @@ function statsPlace(p) {
 
 /* ---- the data bundle (everything the page draws; the Test Lab fabricates one per state) ---- */
 function statsData() {
-  const sessions = (state.sessions || []).slice().sort((a, b) => (a.at || "") < (b.at || "") ? -1 : 1);
+  const asOf = statsAsOf(), daysAgoStr = n => asOf ? _dateAdd(asOf, -n) : dayStr(new Date(Date.now() - n * 864e5));   // every window on this page counts back from the as-of day when the Test Lab view is on
+  const sessions = (state.sessions || []).filter(x => !asOf || _stDay(x.at) <= asOf).sort((a, b) => (a.at || "") < (b.at || "") ? -1 : 1);
   const since14 = daysAgoStr(13), since56 = daysAgoStr(13 + 56);
   const sum = arr => arr.reduce((a, s) => ({ n: a.n + 1, ph: a.ph + (s.phrases || 0), ok: a.ok + (s.correct || 0) }), { n: 0, ph: 0, ok: 0 });
   const recent = sessions.filter(s => _stDay(s.at) >= since14);
   const all = sum(sessions), win = sum(recent);
   const rate = a => a.ph ? Math.round(100 * a.ok / a.ph) : null;
   // places
-  const places = STATS_PLACES.map(p => Object.assign({ key: p.key, name: p.name, icon: p.icon }, statsPlace(p)));
+  const places = STATS_PLACES.map(p => Object.assign({ key: p.key, name: p.name, icon: p.icon }, statsPlace(p, asOf)));
   // time: minutes per day from the sessions' durations
   const byDay = {}; let firstTimed = null;
   sessions.forEach(s => { if (!s.ms) return; const d = _stDay(s.at); byDay[d] = (byDay[d] || 0) + s.ms; if (!firstTimed || d < firstTimed) firstTimed = d; });
   const week = []; for (let i = 6; i >= 0; i--) { const d = daysAgoStr(i); week.push({ day: d, ms: byDay[d] || 0, label: new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short" }) }); }
   // by exercise: the window against the eight weeks before it
-  const S = state.stats || {}; const kinds = {};
+  const S0 = state.stats || {}, S = asOf ? Object.fromEntries(Object.entries(S0).filter(([dd]) => dd <= asOf)) : S0; const kinds = {};
   Object.keys(S).forEach(d => Object.entries(S[d] || {}).forEach(([k, e]) => {
     const t = kinds[k] = kinds[k] || { win: { n: 0, ok: 0 }, usual: { n: 0, ok: 0 } };
     const slot = d >= since14 ? t.win : d >= since56 ? t.usual : null; if (!slot) return;
@@ -100,7 +111,7 @@ function statsData() {
   const tot = sessions.length ? { sessions: all.n, exercises: rAll.n, right: rAll.ok,
     sinceSessions: new Date(firstAt).toLocaleDateString("en-US", { month: "long" }), sinceRecord: firstRecord ? _stShortDate(firstRecord + "T12:00:00") : null, same: firstRecord === firstSessionDay } : null;
   return {
-    days14, prevRate, tot,
+    asOf, days14, prevRate, tot,
     hero: { rate: heroRate, all: allRate, n: win.n, ph: rWin.n, ok: rWin.ok },
     places, week, byDay, firstTimed, rows, best,
     counting: firstRecord ? _stShortDate(firstRecord + "T12:00:00") : _stShortDate(todayStr() + "T12:00:00"),
@@ -126,6 +137,7 @@ function renderStats(opts) {
   const app = $("#app"); app.innerHTML = "";
   const wrap = el(`<div class="screen tab-screen stats-screen"></div>`);
   wrap.appendChild(el(`<div class="screen-head"><h2>Stats</h2></div>`));
+  if (d.asOf) wrap.appendChild(el(`<div class="st-asof">A Test Lab view: Stats as it stood on ${_stShortDate(d.asOf + "T12:00:00")}, the day your trip began. Turn it off in the Test Lab.</div>`));
   if (isStaged("stats-tiles")) { wrap.classList.add("stats-tiles"); _statsTiles(wrap, d, preview); app.appendChild(wrap); return; }
   // the hero
   const h = d.hero;

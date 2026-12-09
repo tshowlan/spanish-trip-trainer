@@ -75,11 +75,11 @@ function recordAnswer(id, ok, opts) {
 //   recency  : retrievability decaying from the LAST CORRECT recall over the item's stability
 //   maturity : how cemented the memory is (a phrase seen right once is fragile, not 100%)
 //   production mastery lifts the ceiling — cold recall counts for more than recognition.
-function itemStrength(s) {
+function itemStrength(s, asOf) {   // asOf (a day string) reads the strength as it stood that day; only the Test Lab's Stats view passes it
   if (!s || s.exposures < 1) return 0;
   const iv = Math.max(1, s.interval || 1);
   const ref = (s.lapseRef && s.lapseRef > (s.lastCorrect || "")) ? s.lapseRef : (s.lastCorrect || s.lastSeen);   // a two-rung lapse: the fade counts from the day of the miss (chat 11/7)
-  const days = Math.max(0, _daysAgo(ref));
+  const days = Math.max(0, _daysAgo(ref, asOf));
   const recency = Math.exp(-days / iv);
   let maturity = iv / (iv + 5);                                   // 0 reps→low, grows as interval builds
   if (s.axes && s.axes.production) maturity += (1 - maturity) * 0.3;
@@ -87,9 +87,10 @@ function itemStrength(s) {
 }
 
 /* ---------- review selection (M2 — pre-SRS recency heuristic; SM-2 arrives in M3) ---------- */
-function _daysAgo(dateStr) {
+function _daysAgo(dateStr, asOf) {
   if (!dateStr) return Infinity;
-  return Math.floor((Date.now() - new Date(dateStr + "T00:00:00").getTime()) / 864e5);
+  const now = asOf ? new Date(asOf + "T23:59:59").getTime() : Date.now();
+  return Math.floor((now - new Date(dateStr + "T00:00:00").getTime()) / 864e5);
 }
 // trip-wide review pool: items whose SRS due date has arrived (most overdue first).
 // minDays=0 forces "everything seen" (pure-review fallback). Pre-SRS entries use recency.

@@ -295,6 +295,8 @@ function _labCard(wrap) {
     <div class="lab-btns"><button class="btn grey" id="lab-stats-clear">Clear my stats record</button></div>` : ""}
     ${isStaged("stats") ? `<div class="set-d" style="margin-top:14px">Show the Stats tab at a scripted state (a preview; your numbers are untouched):</div>
     <div class="lab-btns"><button class="btn grey" data-stats="zero">Zero</button><button class="btn grey" data-stats="week1">One week</button><button class="btn grey" data-stats="week4">Four weeks</button></div>` : ""}
+    <div class="set-d" style="margin-top:14px">Stats as it stood on the day your trip began (your numbers have faded since; this only changes what Stats draws, nothing is saved): <b>${(() => { const t = typeof statsTripStart === "function" ? statsTripStart() : null; let on = false; try { on = localStorage.getItem("sts_stats_asof") === "1"; } catch (_) {} return t ? `${new Date(t + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} \u00b7 ${on ? "on" : "off"}` : "no finished trip found"; })()}</b></div>
+    <div class="lab-btns"><button class="btn grey" id="lab-asof-on">On, and show me Stats</button><button class="btn grey" id="lab-asof-off">Off</button></div>
     <div class="set-d" style="margin-top:14px">Make one lesson brand new again (primer + full first-pass arc on next entry):</div>
     <div class="lab-btns">
       <select id="lab-lesson" class="lab-select"></select>
@@ -306,6 +308,9 @@ function _labCard(wrap) {
   const clearBtn = lab.querySelector("#lab-stats-clear");
   if (clearBtn) clearBtn.addEventListener("click", () => { clearStats(); toast("Stats record cleared"); renderProfile(); });
   lab.querySelectorAll("[data-stats]").forEach(btn => btn.addEventListener("click", () => renderStats({ preview: btn.dataset.stats })));
+  const asofOn = lab.querySelector("#lab-asof-on"), asofOff = lab.querySelector("#lab-asof-off");
+  if (asofOn) asofOn.addEventListener("click", () => { if (!statsTripStart()) { toast("No finished trip found for this destination"); return; } try { localStorage.setItem("sts_stats_asof", "1"); } catch (_) {} navTo("progress"); });
+  if (asofOff) asofOff.addEventListener("click", () => { try { localStorage.setItem("sts_stats_asof", "0"); } catch (_) {} toast("Stats shows today again"); renderProfile(); });
   lab.querySelector("#lab-apply").addEventListener("click", () => {
     labApply({
       pct: +lab.querySelector("#lab-pct").value,

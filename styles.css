@@ -2782,3 +2782,7 @@ button.sx-tile { cursor: pointer; } button.sx-tile:active { transform: translate
 .dial-delta { position: relative; }
 .dial-delta .sg { position: absolute; right: 100%; top: 0; }
 
+
+/* the Test Lab's "Stats as of the day my trip began" view says so at the top of the page (Tom 12/9) */
+.st-asof { font-size: var(--type-2); line-height: 1.4; color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); }
