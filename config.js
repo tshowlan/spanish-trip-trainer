@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v688";
+const APP_BUILD = "v689";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -20,7 +20,7 @@ const TRIP_BATCHES = [
   { key: "prices-hour", label: "Numbers \u00b7 Paying's prices" },   // the three number sessions are whole sessions on Learn; this plays the lines the batch changed inside Paying (Tom 11/29)
 ];
 const STAGED = {
-  "delta-centred": "The small change figure under a dial on Home (like −19 under Momentum) centres on its digits: the minus or plus sign hangs to the left, so the 19 sits under the middle of the dial (your note 12/9). The percent sign inside the big dial already works this way",
+// SHIPPED (Tom, 2026-12-09, v689): "delta-centred", the small change figure under a side dial on Home (−19, +4) centres on its digits; the sign hangs to the left
 // SHIPPED (Tom, 2026-12-08, v684): Lato is the small text (grey lines, notes, translations), in place of Schibsted Grotesk; the free typeface closest to the Delta app's by measurement; drawn 4% larger so its letters match the height the app was laid out for
   "text-face": "A trial, off until you pick one in the What changed box. All Lato: the titles, buttons, and numbers turn to Lato too, in place of Plus Jakarta Sans. Mix (your notes 12/8): Lato for most things (buttons, labels like Momentum and Retention, tab names, session names, small figures) and Plus Jakarta Sans kept for the biggest words (the tab headers, Spain, the Next session title, the chapter's name, sheet titles, the big phrase inside a session) and for the dial numbers and the big number on Stats. One weight (semi-bold) loads from an outside font service while a trial is on",
   "stats-tiles": "Stats, redrawn in tiles (direction C, which you picked 12/5, from your Whoop and Apple Fitness screenshots). A bigger top tile for the last 14 days (the shape you picked 12/8: the big number beside your fortnight day by day); tap it for each day. Places as one tile: a row each, a bar from 0 to 100 with a mark where your score sits, and how many words are fading. Trends: an arrow, a name, a figure for each kind of exercise. Time and your quickest session side by side. Totals as three figures. Gold is a score, blue is activity, green is strength. Nothing new is measured. The words are drafts for chat. This switch off = Stats as it is today",
@@ -107,7 +107,7 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671.)
-const LOOK_CLASSES = { "stats-look": "sc-stats", "delta-centred": "dc" };
+const LOOK_CLASSES = { "stats-look": "sc-stats" };
 // text-face trial (Tom 12/8): Lato for the small text, or Lato for everything; anything else is today's
 function textFace() { try { const v = localStorage.getItem("sts_text_face"); return v === "all" || v === "mix" ? v : ""; } catch (_) { return ""; } }   // "all": titles, buttons, and numbers in Lato too; "mix": the same, with the biggest words back in Jakarta (the small text is Lato for everyone since v684)
 function applyLook() {

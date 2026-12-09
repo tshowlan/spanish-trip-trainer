@@ -49,7 +49,7 @@ function _dialDelta(metric) {
   // the line is ALWAYS reserved: a dial with no delta must not sit higher than its
   // sibling (Tom x2: "the momentum dial lowered from its spot")
   if (!d) return `<div class="dial-delta empty">&nbsp;</div>`;
-  return `<div class="dial-delta ${d > 0 ? "up" : "down"}"><span class="sg">${d > 0 ? "+" : "−"}</span>${Math.abs(d)}</div>`;   // the sign in its own span: delta-centred hangs it outside so the digits centre under the dial
+  return `<div class="dial-delta ${d > 0 ? "up" : "down"}"><span class="sg">${d > 0 ? "+" : "−"}</span>${Math.abs(d)}</div>`;   // the sign in its own span: styles.css hangs it outside so the digits centre under the dial (Tom 12/9, v689)
 }
 function sparkBars(arr) {
   const max = Math.max(1, ...arr);

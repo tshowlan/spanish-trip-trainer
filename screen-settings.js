@@ -546,16 +546,7 @@ function _faceSeg(after) {
   });
   return seg;
 }
-// a sample change figure under each side dial, drawn on the screen only (Tom 12/9: "can u put a toggle that makes a dummy -19")
-function _sampleDeltas() {
-  const put = (card, cls, sg, n) => { const d = document.querySelector(card + " .dial-delta"); if (d && d.getAttribute("data-sample") !== "1") d.outerHTML = `<div class="dial-delta ${cls} show" data-sample="1"><span class="sg">${sg}</span>${n}</div>`; };
-  put(".ring-card.m-momentum", "down", "\u2212", 19); put(".ring-card.m-retention", "up", "+", 4);
-}
 const LOOK_SECTIONS = [
-  { f: "delta-centred", title: "The change figure under a dial", rows: add => {
-    add.note("Your dials show no change figure right now, so this draws a sample: \u221219 under Momentum and +4 under Retention. They are not your numbers, nothing is saved, and they go when you leave Home.");
-    add.show("See it on Home, with a sample \u221219.", { tab: "home", find: ".ring-card.m-momentum", prep: _sampleDeltas, say: "A sample: \u221219 and +4, under the ringed dial and its twin. Flip Before and After. Before, the sign counts toward the width, so the 19 sits right of the dial's middle. After, the sign hangs to the left and the 19 sits under the middle." });
-  } },
   { f: "text-face", title: "Lato for more of the app", seg: _faceSeg, rows: add => {
     add.note("Today: Plus Jakarta Sans for titles, buttons, and numbers, Lato for the small text. All Lato: everything in Lato. Mix (your note 12/8): Lato for most things, Plus Jakarta Sans kept for the biggest words.");
     add.note("In Mix, Jakarta keeps: the tab headers (Learn, Stats, Profile), Spain, the Next session title, the chapter's name, a tile's or sheet's title, and the big phrase and prompt inside a session. The dial numbers and the big number on Stats are Jakarta too (your note). Lato takes: buttons, Momentum and Retention, the tab names, session names, and the smaller figures.");

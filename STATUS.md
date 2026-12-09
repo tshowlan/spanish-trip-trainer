@@ -2080,6 +2080,9 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v689 (2026-12-09): SHIPPED delta-centred. Live for everyone.
+- Tom, after flipping it on the sample: "It's good". The change figure under a side dial on Home centres on its digits; the minus or plus sign hangs to the left. The two rules lost their `html.dc` prefix; the switch, its class, its Test Lab section, and the sample helper are gone (`lookShow`'s `prep` hook stays for the next one that needs a sample).
+
 ## v688 (2026-12-09): delta-centred's Show me draws a sample figure. Still STAGED.
 - Tom: "There's nothing to show right now so I can't see, can u put a toggle that makes a dummy -19". His dials showed no change figure, so the Show me had nothing to ring.
 - `lookShow()` takes an optional `prep` step, run before it rings. For delta-centred it is `_sampleDeltas()`: it draws −19 under Momentum and +4 under Retention on the screen only (marked `data-sample`; nothing saved; gone on leaving Home). The Show me rings the Momentum dial.
