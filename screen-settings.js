@@ -485,6 +485,7 @@ function lookShow(o) {   // o: { tab, find, say, f }
   const bar = el(`<div id="look-bar" style="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 104px);z-index:400;background:#14182e;border:1px solid var(--accent);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-family:var(--font-text);font-size:13px;line-height:1.4;color:#f6f4ea"><div></div><div id="look-bar-row" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center"></div></div>`);
   bar.firstElementChild.textContent = o.say;
   const ring = still => {
+    if (o.prep) o.prep();   // a Show me may first draw a sample of the thing, when the real screen has none to show
     const t = document.querySelector(o.find);
     if (!t) { bar.firstElementChild.textContent = o.missing || o.say; return; }
     bar.firstElementChild.textContent = o.say;
@@ -545,9 +546,15 @@ function _faceSeg(after) {
   });
   return seg;
 }
+// a sample change figure under each side dial, drawn on the screen only (Tom 12/9: "can u put a toggle that makes a dummy -19")
+function _sampleDeltas() {
+  const put = (card, cls, sg, n) => { const d = document.querySelector(card + " .dial-delta"); if (d && d.getAttribute("data-sample") !== "1") d.outerHTML = `<div class="dial-delta ${cls} show" data-sample="1"><span class="sg">${sg}</span>${n}</div>`; };
+  put(".ring-card.m-momentum", "down", "\u2212", 19); put(".ring-card.m-retention", "up", "+", 4);
+}
 const LOOK_SECTIONS = [
   { f: "delta-centred", title: "The change figure under a dial", rows: add => {
-    add.show("See it on Home.", { tab: "home", find: ".dial-delta:not(.empty)", say: "Flip Before and After. Before, the minus or plus sign counts toward the width, so the digits sit right of the dial's middle. After, the sign hangs to the left and the digits sit under the middle.", missing: "Neither side dial shows a change figure right now, so there is nothing to ring." });
+    add.note("Your dials show no change figure right now, so this draws a sample: \u221219 under Momentum and +4 under Retention. They are not your numbers, nothing is saved, and they go when you leave Home.");
+    add.show("See it on Home, with a sample \u221219.", { tab: "home", find: ".ring-card.m-momentum", prep: _sampleDeltas, say: "A sample: \u221219 and +4, under the ringed dial and its twin. Flip Before and After. Before, the sign counts toward the width, so the 19 sits right of the dial's middle. After, the sign hangs to the left and the 19 sits under the middle." });
   } },
   { f: "text-face", title: "Lato for more of the app", seg: _faceSeg, rows: add => {
     add.note("Today: Plus Jakarta Sans for titles, buttons, and numbers, Lato for the small text. All Lato: everything in Lato. Mix (your note 12/8): Lato for most things, Plus Jakarta Sans kept for the biggest words.");
