@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v683";
+const APP_BUILD = "v684";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -20,7 +20,8 @@ const TRIP_BATCHES = [
   { key: "prices-hour", label: "Numbers \u00b7 Paying's prices" },   // the three number sessions are whole sessions on Learn; this plays the lines the batch changed inside Paying (Tom 11/29)
 ];
 const STAGED = {
-  "text-face": "A trial, off until you pick one in the What changed box. Lato: the small grey text in Lato (the free typeface closest to the Delta app's; you picked it 12/8). All Lato: the titles, buttons, and numbers turn to Lato too, in place of Plus Jakarta Sans, so you can see one typeface across the app. Lato is drawn a little larger than its number so its letters stand as tall as the typeface it replaces. While on trial it loads from outside font services, not from the app",
+// SHIPPED (Tom, 2026-12-08, v684): Lato is the small text (grey lines, notes, translations), in place of Schibsted Grotesk; the free typeface closest to the Delta app's by measurement; drawn 4% larger so its letters match the height the app was laid out for
+  "text-face": "A trial, off until you pick it in the What changed box: All Lato. The small text is Lato for everyone now (shipped 12/8). This turns the titles, buttons, and numbers to Lato too, in place of Plus Jakarta Sans, so you can see one typeface across the app. One weight (semi-bold) loads from an outside font service while the trial is on",
   "stats-tiles": "Stats, redrawn in tiles (direction C, which you picked 12/5, from your Whoop and Apple Fitness screenshots). A bigger top tile for the last 14 days (the shape you picked 12/8: the big number beside your fortnight day by day); tap it for each day. Places as one tile: a row each, a bar from 0 to 100 with a mark where your score sits, and how many words are fading. Trends: an arrow, a name, a figure for each kind of exercise. Time and your quickest session side by side. Totals as three figures. Gold is a score, blue is activity, green is strength. Nothing new is measured. The words are drafts for chat. This switch off = Stats as it is today",
   "stats-look": "Stats, tidied (the look audit, step 3, third screen). The grey line under each section title (Places, Time, By exercise, Best sessions) moves behind a small info mark beside the title: tap it and the same words open in a sheet. The page is about 150 pixels shorter. Places and Time are in Plus Jakarta Sans (your note 12/5): the section titles, and the words inside the squares and the Time card (Counter, Not yet, the days, the week line, The month). Sizes go to the scale: the title Stats 26 to 28 like the other tabs, small labels and grey lines by a pixel or less. No tile or row is taller, nothing wraps. The big 91% is untouched. Not the sheets a square or the month opens. See it in the What changed box above",
 // SHIPPED (Tom, 2026-12-02, v676): "home-scales", Home on one type scale (11, 13, 15, 18, 22, 28, 38): twelve text sizes to seven; small labels and grey lines move by a pixel; gaps on the spacing scale
@@ -107,7 +108,7 @@ function isStaged(feature) {
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671.)
 const LOOK_CLASSES = { "stats-look": "sc-stats" };
 // text-face trial (Tom 12/8): Lato for the small text, or Lato for everything; anything else is today's
-function textFace() { try { const v = localStorage.getItem("sts_text_face"); return v === "lato" || v === "all" ? v : ""; } catch (_) { return ""; } }   // "lato": the small text; "all": titles, buttons, and numbers too
+function textFace() { try { return localStorage.getItem("sts_text_face") === "all" ? "all" : ""; } catch (_) { return ""; } }   // "all": titles, buttons, and numbers in Lato too (the small text is Lato for everyone since v684)
 function applyLook() {
   const cl = document.documentElement.classList;
   Object.keys(LOOK_CLASSES).forEach(f => cl.toggle(LOOK_CLASSES[f], (f in STAGED) && isStaged(f)));

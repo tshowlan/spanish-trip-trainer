@@ -20,8 +20,21 @@
 
   /* ---- type ---- */
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  --font-text: "Schibsted Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;   /* the small text. Inter until v668; Tom picked Schibsted Grotesk 12/1 ("big stays, small changes") */
+  --font-text: "Lato", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;   /* the small text. Inter until v668, Schibsted Grotesk until v683; Tom picked Lato 12/8 (after the Delta app's; fonts.css draws it to Schibsted's letter height and line box) */
   --w-head: 700;   /* the weight of headings and numbers (800 until v668; Tom 11/30, the rulebook's own tier). Labels under 12px, the door badge's "Trip", and the chapter numeral keep a plain 800 */
+  --press-ease: cubic-bezier(.34,1,.64,1);   /* how a pressed control comes back up: straight back, no overshoot (Tom shipped 12/2, v671; was .34,1.56,.64,1, which went a little past and settled) */
+  --bar-ease: cubic-bezier(.34,1,.5,1);   /* how the session's gold bar grows: it stops where it should (Tom shipped 12/2, v671; was the 8.3 spring .34,1.42,.5,1, which shot past) */
+  /* THE TYPE SCALE TOM PICKED (12/2, "i like b"): the seven sizes most of the app already used, each about 1.2 times the last.
+     Screens move onto it one at a time, staged first (Home and Learn shipped v676). The --text-* names below are the old written scale,
+     still read by six rules; they retire when their screens are done. */
+  --type-1: 11px;   /* capital labels, pills, a row's second line */
+  --type-1-caps: 9.5px;   /* only a capital tag set inside an 11px line, so its capitals stand level with the line's tall letters (measured 12/2) */
+  --type-2: 13px;   /* small grey lines, notes, figures beside a label */
+  --type-3: 15px;   /* body lines and buttons */
+  --type-4: 18px;   /* a tile's or a row's title */
+  --type-5: 22px;   /* small headings and side figures */
+  --type-6: 28px;   /* a screen's title */
+  --type-7: 38px;   /* the one big number */
   --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
@@ -84,6 +97,15 @@
 
 .app-version { text-align: center; color: var(--text-dim); font-size: 11px; font-weight: 700; opacity: .5; margin: 22px 0 6px; cursor: default; user-select: none; }
 
+/* THE LOOK AUDIT'S PLAIN ACCIDENTS (Tom shipped 12/2, v671; staged v669-670 as look-accidents and press-no-bounce).
+   1: buttons and fields do not inherit a typeface by themselves, so any text in one that no rule names fell back to the phone's own
+   (the Home tile's second line, the trip date field). Element selectors only, so every class rule that names a typeface still wins. */
+button, input, select, textarea { font-family: inherit; }
+/* 2: numbers in a column line up. By exercise: a row with no change label gave up that column's width, so its percentage sat further
+   right than its neighbours' (Tom's screenshot 12/1: 69% against 100%, 0%, 40%). The column is kept whenever any row in the list
+   uses it, and the digits there are one width. The speed round's clock and score do not jitter as they tick. */
+.st-list:has(.st-dl:not(.none)) .st-dl.none { min-width: 52px; }
+.st-list:not(.best) .st-rt, .st-dl, .speed-timer, .speed-score { font-variant-numeric: tabular-nums; }
 /* Display face for headings — matches the wordmark (Plus Jakarta Sans) */
 h1, h2, h3, .hero h1, .onb-card h2, .complete h2, .stage-head h2 { font-family: var(--font-display); font-weight: var(--w-head); letter-spacing: -0.02em; }
 
@@ -447,7 +469,7 @@ body.home-lit .trip .sub { color: rgba(255,255,255,.9); text-shadow: 0 1px 6px r
 .dev-nav button { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--text-dim); min-width: 34px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
 .close-btn { background: none; border: none; color: var(--text-dim); font-size: 26px; cursor: pointer; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
 .pbar { flex: 1; height: 4px; background: var(--bg-elevated); border-radius: 99px; overflow: hidden; }   /* thin hairline per design/correct-feedback.html */
-.pbar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .5s cubic-bezier(.34,1.42,.5,1); }   /* §8.3 spring overshoot; gold = progress (green stays reserved for "correct"), per design/correct-feedback.html */
+.pbar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .5s var(--bar-ease); }   /* gold = progress (green stays reserved for "correct"), per design/correct-feedback.html; its 8.3 spring overshoot is retired (Tom 12/2, v671) */
 
 .retry-chip {
   display: inline-block; margin: 0 0 12px; padding: 6px 12px; border-radius: 999px;
@@ -591,7 +613,7 @@ body.home-lit .trip .sub { color: rgba(255,255,255,.9); text-shadow: 0 1px 6px r
   color: var(--text); border-radius: var(--radius); padding: 14px 16px; font-size: 15px;
   font-family: var(--font-display);       /* buttons don't inherit font (same fix as .btn) */
   font-weight: 500; min-height: 48px;     /* variants artifact .opt: 15/500, 48px target */
-  cursor: pointer; box-shadow: var(--shadow); transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s,
+  cursor: pointer; box-shadow: var(--shadow); transition: transform .12s var(--press-ease), box-shadow .12s,
     opacity 300ms cubic-bezier(.2,.7,.3,1), border-color 300ms, background 300ms;   /* option settle 300ms [tune], Sprint 2 ruling 1 */
 }
 .choice:active { transform: translateY(2px); box-shadow: var(--shadow-press); }   /* §2.1 push-down */
@@ -604,7 +626,7 @@ body.home-lit .trip .sub { color: rgba(255,255,255,.9); text-shadow: 0 1px 6px r
 .match .tile {
   background: var(--bg-card); border: 2px solid var(--border); color: var(--text);
   border-radius: 12px; padding: 14px 10px; font-weight: 700; cursor: pointer; font-size: 15px;
-  transition: transform .12s cubic-bezier(.34,1.56,.64,1), border-color .12s, background .12s;
+  transition: transform .12s var(--press-ease), border-color .12s, background .12s;
 }
 .match .tile:active { transform: translateY(2px); }
 .match .tile.sel { border-color: var(--accent-2); background: color-mix(in srgb, var(--accent) 16%, transparent); }
@@ -675,7 +697,7 @@ body.home-lit .trip .sub { color: rgba(255,255,255,.9); text-shadow: 0 1px 6px r
   border-radius: var(--radius-sm); padding: 8px 12px; font-size: 17px; font-weight: 500;
   cursor: pointer; box-shadow: var(--shadow);
   font-family: var(--font-display);       /* buttons don't inherit font (same fix as .btn) */
-  transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s;
+  transition: transform .12s var(--press-ease), box-shadow .12s;
 }
 .bank .word { background: var(--bg-elevated); color: var(--text-dim); }   /* tray sits quieter than placed tiles */
 .word:active { transform: translateY(2px); box-shadow: var(--shadow-press); }
@@ -761,7 +783,7 @@ body.in-runner .footer { background: transparent; border-top: none; }
   position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-20px);
   background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
   padding: 12px 18px; border-radius: 99px; font-weight: 700; font-size: 14px;
-  opacity: 0; transition: all .3s; z-index: 50; max-width: 90%; text-align: center;   /* every toast centred (Tom 10/31) */
+  opacity: 0; transition: opacity .3s, transform .3s; z-index: 50; max-width: 90%; text-align: center;   /* every toast centred (Tom 10/31) */
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -803,7 +825,7 @@ body.in-runner .footer { background: transparent; border-top: none; }
 .soon { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
   color: var(--accent-2); background: color-mix(in srgb, var(--accent) 16%, transparent); padding: 5px 9px; border-radius: 8px; white-space: nowrap; }
 .toggle { width: 52px; height: 30px; border-radius: 99px; border: none; background: var(--bg-elevated); cursor: pointer; position: relative; flex: none; transition: background .2s; }
-.toggle i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--text-dim); transition: all .2s; }
+.toggle i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--text-dim); transition: left .2s, background .2s; }
 .toggle.on { background: var(--primary); }
 .toggle.on i { left: 25px; background: #fff; }
 
@@ -2049,7 +2071,7 @@ img.scene-art { width: 286px; }
 .num-hand { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .num-hand-label { margin: 16px 0 8px; }
 .num-chip { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; min-height: 46px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text);
-  border-radius: var(--radius-sm); box-shadow: var(--shadow); cursor: pointer; font-family: var(--font-display); text-align: left; transition: transform .12s cubic-bezier(.34,1.56,.64,1), border-color 200ms; }
+  border-radius: var(--radius-sm); box-shadow: var(--shadow); cursor: pointer; font-family: var(--font-display); text-align: left; transition: transform .12s var(--press-ease), border-color 200ms; }
 .num-chip.press { transform: translateY(2px); box-shadow: var(--shadow-press); }   /* the press class, not :active (iOS keeps :active until the next touch: the grid shifted, Tom 11/4) */
 .num-chip .n { font-size: 19px; font-weight: var(--w-head); min-width: 30px; color: var(--accent); }
 .num-chip .w { font-size: 16px; font-weight: 500; }
@@ -2069,7 +2091,7 @@ img.scene-art { width: 286px; }
 .bills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .nkey { height: 64px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-sm); box-shadow: var(--shadow);
   font-family: var(--font-display); font-size: 24px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;
-  transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s, opacity 300ms, border-color 300ms, background 300ms; }
+  transition: transform .12s var(--press-ease), box-shadow .12s, opacity 300ms, border-color 300ms, background 300ms; }
 .nkey:active { transform: translateY(2px); box-shadow: var(--shadow-press); }
 .nkey.wordkey { font-size: 16px; font-weight: 500; }
 .nkey.empty { visibility: hidden; box-shadow: none; }
@@ -2580,3 +2602,172 @@ html, body, button, input, textarea { font-variant-ligatures: no-common-ligature
 :root[data-theme="light"] .cer-layer.glow-c .cer-tint { background: radial-gradient(70% 46% at 50% 0%, rgba(201,106,43,.45) 0%, rgba(207,116,48,.22) 22%, rgba(224,149,43,.08) 48%, rgba(0,0,0,0) 80%); }
 .band-chip.holding { color: var(--text-dim); background: var(--bg-elevated); border-color: transparent; }
    /* the still ceremony: the dial's chip says Holding (Tom 11/5, option C) */
+
+/* HOME ON ONE SCALE (the look audit, step 3; Tom SHIPPED 12/2, v676; staged v672-675 as home-scales).
+   These rules sit at the end of the stylesheet so they win over the older rules above them for the same elements.
+   Home's resting face only (the sheets it opens, the top bar, and the tab bar are later passes). Home showed twelve text sizes; on
+   the type scale (--type-1 to --type-7) it shows seven. The place name (28), the tile's title (18) and second line (13), the button
+   (15), and the big number (38) already sat on it; only small labels and grey lines move, by a pixel. Gaps go to the 4-point scale.
+   Tom picked this scale over the old written one after flipping both on Home (v672 trial; the written one shrank 28, 18, and 13).
+   Before -> after is in each comment. */
+.trip { margin: var(--space-1) 0 var(--space-5); }                       /* under the title block 20 -> 24 */
+.trip .sub { font-size: var(--type-2); margin-top: var(--space-1); }      /* 14 -> 13; 3 -> 4 */
+.home .ring-card { gap: var(--space-2); }                                 /* 6 -> 8 */
+.home .ring-card.m-momentum .ring-num, .home .ring-card.m-retention .ring-num { font-size: var(--type-5); }   /* 21 -> 22 */
+.home .ring-num .pct { font-size: var(--type-3); }                        /* 16 -> 15 */
+.home .ring-label { font-size: var(--type-1); margin-top: var(--space-1); }   /* 10.5 -> 11; with the gap, ring to label stays 12 */
+.home .dial-delta { font-size: var(--type-2); margin-top: 0; }            /* 12 -> 13; with the gap, label to change stays 8 */
+.home .band-chip { font-size: var(--type-1); padding: var(--space-1) var(--space-3); border-radius: 999px; }   /* 11.5 -> 11; sides 10 -> 12 */
+.hero-tile { margin: var(--space-2) 0 var(--space-3); }                   /* 6 / 10 -> 8 / 12 */
+.hero-tile.as-button .hero-inner { padding: var(--space-4); }             /* bottom 14 -> 16 */
+.hero-tile .tile-pill { font-size: var(--type-1); padding: 3px var(--space-2); }   /* 10 -> 11; sides 9 -> 8 (3 above and below keeps the pill's height) */
+.whisper { font-size: var(--type-2); margin-top: var(--space-4); gap: var(--space-2); }    /* 12.5 -> 13; above 14 -> 16; 7 -> 8 */
+.presence { font-size: var(--type-2); margin-top: var(--space-4); gap: var(--space-2); }   /* 12 -> 13; above 18 -> 16; 6 -> 8 */
+.whisper + .presence { margin-top: var(--space-3); }                      /* 10 -> 12 */
+.home .backup-banner { font-size: var(--type-2); }                        /* 14 -> 13 */
+/* LEARN ON ONE SCALE (the look audit, step 3, second screen; Tom SHIPPED 12/2, v676; staged v673-675 as learn-scales).
+   The Journey list and the Topics list (not the sheets a row opens). Learn showed nine text sizes, down to 9.5; on the type scale
+   it shows six: the five steps it uses, and the 9.5 gold tag inside a row's grey line (see below). The screen's title takes the same size as Home's place name, so the tabs' titles can agree
+   (Stats and Profile are 26 today; their passes come next). Before -> after is in each comment. */
+.learn-head { margin-bottom: var(--space-4); }                           /* 14 -> 16 */
+.learn-title { font-size: var(--type-6); }                               /* 24 -> 28, the screen-title step */
+.segs { padding: var(--space-1); border-radius: var(--radius-md); }      /* 3 -> 4; corner 12 -> 14 (the button inside is 10, plus the 4) */
+.chap-kicker { font-size: var(--type-1); margin-bottom: var(--space-1); }   /* 10.5 -> 11; 3 -> 4 */
+.chap-whisper { font-size: var(--type-2); }                              /* 12 -> 13 */
+.chap-blurb { font-size: var(--type-2); margin-top: var(--space-1); }    /* 12.5 -> 13; 2 -> 4 */
+.lname-row { gap: var(--space-2); }                                      /* 7 -> 8 */
+.next-tag, .bonus-tag { font-size: var(--type-1); line-height: 1; padding: 2px var(--space-2); border-radius: 999px; }   /* 9.5 -> 11; 1.5 / 7 -> 2 / 8; the tight line keeps every row the same height */
+.lmeta { margin-top: var(--space-1); }                                   /* 3 -> 4. The line itself stays 11 */
+/* THE GOLD TAG INSIDE A ROW'S GREY LINE stays 9.5 (Tom 12/2, two notes). Tried 11 beside the 11 line: the tag read bigger than its
+   neighbours (capitals at 11 stand 8.2px, the line's digits 7.7). Tried the line at 13: rows grew 3.5px and "7 words · BEST WITH
+   SOUND · 7 to review" wrapped on his phone. Measured, the old 9.5 was right: its capitals stand 7.1px, level with the 11 line's
+   tall letters, so it is no smaller to read than the words beside it. The one size off the scale, named --type-1-caps. */
+.lmeta .ear-tag { font-size: var(--type-1-caps); }                      /* 9.5, unchanged */
+.plan-mark .lbl { font-size: var(--type-1); }                            /* 9.5 -> 11 */
+.lock-hint { font-size: var(--type-2); gap: var(--space-2); padding: var(--space-1) var(--space-1) 0; }   /* 12 -> 13; 7 -> 8; 2 -> 4 */
+.topics-intro { font-size: var(--type-2); margin-bottom: var(--space-4); }   /* 12.5 -> 13; 14 -> 16 */
+.tsub { font-size: var(--type-1); margin-top: var(--space-1); }          /* 11.5 -> 11, the same as a session row's second line; 5 -> 4 */
+
+/* STATS, TIDIED (the look audit, step 3, third screen; STAGED as stats-look, 12/4). config.js puts sc-stats on <html> when the switch is on.
+   Two things. (1) The grey line under a section's title moves behind an info mark beside the title (Tom 12/1: "apps normally have an
+   icon for them to press"); screen-stats.js draws the mark and its sheet. (2) Sizes go to the type scale and gaps to the 4-point scale.
+   Tom's rule from Learn holds here: no tile or row gets taller and nothing wraps, so where a size grows, its line height is pinned to
+   what it was. The hero's 64 is left alone (a display size above the scale; his call if it ever moves). The sheets are a later pass.
+   Before -> after is in each comment. */
+html.sc-stats .stats-screen .screen-head { margin-bottom: var(--space-4); }            /* 14 -> 16 */
+html.sc-stats .stats-screen .screen-head h2 { font-size: var(--type-6); line-height: 33px; }   /* 26 -> 28, the screen-title step; same line box */
+html.sc-stats .st-hero { padding: var(--space-5) var(--space-4) var(--space-4); margin-top: var(--space-2); }   /* bottom 18 -> 16; above 6 -> 8 */
+html.sc-stats .st-n .pct { font-size: var(--type-6); }                                 /* 30 -> 28 */
+html.sc-stats .st-cap { font-size: var(--type-1); line-height: 14.5px; }               /* 12 -> 11, a capital label like the section titles */
+html.sc-stats .st-sub { margin-top: var(--space-2); }                                  /* 10 -> 8 */
+html.sc-stats .st-headwrap { margin: var(--space-5) 0 var(--space-3); }                /* under the title 10 -> 12 */
+/* Tom 12/5: "I don't like the font for places and time, can we switch in Jakarta sans there?" The section titles (and the two labels cut
+   from the same cloth: the hero's capital line, a sheet's small heads) take the face, weight, and spacing of the app's other capital labels
+   (Home's MOMENTUM, Learn's CHAPTER 1): Plus Jakarta Sans 600, .06em. They were Schibsted Grotesk 700, .5px. */
+html.sc-stats .st-head, html.sc-stats .st-cap, html.sc-stats .st-shhead { font-family: var(--font-display); font-weight: 600; letter-spacing: .06em; }
+/* The same note read the other way: the words INSIDE Places and Time (a square's name, Not yet / Known, the days under the bars, the week line,
+   The month). Both are pressable tiles, where the type split already asks for Plus Jakarta Sans; they were Schibsted Grotesk beside Jakarta numbers. */
+html.sc-stats .st-pl, html.sc-stats .st-tw, html.sc-stats .st-pl.ny .st-sc, html.sc-stats .st-pl .st-sc.kn { font-family: var(--font-display); }
+html.sc-stats .st-head { display: flex; align-items: center; }                         /* the mark sits 6px after the title (its own padding less its margin) */
+html.sc-stats .st-info { display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--text-dim);
+  padding: 10px; margin: -10px -4px; cursor: pointer; }                                 /* a 36px place to tap that adds nothing to the header's height */
+html.sc-stats .st-info:active { color: var(--text); }
+.st-info-body { font-size: var(--type-3); line-height: 1.5; color: var(--text); margin: 0 0 var(--space-2); }   /* the sheet's words, at body size */
+html.sc-stats .st-subline { font-size: var(--type-2); }                                /* 12.5 -> 13 (it now shows only inside the sheets) */
+html.sc-stats .st-grid { gap: var(--space-3); }                                        /* 10 -> 12 */
+html.sc-stats .st-pl .st-nm { font-size: var(--type-2); line-height: 15px; }           /* 12.5 -> 13 */
+html.sc-stats .st-pl .st-sc { font-size: var(--type-5); line-height: 23px; }           /* 21 -> 22 */
+html.sc-stats .st-pl.ny .st-sc, html.sc-stats .st-pl .st-sc.kn { font-size: var(--type-2); line-height: 13px; }   /* Not yet, Known: 12 -> 13 */
+html.sc-stats .st-d { font-size: var(--type-1); line-height: 13px; }                   /* the days under the bars: 10.5 -> 11 */
+html.sc-stats .st-line { font-size: var(--type-2); line-height: 15px; }                /* 12.5 -> 13 */
+html.sc-stats .st-fills { font-size: var(--type-2); }                                  /* 12.5 -> 13 */
+/* .st-totals stays 12.5 for now: measured, "48 sessions since July. 458 exercises since Oct 6, 417 right." fills 341 of 353px at 12.5 and breaks in two at 13.
+   It is a sentence that will break anyway once the numbers grow, so it wants another shape, not another size (with Tom's Stats work) */
+html.sc-stats .st-row { gap: var(--space-3); }                                         /* 10 -> 12 */
+html.sc-stats .st-rnm { font-size: var(--type-3); line-height: 17px; }                 /* a row's name: 14 -> 15 */
+html.sc-stats .st-list.best .st-rnm { min-width: 0; }
+html.sc-stats .st-list.best .st-rnm > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* a session's name never wraps, as on Learn. Measured: the longest
+   name beside "4 min 41 s under" fits whole at 15; only beside a ten-minute margin would its last letters be cut, where at 14 it just fit */
+html.sc-stats .st-list:not(.best) .st-rt { font-size: var(--type-4); line-height: 21px; }   /* a row's figure: 17 -> 18 */
+html.sc-stats .st-dl { font-size: var(--type-2); min-width: 56px; }                    /* up 4, steady: 12 -> 13; its column 52 -> 56 */
+html.sc-stats .st-list:has(.st-dl:not(.none)) .st-dl.none { min-width: 56px; }
+html.sc-stats .st-dl.none { min-width: 0; }
+html.sc-stats .st-list.best .st-rnm small { font-size: var(--type-1); line-height: 14px; gap: var(--space-3); }   /* 11.5 -> 11; 14 -> 12 */
+html.sc-stats .arch-meta { font-size: var(--type-2); }                                 /* a past trip's date: 12 -> 13 */
+
+/* STATS IN TILES (STAGED "stats-tiles", 12/5; screen-stats.js _statsTiles draws these only when the switch is on).
+   Tiles of different sizes with the title inside; a range bar per place; trends as arrow, name, figure. Sizes are the type scale's
+   (11 13 15 18 22 28 38, and the hero's 64); gaps are the 4-point scale's. Gold is a score, blue is activity, green is strength. */
+.stats-tiles .screen-head { margin-bottom: var(--space-4); }
+.stats-tiles .screen-head h2 { font-size: var(--type-6); line-height: 33px; }
+.stats-tiles, .st-sheet { --sx-gold: var(--accent-2); --sx-blue: var(--secondary); --sx-green: var(--green);
+  --sx-track: color-mix(in srgb, var(--text-dim) 22%, transparent); --sx-fade: color-mix(in srgb, var(--accent) 62%, var(--bg-card)); --sx-mid: color-mix(in srgb, var(--text-dim) 42%, transparent); --sx-strong: color-mix(in srgb, var(--green) 78%, var(--bg-card)); }
+.sx-tile { display: block; width: 100%; text-align: left; color: var(--text); background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow); padding: var(--space-4); margin: 0 0 var(--space-3); font-family: var(--font-text); font-size: var(--type-3); }
+button.sx-tile { cursor: pointer; } button.sx-tile:active { transform: translateY(2px); box-shadow: var(--shadow-press); }
+.sx-h { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); color: var(--text-dim); margin-bottom: var(--space-2); }
+.sx-h > span:first-child { font-family: var(--font-display); font-weight: var(--w-head); font-size: var(--type-4); line-height: 1.2; color: var(--text); }
+.sx-sub { font-size: var(--type-2); line-height: 1.4; color: var(--text-dim); margin: var(--space-2) 0 0; } .sx-sub.c { text-align: center; }
+.sx-tile .gold { color: var(--sx-gold); } .sx-tile .blue { color: var(--sx-blue); } .sx-tile .green { color: var(--sx-green); } .sx-tile .dim { color: var(--text-dim); opacity: .6; }
+/* the top tile */
+.sx-hero { padding: var(--space-4) var(--space-4) var(--space-4); }
+.sx-big { font-family: var(--font-display); font-weight: var(--w-head); font-size: 64px; line-height: 1; letter-spacing: -1px; color: var(--sx-gold); }
+.sx-big i { font-style: normal; font-size: var(--type-6); letter-spacing: 0; margin-left: 2px; vertical-align: 20px; }
+.sx-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+.sx-strip { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; align-items: end; flex: 1; max-width: 168px; margin-bottom: var(--space-1); }
+.sx-strip i { border-radius: 2px; background: var(--sx-track); } .sx-strip i.on { background: var(--sx-gold); }
+.sx-say { font-family: var(--font-display); font-weight: 600; font-size: var(--type-3); line-height: 1.35; margin: var(--space-2) 0 0; }
+.sx-qs { margin: var(--space-4) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.sx-qs div { display: grid; min-width: 0; } .sx-qs dt { font-size: var(--type-2); color: var(--text-dim); }
+.sx-qs dd { margin: 0; font-family: var(--font-display); font-weight: var(--w-head); font-size: var(--type-5); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.sx-qs dd i, .sx-n i { font-style: normal; font-size: var(--type-2); font-weight: 600; margin-left: 1px; opacity: .8; }
+.sx-hero.tap { cursor: pointer; } .sx-hero.tap:active { transform: translateY(2px); box-shadow: var(--shadow-press); }
+.sx-hero.tap:focus-visible { outline: 2px solid var(--sx-gold); outline-offset: 2px; }
+.sx-sheetstrip { margin: var(--space-1) 0 var(--space-3); } .sx-sheetstrip .sx-strip { max-width: none; gap: 5px; }
+.sx-ends { display: flex; justify-content: space-between; font-size: var(--type-1); color: var(--text-dim); margin-top: var(--space-1); }
+/* places: a row and a range each */
+.sx-key { display: inline-flex; align-items: center; gap: 6px; font-size: var(--type-1); color: var(--text-dim); white-space: nowrap; }
+.sx-key i, .sx-rg-now { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--text); }
+.sx-plist { display: grid; }
+.sx-prow { display: grid; grid-template-columns: 20px 84px minmax(0, 1fr) 30px; gap: 10px; align-items: center; width: 100%; padding: var(--space-2) 0; background: none; border: 0; border-top: 1px solid var(--border);
+  color: var(--text); text-align: left; cursor: pointer; font-family: var(--font-text); }
+.sx-prow:first-child { border-top: 0; } .sx-prow:active { opacity: .7; }
+.sx-pi { display: inline-flex; color: var(--text-dim); } .sx-prow.solid .sx-pi { color: var(--sx-gold); }
+.sx-pt { display: grid; min-width: 0; } .sx-pt span { font-family: var(--font-display); font-weight: 600; font-size: var(--type-3); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-pt em { font-style: normal; font-size: var(--type-1); line-height: 1.3; color: var(--text-dim); white-space: nowrap; } .sx-pt em.fade { color: var(--sx-gold); }
+.sx-rg { position: relative; display: block; padding: 12px 0 4px; min-width: 0; }
+.sx-rg-t { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; height: 5px; } .sx-rg-t i { border-radius: 2px; }
+.sx-rg-t .f { background: var(--sx-fade); } .sx-rg-t .m { background: var(--sx-mid); } .sx-rg-t .s { background: var(--sx-strong); }
+.sx-rg-now { position: absolute; top: 2px; transform: translateX(-50%); }
+.sx-pn { font-family: var(--font-display); font-weight: var(--w-head); font-size: var(--type-4); line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
+.sx-prow.ny .sx-pi, .sx-prow.ny .sx-pt, .sx-prow.ny .sx-rg { opacity: .55; }
+/* trends */
+.sx-trs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4) var(--space-3); padding: var(--space-1) 0; }
+.sx-tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.sx-ta { width: 36px; height: 36px; border-radius: 50%; background: var(--sx-track); display: grid; place-items: center; color: var(--text-dim); }
+.sx-tt { display: grid; } .sx-tt span { font-family: var(--font-display); font-weight: 600; font-size: var(--type-2); line-height: 1.2; color: var(--text-dim); }
+.sx-tt b { font-family: var(--font-display); font-weight: var(--w-head); font-size: var(--type-4); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.sx-tr.up .sx-ta, .sx-tr.up b { color: var(--sx-green); }
+/* the two half tiles */
+.sx-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: stretch; margin-bottom: var(--space-3); } .sx-pair .sx-tile { margin: 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }   /* a button centres what it holds: both tiles start from the top */
+.sx-k { font-size: var(--type-2); color: var(--text-dim); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-k.two { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }   /* a session's name: a half tile is narrow, so the longest names take a second line here (never a third) */
+.sx-n { font-family: var(--font-display); font-weight: var(--w-head); font-size: var(--type-5); line-height: 1.2; margin: 2px 0 0; font-variant-numeric: tabular-nums; } .sx-n i { margin-right: 3px; }
+.sx-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-1); align-items: end; height: 60px; margin-top: auto; padding-top: var(--space-2); }
+.sx-bars span { display: grid; gap: var(--space-1); align-content: end; height: 100%; } .sx-bars i { border-radius: 3px; background: var(--sx-track); } .sx-bars i.on { background: var(--sx-blue); }
+.sx-bars em { font-family: var(--font-display); font-weight: 600; font-style: normal; font-size: var(--type-1); line-height: 1; color: var(--text-dim); text-align: center; } .sx-bars em.today { color: var(--text); }
+/* totals */
+.sx-tot { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); } .sx-tot div { display: grid; }
+.sx-tot dd { margin: 0; font-family: var(--font-display); font-weight: var(--w-head); font-size: var(--type-5); line-height: 1.15; font-variant-numeric: tabular-nums; } .sx-tot dt { font-size: var(--type-2); color: var(--text-dim); }
+
+/* LATO IS THE SMALL TEXT (Tom shipped 12/8, v684; trials v681-683). Found by measuring his screenshot of the Delta app (eight lines, each
+   line's width against the height of its capitals, fifteen free typefaces): Cabin 0.9% off, Lato 1.5%, Schibsted Grotesk 9.6% wider;
+   Lato was nearest in shape and his pick. Its faces and their size match live in fonts.css. What is left on trial is All Lato, below. */
+/* ALL LATO (Tom 12/8: "can i also see a toggle where the jakarta turns to lato too"). The same Lato, set up a second time for the places
+   Plus Jakarta Sans holds: drawn 5% larger (Jakarta's lowercase x stands 0.536 of the size, Lato's 0.506) with Jakarta's line box, so titles
+   and tiles keep their heights. Jakarta is used a lot at semi-bold, which Google's Lato lacks, so that one weight comes from the Lato 2
+   family on the jsDelivr font service; without it every semi-bold word would turn bold and the trial would look heavier than Lato is. */
+@font-face { font-family: "Lato Head"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(./fonts/lato-400.woff2) format("woff2"); }
+@font-face { font-family: "Lato Head"; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(https://cdn.jsdelivr.net/npm/lato-font@3.0.0/fonts/lato-semibold/lato-semibold.woff2) format("woff2"); }
+@font-face { font-family: "Lato Head"; font-style: normal; font-weight: 700 900; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(./fonts/lato-700.woff2) format("woff2"); }
+html[data-text-face="all"] { --font-display: "Lato Head", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }

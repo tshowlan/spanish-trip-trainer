@@ -538,7 +538,7 @@ function _redrawSeg(f) {
 function _faceSeg(after) {
   const cur = isStaged("text-face") ? textFace() : "";
   const seg = el(`<span style="display:inline-flex;gap:6px;flex:none"></span>`);
-  [["", "Today"], ["lato", "Lato"], ["all", "All Lato"]].forEach(([v, label]) => {
+  [["", "Today"], ["all", "All Lato"]].forEach(([v, label]) => {
     const b = el(`<button style="${cur === v ? _LOOK_HOT : _LOOK_BTN}">${label}</button>`);
     b.addEventListener("click", () => { try { localStorage.setItem("sts_text_face", v); } catch (_) {} setStagedOn("text-face", !!v); applyLook(); after(); });
     seg.appendChild(b);
@@ -546,12 +546,12 @@ function _faceSeg(after) {
   return seg;
 }
 const LOOK_SECTIONS = [
-  { f: "text-face", title: "Lato, after the Delta app", seg: _faceSeg, rows: add => {
-    add.note("Today: Plus Jakarta Sans for titles, buttons, and numbers, Schibsted Grotesk for the small text. Lato: the small text turns to Lato (your pick 12/8). All Lato: the titles, buttons, and numbers turn to Lato too.");
-    add.note("Lato is drawn a little larger than its number, so its letters stand as tall as the typeface it replaces and no row or tile changes height. The wordmark at the top is a drawing and never changes.");
-    add.show("See it on Home.", { tab: "home", find: ".trip .dest", say: "Flip Today, Lato, All Lato. Lato changes the small lines only. All Lato also changes the ringed place name, the numbers in the dials, the tile's title, and the button. Give it a second the first time: the typeface has to arrive." });
-    add.show("See it on Learn.", { tab: "learn", find: ".chap-title", say: "Flip Today, Lato, All Lato. Lato changes the grey lines. All Lato also changes the title, the ringed chapter name, and every session's name." });
-    add.show("See it on Stats.", { tab: "progress", find: ".sx-hero, .st-hero", say: "Flip Today, Lato, All Lato. All Lato changes the big number and every figure on the page." });
+  { f: "text-face", title: "All Lato", seg: _faceSeg, rows: add => {
+    add.note("Lato is the app's small text for everyone now (shipped 12/8). Today: Plus Jakarta Sans for titles, buttons, and numbers, Lato for the small text. All Lato: the titles, buttons, and numbers turn to Lato too.");
+    add.note("Lato is drawn a little larger than its number, so its letters stand as tall as Jakarta's and no row or tile changes height. The wordmark at the top is a drawing and never changes.");
+    add.show("See it on Home.", { tab: "home", find: ".trip .dest", say: "Flip Today and All Lato. All Lato changes the ringed place name, the numbers in the dials, the tile's title, and the button. Give it a second the first time: one weight has to arrive." });
+    add.show("See it on Learn.", { tab: "learn", find: ".chap-title", say: "Flip Today and All Lato. All Lato changes the title, the ringed chapter name, and every session's name." });
+    add.show("See it on Stats.", { tab: "progress", find: ".sx-hero, .st-hero", say: "Flip Today and All Lato. All Lato changes the big number and every figure on the page." });
   } },
   { f: "stats-tiles", title: "Stats, redrawn", seg: _redrawSeg("stats-tiles"), rows: add => {
     add.note("Direction C, with your own numbers, and the top tile you picked (the big number beside your fortnight). Before is Stats as it is today.");

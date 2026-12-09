@@ -2080,6 +2080,15 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v684 (2026-12-08): SHIPPED Lato as the small text. Live for everyone.
+- Tom, asked whether to download the two files and when Lato should go live: "Download, ship now".
+- Downloaded with his OK, into an empty scratch folder first, checked (woff2 signature, sizes as announced), then copied in: fonts/lato-400.woff2 (13,980 bytes) and fonts/lato-700.woff2 (14,168 bytes), from fonts.gstatic.com (Lato v25, latin; SIL Open Font License).
+- fonts.css declares 'Lato' twice (regular answers for 400-500, bold for 600-900) with `size-adjust: 104.1%` and ascent / descent / line-gap overrides, so its lowercase letters stand as tall as Schibsted Grotesk's did and its line box is the same. `--font-text` in styles.css names Lato. index.html preloads lato-400; sw.js precaches both and drops Schibsted, which stays declared in fonts.css for artifacts drawn with it.
+- Checked in the preview with staging off: the small text is Lato from the app's own files (no outside request); a 13px line's x-height is 6.85px (Schibsted's was 6.86); Home's tile 135, Learn rows 62.5, the trip block 55, all as before.
+- Known and said: Lato has two weights, so the app's semi-bold small words (like "7 new") draw bold. On a Safari older than 17 Lato draws 4% smaller, since size-adjust is not understood there.
+- The trial that remains is All Lato (Today / All Lato in the Test Lab box): titles, buttons, and numbers in Lato too. Its semi-bold weight still loads from jsDelivr while the trial is on.
+- Rulebook: the constitution's Type split line now names Lato; Schibsted went to the graveyard, dated; the design system doc's line is updated; the context pack is refreshed. Chat to confirm the wording.
+
 ## v683 (2026-12-08): the trial gains All Lato; Stats says "Down 20%". STAGED.
 - Tom: "yes lets go with lato, tho can i also see a toggle where the jakarta turns to lato too? Also for the stats tab i think it should say down 20% not down 20".
 - Stats (stats-tiles): the line reads "Up 3% from the two weeks prior." / "Down 3% from the two weeks prior." His wording. Strictly the figure is a difference in percentage points (91% against 88%); noted for chat.

@@ -20,7 +20,7 @@
 
   /* ---- type ---- */
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  --font-text: "Schibsted Grotesk", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;   /* the small text. Inter until v668; Tom picked Schibsted Grotesk 12/1 ("big stays, small changes") */
+  --font-text: "Lato", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;   /* the small text. Inter until v668, Schibsted Grotesk until v683; Tom picked Lato 12/8 (after the Delta app's; fonts.css draws it to Schibsted's letter height and line box) */
   --w-head: 700;   /* the weight of headings and numbers (800 until v668; Tom 11/30, the rulebook's own tier). Labels under 12px, the door badge's "Trip", and the chapter numeral keep a plain 800 */
   --press-ease: cubic-bezier(.34,1,.64,1);   /* how a pressed control comes back up: straight back, no overshoot (Tom shipped 12/2, v671; was .34,1.56,.64,1, which went a little past and settled) */
   --bar-ease: cubic-bezier(.34,1,.5,1);   /* how the session's gold bar grows: it stops where it should (Tom shipped 12/2, v671; was the 8.3 spring .34,1.42,.5,1, which shot past) */
@@ -2760,23 +2760,14 @@ button.sx-tile { cursor: pointer; } button.sx-tile:active { transform: translate
 .sx-tot { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); } .sx-tot div { display: grid; }
 .sx-tot dd { margin: 0; font-family: var(--font-display); font-weight: var(--w-head); font-size: var(--type-5); line-height: 1.15; font-variant-numeric: tabular-nums; } .sx-tot dt { font-size: var(--type-2); color: var(--text-dim); }
 
-/* THE SMALL TEXT IN ANOTHER TYPEFACE (trial "text-face", Tom 12/8: the Delta app's small text). Delta's is a paid face; measured from his
-   screenshot (line widths against capital height, eight lines), the closest free ones are Cabin (0.9% off) and Lato (1.5% off); Schibsted
-   Grotesk runs 9.6% wider. config.js sets data-text-face and loads the two from Google's font service while one is on trial.
-   Lato there has only regular and bold, so the app's 500 draws as regular and its 600 as bold. */
-/* Tom 12/8: "it seems smaller than the other texts, do we need to bump it up in size". Measured: a lowercase x stands 0.527 of the size in
-   Schibsted Grotesk, 0.506 in Lato (0.490 in Cabin, tried and dropped when he picked Lato). size-adjust draws the trial face larger by that ratio, so at the same size number
-   the lowercase letters are the same height and only the shapes differ. The files stay at Google's font service and are fetched only
-   when a rule uses these names, which happens only while a trial is on. Drawn larger, a line of Lato would also stand a hair taller
-   (a Learn row grew half a pixel), so its line box is pinned to Schibsted's: no row or tile changes height. */
-@font-face { font-family: "Lato Fit"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 104.1%; ascent-override: 96.5%; descent-override: 21.4%; line-gap-override: 0%; src: url(https://fonts.gstatic.com/s/lato/v25/S6uyw4BMUTPHjx4wXiWtFCc.woff2) format("woff2"); }
-@font-face { font-family: "Lato Fit"; font-style: normal; font-weight: 700; font-display: swap; size-adjust: 104.1%; ascent-override: 96.5%; descent-override: 21.4%; line-gap-override: 0%; src: url(https://fonts.gstatic.com/s/lato/v25/S6u9w4BMUTPHh6UVSwiPGQ3q5d0.woff2) format("woff2"); }
+/* LATO IS THE SMALL TEXT (Tom shipped 12/8, v684; trials v681-683). Found by measuring his screenshot of the Delta app (eight lines, each
+   line's width against the height of its capitals, fifteen free typefaces): Cabin 0.9% off, Lato 1.5%, Schibsted Grotesk 9.6% wider;
+   Lato was nearest in shape and his pick. Its faces and their size match live in fonts.css. What is left on trial is All Lato, below. */
 /* ALL LATO (Tom 12/8: "can i also see a toggle where the jakarta turns to lato too"). The same Lato, set up a second time for the places
    Plus Jakarta Sans holds: drawn 5% larger (Jakarta's lowercase x stands 0.536 of the size, Lato's 0.506) with Jakarta's line box, so titles
    and tiles keep their heights. Jakarta is used a lot at semi-bold, which Google's Lato lacks, so that one weight comes from the Lato 2
    family on the jsDelivr font service; without it every semi-bold word would turn bold and the trial would look heavier than Lato is. */
-@font-face { font-family: "Lato Head"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(https://fonts.gstatic.com/s/lato/v25/S6uyw4BMUTPHjx4wXiWtFCc.woff2) format("woff2"); }
+@font-face { font-family: "Lato Head"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(./fonts/lato-400.woff2) format("woff2"); }
 @font-face { font-family: "Lato Head"; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(https://cdn.jsdelivr.net/npm/lato-font@3.0.0/fonts/lato-semibold/lato-semibold.woff2) format("woff2"); }
-@font-face { font-family: "Lato Head"; font-style: normal; font-weight: 700 900; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(https://fonts.gstatic.com/s/lato/v25/S6u9w4BMUTPHh6UVSwiPGQ3q5d0.woff2) format("woff2"); }
-html[data-text-face="lato"] { --font-text: "Lato Fit", "Schibsted Grotesk", system-ui, -apple-system, sans-serif; }
-html[data-text-face="all"] { --font-text: "Lato Fit", "Schibsted Grotesk", system-ui, -apple-system, sans-serif; --font-display: "Lato Head", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
+@font-face { font-family: "Lato Head"; font-style: normal; font-weight: 700 900; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(./fonts/lato-700.woff2) format("woff2"); }
+html[data-text-face="all"] { --font-display: "Lato Head", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
