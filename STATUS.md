@@ -2080,6 +2080,15 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v681 (2026-12-08): a trial of the small text in a typeface after the Delta app. Off until Tom picks one. STAGED.
+- Tom sent a screenshot of the Fly Delta app (the airline) and asked to see the app's small text in its typeface in place of Schibsted Grotesk.
+- Delta's face is not named by Delta. From the screenshot it reads as Whitney (Hoefler&Co, a paid typeface): compact, humanist, one-storey g, a J that drops under the line. Not confirmed; Code's read.
+- Matched by measurement, not by eye: eight lines of the screenshot, each line's width against the height of a capital in it, compared with fifteen free typefaces at fixed weights. Closest: Cabin 0.9% off on average, PT Sans 1.4%, Lato 1.5%. Schibsted Grotesk runs 9.6% wider; Open Sans and Noto Sans about 7%. By shape Lato is the nearest (Cabin draws darker and rounder).
+- Trial `text-face` (an opt-in switch, so nothing changes until picked): Today / Lato / Cabin in the Test Lab box, kept in `sts_text_face`. `applyLook()` sets `data-text-face` on <html>, two rules swap `--font-text`, and the two faces load from Google's font service only while one is on trial (the offline worker ignores outside requests; no file was downloaded into the app).
+- Limits said to Tom: Lato there has only regular and bold, so the app's 600 draws bold and 500 regular; both faces have a lower x-height than Schibsted (0.70 against 0.75 of the capital), so the 11px lines read a touch smaller.
+- Checked in the preview: off at start; Lato and Cabin apply to the small grey lines only (titles stay Jakarta); Home's tile keeps its height; nothing wraps on Learn.
+- If he picks one: ask before downloading its file (name, source, size), host it in fonts/, add it to sw.js ASSETS and fonts.css, amend the constitution's Type split line, tell chat.
+
 ## v680 (2026-12-08): stats-tiles: Tom picked the top tile, new wording, the tile opens. Still STAGED.
 - Tom: "i like 2 but down on the two weeks before is odd phrasing. Should it be down 20 from the two weeks prior or something." The line is now "Up 3 from the two weeks prior." / "Down 3 from the two weeks prior." / "Level with the two weeks prior." (his wording; chat's pass still owed).
 - Top tile 2 is the only one now: shapes 1 and 3, `statsHero()`, `sts_stats_hero`, the dial's styles, and the Before / 1 / 2 / 3 control are gone. The Test Lab section is a plain Before / After with two Show me rows (`_redrawSeg(f)` replaces the two one-off redraw helpers).

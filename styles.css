@@ -2760,3 +2760,10 @@ button.sx-tile { cursor: pointer; } button.sx-tile:active { transform: translate
 .sx-tot { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); } .sx-tot div { display: grid; }
 .sx-tot dd { margin: 0; font-family: var(--font-display); font-weight: var(--w-head); font-size: var(--type-5); line-height: 1.15; font-variant-numeric: tabular-nums; } .sx-tot dt { font-size: var(--type-2); color: var(--text-dim); }
 
+/* THE SMALL TEXT IN ANOTHER TYPEFACE (trial "text-face", Tom 12/8: the Delta app's small text). Delta's is a paid face; measured from his
+   screenshot (line widths against capital height, eight lines), the closest free ones are Cabin (0.9% off) and Lato (1.5% off); Schibsted
+   Grotesk runs 9.6% wider. config.js sets data-text-face and loads the two from Google's font service while one is on trial.
+   Lato there has only regular and bold, so the app's 500 draws as regular and its 600 as bold. */
+html[data-text-face="lato"] { --font-text: "Lato", "Schibsted Grotesk", system-ui, -apple-system, sans-serif; }
+html[data-text-face="cabin"] { --font-text: "Cabin", "Schibsted Grotesk", system-ui, -apple-system, sans-serif; }
+

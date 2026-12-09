@@ -534,7 +534,24 @@ function _redrawSeg(f) {
     after();
   });
 }
+// text-face: today's small text, or one of two trial typefaces. Off until picked (an opt-in switch).
+function _faceSeg(after) {
+  const cur = isStaged("text-face") ? textFace() : "";
+  const seg = el(`<span style="display:inline-flex;gap:6px;flex:none"></span>`);
+  [["", "Today"], ["lato", "Lato"], ["cabin", "Cabin"]].forEach(([v, label]) => {
+    const b = el(`<button style="${cur === v ? _LOOK_HOT : _LOOK_BTN}">${label}</button>`);
+    b.addEventListener("click", () => { try { localStorage.setItem("sts_text_face", v); } catch (_) {} setStagedOn("text-face", !!v); applyLook(); after(); });
+    seg.appendChild(b);
+  });
+  return seg;
+}
 const LOOK_SECTIONS = [
+  { f: "text-face", title: "Small text, after the Delta app", seg: _faceSeg, rows: add => {
+    add.note("Delta's own typeface is a paid one, so these are the two free ones that measure closest to your screenshot. Only the small text changes (grey lines, notes, translations). Titles, buttons, and numbers stay in Plus Jakarta Sans.");
+    add.note("Lato is the nearest in shape. It has only regular and bold, so a few semi-bold words turn bold. Cabin has every weight and draws a little darker. Both are narrower than today's.");
+    add.show("See it on Home.", { tab: "home", find: ".hero-tile .hero-sub", say: "Flip Today, Lato, Cabin. The ringed line, the line under the place name, and the time in Spain change. Give it a second the first time: the typeface has to arrive." });
+    add.show("See it on Learn.", { tab: "learn", find: ".chap-blurb", say: "Flip Today, Lato, Cabin. The ringed grey line and the small line on every session row change." });
+  } },
   { f: "stats-tiles", title: "Stats, redrawn", seg: _redrawSeg("stats-tiles"), rows: add => {
     add.note("Direction C, with your own numbers, and the top tile you picked (the big number beside your fortnight). Before is Stats as it is today.");
     add.show("The top tile. Tap it for the fortnight day by day.", { tab: "progress", find: ".sx-hero, .st-hero", say: "Flip Before and After. After: the ringed tile now opens when you tap it, with each day you played. The line under the number reads \"from the two weeks prior\" (your wording)." });
