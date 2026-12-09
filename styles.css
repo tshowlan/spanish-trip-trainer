@@ -2771,3 +2771,13 @@ button.sx-tile { cursor: pointer; } button.sx-tile:active { transform: translate
 @font-face { font-family: "Lato Head"; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(https://cdn.jsdelivr.net/npm/lato-font@3.0.0/fonts/lato-semibold/lato-semibold.woff2) format("woff2"); }
 @font-face { font-family: "Lato Head"; font-style: normal; font-weight: 700 900; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(./fonts/lato-700.woff2) format("woff2"); }
 html[data-text-face="all"] { --font-display: "Lato Head", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
+/* MIX (Tom 12/8, after All Lato: "i do like using lato for most things like the buttons, retention and momentum on the home screen, and even
+   the tab names. however, i like jakarta for the biggest words in the app: tab headers, bring back todays 8, Spain, the descriptions of the
+   chapter"). Lato takes everything Jakarta held, then Jakarta is given back to the headline words: every heading, a screen's title, the
+   place name, a tile's or chapter's title, a sheet's title, and inside a session the big phrase and the prompt. Buttons, labels, tab
+   names, row names, and NUMBERS stay Lato here (he did not name the numbers: his call). */
+html[data-text-face="mix"] { --font-display: "Lato Head", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; --font-title: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+html[data-text-face="mix"] :is(h1, h2, h3, .trip .dest, .learn-title, .hero-title, .chap-title, .sheet-title, .sx-h > span:first-child, .end-line, .tier-name, .tierup-name,
+  .door-name, .chapter-name .n2, .door-title, .door-head, .scene-title, .onb-q, .pt-name,
+  .intro-es-big, .present-es, .prompt, .grasp-word, .primer-guess-es, .primer-scene, .primer-en, .wall-word, .big-word, .es-reveal, .cs-es, .num-title, .act-sit,
+  .played-line, .exch-ask, .circuit-line, .cue-meaning, .frame-mount, .ctx-mount, .sign-card, .swapnote .big, .fill-line, .build-answer.fused .word) { font-family: var(--font-title); }

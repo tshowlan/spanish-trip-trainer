@@ -2080,6 +2080,13 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v685 (2026-12-08): the typeface trial gains Mix: Lato for most things, Jakarta for the biggest words. STAGED.
+- Tom after All Lato: "i do like using lato for most things like the buttons, retention and momentum on the home screen, and even the tab names. however, i like jakarta for the biggest words in the app: tab headers, bring back todays 8, Spain, the descriptions of the chapter (the words that get you by)".
+- Trial is now Today / All Lato / Mix. Mix sets `--font-display` to Lato Head as All Lato does, then one rule gives Jakarta back (`--font-title`) to the headline words: every h1 to h3, a screen's title, the place name, the Next session title, the chapter's name, a tile's or sheet's title, the chapter door's "Chapter 1", and inside a session the big phrase and the prompt (a list of 40 selectors, built from every rule that sets text at 18px or more and is words, not figures).
+- Lato in Mix: buttons, capital labels (Momentum, Retention, Next session), tab names, the Journey / Topics control, session names, and all numbers. Tom did not name the numbers; left as Lato and said so.
+- Checked in the preview: on Home, Learn, Stats (tiles), and Profile each named element is in the face intended; heights equal today's (trip 55, tile 135, Learn rows 62.5, Learn head 87.5, Stats tiles unchanged); no session name is cut. On a new-word card the big word is Jakarta, its buttons and labels Lato. Sessions have many screen types and only the first card was looked at: a big line in the wrong face there is possible.
+- If Mix is picked for good: the constitution's Type split changes shape (display splits into titles and controls), Lato Semibold has to be hosted (ask first), and the selector list becomes a proper token in the base rules.
+
 ## v684 (2026-12-08): SHIPPED Lato as the small text. Live for everyone.
 - Tom, asked whether to download the two files and when Lato should go live: "Download, ship now".
 - Downloaded with his OK, into an empty scratch folder first, checked (woff2 signature, sizes as announced), then copied in: fonts/lato-400.woff2 (13,980 bytes) and fonts/lato-700.woff2 (14,168 bytes), from fonts.gstatic.com (Lato v25, latin; SIL Open Font License).
