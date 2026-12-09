@@ -284,7 +284,7 @@ function statsPreviewData(which) {
 const STATS_TILE_WORDS = {
   heroTitle: "Last 14 days",
   right: "Right", sessions: "Sessions", exercises: "Exercises", allTime: "All time",
-  up: n => `Up ${n} from the two weeks prior.`, down: n => `Down ${n} from the two weeks prior.`, level: "Level with the two weeks prior.",   // Tom 12/8: "on the two weeks before" read oddly
+  up: n => `Up ${n}% from the two weeks prior.`, down: n => `Down ${n}% from the two weeks prior.`, level: "Level with the two weeks prior.",   // Tom 12/8: "on the two weeks before" read oddly; then "it should say down 20% not down 20"
   dayLine: (ok, n) => `${ok} of ${n} right`, noDays: "Nothing in the last 14 days.",
   placesKey: "your score, out of 100",
   fading: n => `${n} fading`, strong: "All strong", notYet: "Not started", known: "Known",

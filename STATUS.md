@@ -2080,6 +2080,13 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v683 (2026-12-08): the trial gains All Lato; Stats says "Down 20%". STAGED.
+- Tom: "yes lets go with lato, tho can i also see a toggle where the jakarta turns to lato too? Also for the stats tab i think it should say down 20% not down 20".
+- Stats (stats-tiles): the line reads "Up 3% from the two weeks prior." / "Down 3% from the two weeks prior." His wording. Strictly the figure is a difference in percentage points (91% against 88%); noted for chat.
+- The trial is now Today / Lato / All Lato (Cabin dropped). All Lato sets `--font-display` to a second set-up of the same Lato ("Lato Head": drawn 5% larger to match Jakarta's letter height, with Jakarta's line box). Jakarta is used mostly at semi-bold, which Google's Lato lacks, so that weight comes from the Lato 2 family on jsDelivr (184 KB, fetched only while All Lato is on).
+- Measured in the preview across Home, Learn, Stats (the tiles), and Profile for the three settings: Learn rows 62.5 in all three, Home's tile 135, every Stats tile the same; two header blocks differ by half a pixel under All Lato. No name is cut off, nothing wraps. The wordmark is a drawing and does not change.
+- Lato for the small text is Tom's pick. Making it the app's own needs two files downloaded and hosted; asked for his OK (names, source, sizes).
+
 ## v682 (2026-12-08): text-face trial: Lato and Cabin drawn to today's letter height. Still a trial, off until picked.
 - Tom: "i like Lato but it seems smaller than the other texts, do we need to bump it up in size to be more similar to the other ones for comparison?" Yes. Measured: a lowercase x stands 0.527 of the size in Schibsted Grotesk, 0.506 in Lato, 0.490 in Cabin.
 - The trial faces are now the app's own `@font-face` rules ("Lato Fit", "Cabin Fit") pointing at the same files on Google's font service, with `size-adjust` 104.1% and 107.6%. At 13px all three now measure 6.85 to 6.86px of x-height. The injected Google stylesheet link is gone; the files are fetched only when a rule uses the names, which is only while a trial is on.
