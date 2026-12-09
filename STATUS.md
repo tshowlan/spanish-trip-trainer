@@ -2080,6 +2080,10 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v686 (2026-12-08): Mix keeps the dial numbers in Jakarta. STAGED.
+- Tom: "did the dial number font change to Lato in mix? it should remain as jakarta". It had (v685 left all numbers Lato and said so). Now in Mix the dial numbers are Jakarta wherever a dial is drawn (`.ring-num`, `.rd-num`, `.rv-num`), and so are the one big headline number on Stats (`.st-n`, `.sx-big`) and at a session's end (`.complete .big`), as the same kind of number. The labels under the dials, the small change figures, the quick figures, and scores in rows stay Lato.
+- Checked in the preview: all three dial numbers and the percent sign are Jakarta, Momentum / Retention and the +4 are Lato; heights as before.
+
 ## v685 (2026-12-08): the typeface trial gains Mix: Lato for most things, Jakarta for the biggest words. STAGED.
 - Tom after All Lato: "i do like using lato for most things like the buttons, retention and momentum on the home screen, and even the tab names. however, i like jakarta for the biggest words in the app: tab headers, bring back todays 8, Spain, the descriptions of the chapter (the words that get you by)".
 - Trial is now Today / All Lato / Mix. Mix sets `--font-display` to Lato Head as All Lato does, then one rule gives Jakarta back (`--font-title`) to the headline words: every h1 to h3, a screen's title, the place name, the Next session title, the chapter's name, a tile's or sheet's title, the chapter door's "Chapter 1", and inside a session the big phrase and the prompt (a list of 40 selectors, built from every rule that sets text at 18px or more and is words, not figures).

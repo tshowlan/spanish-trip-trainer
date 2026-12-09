@@ -548,10 +548,10 @@ function _faceSeg(after) {
 const LOOK_SECTIONS = [
   { f: "text-face", title: "Lato for more of the app", seg: _faceSeg, rows: add => {
     add.note("Today: Plus Jakarta Sans for titles, buttons, and numbers, Lato for the small text. All Lato: everything in Lato. Mix (your note 12/8): Lato for most things, Plus Jakarta Sans kept for the biggest words.");
-    add.note("In Mix, Jakarta keeps: the tab headers (Learn, Stats, Profile), Spain, the Next session title, the chapter's name, a tile's or sheet's title, and the big phrase and prompt inside a session. Lato takes: buttons, Momentum and Retention, the tab names, session names, and the numbers.");
-    add.show("See it on Home.", { tab: "home", find: ".trip .dest", say: "Flip Today, All Lato, Mix. In Mix the ringed place name and the Next session title stay in Jakarta. Momentum, Retention, the numbers in the dials, the button, and the tab names are Lato. Give it a second the first time: one weight has to arrive." });
+    add.note("In Mix, Jakarta keeps: the tab headers (Learn, Stats, Profile), Spain, the Next session title, the chapter's name, a tile's or sheet's title, and the big phrase and prompt inside a session. The dial numbers and the big number on Stats are Jakarta too (your note). Lato takes: buttons, Momentum and Retention, the tab names, session names, and the smaller figures.");
+    add.show("See it on Home.", { tab: "home", find: ".trip .dest", say: "Flip Today, All Lato, Mix. In Mix the ringed place name and the Next session title stay in Jakarta. The numbers in the dials stay in Jakarta too. Momentum, Retention, the button, and the tab names are Lato. Give it a second the first time: one weight has to arrive." });
     add.show("See it on Learn.", { tab: "learn", find: ".chap-title", say: "Flip Today, All Lato, Mix. In Mix the title Learn and the ringed chapter name stay in Jakarta. The Journey / Topics buttons and every session's name are Lato." });
-    add.show("See it on Stats.", { tab: "progress", find: ".sx-hero, .st-hero", say: "Flip Today, All Lato, Mix. In Mix the title Stats and each tile's title stay in Jakarta. The big number and every figure are Lato." });
+    add.show("See it on Stats.", { tab: "progress", find: ".sx-hero, .st-hero", say: "Flip Today, All Lato, Mix. In Mix the title Stats and each tile's title stay in Jakarta. The big number stays in Jakarta. The smaller figures are Lato." });
   } },
   { f: "stats-tiles", title: "Stats, redrawn", seg: _redrawSeg("stats-tiles"), rows: add => {
     add.note("Direction C, with your own numbers, and the top tile you picked (the big number beside your fortnight). Before is Stats as it is today.");
