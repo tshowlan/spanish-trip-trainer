@@ -1,5 +1,6 @@
 /* Self-hosted fonts (latin subset).
-   Plus Jakarta Sans = headings + wordmark "Trip"; Lato = the small text (v684, Tom 12/8: the free typeface closest to the Delta app's);
+   Plus Jakarta Sans = the biggest words (titles, the place name, the big phrase in a session) and the dial numbers (v690, Tom 12/9);
+   Lato = everything else: buttons, labels, tab and session names, figures (as 'Lato Head'), and the small text (as 'Lato', v684);
    Schibsted Grotesk = the small text from v668 to v683: still declared for artifacts drawn then, no longer preloaded or precached;
    Inter = the small text until v668: still declared for the approved design/ artifacts, no longer preloaded or precached;
    Playfair Display italic = wordmark "fluent"; Source Serif 4 = the chapter door's title and line (Tom 9/25). */
@@ -16,3 +17,9 @@
    bold for 600 and up. size-adjust needs Safari 17; on an older one Lato simply draws 4% smaller. */
 @font-face{font-family:'Lato';font-style:normal;font-weight:400 500;font-display:swap;size-adjust:104.1%;ascent-override:96.5%;descent-override:21.4%;line-gap-override:0%;src:url('./fonts/lato-400.woff2') format('woff2');}
 @font-face{font-family:'Lato';font-style:normal;font-weight:600 900;font-display:swap;size-adjust:104.1%;ascent-override:96.5%;descent-override:21.4%;line-gap-override:0%;src:url('./fonts/lato-700.woff2') format('woff2');}
+/* Lato again, set up for the places Plus Jakarta Sans used to hold (Tom's "Mix", shipped v690): buttons, labels, names, figures. Drawn 5%
+   larger (Jakarta's lowercase x stands 0.536 of the size, Lato's 0.506) with Jakarta's line box, so every control, row, and tile kept
+   its height. Semi-bold is from the Lato 2 family (lato-font 3.0.0, OFL), trimmed to Latin; regular and bold are the same files as above. */
+@font-face{font-family:'Lato Head';font-style:normal;font-weight:400 500;font-display:swap;size-adjust:105%;ascent-override:98%;descent-override:22%;line-gap-override:0%;src:url('./fonts/lato-400.woff2') format('woff2');}
+@font-face{font-family:'Lato Head';font-style:normal;font-weight:600;font-display:swap;size-adjust:105%;ascent-override:98%;descent-override:22%;line-gap-override:0%;src:url('./fonts/lato-600.woff2') format('woff2');}
+@font-face{font-family:'Lato Head';font-style:normal;font-weight:700 900;font-display:swap;size-adjust:105%;ascent-override:98%;descent-override:22%;line-gap-override:0%;src:url('./fonts/lato-700.woff2') format('woff2');}

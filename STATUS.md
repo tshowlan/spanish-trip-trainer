@@ -2080,6 +2080,18 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v690 (2026-12-09): SHIPPED Mix: Lato for most things, Jakarta for the biggest words. Live for everyone. Also the order line's echo cut.
+- Tom: "Let's move forward with mix." Asked about the one file it needed, he chose "Download, ship Mix now".
+- Downloaded with his OK into an empty scratch folder, checked (woff2 signature, 184,076 bytes as announced): lato-semibold.woff2 from cdn.jsdelivr.net (npm lato-font 3.0.0, Lato 2, OFL). Trimmed with fontTools to the Latin range the other two Lato files cover: fonts/lato-600.woff2, 32,908 bytes, 534 glyphs, weight class 600, has ¿ ñ á − · €.
+- fonts.css declares 'Lato Head' (400-500, 600, 700-900) from the app's own three files, drawn 5% larger with Jakarta's line box. styles.css: `--font-display` is Lato Head, new `--font-title` is Plus Jakarta Sans, and ONE rule at the end of the file gives `--font-title` to the headline words (the list from the trial, about 45 selectors) and the dial numbers. index.html preloads lato-600; sw.js precaches it.
+- The trial is gone: `text-face`, `textFace()`, `data-text-face`, the Test Lab section, the remote font rules. Nothing loads from an outside font service.
+- Proof it matches what Tom approved: in one page, the approved stylesheet with the Mix setting on against the new one, every element's family, size, weight, line height, margins, padding, and height, on Home, Learn (Journey, Topics, Phrases), Stats (as live and the full sample), Profile, and a session card. Zero style differences (the only mismatches were an entrance class and the speaker's playing state, both timing).
+- The smaller figures (quick figures, row scores, change figures) are Lato; Tom was asked twice and did not ask for Jakarta there.
+- Small text at 600 still draws bold ('Lato' 600-900 is the bold file) while buttons and names at 600 now draw true semi-bold ('Lato Head' 600). Left as approved; one line to Tom.
+- Rule for new work: a new big line of words must be added to the `--font-title` rule or it draws in Lato.
+- Also live: grammar-reshow's line above the note is just "Only the order was off." Tom: the second half ("With está, lejos comes first.") said what the note under it says. The hay version had the same echo and went with it. Chat told.
+- Rulebook: the constitution's Type split is rewritten (two typefaces by how big the words are); the old law is in the graveyard, dated; design-system line updated; context pack refreshed. Chat to confirm.
+
 ## v689 (2026-12-09): SHIPPED delta-centred. Live for everyone.
 - Tom, after flipping it on the sample: "It's good". The change figure under a side dial on Home centres on its digits; the minus or plus sign hangs to the left. The two rules lost their `html.dc` prefix; the switch, its class, its Test Lab section, and the sample helper are gone (`lookShow`'s `prep` hook stays for the next one that needs a sample).
 

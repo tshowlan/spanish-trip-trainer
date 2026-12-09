@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v689";
+const APP_BUILD = "v690";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -22,7 +22,7 @@ const TRIP_BATCHES = [
 const STAGED = {
 // SHIPPED (Tom, 2026-12-09, v689): "delta-centred", the small change figure under a side dial on Home (−19, +4) centres on its digits; the sign hangs to the left
 // SHIPPED (Tom, 2026-12-08, v684): Lato is the small text (grey lines, notes, translations), in place of Schibsted Grotesk; the free typeface closest to the Delta app's by measurement; drawn 4% larger so its letters match the height the app was laid out for
-  "text-face": "A trial, off until you pick one in the What changed box. All Lato: the titles, buttons, and numbers turn to Lato too, in place of Plus Jakarta Sans. Mix (your notes 12/8): Lato for most things (buttons, labels like Momentum and Retention, tab names, session names, small figures) and Plus Jakarta Sans kept for the biggest words (the tab headers, Spain, the Next session title, the chapter's name, sheet titles, the big phrase inside a session) and for the dial numbers and the big number on Stats. One weight (semi-bold) loads from an outside font service while a trial is on",
+// SHIPPED (Tom, 2026-12-09, v690): "text-face" as Mix: Lato for buttons, labels, tab and session names, and figures; Plus Jakarta Sans kept for the biggest words (tab headers, Spain, the Next session title, the chapter's name, sheet titles, the big phrase in a session) and the dial numbers. All Lato was tried and not picked
   "stats-tiles": "Stats, redrawn in tiles (direction C, which you picked 12/5, from your Whoop and Apple Fitness screenshots). A bigger top tile for the last 14 days (the shape you picked 12/8: the big number beside your fortnight day by day); tap it for each day. Places as one tile: a row each, a bar from 0 to 100 with a mark where your score sits, and how many words are fading. Trends: an arrow, a name, a figure for each kind of exercise. Time and your quickest session side by side. Totals as three figures. Gold is a score, blue is activity, green is strength. Nothing new is measured. The words are drafts for chat. This switch off = Stats as it is today",
   "stats-look": "Stats, tidied (the look audit, step 3, third screen). The grey line under each section title (Places, Time, By exercise, Best sessions) moves behind a small info mark beside the title: tap it and the same words open in a sheet. The page is about 150 pixels shorter. Places and Time are in Plus Jakarta Sans (your note 12/5): the section titles, and the words inside the squares and the Time card (Counter, Not yet, the days, the week line, The month). Sizes go to the scale: the title Stats 26 to 28 like the other tabs, small labels and grey lines by a pixel or less. No tile or row is taller, nothing wraps. The big 91% is untouched. Not the sheets a square or the month opens. See it in the What changed box above",
 // SHIPPED (Tom, 2026-12-02, v676): "home-scales", Home on one type scale (11, 13, 15, 18, 22, 28, 38): twelve text sizes to seven; small labels and grey lines move by a pixel; gaps on the spacing scale
@@ -97,7 +97,7 @@ function stagingOn() { try { return localStorage.getItem("sts_staging") === "1";
 function stagedOff() { try { return JSON.parse(localStorage.getItem("sts_staging_off") || "[]"); } catch (e) { return []; } }
 function setStagedOff(feature, off) { const list = stagedOff().filter(f => f !== feature); if (off) list.push(feature); try { localStorage.setItem("sts_staging_off", JSON.stringify(list)); } catch (e) {} }
 // opt-in features (alternatives to compare) stay OFF until Tom turns them on; the rest are on with staging
-const STAGED_OPT_IN = ["mic-check", "text-face"];   // (the two tile looks of 10/3 retired: Tom kept the ring)   // compare switches: off by default, on only when Tom flips them
+const STAGED_OPT_IN = ["mic-check"];   // (the two tile looks of 10/3 retired: Tom kept the ring)   // compare switches: off by default, on only when Tom flips them
 function stagedOn() { try { return JSON.parse(localStorage.getItem("sts_staging_on") || "[]"); } catch (e) { return []; } }
 function setStagedOn(feature, on) { const list = stagedOn().filter(f => f !== feature); if (on) list.push(feature); try { localStorage.setItem("sts_staging_on", JSON.stringify(list)); } catch (e) {} }
 function isStaged(feature) {
@@ -108,14 +108,8 @@ function isStaged(feature) {
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671.)
 const LOOK_CLASSES = { "stats-look": "sc-stats" };
-// text-face trial (Tom 12/8): Lato for the small text, or Lato for everything; anything else is today's
-function textFace() { try { const v = localStorage.getItem("sts_text_face"); return v === "all" || v === "mix" ? v : ""; } catch (_) { return ""; } }   // "all": titles, buttons, and numbers in Lato too; "mix": the same, with the biggest words back in Jakarta (the small text is Lato for everyone since v684)
 function applyLook() {
   const cl = document.documentElement.classList;
   Object.keys(LOOK_CLASSES).forEach(f => cl.toggle(LOOK_CLASSES[f], (f in STAGED) && isStaged(f)));
-  const face = ("text-face" in STAGED) && isStaged("text-face") ? textFace() : "";
-  if (face) {
-    document.documentElement.setAttribute("data-text-face", face);
-  } else document.documentElement.removeAttribute("data-text-face");
 }
 applyLook();

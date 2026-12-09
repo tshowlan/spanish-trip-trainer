@@ -4756,8 +4756,8 @@ function _adverbOrderNote(item, wrongWords) {
   const allowed = new Set([adv, after].filter(Boolean));
   const ws = (wrongWords || []).map(w => norm(String(w))).filter(Boolean);
   if (!ws.length || ws.some(w => !allowed.has(w))) return null;       // another word was wrong too: not only the order
-  const line = /^With est\u00e1/.test(note) ? `Only the order was off. With est\u00e1, ${adv} comes first.` : `Only the order was off. With hay, ${adv} comes last.`;
-  return `${line}<br>${note}`;
+  // Tom 12/9: the second half ("With está, lejos comes first.") said what the note under it says ("With está, the far or near comes right after it"), so it is cut. The hay line had the same echo and goes with it.
+  return `Only the order was off.<br>${note}`;
 }
 /* THE MISSED EL BEFORE A DAY (chat 11/7, under grammar-reshow): "esta abierto domingo" is marked wrong (right), and the sheet now teaches: the
    line "Only el was missing." above the Domingo plate's own note, the same string, so it is learned once. Only when el is the only miss. */

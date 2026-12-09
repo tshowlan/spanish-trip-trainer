@@ -19,7 +19,8 @@
   --wordmark-2: #4a7fc1;    /* "fluent" */
 
   /* ---- type ---- */
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --font-display: "Lato Head", "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;   /* buttons, labels, tab and session names, figures. Plus Jakarta Sans until v689; Lato since v690 (Tom's "Mix", 12/9) */
+  --font-title: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;   /* the biggest words and the dial numbers: the one rule at the end of this file hands it out */
   --font-text: "Lato", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;   /* the small text. Inter until v668, Schibsted Grotesk until v683; Tom picked Lato 12/8 (after the Delta app's; fonts.css draws it to Schibsted's letter height and line box) */
   --w-head: 700;   /* the weight of headings and numbers (800 until v668; Tom 11/30, the rulebook's own tier). Labels under 12px, the door badge's "Trip", and the chapter numeral keep a plain 800 */
   --press-ease: cubic-bezier(.34,1,.64,1);   /* how a pressed control comes back up: straight back, no overshoot (Tom shipped 12/2, v671; was .34,1.56,.64,1, which went a little past and settled) */
@@ -2763,11 +2764,21 @@ button.sx-tile { cursor: pointer; } button.sx-tile:active { transform: translate
 /* LATO IS THE SMALL TEXT (Tom shipped 12/8, v684; trials v681-683). Found by measuring his screenshot of the Delta app (eight lines, each
    line's width against the height of its capitals, fifteen free typefaces): Cabin 0.9% off, Lato 1.5%, Schibsted Grotesk 9.6% wider;
    Lato was nearest in shape and his pick. Its faces and their size match live in fonts.css. What is left on trial is All Lato, below. */
-/* ALL LATO (Tom 12/8: "can i also see a toggle where the jakarta turns to lato too"). The same Lato, set up a second time for the places
-   Plus Jakarta Sans holds: drawn 5% larger (Jakarta's lowercase x stands 0.536 of the size, Lato's 0.506) with Jakarta's line box, so titles
-   and tiles keep their heights. Jakarta is used a lot at semi-bold, which Google's Lato lacks, so that one weight comes from the Lato 2
-   family on the jsDelivr font service; without it every semi-bold word would turn bold and the trial would look heavier than Lato is. */
-@font-face { font-family: "Lato Head"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(./fonts/lato-400.woff2) format("woff2"); }
-@font-face { font-family: "Lato Head"; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(https://cdn.jsdelivr.net/npm/lato-font@3.0.0/fonts/lato-semibold/lato-semibold.woff2) format("woff2"); }
-@font-face { font-family: "Lato Head"; font-style: normal; font-weight: 700 900; font-display: swap; size-adjust: 105%; ascent-override: 98%; descent-override: 22%; line-gap-override: 0%; src: url(./fonts/lato-700.woff2) format("woff2"); }
-html[data-text-face="all"] { --font-display: "Lato Head", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
+/* THE TWO TYPEFACES (Tom shipped "Mix" 12/9, v690; trials v683-688: All Lato, then Mix). His words: "i do like using lato for most things like
+   the buttons, retention and momentum on the home screen, and even the tab names. however, i like jakarta for the biggest words in the app:
+   tab headers, bring back todays 8, Spain, the descriptions of the chapter", and of the dial numbers, "it should remain as jakarta".
+   So --font-display is Lato now, and this one rule gives Plus Jakarta Sans (--font-title) to the headline words: every heading, a screen's
+   title, the place name, a tile's or chapter's title, a sheet's title, the big phrase and the prompt inside a session, the dial numbers,
+   and the one big number on Stats and at a session's end. A new big line of words needs its class added here, or it will draw in Lato. */
+:is(h1, h2, h3, .trip .dest, .learn-title, .hero-title, .chap-title, .sheet-title, .sx-h > span:first-child, .end-line, .tier-name, .tierup-name,
+  .door-name, .chapter-name .n2, .door-title, .door-head, .scene-title, .onb-q, .pt-name,
+  .ring-num, .rd-num, .rv-num, .st-n, .sx-big, .complete .big,   /* Tom 12/8: "did the dial number font change to Lato in mix? it should remain as jakarta". The dial numbers, wherever a dial is drawn, and the one big headline number on Stats and at a session's end, which are the same kind of number */
+  .intro-es-big, .present-es, .prompt, .grasp-word, .primer-guess-es, .primer-scene, .primer-en, .wall-word, .big-word, .es-reveal, .cs-es, .num-title, .act-sit,
+  .played-line, .exch-ask, .circuit-line, .cue-meaning, .frame-mount, .ctx-mount, .sign-card, .swapnote .big, .fill-line, .build-answer.fused .word) { font-family: var(--font-title); }
+
+/* THE CHANGE FIGURE UNDER A DIAL, CENTRED ON ITS DIGITS (Tom shipped 12/9, v689; staged v687-688 as delta-centred: "should the -19 in momentum be more centered so
+   the - doesn't make the 19 off center?"). The sign counted toward the width, so "−19" sat with its digits right of the dial's centre.
+   The sign now hangs outside to the left, as the % already hangs outside the number inside the ring: the digits centre under the dial. */
+.dial-delta { position: relative; }
+.dial-delta .sg { position: absolute; right: 100%; top: 0; }
+
