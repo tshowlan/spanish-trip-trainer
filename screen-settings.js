@@ -104,6 +104,7 @@ function renderProfile() {
     stg.querySelector("#lab-staged-list").appendChild(row);
   });
   wrap.appendChild(lookFixesBox());   // what changed, each with a place to see it (Tom 12/1)
+  wrap.appendChild(statsAsOfRow());   // Stats as it stood on the day the trip began; up here, where Tom looks (12/9: he never found it at the foot of the page)
   wrap.appendChild(stg);
   // SOUND CHECK (Tom 11/27): on iOS 27, with the silent switch on, the chime plays and the voice does not. Six buttons, each one way of
   // making a sound, and under them what the phone answered. A measuring tool for Tom's phone: it changes nothing in a session.
@@ -295,8 +296,6 @@ function _labCard(wrap) {
     <div class="lab-btns"><button class="btn grey" id="lab-stats-clear">Clear my stats record</button></div>` : ""}
     ${isStaged("stats") ? `<div class="set-d" style="margin-top:14px">Show the Stats tab at a scripted state (a preview; your numbers are untouched):</div>
     <div class="lab-btns"><button class="btn grey" data-stats="zero">Zero</button><button class="btn grey" data-stats="week1">One week</button><button class="btn grey" data-stats="week4">Four weeks</button></div>` : ""}
-    <div class="set-d" style="margin-top:14px">Stats as it stood on the day your trip began (your numbers have faded since; this only changes what Stats draws, nothing is saved): <b>${(() => { const t = typeof statsTripStart === "function" ? statsTripStart() : null; let on = false; try { on = localStorage.getItem("sts_stats_asof") === "1"; } catch (_) {} return t ? `${new Date(t + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} \u00b7 ${on ? "on" : "off"}` : "no finished trip found"; })()}</b></div>
-    <div class="lab-btns"><button class="btn grey" id="lab-asof-on">On, and show me Stats</button><button class="btn grey" id="lab-asof-off">Off</button></div>
     <div class="set-d" style="margin-top:14px">Make one lesson brand new again (primer + full first-pass arc on next entry):</div>
     <div class="lab-btns">
       <select id="lab-lesson" class="lab-select"></select>
@@ -308,9 +307,6 @@ function _labCard(wrap) {
   const clearBtn = lab.querySelector("#lab-stats-clear");
   if (clearBtn) clearBtn.addEventListener("click", () => { clearStats(); toast("Stats record cleared"); renderProfile(); });
   lab.querySelectorAll("[data-stats]").forEach(btn => btn.addEventListener("click", () => renderStats({ preview: btn.dataset.stats })));
-  const asofOn = lab.querySelector("#lab-asof-on"), asofOff = lab.querySelector("#lab-asof-off");
-  if (asofOn) asofOn.addEventListener("click", () => { if (!statsTripStart()) { toast("No finished trip found for this destination"); return; } try { localStorage.setItem("sts_stats_asof", "1"); } catch (_) {} navTo("progress"); });
-  if (asofOff) asofOff.addEventListener("click", () => { try { localStorage.setItem("sts_stats_asof", "0"); } catch (_) {} toast("Stats shows today again"); renderProfile(); });
   lab.querySelector("#lab-apply").addEventListener("click", () => {
     labApply({
       pct: +lab.querySelector("#lab-pct").value,
@@ -481,6 +477,7 @@ function _lookSeg(f, after) {
 }
 let _lookCur = null;   // the Show me on screen now: a flip that redraws its screen rings the thing again
 function _lookBack() {
+  if (_lookCur && _lookCur.done) { const d = _lookCur.done; _lookCur = null; d(); }   // a Show me that drew a sample takes it away
   _lookCur = null;
   const bar = document.getElementById("look-bar"); if (bar) bar.remove();
   document.querySelectorAll("[data-look-ring]").forEach(e => { e.style.outline = ""; e.style.outlineOffset = ""; e.removeAttribute("data-look-ring"); });
@@ -497,7 +494,7 @@ function lookShow(o) {   // o: { tab, find, say, f }
     t.setAttribute("data-look-ring", "1"); t.style.outline = "2px solid var(--accent)"; t.style.outlineOffset = "4px";
     if (!still) t.scrollIntoView({ block: "center" });
   };
-  _lookCur = { ring };
+  _lookCur = { ring, done: o.done };
   const draw = () => {
     const row = bar.querySelector("#look-bar-row"); row.innerHTML = "";
     row.appendChild(o.seg ? o.seg(draw) : _lookSeg(o.f, draw));
@@ -533,6 +530,21 @@ function lookFixesBox() {
   draw();
   return box;
 }
+/* STATS AS IT STOOD ON THE DAY THE TRIP BEGAN (Tom 12/9: "in the test lab have a toggle to make my numbers back to when my trip began").
+   A view, not a change: screen-stats.js statsData() counts back from that day while the switch is on. It sits under the What changed box. */
+function statsAsOfRow() {
+  const t = typeof statsTripStart === "function" ? statsTripStart() : null;
+  let on = false; try { on = localStorage.getItem("sts_stats_asof") === "1"; } catch (_) {}
+  const day = t ? new Date(t + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null;
+  const row = el(`<div class="lab-row" id="asof-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px">
+    <div style="font-weight:700">Stats, as it stood when your trip began</div>
+    <div class="set-d" style="margin-top:4px">${day ? `Your trip began ${day}. On: Stats draws your numbers as they were that day, before they faded. Nothing is saved and Home is untouched. Now: <b>${on ? "on" : "off"}</b>.` : "No finished trip found for this destination, so there is no day to go back to."}</div>
+    <div style="display:flex;gap:6px;margin-top:8px"><button style="${on ? _LOOK_HOT : _LOOK_BTN}">On, and show me Stats</button><button style="${on ? _LOOK_BTN : _LOOK_HOT}">Off</button></div></div>`);
+  const [bOn, bOff] = row.querySelectorAll("button");
+  bOn.addEventListener("click", () => { if (!t) { toast("No finished trip found for this destination"); return; } try { localStorage.setItem("sts_stats_asof", "1"); } catch (_) {} navTo("progress"); });
+  bOff.addEventListener("click", () => { try { localStorage.setItem("sts_stats_asof", "0"); } catch (_) {} toast("Stats shows today again"); renderProfile(); });
+  return row;
+}
 // a look switch that changes what Stats draws: a flip redraws Stats where it stands and rings the thing again
 function _redrawSeg(f) {
   return after => _lookSeg(f, () => {
@@ -540,17 +552,12 @@ function _redrawSeg(f) {
     after();
   });
 }
+// the flame's Before / After redraws the top bar where it stands and rings the flame again
+function _flameSeg(after) { return _lookSeg("flame-zero", () => { renderTopbar(); if (_lookCur) _lookCur.ring(true); after(); }); }
 const LOOK_SECTIONS = [
-  { f: "stats-tiles", title: "Stats, redrawn", seg: _redrawSeg("stats-tiles"), rows: add => {
-    add.note("Direction C, with your own numbers, and the top tile you picked (the big number beside your fortnight). Before is Stats as it is today.");
-    add.show("The top tile. Tap it for the fortnight day by day.", { tab: "progress", find: ".sx-hero, .st-hero", say: "Flip Before and After. After: the ringed tile now opens when you tap it, with each day you played. The line under the number reads \"from the two weeks prior\" (your wording)." });
-    add.show("Places, Trends, and the rest.", { tab: "progress", find: ".sx-plist, .st-grid", say: "Flip Before and After. Each place is a row with a bar from 0 to 100 and a mark at your score. Under it: Trends, Time beside your quickest session, and the totals." });
-  } },
-  { f: "stats-look", title: "Stats, tidied (the layout it has today)", seg: _redrawSeg("stats-look"), rows: add => {
-    add.note("The grey line under each section title moves behind a small info mark. Tap the mark and the same words open in a sheet. Sizes go to the scale. No tile or row is taller, nothing wraps, and the big percentage is untouched.");
-    add.show("The info marks, in place of the grey lines.", { tab: "progress", find: ".st-headwrap", say: "Flip Before and After. Before, a grey line sits under PLACES. After, a small mark sits beside it: tap the mark to read the same words. Time, By exercise, and Best sessions change the same way." });
-    add.show("Places and Time in Plus Jakarta Sans (your note 12/5).", { tab: "progress", find: ".st-grid", say: "Flip Before and After. The names in the ringed squares (Counter, Table, Not yet) change typeface, and so do the titles PLACES and TIME, the days under the bars, and the line under them. The numbers were already in it." });
-    add.show("The title and the big card.", { tab: "progress", find: ".screen-head h2", say: "Flip Before and After. The ringed title grows from 26 to 28, the size of Learn and Spain. In the card under it, the capital line and the percent sign shrink by a pixel or two. The big number stays." });
-    add.show("The rows under By exercise.", { tab: "progress", find: ".st-list:not(.best)", say: "Flip Before and After. Each name and percentage in the ringed list grows by a pixel, and up or down beside it by one. The rows keep their height.", missing: "By exercise has no rows yet, so there is nothing to ring there." });
+  { f: "flame-zero", title: "The flame, with no streak", seg: _flameSeg, rows: add => {
+    add.note("With no streak running the flame goes grey and reads 0. A streak is running if you played today or yesterday. Your next session lights it at 1, then it counts up a day at a time.");
+    add.show("The flame at the top of Home, drawn as on a day with no streak.", { tab: "home", find: ".stat.streak", prep: () => { window._flameSample = true; renderTopbar(); }, done: () => { window._flameSample = false; renderTopbar(); },
+      say: "A sample: the ringed flame is drawn as if your last session was days ago. Before: it stays gold and keeps the old count. After: grey, and 0. Back to the Test Lab puts your real flame back." });
   } },
 ];

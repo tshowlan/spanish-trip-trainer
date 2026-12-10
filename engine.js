@@ -350,6 +350,16 @@ function registerActivity() {
   state.lastActive = t;
 }
 
+// THE STREAK AS IT STANDS TODAY (STAGED "flame-zero", Tom 12/9). The stored count only moves when a session is played, so after a missed
+// day the flame kept showing the old run until the next play. Running = a session today or yesterday (yesterday's run is still yours to
+// keep today). Otherwise 0, and the flame goes grey. The next session sets it to 1 (registerActivity), then it counts up a day at a time.
+// window._flameSample: the Test Lab's Show me draws the lapsed day whatever the real state is; nothing is saved.
+function streakRunning() {
+  if (window._flameSample && document.getElementById("look-bar")) return false;   // only while the Show me is on screen
+  return !!state.streak && (state.lastActive === todayStr() || state.lastActive === daysAgoStr(1));
+}
+function liveStreak() { return !isStaged("flame-zero") ? state.streak : streakRunning() ? state.streak : 0; }
+
 /* EAR SESSIONS (Tom 9/26): a few sessions are built for listening (Words you'll hear, Numbers · 2, later the Numbermachine and
    the rooms' replies). They wear "Best with sound" on the tile and the Learn row; their escape offers a way back; a read session
    (Signs, Days) runs reading forms only. Rides the "ear-sessions" switch. */

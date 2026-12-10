@@ -2649,54 +2649,36 @@ html, body, button, input, textarea { font-variant-ligatures: no-common-ligature
 .topics-intro { font-size: var(--type-2); margin-bottom: var(--space-4); }   /* 12.5 -> 13; 14 -> 16 */
 .tsub { font-size: var(--type-1); margin-top: var(--space-1); }          /* 11.5 -> 11, the same as a session row's second line; 5 -> 4 */
 
-/* STATS, TIDIED (the look audit, step 3, third screen; STAGED as stats-look, 12/4). config.js puts sc-stats on <html> when the switch is on.
-   Two things. (1) The grey line under a section's title moves behind an info mark beside the title (Tom 12/1: "apps normally have an
-   icon for them to press"); screen-stats.js draws the mark and its sheet. (2) Sizes go to the type scale and gaps to the 4-point scale.
-   Tom's rule from Learn holds here: no tile or row gets taller and nothing wraps, so where a size grows, its line height is pinned to
-   what it was. The hero's 64 is left alone (a display size above the scale; his call if it ever moves). The sheets are a later pass.
-   Before -> after is in each comment. */
-html.sc-stats .stats-screen .screen-head { margin-bottom: var(--space-4); }            /* 14 -> 16 */
-html.sc-stats .stats-screen .screen-head h2 { font-size: var(--type-6); line-height: 33px; }   /* 26 -> 28, the screen-title step; same line box */
-html.sc-stats .st-hero { padding: var(--space-5) var(--space-4) var(--space-4); margin-top: var(--space-2); }   /* bottom 18 -> 16; above 6 -> 8 */
-html.sc-stats .st-n .pct { font-size: var(--type-6); }                                 /* 30 -> 28 */
-html.sc-stats .st-cap { font-size: var(--type-1); line-height: 14.5px; }               /* 12 -> 11, a capital label like the section titles */
-html.sc-stats .st-sub { margin-top: var(--space-2); }                                  /* 10 -> 8 */
-html.sc-stats .st-headwrap { margin: var(--space-5) 0 var(--space-3); }                /* under the title 10 -> 12 */
+/* STATS, SIZES AND GAPS ON THE SCALES (the look audit, step 3; tried as the switch stats-look 12/4, folded in v692 when the tiles shipped).
+   Tom played the tiles with these on, so they stay: the rules below reach what the tiles page and its sheets still draw (the title, a
+   section head, a sheet's grey line and rows, a past trip's date). The rules for the squares layout went with that layout. Tom's rule
+   holds: no row gets taller and nothing wraps, so where a size grows its line height is pinned. Before -> after is in each comment. */
+.stats-screen .screen-head { margin-bottom: var(--space-4); }            /* 14 -> 16 */
+.stats-screen .screen-head h2 { font-size: var(--type-6); line-height: 33px; }   /* 26 -> 28, the screen-title step; same line box */
+.st-n .pct { font-size: var(--type-6); }                                 /* 30 -> 28 */
+.st-sub { margin-top: var(--space-2); }                                  /* 10 -> 8 */
+.st-headwrap { margin: var(--space-5) 0 var(--space-3); }                /* under the title 10 -> 12 */
 /* Tom 12/5: "I don't like the font for places and time, can we switch in Jakarta sans there?" The section titles (and the two labels cut
    from the same cloth: the hero's capital line, a sheet's small heads) take the face, weight, and spacing of the app's other capital labels
    (Home's MOMENTUM, Learn's CHAPTER 1): Plus Jakarta Sans 600, .06em. They were Schibsted Grotesk 700, .5px. */
-html.sc-stats .st-head, html.sc-stats .st-cap, html.sc-stats .st-shhead { font-family: var(--font-display); font-weight: 600; letter-spacing: .06em; }
-/* The same note read the other way: the words INSIDE Places and Time (a square's name, Not yet / Known, the days under the bars, the week line,
-   The month). Both are pressable tiles, where the type split already asks for Plus Jakarta Sans; they were Schibsted Grotesk beside Jakarta numbers. */
-html.sc-stats .st-pl, html.sc-stats .st-tw, html.sc-stats .st-pl.ny .st-sc, html.sc-stats .st-pl .st-sc.kn { font-family: var(--font-display); }
-html.sc-stats .st-head { display: flex; align-items: center; }                         /* the mark sits 6px after the title (its own padding less its margin) */
-html.sc-stats .st-info { display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--text-dim);
-  padding: 10px; margin: -10px -4px; cursor: pointer; }                                 /* a 36px place to tap that adds nothing to the header's height */
-html.sc-stats .st-info:active { color: var(--text); }
-.st-info-body { font-size: var(--type-3); line-height: 1.5; color: var(--text); margin: 0 0 var(--space-2); }   /* the sheet's words, at body size */
-html.sc-stats .st-subline { font-size: var(--type-2); }                                /* 12.5 -> 13 (it now shows only inside the sheets) */
-html.sc-stats .st-grid { gap: var(--space-3); }                                        /* 10 -> 12 */
-html.sc-stats .st-pl .st-nm { font-size: var(--type-2); line-height: 15px; }           /* 12.5 -> 13 */
-html.sc-stats .st-pl .st-sc { font-size: var(--type-5); line-height: 23px; }           /* 21 -> 22 */
-html.sc-stats .st-pl.ny .st-sc, html.sc-stats .st-pl .st-sc.kn { font-size: var(--type-2); line-height: 13px; }   /* Not yet, Known: 12 -> 13 */
-html.sc-stats .st-d { font-size: var(--type-1); line-height: 13px; }                   /* the days under the bars: 10.5 -> 11 */
-html.sc-stats .st-line { font-size: var(--type-2); line-height: 15px; }                /* 12.5 -> 13 */
-html.sc-stats .st-fills { font-size: var(--type-2); }                                  /* 12.5 -> 13 */
+.st-head, .st-shhead { font-family: var(--font-display); font-weight: 600; letter-spacing: .06em; }
+.st-head { display: flex; align-items: center; }
+.st-subline { font-size: var(--type-2); }                                /* 12.5 -> 13 (it now shows only inside the sheets) */
+.st-d { font-size: var(--type-1); line-height: 13px; }                   /* the days under the bars: 10.5 -> 11 */
+.st-line { font-size: var(--type-2); line-height: 15px; }                /* 12.5 -> 13 */
+.st-fills { font-size: var(--type-2); }                                  /* 12.5 -> 13 */
 /* .st-totals stays 12.5 for now: measured, "48 sessions since July. 458 exercises since Oct 6, 417 right." fills 341 of 353px at 12.5 and breaks in two at 13.
    It is a sentence that will break anyway once the numbers grow, so it wants another shape, not another size (with Tom's Stats work) */
-html.sc-stats .st-row { gap: var(--space-3); }                                         /* 10 -> 12 */
-html.sc-stats .st-rnm { font-size: var(--type-3); line-height: 17px; }                 /* a row's name: 14 -> 15 */
-html.sc-stats .st-list.best .st-rnm { min-width: 0; }
-html.sc-stats .st-list.best .st-rnm > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* a session's name never wraps, as on Learn. Measured: the longest
+.st-row { gap: var(--space-3); }                                         /* 10 -> 12 */
+.st-rnm { font-size: var(--type-3); line-height: 17px; }                 /* a row's name: 14 -> 15 */
+.st-list.best .st-rnm { min-width: 0; }
+.st-list.best .st-rnm > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* a session's name never wraps, as on Learn. Measured: the longest
    name beside "4 min 41 s under" fits whole at 15; only beside a ten-minute margin would its last letters be cut, where at 14 it just fit */
-html.sc-stats .st-list:not(.best) .st-rt { font-size: var(--type-4); line-height: 21px; }   /* a row's figure: 17 -> 18 */
-html.sc-stats .st-dl { font-size: var(--type-2); min-width: 56px; }                    /* up 4, steady: 12 -> 13; its column 52 -> 56 */
-html.sc-stats .st-list:has(.st-dl:not(.none)) .st-dl.none { min-width: 56px; }
-html.sc-stats .st-dl.none { min-width: 0; }
-html.sc-stats .st-list.best .st-rnm small { font-size: var(--type-1); line-height: 14px; gap: var(--space-3); }   /* 11.5 -> 11; 14 -> 12 */
-html.sc-stats .arch-meta { font-size: var(--type-2); }                                 /* a past trip's date: 12 -> 13 */
+.st-list:not(.best) .st-rt { font-size: var(--type-4); line-height: 21px; }   /* a row's figure: 17 -> 18 */
+.st-list.best .st-rnm small { font-size: var(--type-1); line-height: 14px; gap: var(--space-3); }   /* 11.5 -> 11; 14 -> 12 */
+.arch-meta { font-size: var(--type-2); }                                 /* a past trip's date: 12 -> 13 */
 
-/* STATS IN TILES (STAGED "stats-tiles", 12/5; screen-stats.js _statsTiles draws these only when the switch is on).
+/* STATS IN TILES (staged 12/5 as stats-tiles, SHIPPED v692 on Tom's word 12/9; screen-stats.js _statsTiles draws the page).
    Tiles of different sizes with the title inside; a range bar per place; trends as arrow, name, figure. Sizes are the type scale's
    (11 13 15 18 22 28 38, and the hero's 64); gaps are the 4-point scale's. Gold is a score, blue is activity, green is strength. */
 .stats-tiles .screen-head { margin-bottom: var(--space-4); }
@@ -2785,4 +2767,11 @@ button.sx-tile { cursor: pointer; } button.sx-tile:active { transform: translate
 
 /* the Test Lab's "Stats as of the day my trip began" view says so at the top of the page (Tom 12/9) */
 .st-asof { font-size: var(--type-2); line-height: 1.4; color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); }
+  border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); margin: 0 0 var(--space-3); display: flex; align-items: center; gap: var(--space-3); }
+.st-asof > span { flex: 1; }
+.st-asof > button { flex: none; font: 600 var(--type-2) var(--font-display); color: var(--text); background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+
+/* THE FLAME WITH NO STREAK (STAGED "flame-zero", Tom 12/9: "it should go grey to 0 if theres no streak and count up with your current
+   daily streak"). ui.js renderTopbar puts .out on the readout when no streak is running (the last session was before yesterday). */
+.stat.streak.out { color: var(--text-dim); }
+body.home-lit .stat.streak.out { color: #b9bcc8; }   /* over Home's photo: a cool light grey, with the readout's own dark ring behind it */

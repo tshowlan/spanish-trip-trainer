@@ -72,10 +72,12 @@ function applyTheme() {
 }
 let _flameSwelled = false;
 function renderTopbar() {
-  $("#stat-streak").textContent = state.streak;
+  const streakNow = typeof liveStreak === "function" ? liveStreak() : state.streak;   // 0 when no streak is running (flame-zero, staged)
+  $("#stat-streak").textContent = streakNow;
   // no flame on the intake: a brand-new user has no streak to show (backlog 7/26-2)
   const streakEl = document.querySelector(".stat.streak");
   if (streakEl) streakEl.style.display = state.profile ? "" : "none";
+  if (streakEl) streakEl.classList.toggle("out", isStaged("flame-zero") && !streakNow);
   // TEST LAB indicator: rides the header beside the wordmark (Tom: the floating chip
   // overlapped Continue). Runners hide the header; the Profile banner still labels the state.
   const labChip = document.getElementById("lab-chip");
@@ -83,7 +85,7 @@ function renderTopbar() {
   if (state.simMode && !labChip && brandEl) brandEl.appendChild(el(`<span id="lab-chip">TEST LAB</span>`));
   if (!state.simMode && labChip) labChip.remove();
   // the flame swells once per open (Tom, 2026-08-02): a greeting, not a metronome
-  if (streakEl && state.profile && state.streak > 0 && !_flameSwelled) {
+  if (streakEl && state.profile && streakNow > 0 && !_flameSwelled) {
     _flameSwelled = true;
     streakEl.classList.add("swell");
     setTimeout(() => streakEl.classList.remove("swell"), 1900);

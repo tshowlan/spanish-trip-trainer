@@ -137,72 +137,17 @@ function renderStats(opts) {
   const app = $("#app"); app.innerHTML = "";
   const wrap = el(`<div class="screen tab-screen stats-screen"></div>`);
   wrap.appendChild(el(`<div class="screen-head"><h2>Stats</h2></div>`));
-  if (d.asOf) wrap.appendChild(el(`<div class="st-asof">A Test Lab view: Stats as it stood on ${_stShortDate(d.asOf + "T12:00:00")}, the day your trip began. Turn it off in the Test Lab.</div>`));
-  if (isStaged("stats-tiles")) { wrap.classList.add("stats-tiles"); _statsTiles(wrap, d, preview); app.appendChild(wrap); return; }
-  // the hero
-  const h = d.hero;
-  wrap.appendChild(el(`<div class="st-hero solid-card">
-    <div class="st-n${h.rate == null ? " dim" : ""}">${h.rate == null ? "&ndash;" : `${h.rate}<span class="pct">%</span>`}</div>
-    <div class="st-cap">Right in the last 14 days</div>
-    <div class="st-sub">${h.rate != null ? `${h.ph} exercise${h.ph === 1 ? "" : "s"} in ${h.n} session${h.n === 1 ? "" : "s"}. ${h.all}% all time.` : d.zero ? "Your first session sets this." : d.recordEmpty ? STATS_LINES.counting(d.counting) : `No sessions in the last 14 days.${h.all != null ? ` ${h.all}% all time.` : ""}`}</div>
-  </div>`));
-  // places
-  wrap.appendChild(_stHead("Places", STATS_LINES.places));
-  const grid = el(`<div class="st-grid"></div>`);
-  d.places.forEach(p => {
-    const sq = el(`<button class="st-pl${p.notYet ? " ny" : ""}${p.solid ? " solid" : ""}" aria-label="${p.name}">
-      ${p.solid ? `<span class="st-lantern"></span>` : ""}<span class="st-ic">${icon(p.icon, 30)}</span><span class="st-nm">${p.name}</span>
-      <span class="st-sc${p.known ? " kn" : ""}">${p.known ? "Known" : p.notYet ? "Not yet" : p.score}</span></button>`);
-    sq.addEventListener("click", () => preview ? toast("A preview: the real squares open the place") : statsPlaceSheet(p));
-    grid.appendChild(sq);
-  });
-  wrap.appendChild(grid);
-  // time
-  wrap.appendChild(_stHead("Time", STATS_LINES.time));
-  const weekMs = d.week.reduce((a, w) => a + w.ms, 0), any = d.week.some(w => w.ms > 0), max = Math.max(1, ...d.week.map(w => w.ms));
-  const tw = el(`<button class="st-tw" aria-label="See the month">
-    <div class="st-bars">${d.week.map((w, i) => { const m = Math.round(w.ms / 60000); return `<div class="st-col"><span class="st-m">${m || ""}</span><i style="height:${w.ms ? Math.max(6, Math.round(64 * w.ms / max)) : 3}px" class="${w.ms ? "on" : ""}"></i><span class="st-d${i === 6 ? " today" : ""}">${w.label}</span></div>`; }).join("")}</div>
-    <div class="st-line"><span>${any ? `${_stHours(weekMs)} this week.` : "Your first minutes show here."}</span><span class="st-more">The month ${icon("caret-right", 15)}</span></div>
-  </button>`);
-  tw.addEventListener("click", () => preview ? toast("A preview: the real block opens the month") : statsMonthSheet(d));
-  wrap.appendChild(tw);
-  // by exercise
-  wrap.appendChild(_stHead("By exercise", d.rows.length ? STATS_LINES.ex : null));
-  if (d.rows.length) wrap.appendChild(el(`<div class="st-list">${d.rows.map(r => `<div class="st-row"><span class="st-rnm">${r.name}</span><span class="st-rt">${r.rate}%</span><span class="st-dl ${r.change == null ? "none" : r.change === "steady" ? "" : r.change.startsWith("up") ? "up" : "down"}">${r.change || ""}</span></div>`).join("")}</div>`));
-  else wrap.appendChild(el(`<div class="st-wait">${d.recordEmpty ? STATS_LINES.counting(d.counting) : "Nothing in the last 14 days."}</div>`));
-  // best sessions
-  wrap.appendChild(_stHead("Best sessions", d.best.length ? STATS_LINES.best : null));
-  if (d.best.length) wrap.appendChild(el(`<div class="st-list best">${d.best.map((b, i) => `<div class="st-row"><span class="st-rk">${i + 1}</span><span class="st-rnm"><span>${b.name}</span><small><b>${b.right}</b><span>${_stDur(b.ms)}</span><span>${b.date}</span></small></span><span class="st-rt${b.delta < 0 ? " over" : ""}">${_stDur(Math.abs(b.delta))} ${b.delta < 0 ? "over" : "under"}</span></div>`).join("")}</div>`));
-  else wrap.appendChild(el(`<div class="st-wait">${STATS_LINES.counting(d.counting)}</div>`));
-  // totals
-  if (d.totals) { wrap.appendChild(_stHead("Totals")); wrap.appendChild(el(`<div class="st-totals">${d.totals.line}</div>`)); }
-  // trips: the trophies, last
-  if (d.trips.length) {
-    wrap.appendChild(_stHead("Trips"));
-    d.trips.slice().reverse().forEach(t => {
-      const di = destInfo(t.destination), band = readinessBand(t.readinessAtDeparture);
-      wrap.appendChild(el(`<div class="archive-row"><div class="arch-dest">${di.flag} ${di.label}</div><div class="arch-meta">${t.tripDate}</div><div class="arch-score ${band.cls}">${t.readinessAtDeparture}%</div></div>`));
-    });
+  if (d.asOf) {
+    const ban = el(`<div class="st-asof"><span>A Test Lab view: Stats as it stood on ${_stShortDate(d.asOf + "T12:00:00")}, the day your trip began.</span><button>Show today</button></div>`);
+    ban.querySelector("button").addEventListener("click", () => { try { localStorage.setItem("sts_stats_asof", "0"); } catch (_) {} renderStats(); });
+    wrap.appendChild(ban);
   }
-  if (d.zero) wrap.appendChild(el(`<div class="st-fills">${STATS_LINES.zero}</div>`));
-  app.appendChild(wrap);
+  // the page is the tiles (stats-tiles, Tom's ship word 12/9, v692). The squares layout it replaced, and the info marks tried on it
+  // (stats-look), are gone with it.
+  wrap.classList.add("stats-tiles"); _statsTiles(wrap, d, preview); app.appendChild(wrap);
 }
 function _stHead(t, sub) {
-  // stats-look (staged, Tom 12/1 and 12/4): the line under a section's title moves behind an info mark beside the title.
-  // The words are the same ones (STATS_LINES); they open in a small sheet.
-  if (sub && isStaged("stats-look")) {
-    const h = el(`<div class="st-headwrap"><div class="st-head"><span>${t}</span><button class="st-info" aria-label="What ${t} shows">${icon("info", 16)}</button></div></div>`);
-    h.querySelector(".st-info").addEventListener("click", () => statsInfoSheet(t, sub));
-    return h;
-  }
   return el(`<div class="st-headwrap"><div class="st-head">${t}</div>${sub ? `<div class="st-subline">${sub}</div>` : ""}</div>`);
-}
-function statsInfoSheet(title, text) {
-  document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
-  const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div><div class="sheet-title">${title}</div><div class="st-info-body">${text}</div></div></div>`);
-  document.body.appendChild(wrap);
-  requestAnimationFrame(() => wrap.classList.add("show"));
-  _stSheetClose(wrap);
 }
 
 /* ---- closing a Stats sheet: the scrim closes on a tap or a touch; the drag down is every sheet's now (ui.js sheetDrag, Tom 11/2) ---- */
