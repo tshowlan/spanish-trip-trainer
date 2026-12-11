@@ -416,3 +416,8 @@ luminous law.)
 - 2026-12-09 — (Tom) After an order-only miss (lejos or cerca in the wrong place) the line above the note is only "Only the order was off."; the note under it already says where the word goes.
 - 2026-12-09 — (Tom, shipped v692) Stats is drawn in tiles (direction C: a top tile for the last 14 days with the fortnight day by day, Places as rows with a 0 to 100 bar, Trends, Time beside the quickest session, totals as figures). The squares layout and its tidy-up (stats-look) are retired. What Places shows if it must not fade is an open question with chat, not settled by this.
 - 2026-12-09 — (Tom, staged v692 as flame-zero) The flame goes grey and reads 0 when no streak is running, and counts up with the current daily streak. Running = a session today or yesterday. This replaces "the flame never shows 0".
+- 2026-12-11 — Stats is success and never fades; Home is readiness. Places on Stats shows the right rate at the place (counted back from session records) and how much of it is met; the fading score stays in the review-by-place picker. Amends 11/2.
+- 2026-12-11 — A trip has a length (a week by default). From departure to return the clock is stopped and the dials can only rise. The trip is archived on return. After a trip no dials show until a next trip exists; fading resumes unseen.
+- 2026-12-11 — On the trip, Home's tile is a daily pick of one to three places.
+- 2026-12-11 — The flame stays (the original decision keeps it); chat's 12/9 claim that it broke a logged decision was wrong. Tom's 12/9 call is how it looks with no streak: grey and 0, not hidden.
+- 2026-12-11 — (Tom) The after-trip question screen ("What did you want to say and couldn't?") is a yes.

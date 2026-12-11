@@ -47,15 +47,47 @@ function statsTripStart() {   // the first day of the last finished trip to this
   return (last && last.tripDate) || (state.profile && state.profile.completedTripDate) || null;
 }
 function statsAsOf() { try { if (localStorage.getItem("sts_stats_asof") !== "1") return null; } catch (_) { return null; } return statsTripStart(); }
-// a place's state: { score, known, solid, items, lessons } or { notYet: true }
+/* PLACES AS A RECORD (STAGED "places-record"; chat's ruling 12/11, docs/rulings-1211-trip-phases.md §1). Stats never fades, so a place
+   shows the right rate there (all time) and how much of it has been met, in place of the fading score.
+   The rate is counted back from the session records (every finished session keeps its id, its answers, and how many were right): a
+   session of the place's own counts whole. A session with no place of its own (a review) counts through the per-place tally it has
+   carried since this build (stats.js recordStat); older reviews cannot be split and are left out. Under twenty answers there is no rate. */
+const PLACE_RATE_MIN = 20;
+let _stPlaceMap = null, _stPlaceMapDeck = null;
+function statsPlaceOf(item) {   // the place an item belongs to (its key), or null
+  if (!item || !item.id) return null;
+  if (!_stPlaceMap || _stPlaceMapDeck !== DECK) {
+    _stPlaceMap = new Map(); _stPlaceMapDeck = DECK;
+    STATS_PLACES.forEach(p => p.lessons.flatMap(_stLessons).forEach(l => (l.items || []).forEach(it => { if (it.id && !_stPlaceMap.has(it.id)) _stPlaceMap.set(it.id, p.key); })));
+  }
+  return _stPlaceMap.get(item.id) || null;
+}
+function _stSessionPlace(lessonId) {   // the place a session id belongs to, or null (a review, a scene, the shop)
+  if (!lessonId) return null;
+  const p = STATS_PLACES.find(pl => pl.lessons.some(b => lessonId === b || lessonId.startsWith(b + "-")));
+  return p ? p.key : null;
+}
+function statsPlaceRate(p, asOf) {
+  let n = 0, ok = 0;
+  (state.sessions || []).forEach(s => {
+    if (asOf && _stDay(s.at) > asOf) return;
+    const own = _stSessionPlace(s.lessonId);
+    if (own) { if (own === p.key) { n += s.phrases || 0; ok += s.correct || 0; } return; }
+    const e = s.places && s.places[p.key]; if (e) { n += e[0] || 0; ok += e[1] || 0; }
+  });
+  return { n, ok, rate: n >= PLACE_RATE_MIN ? Math.round(100 * ok / n) : null };
+}
+function placesBar() { try { return localStorage.getItem("sts_places_bar") === "rate" ? "rate" : "met"; } catch (_) { return "met"; } }   // the bar's meaning, Tom's to pick: met (chat's ruling) or the rate on 0 to 100 (his lean 12/11)
+// a place's state: { score, known, solid, items, lessons, met, rate, answers, metN, total } or { notYet: true }
 function statsPlace(p, asOf) {
   const { lessons, items } = _stPlaceItems(p);
   const met = items.map(it => { const st = learnPeek(it); return st && st.exposures >= 1 ? { it, st, strength: Math.round(itemStrength(st, asOf)) } : null; }).filter(Boolean);
   const known = lessons.length > 0 && lessons.every(l => state.lessons[l.id] && state.lessons[l.id].known);
-  if (!met.length && !known) return { notYet: true, items, lessons, met };
+  if (!met.length && !known) return { notYet: true, items, lessons, met, metN: 0, total: items.length };
   const score = met.length ? Math.round(met.reduce((a, m) => a + m.strength, 0) / met.length) : 100;
   const solid = lessons.length > 0 && lessons.every(l => state.lessons[l.id] && state.lessons[l.id].solid);   // the earned state, when it exists
-  return { score, known, solid, items, lessons, met };
+  const r = statsPlaceRate(p, asOf);
+  return { score, known, solid, items, lessons, met, rate: r.rate, answers: { n: r.n, ok: r.ok }, metN: met.length, total: items.length };
 }
 
 /* ---- the data bundle (everything the page draws; the Test Lab fabricates one per state) ---- */
@@ -162,6 +194,7 @@ function _stSheetClose(wrap) {
 
 /* ---- the place sheet: sentences low first, words low first, What you hear ---- */
 function statsPlaceSheet(p) {
+  if (isStaged("places-record")) return statsPlaceRecordSheet(p);
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const rows = (list, kind) => list.map(m => `<div class="st-shrow${m.strength < RETENTION_FADE ? " low" : ""}"><span>${m.it.es}</span><b>${m.strength}</b></div>`).join("");
   const sentences = p.met.filter(m => m.it.sentence).sort((a, b) => a.strength - b.strength);
@@ -177,6 +210,33 @@ function statsPlaceSheet(p) {
     ${p.known ? `<div class="st-shempty">Marked Known. It is not taught or reviewed.</div>` : ""}
     ${sentences.length ? `<div class="st-shhead">Sentences</div>${rows(sentences)}` : ""}
     ${words.length ? `<div class="st-shhead">Words</div>${rows(words)}` : ""}
+    ${replies.length ? `<div class="st-shhead">What you hear</div>${replies.map(r => `<div class="st-shrow${r.heard ? "" : " dim"}"><span>${r.es}<small>${r.en}</small></span><b>${r.heard ? "Heard" : "Not yet"}</b></div>`).join("")}` : ""}
+  </div></div>`);
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("show"));
+  _stSheetClose(wrap);
+}
+
+/* ---- the place sheet as a record (places-record, chat 12/11 §1): the rate, then every line with met or not yet. No strength numbers. ---- */
+function statsPlaceRecordSheet(p) {
+  document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
+  const metIds = new Set((p.met || []).map(m => m.it.id));
+  const list = arr => arr.slice().sort((a, b) => (metIds.has(a.id) === metIds.has(b.id) ? 0 : metIds.has(a.id) ? -1 : 1))
+    .map(it => `<div class="st-shrow${metIds.has(it.id) ? "" : " dim"}"><span>${it.es}</span><b>${metIds.has(it.id) ? "Met" : "Not yet"}</b></div>`).join("");
+  const sentences = (p.items || []).filter(it => it.sentence), words = (p.items || []).filter(it => !it.sentence);
+  const heard = (typeof _placeHeard === "function") ? _placeHeard(sentences) : new Set();
+  const replies = []; const seenR = new Set();
+  sentences.forEach(it => (it.replies || []).forEach(r => { const k = (typeof _replyKey === "function") ? _replyKey(r[0]) : r[0]; if (seenR.has(k)) return; seenR.add(k); replies.push({ es: r[0], en: r[1], heard: heard.has(k) }); }));
+  replies.sort((a, b) => (a.heard === b.heard ? 0 : a.heard ? 1 : -1));
+  const a = p.answers || { n: 0, ok: 0 }, total = p.total || 0, metN = p.metN || 0;
+  const line = p.known ? "Marked Known. It is not taught or reviewed." : p.notYet ? "Not started. Its first session opens it."
+    : p.rate != null ? `${p.rate}% right, all time: ${a.ok} of ${a.n} answers. ${metN} of ${total} met.`
+    : `${metN} of ${total} met.${a.n ? ` ${a.n} answer${a.n === 1 ? "" : "s"} so far; the rate shows at ${PLACE_RATE_MIN}.` : ""}`;
+  const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div>
+    <div class="sheet-title st-shtitle"><span class="st-ic">${icon(p.icon, 22)}</span>${p.name}</div>
+    <div class="st-subline">${line}</div>
+    ${sentences.length ? `<div class="st-shhead">Sentences</div>${list(sentences)}` : ""}
+    ${words.length ? `<div class="st-shhead">Words</div>${list(words)}` : ""}
     ${replies.length ? `<div class="st-shhead">What you hear</div>${replies.map(r => `<div class="st-shrow${r.heard ? "" : " dim"}"><span>${r.es}<small>${r.en}</small></span><b>${r.heard ? "Heard" : "Not yet"}</b></div>`).join("")}` : ""}
   </div></div>`);
   document.body.appendChild(wrap);
@@ -221,11 +281,11 @@ function statsPreviewData(which) {
   const fortnight = (ns, oks) => base.days14.map((x, i) => ({ day: x.day, n: ns[i] || 0, ok: oks[i] || 0 }));
   if (which === "zero") return { days14: fortnight([], []), prevRate: null, tot: null, hero: { rate: null }, places: P({}), week: week([]), byDay: {}, firstTimed: null, rows: [], best: [], counting: base.counting, recordEmpty: true, totals: null, trips: [], zero: true };
   if (which === "week1") return { days14: fortnight([0,0,0,0,0,0,0,0,14,0,19,12,0,16], [0,0,0,0,0,0,0,0,12,0,17,10,0,15]), prevRate: null, tot: { sessions: 4, exercises: 61, right: 54, sinceSessions: "November", sinceRecord: "Nov 10", same: true },
-    hero: { rate: 88, all: 88, n: 4, ph: 61, ok: 54 }, places: P({ counter: { score: 54, fading: 4 }, table: { score: 41, fading: 6 } }), week: week([0, 12, 0, 18, 9, 0, 22]), byDay: {}, firstTimed: daysAgoStr(5),
+    hero: { rate: 88, all: 88, n: 4, ph: 61, ok: 54 }, places: P({ counter: { score: 54, fading: 4, rate: 89, metN: 9, total: 22 }, table: { score: 41, fading: 6, metN: 6, total: 34 } }), week: week([0, 12, 0, 18, 9, 0, 22]), byDay: {}, firstTimed: daysAgoStr(5),
     rows: [{ name: "Listening", rate: 94, change: null }, { name: "Picking", rate: 91, change: null }, { name: "Building", rate: 82, change: null }], best: [], counting: base.counting, recordEmpty: false,
     totals: { line: "Since Nov 10: 4 sessions, 61 exercises, 54 right." }, trips: [], zero: false };
   return { days14: fortnight([38,0,41,22,0,35,52,30,0,44,28,61,40,67], [34,0,38,20,0,31,48,27,0,41,25,56,36,61]), prevRate: 88, tot: { sessions: 48, exercises: 458, right: 417, sinceSessions: "July", sinceRecord: "Oct 6", same: false },
-    hero: { rate: 91, all: 90, n: 22, ph: 458, ok: 417 }, places: P({ counter: { score: 88, solid: true, fading: 2 }, table: { score: 85, fading: 1 }, street: { score: 91, fading: 0 }, shop: { score: 79, fading: 3 }, paying: { score: 83, fading: 1 } }), week: week([14, 22, 0, 31, 9, 18, 27]), byDay: {}, firstTimed: daysAgoStr(27),
+    hero: { rate: 91, all: 90, n: 22, ph: 458, ok: 417 }, places: P({ counter: { score: 88, solid: true, fading: 2, rate: 93, metN: 22, total: 22 }, table: { score: 85, fading: 1, rate: 91, metN: 31, total: 34 }, street: { score: 91, fading: 0, rate: 94, metN: 24, total: 26 }, shop: { score: 79, fading: 3, rate: 88, metN: 9, total: 14 }, paying: { score: 83, fading: 1, rate: 90, metN: 12, total: 19 } }), week: week([14, 22, 0, 31, 9, 18, 27]), byDay: {}, firstTimed: daysAgoStr(27),
     rows: [{ name: "Listening", rate: 96, change: "steady" }, { name: "Picking", rate: 93, change: "up 4" }, { name: "Building", rate: 85, change: "down 3" }, { name: "Typing", rate: 88, change: "steady" }],
     best: [{ name: "Help", delta: 35000, ms: 161000, right: "23 of 23", date: "Oct 30" }, { name: "Counter", delta: 29000, ms: 252000, right: "30 of 30", date: "Oct 25" }, { name: "Street", delta: 20000, ms: 185000, right: "23 of 23", date: "Oct 28" }, { name: "Review", delta: 12000, ms: 80000, right: "12 of 12", date: "Oct 29" }, { name: "Counter words · Part 2", delta: -8000, ms: 122000, right: "14 of 14", date: "Oct 22" }],
     counting: base.counting, recordEmpty: false, totals: { line: "48 sessions since July. 458 exercises since Oct 6, 417 right." }, trips: [], zero: false };
@@ -245,6 +305,7 @@ const STATS_TILE_WORDS = {
   dayLine: (ok, n) => `${ok} of ${n} right`, noDays: "Nothing in the last 14 days.",
   placesKey: "your score, out of 100",
   fading: n => `${n} fading`, strong: "All strong", notYet: "Not started", known: "Known",
+  placesKeyRec: "right, all time", metOf: (a, b) => `${a} of ${b} met`,   // places-record: the key is chat's (12/11); "N of M met" is Code's draft
   trendsLine: "The last 14 days against your own average.",
   week: "This week", quickest: "Quickest", under: t => `${t} under your usual.`, over: t => `${t} over your usual.`,
   totals: "All time", tSessions: "sessions", tExercises: "exercises", tRight: "right",
@@ -273,7 +334,20 @@ function _statsTiles(wrap, d, preview) {
   wrap.appendChild(topEl);
   // ---- places: one tile, a row and a range each
   const pl = el(`<div class="sx-tile"><div class="sx-h"><span>Places</span><span class="sx-key"><i></i>${W.placesKey}</span></div><div class="sx-plist"></div></div>`);
-  d.places.forEach(p => {
+  const rec = isStaged("places-record"), barIs = rec ? placesBar() : null;
+  if (rec) {   // a record: the rate is the figure, the bar shows how much is met (or, Tom's lean, the rate on 0 to 100)
+    pl.querySelector(".sx-plist").classList.add("rec");
+    pl.querySelector(".sx-key").innerHTML = `${barIs === "rate" ? "<i></i>" : ""}${W.placesKeyRec}`;
+    d.places.forEach(p => {
+      const total = p.total || 0, metN = p.metN || 0, pct = total ? Math.round(100 * metN / total) : 0;
+      const sub = p.known ? W.known : p.notYet ? W.notYet : W.metOf(metN, total);
+      const bar = barIs === "rate" ? _stRange(p.rate == null ? null : p.rate) : `<span class="sx-mt"><i><b style="width:${p.known ? 0 : pct}%"></b></i></span>`;
+      const row = el(`<button class="sx-prow${p.notYet ? " ny" : ""}" aria-label="${p.name}"><span class="sx-pi">${icon(p.icon, 20)}</span><span class="sx-pt"><span>${p.name}</span><em>${sub}</em></span>${bar}<b class="sx-pn">${p.rate == null ? "" : `${p.rate}<i>%</i>`}</b></button>`);
+      row.addEventListener("click", () => preview ? toast("A preview: the real rows open the place") : statsPlaceSheet(p));
+      pl.querySelector(".sx-plist").appendChild(row);
+    });
+  }
+  else d.places.forEach(p => {
     const fading = (p.met || []).filter(m => m.strength < RETENTION_FADE).length;
     const sub = p.known ? W.known : p.notYet ? W.notYet : p.fading != null ? (p.fading ? W.fading(p.fading) : W.strong) : fading ? W.fading(fading) : W.strong;
     const isFade = !p.known && !p.notYet && (p.fading != null ? p.fading > 0 : fading > 0);

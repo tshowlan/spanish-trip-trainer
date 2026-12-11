@@ -2775,3 +2775,12 @@ button.sx-tile { cursor: pointer; } button.sx-tile:active { transform: translate
    daily streak"). ui.js renderTopbar puts .out on the readout when no streak is running (the last session was before yesterday). */
 .stat.streak.out { color: var(--text-dim); }
 body.home-lit .stat.streak.out { color: #b9bcc8; }   /* over Home's photo: a cool light grey, with the readout's own dark ring behind it */
+
+/* PLACES AS A RECORD (STAGED "places-record", chat 12/11). The figure is the right rate with a small percent sign, so its column is wider;
+   the met bar keeps the range bar's box (12 above, 5 tall, 4 under), so a row is exactly as tall as before. */
+.sx-plist.rec .sx-prow { grid-template-columns: 20px 84px minmax(0, 1fr) 44px; }
+.sx-plist.rec .sx-pn i { font-style: normal; font-size: var(--type-1); font-weight: 600; color: var(--text-dim); margin-left: 1px; }
+.sx-mt { display: block; padding: 12px 0 4px; min-width: 0; }
+.sx-mt > i { display: block; height: 5px; border-radius: 3px; background: var(--sx-track); overflow: hidden; }
+.sx-mt > i > b { display: block; height: 100%; border-radius: 3px; background: var(--sx-gold); }
+.sx-prow.ny .sx-mt { opacity: .55; }

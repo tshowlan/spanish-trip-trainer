@@ -41,6 +41,12 @@ function _statMeans() {
 }
 function recordStat(q, ok, ms) {
   if (!statsOn()) return;
+  // places-record (STAGED, chat 12/11): a graded answer is also counted to its item's place for this session. statSessionEnd puts the
+  // tally on the session record; Stats reads it for sessions that have no place of their own (a review), which the past cannot split.
+  if (typeof run !== "undefined" && run && q && q.item && typeof isStaged === "function" && isStaged("places-record") && typeof statsPlaceOf === "function") {
+    const pk = statsPlaceOf(q.item);
+    if (pk) { run.placeN = run.placeN || {}; const pe = run.placeN[pk] = run.placeN[pk] || [0, 0]; pe[0]++; if (ok) pe[1]++; }
+  }
   const k = statKind(q); if (!k) return;
   if (typeof run !== "undefined" && run && !run.statMeans) run.statMeans = _statMeans();   // the usual, fixed as the session starts (chat §8)
   const day = todayStr(), S = state.stats = state.stats || {}, d = S[day] = S[day] || {}, e = d[k] = d[k] || { n: 0, ok: 0, ms: 0 };
@@ -56,6 +62,7 @@ function recordStat(q, ok, ms) {
 function statSessionEnd(rec) {
   if (!statsOn() || typeof run === "undefined" || !run) return;
   if (run.t0) rec.ms = Date.now() - run.t0;
+  if (run.placeN) rec.places = run.placeN;   // [answers, right] per place (places-record)
   const means = run.statMeans, n = run.statN; if (!means || !n) return;
   let exp = 0;
   for (const k in n) { const m = means[k]; if (!m || m.n < 20 || !m.ms) return; exp += n[k] * (m.ms / m.n); }

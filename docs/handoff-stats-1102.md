@@ -51,6 +51,8 @@ Page order: hero · PLACES · BY EXERCISE · BEST SESSIONS · TIME · TOTALS · 
 
 ## 6. WHICH MORNING RULINGS SURVIVE
 
+*Amended 2026-12-11 (docs/rulings-1211-trip-phases.md §1): the place score on Stats is replaced by the right rate at the place plus how much of it is met; Stats never fades. The fading score stays in the review-by-place picker.*
+
 | Morning ruling | Now |
 |---|---|
 | Four blocks in order | **Replaced** by the seven above. |

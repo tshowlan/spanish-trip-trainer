@@ -554,7 +554,23 @@ function _redrawSeg(f) {
 }
 // the flame's Before / After redraws the top bar where it stands and rings the flame again
 function _flameSeg(after) { return _lookSeg("flame-zero", () => { renderTopbar(); if (_lookCur) _lookCur.ring(true); after(); }); }
+// Places on Stats: three states on one control. Before = the fading score (live today); then the record with its bar on met, or on the rate.
+function _placesSeg(after) {
+  const on = isStaged("places-record"), cur = !on ? 0 : placesBar() === "rate" ? 2 : 1;
+  const seg = el(`<span style="display:inline-flex;gap:6px;flex:none;flex-wrap:wrap">${["Before", "Bar: met", "Bar: rate"].map((t, i) => `<button style="${i === cur ? _LOOK_HOT : _LOOK_BTN}">${t}</button>`).join("")}</span>`);
+  [...seg.children].forEach((b, i) => b.addEventListener("click", () => {
+    _lookSet("places-record", i > 0);
+    if (i > 0) { try { localStorage.setItem("sts_places_bar", i === 2 ? "rate" : "met"); } catch (_) {} }
+    if (document.querySelector(".stats-screen")) { const sc = document.scrollingElement, y = sc ? sc.scrollTop : 0; renderStats(); if (sc) sc.scrollTop = y; if (_lookCur) _lookCur.ring(true); }
+    after();
+  }));
+  return seg;
+}
 const LOOK_SECTIONS = [
+  { f: "places-record", title: "Places on Stats, as a record", seg: _placesSeg, rows: add => {
+    add.note("Nothing here fades. The figure is your right rate at the place, all time, counted back from the sessions you have played. Under the name: how much of the place you have met. Before is the fading score that is live today.");
+    add.show("The Places tile, with your own numbers.", { tab: "progress", find: ".sx-plist", say: "Three to flip. Before: the fading score. Bar: met fills as you meet the place's lines (chat's ruling). Bar: rate marks your right rate on 0 to 100 (your lean). Tap a place for its lines." });
+  } },
   { f: "flame-zero", title: "The flame, with no streak", seg: _flameSeg, rows: add => {
     add.note("With no streak running the flame goes grey and reads 0. A streak is running if you played today or yesterday. Your next session lights it at 1, then it counts up a day at a time.");
     add.show("The flame at the top of Home, drawn as on a day with no streak.", { tab: "home", find: ".stat.streak", prep: () => { window._flameSample = true; renderTopbar(); }, done: () => { window._flameSample = false; renderTopbar(); },
