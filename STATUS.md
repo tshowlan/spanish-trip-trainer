@@ -2080,6 +2080,9 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v695 (2026-12-11): the staged Places label reads "success rate, all time" (Tom's question; was chat's "right, all time").
+- Tom: 'Should places say "success rate" not just "right, all time" ?' Yes, with "all time" kept so it is not read as the top tile's 14 days. The place sheet's top line follows: "90% success rate, all time: 52 of 58 answers right. 25 of 25 met." Still inside places-record (staged). At 375 wide the label sits on one line with 125px to spare beside the title.
+
 ## v694 (2026-12-11): SHIPPED the flame at 0 (live for everyone). Places bar re-cut to 75 to 100 (still staged). A drawing of Home after a trip, two ways, in the What changed box.
 - Tom: "i dont like the bar being for met. Thats almost like just a progress bar that doesnt mean much. the bar with rate is better but i agree that its probably going to be only high for everyone. Should it be like from 75% to 100%? i think we should try to aim for the average be in the middle of the bar, flame looks good. and yea lets do a mock of after trip home".
 - **flame-zero shipped** ("flame looks good", after the Show me). `liveStreak()` no longer asks a switch; the sample hook is removed.

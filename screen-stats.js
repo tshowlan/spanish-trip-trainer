@@ -234,7 +234,7 @@ function statsPlaceRecordSheet(p) {
   replies.sort((a, b) => (a.heard === b.heard ? 0 : a.heard ? 1 : -1));
   const a = p.answers || { n: 0, ok: 0 }, total = p.total || 0, metN = p.metN || 0;
   const line = p.known ? "Marked Known. It is not taught or reviewed." : p.notYet ? "Not started. Its first session opens it."
-    : p.rate != null ? `${p.rate}% right, all time: ${a.ok} of ${a.n} answers. ${metN} of ${total} met.`
+    : p.rate != null ? `${p.rate}% success rate, all time: ${a.ok} of ${a.n} answers right. ${metN} of ${total} met.`
     : `${metN} of ${total} met.${a.n ? ` ${a.n} answer${a.n === 1 ? "" : "s"} so far; the rate shows at ${PLACE_RATE_MIN}.` : ""}`;
   const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div>
     <div class="sheet-title st-shtitle"><span class="st-ic">${icon(p.icon, 22)}</span>${p.name}</div>
@@ -309,7 +309,8 @@ const STATS_TILE_WORDS = {
   dayLine: (ok, n) => `${ok} of ${n} right`, noDays: "Nothing in the last 14 days.",
   placesKey: "your score, out of 100",
   fading: n => `${n} fading`, strong: "All strong", notYet: "Not started", known: "Known",
-  placesKeyRec: "right, all time", metOf: (a, b) => `${a} of ${b} met`, placesScale: (a, b) => `Each bar runs from ${a}% to ${b}%.`,   // places-record: the key is chat's (12/11); "N of M met" is Code's draft
+  placesKeyRec: "success rate, all time",   // Tom 12/11 ("success rate", not just "right, all time"); chat ruled "right, all time"
+  metOf: (a, b) => `${a} of ${b} met`, placesScale: (a, b) => `Each bar runs from ${a}% to ${b}%.`,   // places-record: the key is chat's (12/11); "N of M met" is Code's draft
   trendsLine: "The last 14 days against your own average.",
   week: "This week", quickest: "Quickest", under: t => `${t} under your usual.`, over: t => `${t} over your usual.`,
   totals: "All time", tSessions: "sessions", tExercises: "exercises", tRight: "right",
