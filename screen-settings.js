@@ -584,8 +584,11 @@ function _mockAfterSeg(after) {
 }
 const LOOK_SECTIONS = [
   { f: "places-record", title: "Places on Stats, as a record", seg: _redrawSeg("places-record"), rows: add => {
-    add.note("Nothing here fades. The figure is your right rate at the place, all time, counted back from the sessions you have played. The bar marks that rate on a scale from 75 to 100, so a typical rate sits near the middle. Under the name: how much of the place you have met. Before is the fading score that is live today.");
-    add.show("The Places tile, with your own numbers.", { tab: "progress", find: ".sx-plist", say: "Flip Before and After. After: each mark is your right rate there, on a bar that runs from 75% to 100%. Tap a place for its lines." });
+    add.note("Nothing here fades. The figure is your right rate at the place, all time, counted back from the sessions you have played. The bar marks that rate on a scale from 75 to 100 (the two ends are written once, under the bars), so a typical rate sits near the middle. Under the name: how much of the place you have met. Before is the fading score that is live today.");
+    add.show("The Places tile, with your own numbers.", { tab: "progress", find: ".sx-plist", say: "Flip Before and After. After: each mark is your success rate there. The bars run from 75% to 100%, written once under the list. Tap a place for its lines." });
+  } },
+  { f: "trends-line", title: "Stats, the line under Trends", seg: _redrawSeg("trends-line"), rows: add => {
+    add.show("The grey line under the Trends rows.", { tab: "progress", find: ".sx-trline", say: "Flip Before and After. Before: The last 14 days against your own average. After: Last 14 days vs. the 8 weeks before.", missing: "Trends has no rows yet, so the line is not drawn. After reads: Last 14 days vs. the 8 weeks before." });
   } },
   { mock: true, title: "Home after a trip (a drawing, nothing built)", seg: _mockAfterSeg, rows: add => {
     add.note("Chat's ruling: once a trip is over the three dials leave Home until you set a next trip. This draws what Home would show, two ways. Sample numbers; the buttons do nothing.");

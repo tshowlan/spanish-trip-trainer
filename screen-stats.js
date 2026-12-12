@@ -310,8 +310,9 @@ const STATS_TILE_WORDS = {
   placesKey: "your score, out of 100",
   fading: n => `${n} fading`, strong: "All strong", notYet: "Not started", known: "Known",
   placesKeyRec: "success rate, all time",   // Tom 12/11 ("success rate", not just "right, all time"); chat ruled "right, all time"
-  metOf: (a, b) => `${a} of ${b} met`, placesScale: (a, b) => `Each bar runs from ${a}% to ${b}%.`,   // places-record: the key is chat's (12/11); "N of M met" is Code's draft
+  metOf: (a, b) => `${a} of ${b} met`,   // places-record: the key is chat's (12/11); "N of M met" is Code's draft
   trendsLine: "The last 14 days against your own average.",
+  trendsLine2: "Last 14 days vs. the 8 weeks before.",   // STAGED "trends-line" (Tom 12/11: the line above "sounds AI. It needs to be more matter of a fact"); it says exactly what is compared
   week: "This week", quickest: "Quickest", under: t => `${t} under your usual.`, over: t => `${t} over your usual.`,
   totals: "All time", tSessions: "sessions", tExercises: "exercises", tRight: "right",
 };
@@ -350,7 +351,8 @@ function _statsTiles(wrap, d, preview) {
       row.addEventListener("click", () => preview ? toast("A preview: the real rows open the place") : statsPlaceSheet(p));
       pl.querySelector(".sx-plist").appendChild(row);
     });
-    pl.appendChild(el(`<p class="sx-sub sx-scale">${W.placesScale(PLACE_BAR_LO, PLACE_BAR_HI)}</p>`));
+    // the bar's two ends, said once under the list in the bars' own column (Tom 12/11: a sentence about the bars "sounds AI"; no numbers on every row)
+    pl.appendChild(el(`<div class="sx-axis" aria-hidden="true"><span></span><span></span><span class="sx-ax"><i>${PLACE_BAR_LO}%</i><i>${PLACE_BAR_HI}%</i></span><span></span></div>`));
   }
   else d.places.forEach(p => {
     const fading = (p.met || []).filter(m => m.strength < RETENTION_FADE).length;
@@ -366,7 +368,7 @@ function _statsTiles(wrap, d, preview) {
   const tr = el(`<div class="sx-tile"><div class="sx-h"><span>Trends</span></div></div>`);
   if (d.rows.length) {
     tr.appendChild(el(`<div class="sx-trs">${d.rows.map(r => { const k = r.change && r.change.startsWith("up") ? "up" : r.change && r.change.startsWith("down") ? "down" : "flat"; return `<div class="sx-tr ${k}"><span class="sx-ta">${arrow(k)}</span><span class="sx-tt"><span>${r.name}</span><b>${r.rate}%</b></span></div>`; }).join("")}</div>`));
-    tr.appendChild(el(`<p class="sx-sub">${W.trendsLine}</p>`));
+    tr.appendChild(el(`<p class="sx-sub sx-trline">${isStaged("trends-line") ? W.trendsLine2 : W.trendsLine}</p>`));
   } else tr.appendChild(el(`<p class="sx-sub">${d.recordEmpty ? STATS_LINES.counting(d.counting) : "Nothing in the last 14 days."}</p>`));
   wrap.appendChild(tr);
   // ---- time and the quickest session, side by side
