@@ -4,7 +4,14 @@
    duration (ms) and its expected time (exp): the learner's own mean time per kind, fixed as the session
    starts, summed over the session's answers. Feeds the Stats tab (By exercise, Best sessions, Time).
    Nothing here renders. STAGED "stats-record": off, nothing is written. */
-const STAT_KINDS = { listen: "Listening", pick: "Picking", build: "Building", type: "Typing" };
+const STAT_KINDS = { listen: "Listening", pick: "Picking", match: "Matching", build: "Building", type: "Typing" };
+/* MULTIPLE CHOICE AND MATCHING, APART (STAGED "trends-kinds"; Tom 12/12: "Aligned with separating out multiple choice and matching. Okay
+   if it only tracks moving forward"). "Picking" held two things: choosing one answer from a few, and the matching boards. From here a
+   board is counted as its own kind, "match", and the Picking row is named Multiple choice. The past cannot be split (the record kept
+   the kind, not the exercise), so the boards already played stay inside Multiple choice. With the switch off a board is a pick again
+   and Stats folds any "match" answers back into Picking. */
+function statKindsSplit() { return typeof isStaged === "function" && isStaged("trends-kinds"); }
+function statKindName(k) { return k === "pick" && statKindsSplit() ? "Multiple choice" : (STAT_KINDS[k] || k); }
 // every graded exercise type → the thing the learner did (chat §2: one verb's -ing each). Unlisted types
 // (present, encore, say_it, sounds_end, the sound cards) are not answers and are not counted.
 const STAT_KIND_OF = {
@@ -24,6 +31,7 @@ function statKind(q) {
     const typed = q.inputForm ? q.inputForm === "typed" : (typeof _inputClimbed === "function" && q.item ? _inputClimbed(q.item) : false);
     return typed ? "type" : "build";
   }
+  if (q.type === "pairs" && statKindsSplit()) return "match";
   return STAT_KIND_OF[q.type] || null;
 }
 // the guard (Tom 11/2, b): fabricated progress and lab-launched sessions never touch the record; staged play does
@@ -65,7 +73,11 @@ function statSessionEnd(rec) {
   if (run.placeN) rec.places = run.placeN;   // [answers, right] per place (places-record)
   const means = run.statMeans, n = run.statN; if (!means || !n) return;
   let exp = 0;
-  for (const k in n) { const m = means[k]; if (!m || m.n < 20 || !m.ms) return; exp += n[k] * (m.ms / m.n); }
+  for (const k in n) {
+    let m = means[k];
+    if (k === "match" && (!m || m.n < 20)) m = means.pick;   // a board's usual time, until twenty boards are counted on their own: the kind it was counted in before
+    if (!m || m.n < 20 || !m.ms) return; exp += n[k] * (m.ms / m.n);
+  }
   rec.exp = Math.round(exp);
 }
 function clearStats() {
@@ -78,5 +90,5 @@ function statLabLine() {
   const days = Object.keys(state.stats || {}).length, m = _statMeans(), ks = Object.keys(m);
   if (!days || !ks.length) return "Nothing recorded yet.";
   const ok = {}; Object.values(state.stats).forEach(d => Object.entries(d).forEach(([k, e]) => { ok[k] = (ok[k] || 0) + (e.ok || 0); }));
-  return `${days} day${days === 1 ? "" : "s"}: ` + ks.map(k => `${STAT_KINDS[k] || k} ${m[k].n} (${Math.round(100 * (ok[k] || 0) / m[k].n)}%, ${(m[k].ms / m[k].n / 1000).toFixed(1)} s)`).join(" · ");
+  return `${days} day${days === 1 ? "" : "s"}: ` + ks.map(k => `${statKindName(k)} ${m[k].n} (${Math.round(100 * (ok[k] || 0) / m[k].n)}%, ${(m[k].ms / m[k].n / 1000).toFixed(1)} s)`).join(" · ");
 }

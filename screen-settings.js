@@ -552,46 +552,26 @@ function _redrawSeg(f) {
     after();
   });
 }
-/* AFTER A TRIP: HOME, A DRAWING (Tom 12/11: "not sure what we would show on the homepage otherwise ... lets do a mock of after trip home").
-   Chat's ruling 12/11 §3 and §5: no dials until a next trip exists; the trip's card; "Plan your next trip"; a quieter "Keep it warm".
-   Drawn on the real Home with the app's own parts, sample numbers, nothing saved, buttons dead. Two ways to fill the space the dials
-   leave: the card as words, or the one dial he left with, held still. Removed when the real piece is built. */
-let _mockAfterV = "words";
-function _mockAfterTrip() {
-  const home = document.querySelector("#app .home"); if (!home) return;
-  const shadow = "text-shadow:0 1px 8px rgba(0,0,0,.55)";
-  home.innerHTML = "";
-  home.appendChild(el(`<div class="trip"><div class="dest">Spain</div><div class="sub">Nov 11 to 16</div></div>`));
-  const hero = el(`<div class="hero" id="mock-after"></div>`);
-  if (_mockAfterV === "dial") {
-    hero.appendChild(el(`<div class="scores" style="justify-content:center"><div class="ring-card readiness"><div class="ring-wrap">${ringSVG(84, "readiness")}<div class="ring-center"><div class="ring-num">84<span class="pct">%</span></div></div></div><div class="band-chip">When you left</div></div></div>`));
-    hero.appendChild(el(`<div style="text-align:center;font:400 var(--type-3)/1.4 var(--font-text);color:#f6f4ea;${shadow};margin:0 0 var(--space-4)">You played on 4 of the 6 days there.</div>`));
-  } else {
-    hero.appendChild(el(`<div style="background:rgba(16,20,40,.58);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius-lg);padding:var(--space-5) var(--space-4);margin:var(--space-2) 0 var(--space-4);color:#f6f4ea">
-      <div style="font:600 var(--type-1)/1.3 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:rgba(246,244,234,.7)">Your trip</div>
-      <div style="font:700 var(--type-6)/1.15 var(--font-title);margin-top:var(--space-2)">You left at 84.</div>
-      <div style="font:400 var(--type-3)/1.4 var(--font-text);margin-top:var(--space-2);color:rgba(246,244,234,.85)">You played on 4 of the 6 days there.</div></div>`));
-  }
-  home.appendChild(hero);
-  hero.querySelectorAll(".ring-fg").forEach(c => c.setAttribute("stroke-dashoffset", c.getAttribute("data-fill")));
-  home.appendChild(el(`<button class="hero-tile hero-lesson as-button"><div class="hero-img" style="background-image:url('./img/es/market.jpg')" aria-hidden="true"></div><div class="hero-inner"><div class="hero-title">Plan your next trip</div></div></button>`));
-  home.appendChild(el(`<button class="practice" role="button"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><span class="lbl" style="display:grid">Keep it warm<small style="font:400 var(--type-2)/1.35 var(--font-text);color:var(--text-dim)">A short review, whenever you like.</small></span><span class="chev"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span></button>`));
-}
-function _mockAfterSeg(after) {
-  const seg = el(`<span style="display:inline-flex;gap:6px;flex:none;flex-wrap:wrap">${[["words", "As words"], ["dial", "The dial you left with"]].map(([k, t]) => `<button data-k="${k}" style="${k === _mockAfterV ? _LOOK_HOT : _LOOK_BTN}">${t}</button>`).join("")}</span>`);
-  [...seg.children].forEach(b => b.addEventListener("click", () => { _mockAfterV = b.dataset.k; if (_lookCur) _lookCur.ring(true); after(); }));
+/* The top tile's colour on Stats, three to try (Tom 12/12; screen-stats.js statsHeroTone). A pick is kept on this device, staging on only. */
+function _heroToneSeg(after) {
+  const now = statsHeroToneNow();
+  const seg = el(`<span style="display:inline-flex;gap:6px;flex:none;flex-wrap:wrap">${HERO_TONES.map(([k, t]) => `<button data-k="${k}" style="${k === now ? _LOOK_HOT : _LOOK_BTN}">${t}</button>`).join("")}</span>`);
+  [...seg.children].forEach(b => b.addEventListener("click", () => { try { localStorage.setItem("sts_hero_tone", b.dataset.k); } catch (_) {} statsHeroTone(); after(); }));
   return seg;
 }
+/* (The two drawings of Home after a trip, v694 to v696, are gone: Tom 12/12, "The after trip drawings look like after thoughts. We prob
+   need to do a whole session on what are the expectations of a user". The brief for that session is in docs/chat-ledger.md.) */
 const LOOK_SECTIONS = [
-  { f: "places-record", title: "Places on Stats, as a record", seg: _redrawSeg("places-record"), rows: add => {
-    add.note("Nothing here fades. The figure is your right rate at the place, all time, counted back from the sessions you have played. The bar marks that rate on a scale from 75 to 100 (the two ends are written once, under the bars), so a typical rate sits near the middle. Under the name: how much of the place you have met. Before is the fading score that is live today.");
-    add.show("The Places tile, with your own numbers.", { tab: "progress", find: ".sx-plist", say: "Flip Before and After. After: each mark is your success rate there. The bars run from 75% to 100%, written once under the list. Tap a place for its lines." });
+  { mock: true, title: "Stats, the top tile's colour (three to try)", seg: _heroToneSeg, rows: add => {
+    add.note("Today the big number, the fourteen bars and the Right figure are all gold. Gold number only: the bars and Right go white. Blue bars: the number goes white and the bars take the blue of the Time tile. No colour: all white. Your pick stays on this phone until you change it; nothing is live.");
+    add.show("The top tile on Stats.", { tab: "progress", find: ".sx-hero", say: "Tap the four names to change the colours. Tap the tile to see the same bars in its sheet.", missing: "The top tile has no number yet (no answers in the last 14 days), so there is nothing coloured to compare. The Four weeks preview in the Test lab card draws a full one." });
   } },
-  { f: "trends-line", title: "Stats, the line under Trends", seg: _redrawSeg("trends-line"), rows: add => {
-    add.show("The grey line under the Trends rows.", { tab: "progress", find: ".sx-trline", say: "Flip Before and After. Before: The last 14 days against your own average. After: Last 14 days vs. the 8 weeks before.", missing: "Trends has no rows yet, so the line is not drawn. After reads: Last 14 days vs. the 8 weeks before." });
+  { f: "trends-kinds", title: "Stats, Multiple choice and Matching apart", seg: _redrawSeg("trends-kinds"), rows: add => {
+    add.note("Picking is named Multiple choice. From now on a matching board is counted on its own, as Matching; the boards you have already played stay inside Multiple choice. A Matching row appears once you play a board with this on, and its arrow stays flat until it has eight weeks behind it.");
+    add.show("The Trends tile.", { tab: "progress", find: ".sx-trs", say: "Flip Before and After. After: Picking reads Multiple choice. Matching joins once you have played a board.", missing: "Trends has no rows yet (nothing answered in the last 14 days)." });
   } },
-  { mock: true, title: "Home after a trip (a drawing, nothing built)", seg: _mockAfterSeg, rows: add => {
-    add.note("Chat's ruling: once a trip is over the three dials leave Home until you set a next trip. This draws what Home would show, two ways. Sample numbers; the buttons do nothing.");
-    add.show("Home after a trip, drawn on your Home.", { tab: "home", find: "#mock-after", prep: _mockAfterTrip, say: "A drawing. As words: the trip as a card. The dial you left with: the one Readiness dial, held at the number you left with. Under both: Plan your next trip, and a quieter Keep it warm." });
+  { f: "trends-sheet", title: "Stats, a Trends row opens", seg: _redrawSeg("trends-sheet"), rows: add => {
+    add.note("Tap Listening, Multiple choice, Building or Typing. The sheet puts the last 14 days beside the 8 weeks before: right, answers, time per answer (Listening also: right with no replay). Under that, each of the last ten weeks.");
+    add.show("The Trends tile: tap a row.", { tab: "progress", find: ".sx-trs", say: "After: tap a row to open it. Before: the rows do nothing.", missing: "Trends has no rows yet (nothing answered in the last 14 days)." });
   } },
 ];

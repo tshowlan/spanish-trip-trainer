@@ -20,7 +20,8 @@ const STATS_LINES = {
   zero: "This page fills in as you play.",
 };
 // the hero card is solid, like the squares (Tom 11/2; the Test Lab's ground options retired 11/5)
-const STAT_KIND_ORDER = ["listen", "pick", "build", "type"];
+const STAT_KIND_ORDER = ["listen", "pick", "match", "build", "type"];
+function _stFoldKind(k) { return k === "match" && !statKindsSplit() ? "pick" : k; }   // trends-kinds off: a board is a pick, as before
 
 /* ---- helpers ---- */
 function _stDay(iso) { const d = new Date(iso); return isNaN(d) ? "" : dayStr(d); }   // the LOCAL day a session was played (its stamp is UTC: a 7pm session is not tomorrow's)
@@ -112,7 +113,7 @@ function statsData() {
   // by exercise: the window against the eight weeks before it
   const S0 = state.stats || {}, S = asOf ? Object.fromEntries(Object.entries(S0).filter(([dd]) => dd <= asOf)) : S0; const kinds = {};
   Object.keys(S).forEach(d => Object.entries(S[d] || {}).forEach(([k, e]) => {
-    const t = kinds[k] = kinds[k] || { win: { n: 0, ok: 0 }, usual: { n: 0, ok: 0 } };
+    k = _stFoldKind(k); const t = kinds[k] = kinds[k] || { win: { n: 0, ok: 0 }, usual: { n: 0, ok: 0 } };
     const slot = d >= since14 ? t.win : d >= since56 ? t.usual : null; if (!slot) return;
     slot.n += e.n || 0; slot.ok += e.ok || 0;
   }));
@@ -121,7 +122,7 @@ function statsData() {
     const w = kinds[k].win, u = kinds[k].usual, r = Math.round(100 * w.ok / w.n);
     let change = null;
     if (w.n >= 20 && u.n >= 50) { const d = r - Math.round(100 * u.ok / u.n); change = Math.abs(d) <= 2 ? "steady" : d > 0 ? `up ${d}` : `down ${-d}`; }
-    return { kind: k, name: STAT_KINDS[k], rate: r, change };
+    return { kind: k, name: statKindName(k), rate: r, change };
   });
   // best sessions: perfect, timed, with an expected time; ranked by time under the usual
   const best = sessions.filter(s => s.ms && s.exp && s.phrases > 0 && s.correct >= s.phrases)
@@ -180,8 +181,15 @@ function renderStats(opts) {
   }
   // the page is the tiles (stats-tiles, Tom's ship word 12/9, v692). The squares layout it replaced, and the info marks tried on it
   // (stats-look), are gone with it.
-  wrap.classList.add("stats-tiles"); _statsTiles(wrap, d, preview); app.appendChild(wrap);
+  wrap.classList.add("stats-tiles"); statsHeroTone(); _statsTiles(wrap, d, preview); app.appendChild(wrap);
 }
+/* THE TOP TILE'S COLOUR, A TRIAL (Tom 12/12: "all the yellow in the top of the hero on stats is giving AI as well. Let's think through
+   other options there"). Today the big number, the fourteen bars and the Right figure are all gold. Three other ways, picked in the What
+   changed box and kept on this device only (sts_hero_tone): "one" = the number alone stays gold; "blue" = the number white, the bars
+   blue (they count answers a day, and blue is activity on this page); "plain" = no colour at all. Staging on only. Nothing is decided. */
+const HERO_TONES = [["", "Now"], ["one", "Gold number only"], ["blue", "Blue bars"], ["plain", "No colour"]];
+function statsHeroToneNow() { try { return stagingOn() ? (localStorage.getItem("sts_hero_tone") || "") : ""; } catch (_) { return ""; } }
+function statsHeroTone() { const t = statsHeroToneNow(), c = document.documentElement.classList; HERO_TONES.forEach(([k]) => { if (k) c.toggle("hero-" + k, k === t); }); }
 function _stHead(t, sub) {
   return el(`<div class="st-headwrap"><div class="st-head">${t}</div>${sub ? `<div class="st-subline">${sub}</div>` : ""}</div>`);
 }
@@ -286,11 +294,11 @@ function statsPreviewData(which) {
   if (which === "zero") return { days14: fortnight([], []), prevRate: null, tot: null, hero: { rate: null }, places: P({}), week: week([]), byDay: {}, firstTimed: null, rows: [], best: [], counting: base.counting, recordEmpty: true, totals: null, trips: [], zero: true };
   if (which === "week1") return { days14: fortnight([0,0,0,0,0,0,0,0,14,0,19,12,0,16], [0,0,0,0,0,0,0,0,12,0,17,10,0,15]), prevRate: null, tot: { sessions: 4, exercises: 61, right: 54, sinceSessions: "November", sinceRecord: "Nov 10", same: true },
     hero: { rate: 88, all: 88, n: 4, ph: 61, ok: 54 }, places: P({ counter: { score: 54, fading: 4, rate: 89, metN: 9, total: 22 }, table: { score: 41, fading: 6, metN: 6, total: 34 } }), week: week([0, 12, 0, 18, 9, 0, 22]), byDay: {}, firstTimed: daysAgoStr(5),
-    rows: [{ name: "Listening", rate: 94, change: null }, { name: "Picking", rate: 91, change: null }, { name: "Building", rate: 82, change: null }], best: [], counting: base.counting, recordEmpty: false,
+    rows: [{ name: "Listening", rate: 94, change: null }, { name: statKindName("pick"), rate: 91, change: null }, { name: "Building", rate: 82, change: null }], best: [], counting: base.counting, recordEmpty: false,
     totals: { line: "Since Nov 10: 4 sessions, 61 exercises, 54 right." }, trips: [], zero: false };
   return { days14: fortnight([38,0,41,22,0,35,52,30,0,44,28,61,40,67], [34,0,38,20,0,31,48,27,0,41,25,56,36,61]), prevRate: 88, tot: { sessions: 48, exercises: 458, right: 417, sinceSessions: "July", sinceRecord: "Oct 6", same: false },
     hero: { rate: 91, all: 90, n: 22, ph: 458, ok: 417 }, places: P({ counter: { score: 88, solid: true, fading: 2, rate: 93, metN: 22, total: 22 }, table: { score: 85, fading: 1, rate: 91, metN: 31, total: 34 }, street: { score: 91, fading: 0, rate: 94, metN: 24, total: 26 }, shop: { score: 79, fading: 3, rate: 88, metN: 9, total: 14 }, paying: { score: 83, fading: 1, rate: 90, metN: 12, total: 19 } }), week: week([14, 22, 0, 31, 9, 18, 27]), byDay: {}, firstTimed: daysAgoStr(27),
-    rows: [{ name: "Listening", rate: 96, change: "steady" }, { name: "Picking", rate: 93, change: "up 4" }, { name: "Building", rate: 85, change: "down 3" }, { name: "Typing", rate: 88, change: "steady" }],
+    rows: [{ name: "Listening", rate: 96, change: "steady" }, { name: statKindName("pick"), rate: 93, change: "up 4" }].concat(statKindsSplit() ? [{ name: "Matching", rate: 97, change: null }] : [], [{ name: "Building", rate: 85, change: "down 3" }, { name: "Typing", rate: 88, change: "steady" }]),
     best: [{ name: "Help", delta: 35000, ms: 161000, right: "23 of 23", date: "Oct 30" }, { name: "Counter", delta: 29000, ms: 252000, right: "30 of 30", date: "Oct 25" }, { name: "Street", delta: 20000, ms: 185000, right: "23 of 23", date: "Oct 28" }, { name: "Review", delta: 12000, ms: 80000, right: "12 of 12", date: "Oct 29" }, { name: "Counter words · Part 2", delta: -8000, ms: 122000, right: "14 of 14", date: "Oct 22" }],
     counting: base.counting, recordEmpty: false, totals: { line: "48 sessions since July. 458 exercises since Oct 6, 417 right." }, trips: [], zero: false };
 }
@@ -311,8 +319,7 @@ const STATS_TILE_WORDS = {
   fading: n => `${n} fading`, strong: "All strong", notYet: "Not started", known: "Known",
   placesKeyRec: "success rate, all time",   // Tom 12/11 ("success rate", not just "right, all time"); chat ruled "right, all time"
   metOf: (a, b) => `${a} of ${b} met`,   // places-record: the key is chat's (12/11); "N of M met" is Code's draft
-  trendsLine: "The last 14 days against your own average.",
-  trendsLine2: "Last 14 days vs. the 8 weeks before.",   // STAGED "trends-line" (Tom 12/11: the line above "sounds AI. It needs to be more matter of a fact"); it says exactly what is compared
+  trendsLine: "Last 14 days vs. the 8 weeks before.",   // shipped v697 (Tom 12/11: "The last 14 days against your own average" "sounds AI. It needs to be more matter of a fact"); it says exactly what is compared
   week: "This week", quickest: "Quickest", under: t => `${t} under your usual.`, over: t => `${t} over your usual.`,
   totals: "All time", tSessions: "sessions", tExercises: "exercises", tRight: "right",
 };
@@ -367,8 +374,11 @@ function _statsTiles(wrap, d, preview) {
   const arrow = k => k === "up" ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg>` : k === "down" ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>` : `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>`;
   const tr = el(`<div class="sx-tile"><div class="sx-h"><span>Trends</span></div></div>`);
   if (d.rows.length) {
-    tr.appendChild(el(`<div class="sx-trs">${d.rows.map(r => { const k = r.change && r.change.startsWith("up") ? "up" : r.change && r.change.startsWith("down") ? "down" : "flat"; return `<div class="sx-tr ${k}"><span class="sx-ta">${arrow(k)}</span><span class="sx-tt"><span>${r.name}</span><b>${r.rate}%</b></span></div>`; }).join("")}</div>`));
-    tr.appendChild(el(`<p class="sx-sub sx-trline">${isStaged("trends-line") ? W.trendsLine2 : W.trendsLine}</p>`));
+    const tap = isStaged("trends-sheet"), tag = tap ? "button" : "div";   // STAGED: a row opens that kind (Tom 12/12: "trends should be clickable")
+    const trs = el(`<div class="sx-trs">${d.rows.map(r => { const k = r.change && r.change.startsWith("up") ? "up" : r.change && r.change.startsWith("down") ? "down" : "flat"; return `<${tag} class="sx-tr ${k}"${tap ? ` aria-label="${r.name}"` : ""}><span class="sx-ta">${arrow(k)}</span><span class="sx-tt"><span>${r.name}</span><b>${r.rate}%</b></span></${tag}>`; }).join("")}</div>`);
+    if (tap) [...trs.children].forEach((b, i) => b.addEventListener("click", () => preview || !d.rows[i].kind ? toast("A preview: the real rows open the exercise") : statsKindSheet(d.rows[i])));
+    tr.appendChild(trs);
+    tr.appendChild(el(`<p class="sx-sub sx-trline">${W.trendsLine}</p>`));
   } else tr.appendChild(el(`<p class="sx-sub">${d.recordEmpty ? STATS_LINES.counting(d.counting) : "Nothing in the last 14 days."}</p>`));
   wrap.appendChild(tr);
   // ---- time and the quickest session, side by side
@@ -400,6 +410,40 @@ function _statsTiles(wrap, d, preview) {
     });
   }
   if (d.zero) wrap.appendChild(el(`<div class="st-fills">${STATS_LINES.zero}</div>`));
+}
+/* ONE KIND OF EXERCISE, behind a Trends row (STAGED "trends-sheet"; Tom 12/12: "trends should be clickable so let's think through what
+   it would show"). Only what the record already holds, per day and kind: answers, right, and time. First the two windows the arrow
+   compares, side by side (right, answers, time per answer; for Listening also right with no replay); then the ten weeks, newest first.
+   What the record does not hold is which words were missed in a kind, so the sheet cannot name them. The words are Code's drafts. */
+function statsKindDetail(kind) {
+  const asOf = statsAsOf(), back = n => asOf ? _dateAdd(asOf, -n) : dayStr(new Date(Date.now() - n * 864e5));
+  const S = state.stats || {}, since14 = back(13), since56 = back(13 + 56), end = back(0);
+  const z = () => ({ n: 0, ok: 0, ms: 0, fh: 0 }), win = z(), usual = z(), weeks = Array.from({ length: 10 }, (_, i) => Object.assign(z(), { from: back(i * 7 + 6), to: back(i * 7) }));
+  Object.keys(S).forEach(d => { if (d > end || d < since56) return; Object.entries(S[d] || {}).forEach(([k, e]) => {
+    if (_stFoldKind(k) !== kind) return;
+    const add = t => { t.n += e.n || 0; t.ok += e.ok || 0; t.ms += e.ms || 0; t.fh += e.fh || 0; };
+    add(d >= since14 ? win : usual);
+    const w = weeks.find(x => d >= x.from && d <= x.to); if (w) add(w);
+  }); });
+  return { win, usual, weeks };
+}
+function statsKindSheet(row) {
+  document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
+  const k = statsKindDetail(row.kind), w = k.win, u = k.usual;
+  const pct = (a, b) => b ? `${Math.round(100 * a / b)}%` : "&ndash;", sec = t => t.n && t.ms ? `${(t.ms / t.n / 1000).toFixed(1)} s` : "&ndash;";
+  const line = (name, a, b) => `<div><span>${name}</span><b>${a}</b><b>${b}</b></div>`;
+  const span = x => { const a = new Date(x.from + "T12:00:00"), b = new Date(x.to + "T12:00:00"), m = d => d.toLocaleDateString("en-US", { month: "short" }); return m(a) === m(b) ? `${m(a)} ${a.getDate()} to ${b.getDate()}` : `${m(a)} ${a.getDate()} to ${m(b)} ${b.getDate()}`; };
+  const played = k.weeks.filter(x => x.n > 0);
+  const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div><div class="sheet-title">${row.name}</div>
+    <div class="sx-cmp"><div class="h"><span></span><b>Last 14 days</b><b>8 weeks before</b></div>
+      ${line("Right", pct(w.ok, w.n), pct(u.ok, u.n))}${line("Answers", w.n, u.n || "&ndash;")}${line("Time per answer", sec(w), sec(u))}
+      ${row.kind === "listen" ? line("Right with no replay", pct(w.fh, w.n), pct(u.fh, u.n)) : ""}</div>
+    <div class="st-shhead">By week</div>
+    ${played.length ? played.map(x => `<div class="st-shrow"><span>${span(x)}<small>${STATS_TILE_WORDS.dayLine(x.ok, x.n)}</small></span><b>${Math.round(100 * x.ok / x.n)}%</b></div>`).join("") : `<div class="st-shempty">Nothing in the last ten weeks.</div>`}
+  </div></div>`);
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("show"));
+  _stSheetClose(wrap);
 }
 /* the five best sessions, behind the Quickest tile (the list Stats shows on the page today) */
 function statsBestSheet(d) {
