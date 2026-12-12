@@ -77,7 +77,11 @@ function statsPlaceRate(p, asOf) {
   });
   return { n, ok, rate: n >= PLACE_RATE_MIN ? Math.round(100 * ok / n) : null };
 }
-function placesBar() { try { return localStorage.getItem("sts_places_bar") === "rate" ? "rate" : "met"; } catch (_) { return "met"; } }   // the bar's meaning, Tom's to pick: met (chat's ruling) or the rate on 0 to 100 (his lean 12/11)
+// THE BAR'S SCALE (Tom 12/11: the met bar is "just a progress bar that doesnt mean much"; the rate on 0 to 100 would sit high for everyone;
+// "Should it be like from 75% to 100%? i think we should try to aim for the average be in the middle of the bar"). The bar runs from 75
+// to 100, so its middle is 87.5; a rate under 75 sits at the left end. One learner's numbers are all we have to place the middle by (his
+// all-time rate is about 90); revisit the scale when there are more.
+const PLACE_BAR_LO = 75, PLACE_BAR_HI = 100;
 // a place's state: { score, known, solid, items, lessons, met, rate, answers, metN, total } or { notYet: true }
 function statsPlace(p, asOf) {
   const { lessons, items } = _stPlaceItems(p);
@@ -305,7 +309,7 @@ const STATS_TILE_WORDS = {
   dayLine: (ok, n) => `${ok} of ${n} right`, noDays: "Nothing in the last 14 days.",
   placesKey: "your score, out of 100",
   fading: n => `${n} fading`, strong: "All strong", notYet: "Not started", known: "Known",
-  placesKeyRec: "right, all time", metOf: (a, b) => `${a} of ${b} met`,   // places-record: the key is chat's (12/11); "N of M met" is Code's draft
+  placesKeyRec: "right, all time", metOf: (a, b) => `${a} of ${b} met`, placesScale: (a, b) => `Each bar runs from ${a}% to ${b}%.`,   // places-record: the key is chat's (12/11); "N of M met" is Code's draft
   trendsLine: "The last 14 days against your own average.",
   week: "This week", quickest: "Quickest", under: t => `${t} under your usual.`, over: t => `${t} over your usual.`,
   totals: "All time", tSessions: "sessions", tExercises: "exercises", tRight: "right",
@@ -315,9 +319,10 @@ function _stStrip(days, tall) {   // the fortnight as fourteen bars: answers per
   const maxN = Math.max(1, ...(days || []).map(x => x.n));
   return `<div class="sx-strip" aria-hidden="true" style="height:${tall + 4}px">${(days || []).map(x => `<i class="${x.n ? "on" : ""}" style="height:${x.n ? Math.max(4, Math.round(tall * x.n / maxN)) : 3}px"></i>`).join("")}</div>`;
 }
-function _stRange(score) {   // ten steps: four where words fade, three in the middle, three strong; a mark where the score sits
+function _stRange(score, lo, hi) {   // ten steps: four low, three in the middle, three high; a mark where the score sits. lo and hi: the bar's ends (0 and 100 unless given)
   const steps = Array.from({ length: 10 }, (_, k) => `<i class="${k < 4 ? "f" : k < 7 ? "m" : "s"}"></i>`).join("");
-  return `<span class="sx-rg"><span class="sx-rg-t">${steps}</span>${score == null ? "" : `<span class="sx-rg-now" style="left:${Math.max(2, Math.min(98, score))}%"></span>`}</span>`;
+  const a = lo == null ? 0 : lo, b = hi == null ? 100 : hi, at = score == null ? null : 100 * (score - a) / (b - a);
+  return `<span class="sx-rg"><span class="sx-rg-t">${steps}</span>${at == null ? "" : `<span class="sx-rg-now" style="left:${Math.max(2, Math.min(98, at))}%"></span>`}</span>`;
 }
 function _statsTiles(wrap, d, preview) {
   const W = STATS_TILE_WORDS, h = d.hero, chev = icon("caret-right", 14);
@@ -334,18 +339,17 @@ function _statsTiles(wrap, d, preview) {
   wrap.appendChild(topEl);
   // ---- places: one tile, a row and a range each
   const pl = el(`<div class="sx-tile"><div class="sx-h"><span>Places</span><span class="sx-key"><i></i>${W.placesKey}</span></div><div class="sx-plist"></div></div>`);
-  const rec = isStaged("places-record"), barIs = rec ? placesBar() : null;
-  if (rec) {   // a record: the rate is the figure, the bar shows how much is met (or, Tom's lean, the rate on 0 to 100)
+  const rec = isStaged("places-record");
+  if (rec) {   // a record: the rate is the figure and the mark; under the name, how much of the place is met
     pl.querySelector(".sx-plist").classList.add("rec");
-    pl.querySelector(".sx-key").innerHTML = `${barIs === "rate" ? "<i></i>" : ""}${W.placesKeyRec}`;
+    pl.querySelector(".sx-key").innerHTML = `<i></i>${W.placesKeyRec}`;
     d.places.forEach(p => {
-      const total = p.total || 0, metN = p.metN || 0, pct = total ? Math.round(100 * metN / total) : 0;
-      const sub = p.known ? W.known : p.notYet ? W.notYet : W.metOf(metN, total);
-      const bar = barIs === "rate" ? _stRange(p.rate == null ? null : p.rate) : `<span class="sx-mt"><i><b style="width:${p.known ? 0 : pct}%"></b></i></span>`;
-      const row = el(`<button class="sx-prow${p.notYet ? " ny" : ""}" aria-label="${p.name}"><span class="sx-pi">${icon(p.icon, 20)}</span><span class="sx-pt"><span>${p.name}</span><em>${sub}</em></span>${bar}<b class="sx-pn">${p.rate == null ? "" : `${p.rate}<i>%</i>`}</b></button>`);
+      const sub = p.known ? W.known : p.notYet ? W.notYet : W.metOf(p.metN || 0, p.total || 0);
+      const row = el(`<button class="sx-prow${p.notYet ? " ny" : ""}" aria-label="${p.name}"><span class="sx-pi">${icon(p.icon, 20)}</span><span class="sx-pt"><span>${p.name}</span><em>${sub}</em></span>${_stRange(p.rate == null ? null : p.rate, PLACE_BAR_LO, PLACE_BAR_HI)}<b class="sx-pn">${p.rate == null ? "" : `${p.rate}<i>%</i>`}</b></button>`);
       row.addEventListener("click", () => preview ? toast("A preview: the real rows open the place") : statsPlaceSheet(p));
       pl.querySelector(".sx-plist").appendChild(row);
     });
+    pl.appendChild(el(`<p class="sx-sub sx-scale">${W.placesScale(PLACE_BAR_LO, PLACE_BAR_HI)}</p>`));
   }
   else d.places.forEach(p => {
     const fading = (p.met || []).filter(m => m.strength < RETENTION_FADE).length;

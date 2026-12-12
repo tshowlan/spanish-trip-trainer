@@ -511,7 +511,7 @@ function lookFixesBox() {
   const line = t => el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${t}</span></div>`);
   // one entry per staged look change: { f: its switch, title, rows(add) }. add.show(text, {tab, find, say, missing}) is a Show me row,
   // add.note(text) a plain line, add.node(element) anything else. Empty since v671 (look-accidents and press-no-bounce shipped).
-  const sections = LOOK_SECTIONS.filter(s => s.f in STAGED);
+  const sections = LOOK_SECTIONS.filter(s => s.mock || s.f in STAGED);   // a mock is a drawing with no switch of its own
   const draw = () => {
     box.innerHTML = "";
     box.appendChild(el(`<div style="font-weight:700">What changed, to look at · ${APP_BUILD}</div>`));
@@ -552,28 +552,43 @@ function _redrawSeg(f) {
     after();
   });
 }
-// the flame's Before / After redraws the top bar where it stands and rings the flame again
-function _flameSeg(after) { return _lookSeg("flame-zero", () => { renderTopbar(); if (_lookCur) _lookCur.ring(true); after(); }); }
-// Places on Stats: three states on one control. Before = the fading score (live today); then the record with its bar on met, or on the rate.
-function _placesSeg(after) {
-  const on = isStaged("places-record"), cur = !on ? 0 : placesBar() === "rate" ? 2 : 1;
-  const seg = el(`<span style="display:inline-flex;gap:6px;flex:none;flex-wrap:wrap">${["Before", "Bar: met", "Bar: rate"].map((t, i) => `<button style="${i === cur ? _LOOK_HOT : _LOOK_BTN}">${t}</button>`).join("")}</span>`);
-  [...seg.children].forEach((b, i) => b.addEventListener("click", () => {
-    _lookSet("places-record", i > 0);
-    if (i > 0) { try { localStorage.setItem("sts_places_bar", i === 2 ? "rate" : "met"); } catch (_) {} }
-    if (document.querySelector(".stats-screen")) { const sc = document.scrollingElement, y = sc ? sc.scrollTop : 0; renderStats(); if (sc) sc.scrollTop = y; if (_lookCur) _lookCur.ring(true); }
-    after();
-  }));
+/* AFTER A TRIP: HOME, A DRAWING (Tom 12/11: "not sure what we would show on the homepage otherwise ... lets do a mock of after trip home").
+   Chat's ruling 12/11 §3 and §5: no dials until a next trip exists; the trip's card; "Plan your next trip"; a quieter "Keep it warm".
+   Drawn on the real Home with the app's own parts, sample numbers, nothing saved, buttons dead. Two ways to fill the space the dials
+   leave: the card as words, or the one dial he left with, held still. Removed when the real piece is built. */
+let _mockAfterV = "words";
+function _mockAfterTrip() {
+  const home = document.querySelector("#app .home"); if (!home) return;
+  const shadow = "text-shadow:0 1px 8px rgba(0,0,0,.55)";
+  home.innerHTML = "";
+  home.appendChild(el(`<div class="trip"><div class="dest">Spain</div><div class="sub">Nov 11 to 16</div></div>`));
+  const hero = el(`<div class="hero" id="mock-after"></div>`);
+  if (_mockAfterV === "dial") {
+    hero.appendChild(el(`<div class="scores" style="justify-content:center"><div class="ring-card readiness"><div class="ring-wrap">${ringSVG(84, "readiness")}<div class="ring-center"><div class="ring-num">84<span class="pct">%</span></div></div></div><div class="band-chip">When you left</div></div></div>`));
+    hero.appendChild(el(`<div style="text-align:center;font:400 var(--type-3)/1.4 var(--font-text);color:#f6f4ea;${shadow};margin:0 0 var(--space-4)">You played on 4 of the 6 days there.</div>`));
+  } else {
+    hero.appendChild(el(`<div style="background:rgba(16,20,40,.58);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius-lg);padding:var(--space-5) var(--space-4);margin:var(--space-2) 0 var(--space-4);color:#f6f4ea">
+      <div style="font:600 var(--type-1)/1.3 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:rgba(246,244,234,.7)">Your trip</div>
+      <div style="font:700 var(--type-6)/1.15 var(--font-title);margin-top:var(--space-2)">You left at 84.</div>
+      <div style="font:400 var(--type-3)/1.4 var(--font-text);margin-top:var(--space-2);color:rgba(246,244,234,.85)">You played on 4 of the 6 days there.</div></div>`));
+  }
+  home.appendChild(hero);
+  hero.querySelectorAll(".ring-fg").forEach(c => c.setAttribute("stroke-dashoffset", c.getAttribute("data-fill")));
+  home.appendChild(el(`<button class="hero-tile hero-lesson as-button"><div class="hero-img" style="background-image:url('./img/es/market.jpg')" aria-hidden="true"></div><div class="hero-inner"><div class="hero-title">Plan your next trip</div></div></button>`));
+  home.appendChild(el(`<button class="practice" role="button"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span><span class="lbl" style="display:grid">Keep it warm<small style="font:400 var(--type-2)/1.35 var(--font-text);color:var(--text-dim)">A short review, whenever you like.</small></span><span class="chev"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span></button>`));
+}
+function _mockAfterSeg(after) {
+  const seg = el(`<span style="display:inline-flex;gap:6px;flex:none;flex-wrap:wrap">${[["words", "As words"], ["dial", "The dial you left with"]].map(([k, t]) => `<button data-k="${k}" style="${k === _mockAfterV ? _LOOK_HOT : _LOOK_BTN}">${t}</button>`).join("")}</span>`);
+  [...seg.children].forEach(b => b.addEventListener("click", () => { _mockAfterV = b.dataset.k; if (_lookCur) _lookCur.ring(true); after(); }));
   return seg;
 }
 const LOOK_SECTIONS = [
-  { f: "places-record", title: "Places on Stats, as a record", seg: _placesSeg, rows: add => {
-    add.note("Nothing here fades. The figure is your right rate at the place, all time, counted back from the sessions you have played. Under the name: how much of the place you have met. Before is the fading score that is live today.");
-    add.show("The Places tile, with your own numbers.", { tab: "progress", find: ".sx-plist", say: "Three to flip. Before: the fading score. Bar: met fills as you meet the place's lines (chat's ruling). Bar: rate marks your right rate on 0 to 100 (your lean). Tap a place for its lines." });
+  { f: "places-record", title: "Places on Stats, as a record", seg: _redrawSeg("places-record"), rows: add => {
+    add.note("Nothing here fades. The figure is your right rate at the place, all time, counted back from the sessions you have played. The bar marks that rate on a scale from 75 to 100, so a typical rate sits near the middle. Under the name: how much of the place you have met. Before is the fading score that is live today.");
+    add.show("The Places tile, with your own numbers.", { tab: "progress", find: ".sx-plist", say: "Flip Before and After. After: each mark is your right rate there, on a bar that runs from 75% to 100%. Tap a place for its lines." });
   } },
-  { f: "flame-zero", title: "The flame, with no streak", seg: _flameSeg, rows: add => {
-    add.note("With no streak running the flame goes grey and reads 0. A streak is running if you played today or yesterday. Your next session lights it at 1, then it counts up a day at a time.");
-    add.show("The flame at the top of Home, drawn as on a day with no streak.", { tab: "home", find: ".stat.streak", prep: () => { window._flameSample = true; renderTopbar(); }, done: () => { window._flameSample = false; renderTopbar(); },
-      say: "A sample: the ringed flame is drawn as if your last session was days ago. Before: it stays gold and keeps the old count. After: grey, and 0. Back to the Test Lab puts your real flame back." });
+  { mock: true, title: "Home after a trip (a drawing, nothing built)", seg: _mockAfterSeg, rows: add => {
+    add.note("Chat's ruling: once a trip is over the three dials leave Home until you set a next trip. This draws what Home would show, two ways. Sample numbers; the buttons do nothing.");
+    add.show("Home after a trip, drawn on your Home.", { tab: "home", find: "#mock-after", prep: _mockAfterTrip, say: "A drawing. As words: the trip as a card. The dial you left with: the one Readiness dial, held at the number you left with. Under both: Plan your next trip, and a quieter Keep it warm." });
   } },
 ];

@@ -72,12 +72,12 @@ function applyTheme() {
 }
 let _flameSwelled = false;
 function renderTopbar() {
-  const streakNow = typeof liveStreak === "function" ? liveStreak() : state.streak;   // 0 when no streak is running (flame-zero, staged)
+  const streakNow = typeof liveStreak === "function" ? liveStreak() : state.streak;   // 0 when no streak is running (Tom 12/9)
   $("#stat-streak").textContent = streakNow;
   // no flame on the intake: a brand-new user has no streak to show (backlog 7/26-2)
   const streakEl = document.querySelector(".stat.streak");
   if (streakEl) streakEl.style.display = state.profile ? "" : "none";
-  if (streakEl) streakEl.classList.toggle("out", isStaged("flame-zero") && !streakNow);
+  if (streakEl) streakEl.classList.toggle("out", !streakNow);   // grey
   // TEST LAB indicator: rides the header beside the wordmark (Tom: the floating chip
   // overlapped Continue). Runners hide the header; the Profile banner still labels the state.
   const labChip = document.getElementById("lab-chip");
