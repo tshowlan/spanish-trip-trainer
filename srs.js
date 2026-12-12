@@ -41,7 +41,7 @@ function recordAnswer(id, ok, opts) {
   if (s.interval == null) s.interval = 0;
   s.axes = s.axes || { production: 0, cold: 0, native: 0, chained: 0 };
   s.exposures++; s.lastSeen = todayStr();
-  const daysLeft = (state.profile && state.profile.tripDate) ? Math.max(1, daysUntil(state.profile.tripDate)) : 3650;
+  const daysLeft = (state.profile && state.profile.tripDate && !(typeof onTrip === "function" && onTrip())) ? Math.max(1, daysUntil(state.profile.tripDate)) : 3650;   // on the trip there is no date left to stay inside (trip-length)
   if (ok) {
     s.streak++; s.lastCorrect = todayStr(); s.missRun = 0;
     s.interval = s.interval === 0 ? seedInterval(s.difficulty) : Math.round(s.interval * s.ease);
@@ -79,7 +79,7 @@ function itemStrength(s, asOf) {   // asOf (a day string) reads the strength as 
   if (!s || s.exposures < 1) return 0;
   const iv = Math.max(1, s.interval || 1);
   const ref = (s.lapseRef && s.lapseRef > (s.lastCorrect || "")) ? s.lapseRef : (s.lastCorrect || s.lastSeen);   // a two-rung lapse: the fade counts from the day of the miss (chat 11/7)
-  const days = Math.max(0, _daysAgo(ref, asOf));
+  const days = Math.max(0, _daysAgo(ref, asOf) - (typeof tripDaysIn === "function" ? tripDaysIn(ref, asOf) : 0));   // days lived on a trip never count (trip-length, chat 12/11)
   const recency = Math.exp(-days / iv);
   let maturity = iv / (iv + 5);                                   // 0 reps→low, grows as interval builds
   if (s.axes && s.axes.production) maturity += (1 - maturity) * 0.3;
@@ -100,11 +100,11 @@ function dueForReview(minDays) {
     .filter(it => {
       const s = learnPeek(it); if (!s || s.exposures < 1) return false;
       if (minDays === 0) return true;
-      if (s.due) return s.due <= today;
+      if (s.due) return dueOf(s) <= today;
       return _daysAgo(s.lastSeen) >= (minDays == null ? 3 : minDays);
     })
     .sort((a, b) => {
-      const da = learnPeek(a).due || "9999-99-99", db = learnPeek(b).due || "9999-99-99";
+      const da = dueOf(learnPeek(a)) || "9999-99-99", db = dueOf(learnPeek(b)) || "9999-99-99";
       return da < db ? -1 : da > db ? 1 : 0;                     // most overdue first
     });
 }
@@ -125,7 +125,7 @@ function recentMisses(withinDays) {
 // trip date proximity → cram mode raises the review share and pushes production
 function cramActive() {
   const d = state.profile && state.profile.tripDate ? daysUntil(state.profile.tripDate) : null;
-  return d != null && d >= 0 && d < 14;
+  return d != null && d >= 0 && d < 14 && !(typeof onTrip === "function" && onTrip());
 }
 
 /* ---------- exposure ladder ----------

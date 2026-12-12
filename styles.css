@@ -2739,10 +2739,9 @@ button.sx-tr { background: none; border: 0; padding: 0; margin: 0; text-align: l
 .sx-cmp > div.h { border-top: 0; padding-top: 0; } .sx-cmp > div.h b { font-family: var(--font-text); font-weight: 400; font-size: var(--type-1); color: var(--text-dim); }
 .sx-cmp span { color: var(--text-dim); white-space: nowrap; } .sx-cmp b { font-family: var(--font-display); font-weight: var(--w-head); font-size: var(--type-4); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sx-cmp > div:not(.h) b:last-child { color: var(--text-dim); }
-/* the top tile's colour, three to try (staging only; screen-stats.js statsHeroTone) */
-html.hero-one .sx-strip i.on { background: color-mix(in srgb, var(--text) 62%, transparent); } html.hero-one .sx-qs dd.gold { color: var(--text); }
-html.hero-blue .sx-big, html.hero-blue .sx-qs dd.gold { color: var(--text); } html.hero-blue .sx-strip i.on { background: var(--sx-blue); }
-html.hero-plain .sx-big, html.hero-plain .sx-qs dd.gold, html.hero-plain .sx-qs dd.blue { color: var(--text); } html.hero-plain .sx-strip i.on { background: color-mix(in srgb, var(--text) 62%, transparent); }
+/* the top tile, only the number gold (STAGED "hero-gold", Tom 12/12: "all the yellow in the top of the hero on stats is giving AI ... let's do gold
+   number only and make sessions in white too"): the fourteen bars and the three figures under the line go white */
+html.hero-one .sx-strip i.on { background: color-mix(in srgb, var(--text) 62%, transparent); } html.hero-one .sx-qs dd.gold, html.hero-one .sx-qs dd.blue { color: var(--text); }
 /* the two half tiles */
 .sx-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: stretch; margin-bottom: var(--space-3); } .sx-pair .sx-tile { margin: 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }   /* a button centres what it holds: both tiles start from the top */
 .sx-k { font-size: var(--type-2); color: var(--text-dim); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

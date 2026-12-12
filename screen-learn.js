@@ -245,7 +245,7 @@ function _planStart(p) {
 function _planMarks() {
   if (!isStaged("the-plan") || typeof daysUntil !== "function") return null;
   const p = state.profile || {}; if (!p.tripDate) return null;
-  if (daysUntil(p.tripDate) < 0) return null;                                              // both lines go once the trip has passed
+  if (daysUntil(p.tripDate) < 0 || (typeof onTrip === "function" && onTrip())) return null;   // on the trip too, from its first day (chat 12/11 §3)                                              // both lines go once the trip has passed
   const start = _planStart(p);
   const day = s => new Date(s + "T00:00:00").getTime();
   const daysTotal = Math.max(1, Math.round((day(p.tripDate) - day(start)) / 864e5));

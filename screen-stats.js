@@ -26,7 +26,10 @@ function _stFoldKind(k) { return k === "match" && !statKindsSplit() ? "pick" : k
 /* ---- helpers ---- */
 function _stDay(iso) { const d = new Date(iso); return isNaN(d) ? "" : dayStr(d); }   // the LOCAL day a session was played (its stamp is UTC: a 7pm session is not tomorrow's)
 function _stShortDate(iso) { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
-function _stDur(ms) { const s = Math.round(ms / 1000); if (s < 60) return `${s} s`; const m = Math.floor(s / 60), r = s % 60; return r ? `${m} min ${r} s` : `${m} min`; }
+// STAGED "quickest-line" (Tom 12/12: "37 s over your usual but s is the line below 37. 37 and s should be together on the same line right?
+// Like 37s"): the unit sits against its number and a duration never breaks across two lines.
+function _stDurTight(ms) { const s = Math.round(ms / 1000); if (s < 60) return `${s}s`; const m = Math.floor(s / 60), r = s % 60; return r ? `${m}\u00a0min\u00a0${r}s` : `${m}\u00a0min`; }
+function _stDur(ms) { if (isStaged("quickest-line")) return _stDurTight(ms); const s = Math.round(ms / 1000); if (s < 60) return `${s} s`; const m = Math.floor(s / 60), r = s % 60; return r ? `${m} min ${r} s` : `${m} min`; }
 function _stHours(ms) { const m = Math.round(ms / 60000); if (m < 60) return `${m} min`; const h = Math.floor(m / 60), r = m % 60; return r ? `${h} h ${r} min` : `${h} h`; }
 function _stLessons(base) {   // the deck's lessons for a base id: the id itself or its parts (w-counter-1, w-counter-2)
   const out = [];
@@ -181,15 +184,8 @@ function renderStats(opts) {
   }
   // the page is the tiles (stats-tiles, Tom's ship word 12/9, v692). The squares layout it replaced, and the info marks tried on it
   // (stats-look), are gone with it.
-  wrap.classList.add("stats-tiles"); statsHeroTone(); _statsTiles(wrap, d, preview); app.appendChild(wrap);
+  wrap.classList.add("stats-tiles"); _statsTiles(wrap, d, preview); app.appendChild(wrap);
 }
-/* THE TOP TILE'S COLOUR, A TRIAL (Tom 12/12: "all the yellow in the top of the hero on stats is giving AI as well. Let's think through
-   other options there"). Today the big number, the fourteen bars and the Right figure are all gold. Three other ways, picked in the What
-   changed box and kept on this device only (sts_hero_tone): "one" = the number alone stays gold; "blue" = the number white, the bars
-   blue (they count answers a day, and blue is activity on this page); "plain" = no colour at all. Staging on only. Nothing is decided. */
-const HERO_TONES = [["", "Now"], ["one", "Gold number only"], ["blue", "Blue bars"], ["plain", "No colour"]];
-function statsHeroToneNow() { try { return stagingOn() ? (localStorage.getItem("sts_hero_tone") || "") : ""; } catch (_) { return ""; } }
-function statsHeroTone() { const t = statsHeroToneNow(), c = document.documentElement.classList; HERO_TONES.forEach(([k]) => { if (k) c.toggle("hero-" + k, k === t); }); }
 function _stHead(t, sub) {
   return el(`<div class="st-headwrap"><div class="st-head">${t}</div>${sub ? `<div class="st-subline">${sub}</div>` : ""}</div>`);
 }
@@ -320,7 +316,7 @@ const STATS_TILE_WORDS = {
   placesKeyRec: "success rate, all time",   // Tom 12/11 ("success rate", not just "right, all time"); chat ruled "right, all time"
   metOf: (a, b) => `${a} of ${b} met`,   // places-record: the key is chat's (12/11); "N of M met" is Code's draft
   trendsLine: "Last 14 days vs. the 8 weeks before.",   // shipped v697 (Tom 12/11: "The last 14 days against your own average" "sounds AI. It needs to be more matter of a fact"); it says exactly what is compared
-  week: "This week", quickest: "Quickest", under: t => `${t} under your usual.`, over: t => `${t} over your usual.`,
+  week: "This week", quickest: "Quickest", under: t => isStaged("quickest-line") ? `${t} under average.` : `${t} under your usual.`, over: t => isStaged("quickest-line") ? `${t} over average.` : `${t} over your usual.`,   // "usual" becomes "average" (Tom 12/12: "We also say usual here. Should it just be average?"); the sheet behind already says average
   totals: "All time", tSessions: "sessions", tExercises: "exercises", tRight: "right",
 };
 function _stClock(ms) { const sec = Math.round(ms / 1000); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; }
@@ -430,7 +426,7 @@ function statsKindDetail(kind) {
 function statsKindSheet(row) {
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const k = statsKindDetail(row.kind), w = k.win, u = k.usual;
-  const pct = (a, b) => b ? `${Math.round(100 * a / b)}%` : "&ndash;", sec = t => t.n && t.ms ? `${(t.ms / t.n / 1000).toFixed(1)} s` : "&ndash;";
+  const pct = (a, b) => b ? `${Math.round(100 * a / b)}%` : "&ndash;", sec = t => t.n && t.ms ? `${(t.ms / t.n / 1000).toFixed(1)}s` : "&ndash;";
   const line = (name, a, b) => `<div><span>${name}</span><b>${a}</b><b>${b}</b></div>`;
   const span = x => { const a = new Date(x.from + "T12:00:00"), b = new Date(x.to + "T12:00:00"), m = d => d.toLocaleDateString("en-US", { month: "short" }); return m(a) === m(b) ? `${m(a)} ${a.getDate()} to ${b.getDate()}` : `${m(a)} ${a.getDate()} to ${m(b)} ${b.getDate()}`; };
   const played = k.weeks.filter(x => x.n > 0);

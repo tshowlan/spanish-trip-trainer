@@ -139,6 +139,10 @@ function renderOnboarding(opts) {
       const date = el(`<input class="text-input" type="date" min="${todayStr()}" value="${draft.date}">`);
       date.addEventListener("change", () => { draft.date = date.value; refreshNext(); });
       wrap.appendChild(date);
+      if (typeof tripLenOn === "function" && tripLenOn()) {   // the trip's length, beside its date (chat 12/11 §2, STAGED "trip-length")
+        wrap.appendChild(el(`<div class="set-t" style="margin:18px 0 6px">${TRIP_LEN_WORDS.label}</div>`));
+        wrap.appendChild(tripDaysStepper(() => draft.days || TRIP_DAYS_DEFAULT, v => { draft.days = v; }));
+      }
       const next = el(`<button class="btn" id="onext" style="margin-top:18px" ${draft.destination && draft.date ? "" : "disabled"}>Continue</button>`);
       next.addEventListener("click", () => { if (draft.destination && draft.date) go("triptype"); });
       wrap.appendChild(next);
@@ -310,7 +314,7 @@ function renderOnboarding(opts) {
   function finish() {
     const d = destInfo(draft.destination);
     const newProfile = {
-      destination: draft.destination, tripDate: draft.date,
+      destination: draft.destination, tripDate: draft.date, tripDays: (typeof tripLenOn === "function" && tripLenOn()) ? (draft.days || TRIP_DAYS_DEFAULT) : undefined,
       tripType: draft.tripType, needs: draft.needs, allergies: draft.allergies,
       level: draft.level || "new", lodging: draft.lodging, transport: draft.transport,
       home: (draft.home || "").trim(), grammar: draft.grammar || "neutral",

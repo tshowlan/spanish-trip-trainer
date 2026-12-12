@@ -141,10 +141,11 @@ function renderHome(opts) {
   const started = s.lifetimeSessions > 0 || Object.keys(state.lessons).length > 0;
   const days = p.tripDate ? Math.max(0, daysUntil(p.tripDate)) : null;
   const band = readinessBand(disp.readiness);
+  const _ph = typeof tripPhase === "function" ? tripPhase() : null, there = _ph && _ph.phase === "on" ? _ph : null;
   setHomeAtmo();
   // §3.2 trip header: the destination name is the anchor over the photo; subline is pure countdown
-  const tripEl = el(`<div class="trip"><div class="dest">${d.label}</div><div class="sub${days === null ? " set-date" : ""}">${days !== null ? days + " days out" : "Set your trip date"}</div></div>`);
-  if (days === null) tripEl.querySelector(".set-date").addEventListener("click", renderOnboarding);
+  const tripEl = el(`<div class="trip"><div class="dest">${d.label}</div><div class="sub${days === null && !there ? " set-date" : ""}">${there ? `Day ${there.day} of ${there.days}` : days !== null ? days + " days out" : "Set your trip date"}</div></div>`);   // on the trip the countdown gives way to the day (chat 12/11 §3, trip-length)
+  if (days === null && !there) tripEl.querySelector(".set-date").addEventListener("click", renderOnboarding);
   home.appendChild(tripEl);
 
   const hero = el(`<div class="hero"></div>`);
@@ -723,7 +724,7 @@ function lessonFadingCount(l) {
   return l.items.filter(it => {
     const s = state.learn && state.learn[it.id];
     if (!s || !s.exposures) return false;
-    return s.due ? s.due <= today : itemStrength(s) < 55;
+    return s.due ? dueOf(s) <= today : itemStrength(s) < 55;
   }).length;
 }
 function itemsInCategory(cat) {

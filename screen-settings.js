@@ -402,7 +402,7 @@ function renderProfileEdit() {
   document.body.classList.remove("in-runner");
   app.innerHTML = "";
   const p = Object.assign({ needs: [], allergies: [], lodging: [], transport: [] }, state.profile || {});
-  const d = _peDraft ? (function (x) { _peDraft = null; return x; })(_peDraft) : { tripDate: p.tripDate || "", tripType: p.tripType || null, lodging: (p.lodging || []).slice(), transport: (p.transport || []).slice(),
+  const d = _peDraft ? (function (x) { _peDraft = null; return x; })(_peDraft) : { tripDate: p.tripDate || "", tripDays: tripDaysOf(p), tripType: p.tripType || null, lodging: (p.lodging || []).slice(), transport: (p.transport || []).slice(),
     needs: (p.needs || []).slice(), allergies: (p.allergies || []).slice(), home: p.home || "", grammar: p.grammar || "neutral" };
   const wrap = el(`<div class="screen profile-edit"></div>`);
   wrap.appendChild(el(`<h2>Your trip profile</h2>`));
@@ -427,6 +427,7 @@ function renderProfileEdit() {
   const date = el(`<input class="text-input" type="date" value="${d.tripDate}">`);
   date.addEventListener("change", () => { d.tripDate = date.value; });
   dateSec.appendChild(date);
+  if (tripLenOn()) section(TRIP_LEN_WORDS.label).appendChild(tripDaysStepper(() => d.tripDays, v => { d.tripDays = v; }));   // STAGED "trip-length"
   const bind = k => ({ get value() { return d[k]; }, set value(v) { d[k] = v; } });   // single-selects live IN the draft, so re-renders keep them
   const tt = bind("tripType");
   chipRow(section("Kind of trip"), TRIP_TYPES.map(t => ({ key: t[0], label: t[1] })), tt, true);
@@ -444,6 +445,8 @@ function renderProfileEdit() {
   saveBtn.addEventListener("click", () => {
     if (!d.needs.includes("allergies")) d.allergies = [];
     const dateChanged = d.tripDate !== (state.profile || {}).tripDate;
+    if (dateChanged && state.profile) { delete state.profile.leftAt; delete state.profile.tripHold; }   // a new date is a new departure
+    if (tripLenOn()) { state.profile = Object.assign({}, state.profile || {}, { tripDays: d.tripDays }); tripWindowsReset(); }
     state.profile = Object.assign({}, state.profile || {}, { tripDate: d.tripDate, tripType: d.tripType, lodging: d.lodging, transport: d.transport,
       needs: d.needs, allergies: d.allergies, home: d.home.trim(), grammar: d.grammar }, dateChanged ? { dateSetAt: todayStr() } : {});   // the plan starts at the later of the date set and 42 days out (chat 11/7)
     save(); rebuildDeck(); save();
@@ -552,19 +555,34 @@ function _redrawSeg(f) {
     after();
   });
 }
-/* The top tile's colour on Stats, three to try (Tom 12/12; screen-stats.js statsHeroTone). A pick is kept on this device, staging on only. */
-function _heroToneSeg(after) {
-  const now = statsHeroToneNow();
-  const seg = el(`<span style="display:inline-flex;gap:6px;flex:none;flex-wrap:wrap">${HERO_TONES.map(([k, t]) => `<button data-k="${k}" style="${k === now ? _LOOK_HOT : _LOOK_BTN}">${t}</button>`).join("")}</span>`);
-  [...seg.children].forEach(b => b.addEventListener("click", () => { try { localStorage.setItem("sts_hero_tone", b.dataset.k); } catch (_) {} statsHeroTone(); after(); }));
-  return seg;
+// trip-length changes what Home and the scores read: a flip redraws Home where it stands
+function _tripSeg(after) {
+  return _lookSeg("trip-length", () => { tripWindowsReset(); if (document.querySelector("#app .home")) { renderHome(); setTimeout(() => { if (_lookCur) _lookCur.ring(true); }, 80); } after(); });
+}
+function _tripClockNote() {   // the stopped clock on the learner's own numbers: Retention read with it and without
+  const last = (state.archive || []).filter(a => a.destination === state.active).slice(-1)[0];
+  if (!last || !isStaged("trip-length")) return null;
+  const day = s => new Date(s + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  tripWindowsReset(); const on = retentionScore(); _tripClockOff = true; const off = retentionScore(); _tripClockOff = false;
+  const n = tripDaysOf(last);
+  return `Your own numbers: your trip began ${day(last.tripDate)}${last.days ? "" : " and has no length on record, so it counts as a week"} (${day(last.tripDate)} to ${day(_dateAdd(last.tripDate, n - 1))}). Those ${n} days no longer count against your words. Retention reads <b>${on}</b> with this on and <b>${off}</b> without.`;
 }
 /* (The two drawings of Home after a trip, v694 to v696, are gone: Tom 12/12, "The after trip drawings look like after thoughts. We prob
    need to do a whole session on what are the expectations of a user". The brief for that session is in docs/chat-ledger.md.) */
 const LOOK_SECTIONS = [
-  { mock: true, title: "Stats, the top tile's colour (three to try)", seg: _heroToneSeg, rows: add => {
-    add.note("Today the big number, the fourteen bars and the Right figure are all gold. Gold number only: the bars and Right go white. Blue bars: the number goes white and the bars take the blue of the Time tile. No colour: all white. Your pick stays on this phone until you change it; nothing is live.");
-    add.show("The top tile on Stats.", { tab: "progress", find: ".sx-hero", say: "Tap the four names to change the colours. Tap the tile to see the same bars in its sheet.", missing: "The top tile has no number yet (no answers in the last 14 days), so there is nothing coloured to compare. The Four weeks preview in the Test lab card draws a full one." });
+  { f: "trip-length", title: "A trip has a length, and the clock stops while you are there", seg: _tripSeg, rows: add => {
+    add.note("Setting up a trip now asks how many days it is (a week unless you say). The trip closes on the day you come back, not the day you leave. The days there never count against a word, a review date, Momentum, or the flame. On the trip a session can raise a dial and nothing lowers one. Home's tile on the trip (the daily pick) is the next piece; here Home only says which day it is.");
+    const n = _tripClockNote(); if (n) add.note(n);
+    add.show("The length question, in your trip profile.", { tab: "profile", find: "#trip-days", prep: () => { if (!document.querySelector(".profile-edit")) renderProfileEdit(); }, say: "After: Trip length sits under Trip date. The same row is in the setup for a new destination. Before: no such row.", missing: "Before: there is no length question. Flip to After." });
+    const r = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>Home on day 3 of a 7 day trip (a sample; nothing is saved).</span><button style="${_LOOK_BTN};flex:none">Show me</button></div>`);
+    r.querySelector("button").addEventListener("click", () => { lookShow({ f: "trip-length", seg: _tripSeg, tab: "home", find: ".trip .sub", prep: () => { if (!tripSim()) { tripSimSet({ day: 3, days: 7 }); renderHome(); } }, done: () => tripSimSet(null), say: "After: the countdown gives way to Day 3 of 7, and the dials stand where they stood when you left. Before: Home as it is today. A sample: it ends when you go back to the Test Lab or reload." }); });
+    add.node(r);
+  } },
+  { f: "hero-gold", title: "Stats, the top tile: only the number is gold", rows: add => {
+    add.show("The top tile on Stats.", { tab: "progress", find: ".sx-hero", say: "Flip Before and After. After: the bars, Right and Sessions are white; the big number stays gold. Tap the tile: the bars in its sheet follow.", missing: "The top tile has no number yet (no answers in the last 14 days), so there is nothing coloured to compare. The Four weeks preview in the Test lab card draws a full one." });
+  } },
+  { f: "quickest-line", title: "Stats, the Quickest tile's line", seg: _redrawSeg("quickest-line"), rows: add => {
+    add.show("The grey line in the Quickest tile.", { tab: "progress", find: ".sx-pair .sx-tile:last-child", say: "Flip Before and After. After: 37s, with the s against the number, and over average in place of over your usual. Tap the tile: the list behind it follows.", missing: "No Quickest tile on this page." });
   } },
   { f: "trends-kinds", title: "Stats, Multiple choice and Matching apart", seg: _redrawSeg("trends-kinds"), rows: add => {
     add.note("Picking is named Multiple choice. From now on a matching board is counted on its own, as Matching; the boards you have already played stay inside Multiple choice. A Matching row appears once you play a board with this on, and its arrow stays flat until it has eight weeks behind it.");

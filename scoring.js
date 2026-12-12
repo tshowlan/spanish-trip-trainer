@@ -5,9 +5,10 @@
 const _DAY = 864e5;
 const _daysSince = iso => (iso ? (Date.now() - new Date(iso).getTime()) / _DAY : Infinity);
 function _sessions() { return state.sessions || []; }
+// a session's age in days, with the days lived on a trip left out (trip-length, chat 12/11: the clock is stopped while you are there)
+function _sessAge(s) { const real = (Date.now() - new Date(s.at).getTime()) / _DAY; return typeof tripDaysIn === "function" ? Math.max(0, real - tripDaysIn(sessionDay(s))) : real; }
 function _sessions7() {
-  const now = Date.now();
-  return _sessions().filter(s => now - new Date(s.at).getTime() <= 7 * _DAY);
+  return _sessions().filter(s => _sessAge(s) <= 7);
 }
 
 /* ---- Momentum (0-100): rolling activity, smooth decay (no streak resets).
@@ -24,8 +25,7 @@ function momentumScore() {
   // ~70; the top 30 points require the second week"). This term measures the PRIOR week
   // (days 8-14, target 5), which makes both properties true exactly: one perfect week = 70,
   // 100 = 5+ active days in BOTH weeks. One-line revert if the 91 behavior was intended.
-  const now = Date.now();
-  const prior = _sessions().filter(s => { const age = now - new Date(s.at).getTime(); return age > 7 * _DAY && age <= 14 * _DAY; });
+  const prior = _sessions().filter(s => { const age = _sessAge(s); return age > 7 && age <= 14; });
   const daysPrior = new Set(prior.map(sessionDay)).size;       // the second-week term (target 5)
   return Math.round(Math.min(100,
     45 * Math.min(1, days7 / 5) + 25 * Math.min(1, sess7 / 7) + 30 * Math.min(1, daysPrior / 5)));
@@ -80,9 +80,9 @@ function coverageScore() {
 
 /* ---- Recency (0-100): decays from last completed session ---- */
 function recencyScore() {
-  const last = _sessions().reduce((m, s) => Math.max(m, new Date(s.at).getTime()), 0);
-  if (!last) return 0;
-  return Math.round(100 * Math.exp(-((Date.now() - last) / _DAY) / 7));
+  const all = _sessions(); if (!all.length) return 0;
+  const lastS = all.reduce((m, s) => (new Date(s.at).getTime() > new Date(m.at).getTime() ? s : m), all[0]);
+  return Math.round(100 * Math.exp(-_sessAge(lastS) / 7));
 }
 
 /* ---- Retention (0-100): mean per-phrase strength across EVERYTHING you've been taught ---- */
@@ -267,6 +267,13 @@ function computeScores() {
     lifetimeSessions: _sessions().length,
     computedAt: Date.now()
   };
+  // ON THE TRIP THE DIALS ARE HELD FROM BELOW (chat 12/11 §3: "a session can raise them, nothing lowers them. Momentum holds"). The
+  // stopped clock already keeps time from lowering them; this floor keeps a miss from doing it. Kept on the profile, dropped on return.
+  const ph = typeof tripPhase === "function" ? tripPhase() : null;
+  if (ph && ph.phase === "on" && !ph.sim && state.profile) {
+    const hold = state.profile.tripHold = state.profile.tripHold || {};
+    ["readiness", "momentum", "retention", "coverage", "recency"].forEach(k => { if (hold[k] != null && hold[k] > s[k]) s[k] = hold[k]; else hold[k] = s[k]; });
+  }
   state.scoresCache = s;
   s.pace = paceProjection(s.readiness);                        // attach pace once readiness is known
   _recordDaily(s);                                             // §7.2 daily history for trend charts

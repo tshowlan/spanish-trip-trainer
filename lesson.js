@@ -1025,7 +1025,7 @@ function _practicePick(pool, opts) {
     if (known.has(it.id)) continue;                                // KNOWN (chat 11/5): a session marked known is never quizzed
     if (PRACTICE_BASICS.has(norm(it.es))) continue;              // basics never eat a depth slot
     const strength = itemStrength(st);
-    const overdue = st.due ? Math.max(0, (now - new Date(st.due + "T00:00:00").getTime()) / 864e5) : 0;
+    const overdue = st.due ? Math.max(0, (now - new Date(dueOf(st) + "T00:00:00").getTime()) / 864e5) : 0;
     const stakes = isCritical(it) ? 1.5 : 1;
     cands.push({ it, st, strength, overdue, score: (1 + Math.min(overdue, 21)) * (1.2 - strength / 100) * stakes });
     if (it.sentence && (st.missRun || 0) >= 3 && isStaged("stats")) cands[cands.length - 1].score += 1e6;   // a sentence missed three times running goes first, silently (chat 11/2)
@@ -1459,8 +1459,8 @@ function _sceneItem(beat, used) {
   const now = Date.now();
   seen.sort((a, b) => {                                          // due-first, then weakest
     const sa = learnPeek(a), sb = learnPeek(b);
-    const oa = sa && sa.due ? (now - new Date(sa.due + "T00:00:00").getTime()) : -1;
-    const ob = sb && sb.due ? (now - new Date(sb.due + "T00:00:00").getTime()) : -1;
+    const oa = sa && sa.due ? (now - new Date(dueOf(sa) + "T00:00:00").getTime()) : -1;
+    const ob = sb && sb.due ? (now - new Date(dueOf(sb) + "T00:00:00").getTime()) : -1;
     if (oa !== ob) return ob - oa;
     return itemStrength(sa) - itemStrength(sb);
   });
@@ -1476,7 +1476,7 @@ function sceneDueMass(scene) {
     const it = byEs(es); if (!it || exposuresOf(it) < 1) return;
     known++;
     const st = learnPeek(it);
-    const overdue = st && st.due ? Math.max(0, (now - new Date(st.due + "T00:00:00").getTime()) / 864e5) : 0;
+    const overdue = st && st.due ? Math.max(0, (now - new Date(dueOf(st) + "T00:00:00").getTime()) / 864e5) : 0;
     mass += (1 + Math.min(overdue, 21)) * (1.2 - itemStrength(st) / 100);
   });
   return known >= 2 ? mass : 0;                                  // a scene whose phrases are unmet is not servable

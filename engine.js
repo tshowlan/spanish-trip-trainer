@@ -345,8 +345,7 @@ function registerActivity() {
   const t = todayStr();
   if (!state.history.includes(t)) state.history.push(t);
   if (state.lastActive === t) return;
-  const yest = daysAgoStr(1);
-  state.streak = state.lastActive === yest ? state.streak + 1 : 1;
+  state.streak = _streakGap() <= 1 ? state.streak + 1 : 1;
   state.lastActive = t;
 }
 
@@ -354,7 +353,13 @@ function registerActivity() {
 // the flame kept showing the old run until the next play. Running = a session today or yesterday (yesterday's run is still yours to
 // keep today). Otherwise 0, and the flame goes grey. The next session sets it to 1 (registerActivity), then it counts up a day at a time.
 // To come with the trip's stopped clock (chat 12/11): days on the trip do not break a run.
-function streakRunning() { return !!state.streak && (state.lastActive === todayStr() || state.lastActive === daysAgoStr(1)); }
+// Days on a trip do not break a run (chat 12/11 §6, STAGED "trip-length"): the gap is counted with those days left out.
+function _streakGap() {   // days since the last day played, trip days left out; 0 = today, 1 = yesterday
+  if (!state.lastActive) return Infinity;
+  const real = Math.round((new Date(todayStr() + "T12:00:00") - new Date(state.lastActive + "T12:00:00")) / 864e5);
+  return Math.max(0, real - (typeof tripDaysIn === "function" ? tripDaysIn(state.lastActive) : 0));
+}
+function streakRunning() { return !!state.streak && _streakGap() <= 1; }
 function liveStreak() { return streakRunning() ? state.streak : 0; }
 
 /* EAR SESSIONS (Tom 9/26): a few sessions are built for listening (Words you'll hear, Numbers · 2, later the Numbermachine and
