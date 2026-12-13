@@ -156,7 +156,7 @@ const AT_WORDS = {
   cont: "Continue",
   ask: "What did you want to say and couldn't?", askUnder: "Help us improve the Tripfluent experience.", send: "Send", skip: "Skip",
   next: "Where to next?", nextUnder: "What you learned comes with you.", again: n => `${n} again`, startsAt: n => `starts at ${n}`, plan: "Plan a trip", notYet: "Not yet",
-  tileNextSub: place => `${place} again, or somewhere new.`,   // DRAFT (Code, 12/13). chat's line was "You won't start from zero."; Tom: that will not hold once a place speaks another language. The number on each row of Where to next? carries the promise, where it is true
+  tileNextSub: place => `${place} again, or somewhere new.`,   // Code's line, kept by Tom 12/13 ("Spain again, or somewhere new works"). chat's line was "You won't start from zero."; Tom: that will not hold once a place speaks another language. The number on each row of Where to next? carries the promise, where it is true
   keep: "Keep going", keepSub: n => `${n} session${n === 1 ? "" : "s"} you haven't played`,
   review: "Review", reviewSub: "Hold it for next time.",
   ringWord: "finished", ringAll: n => `All ${n}`,

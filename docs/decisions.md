@@ -447,3 +447,4 @@ luminous law.)
 - 2026-12-13 — (Code, staged inside trip-backup) A closed trip with no record is rebuilt from the daily readiness log (the last figure on or before the departure day) and the session log; the phrase count is left empty, never guessed; a real record from a backup replaces a rebuilt one.
 - 2026-12-13 — (Code, staged daily-pick, for chat) After the day's pick the tile is the plan's own again; a pick left unfinished is not spent; the set is By place's own composer over the picked places.
 - 2026-12-13 — (Tom) The daily pick's places sit on the tile ("i like the on the tile"); the sheet look is deleted. Not a ship word.
+- 2026-12-13 — (Tom) "Spain again, or somewhere new." stays as the at-rest tile's second line. His Spain trip was Nov 11 to 15 (five days).

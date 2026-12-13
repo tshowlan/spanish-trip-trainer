@@ -105,6 +105,7 @@ function renderProfile() {
   });
   wrap.appendChild(lookFixesBox());   // what changed, each with a place to see it (Tom 12/1)
   wrap.appendChild(returnAgainRow());   // the return screens, again (Tom 12/13)
+  { const tl = tripLengthRow(); if (tl) wrap.appendChild(tl); }   // the last trip's real length (Tom 12/13)
   wrap.appendChild(statsAsOfRow());   // Stats as it stood on the day the trip began; up here, where Tom looks (12/9: he never found it at the foot of the page)
   wrap.appendChild(stg);
   // SOUND CHECK (Tom 11/27): on iOS 27, with the silent switch on, the chime plays and the voice does not. Six buttons, each one way of
@@ -571,6 +572,23 @@ function returnAgainRow() {
   });
   return row;
 }
+/* THE LAST TRIP'S LENGTH (Tom 12/13: "my trip was from the 11th to the 15th actually"). A trip made before the app asked for a length
+   counts as a week, and a rebuilt record has no length at all, so his read Nov 11 to 17. Minus and plus set the real number of days on the
+   record (rec.days) and save at once; the record's dates, its days-there line and the stopped clock's window all read from it. */
+function tripLengthRow() {
+  const rec = typeof lastTripRecord === "function" ? lastTripRecord() : null;
+  if (!rec || typeof tripRange !== "function") return null;
+  const row = el(`<div class="lab-row" id="trip-length-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px">
+    <div style="font-weight:700">Your last trip's length</div>
+    <div class="set-d" style="margin-top:4px"></div>
+    <div style="display:flex;gap:6px;margin-top:8px;align-items:center"><button style="${_LOOK_BTN};min-width:44px" aria-label="One day shorter">\u2212</button><span style="font:700 14px var(--font-display);min-width:64px;text-align:center"></span><button style="${_LOOK_BTN};min-width:44px" aria-label="One day longer">+</button></div></div>`);
+  const line = row.querySelector(".set-d"), num = row.querySelector("span"), [less, more] = row.querySelectorAll("button");
+  const draw = () => { const n = tripDaysOf(rec); line.textContent = `${destInfo(rec.destination).label} \u00b7 ${tripRange(rec)}. Saved as you press. The trip's record reads from it.`; num.textContent = `${n} day${n === 1 ? "" : "s"}`; };
+  const set = d => { const n = Math.max(1, Math.min(TRIP_DAYS_MAX, tripDaysOf(rec) + d)); if (n === tripDaysOf(rec) && rec.days === n) return; rec.days = n; save(); tripWindowsReset(); draw(); };
+  less.addEventListener("click", () => set(-1)); more.addEventListener("click", () => set(1));
+  draw();
+  return row;
+}
 function statsAsOfRow() {
   const t = typeof statsTripStart === "function" ? statsTripStart() : null;
   let on = false; try { on = localStorage.getItem("sts_stats_asof") === "1"; } catch (_) {}
@@ -600,7 +618,8 @@ function _backupRow() {
   const out = row.lastElementChild, say = t => { out.textContent = t; };
   const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
   const trips = a => { a = a || []; return n(a.length, "trip", "trips") + (a.length ? " (" + a.map(r => `${destInfo(r.destination).label} ${tripMonthYear(r, true)}`).join(", ") + ")" : ""); };
-  const here = () => `This phone: ${trips(state.archive)}, ${n((state.said || []).length, "answer", "answers")}.`;
+  const ans = k => n(k, "answer", "answers") + " to the after-trip question";   // Tom 12/13: "does the backup need to say something for answers": say what an answer is
+  const here = () => `This phone: ${trips(state.archive)}, ${ans((state.said || []).length)}.`;
   say(here());
   row.firstElementChild.addEventListener("click", async () => {
     if (!tripBackupOn()) { say("Set this change to After first."); return; }
@@ -611,7 +630,7 @@ function _backupRow() {
       await cloudSync();
       const r = await rpc("get_player", { p_id: state.cloud.playerId, p_secret: state.cloud.secret });
       const pr = (r && r.progress) || {};
-      say(`The server holds: ${Array.isArray(pr.archive) ? trips(pr.archive) : "no trips"}, ${Array.isArray(pr.said) ? n(pr.said.length, "answer", "answers") : "no answers"}. ${here()}`);
+      say(`The server holds: ${Array.isArray(pr.archive) ? trips(pr.archive) : "no trips"}, ${Array.isArray(pr.said) ? ans(pr.said.length) : "no answers"}. ${here()}`);
     } catch (e) { say("It failed: " + ((e && e.message) || e)); }
   });
   return row;

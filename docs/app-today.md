@@ -115,6 +115,7 @@
 - 11/29 (v662): chat's 11/29 rulings, all staged. prices-hour: no ¿A qué hora ___? line (the Shop's card and two lines are cut), The hour has a new line and tracks y media, euros is said more often and in full, three wrong taps fills a spot on chapter 1's keypad too. learn-resume: the sheet's body reworded. NEW le-pedir: "Perdón, ¿le puedo pedir?" / "can I order from you?" on the Table.
 - 11/29 (v663): STAGED chips-still: a tapped number or day on an intro card no longer pushes the rows under it down. prices-hour: Part 1's intro card shows where euros goes (a third example, one more sentence; Code's draft).
 - 11/29 (v664): chips-still (staged) also lets a session screen's slide-in let go when it lands, which should stop the card moving a pixel or two while a finger is on a chip. Compare switch chip-press-flat (off): a chip presses without sinking.
+- 12/13 (v710): the Test Lab can set the last trip's real length (Tom's was Nov 11 to 15, not a week).
 - 12/13 (v709): the Test Lab has a button that replays the first open after a trip. The staged daily pick keeps one look, the places on the tile (Tom's pick).
 - 12/13 (v708): STAGED daily-pick (nothing live changed): on the trip, Home's tile asks which places you want sharp today (one to three of six), then plays a short review of them; once a day. Two looks staged for Tom's pick.
 - 12/13 (v707): inside STAGED trip-backup: a trip that was closed but whose record was lost with the phone's storage is made again from the daily readiness log and the session log (Tom's own Spain record was lost this way).
