@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v698";
+const APP_BUILD = "v699";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -23,11 +23,12 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-09, v689): "delta-centred", the small change figure under a side dial on Home (−19, +4) centres on its digits; the sign hangs to the left
 // SHIPPED (Tom, 2026-12-08, v684): Lato is the small text (grey lines, notes, translations), in place of Schibsted Grotesk; the free typeface closest to the Delta app's by measurement; drawn 4% larger so its letters match the height the app was laid out for
 // SHIPPED (Tom, 2026-12-09, v690): "text-face" as Mix: Lato for buttons, labels, tab and session names, and figures; Plus Jakarta Sans kept for the biggest words (tab headers, Spain, the Next session title, the chapter's name, sheet titles, the big phrase in a session) and the dial numbers. All Lato was tried and not picked
-  "trip-length": "A trip has a length, and the clock stops while you are there (chat's ruling 12/11, piece 1 of 4). Setup asks how many days the trip is, a week unless you say; a trip made before this counts as a week. The trip closes on the day you come back, not the day you leave, and the readiness you left with is kept. The days there never count against a word, a review date, Momentum, or the flame's run. On the trip Home says Day 3 of 7, a session can raise a dial and nothing lowers one, and the plan's two lines leave Learn. Home's tile on the trip and everything after the trip are later pieces",
-  "hero-gold": "Stats, the top tile: only the big number is gold (your pick 12/12). The fourteen bars, Right and Sessions are white. It was: the number, the bars and Right in gold, Sessions in blue",
-  "quickest-line": "Stats, the Quickest tile: 37s with the s against its number, never on the next line, and over average in place of over your usual (your note 12/12). The list behind the tile follows",
-  "trends-kinds": "Stats, Trends: Picking is named Multiple choice, and from now on a matching board is counted on its own as Matching (your call 12/12; forward only: the boards already played stay inside Multiple choice)",
-  "trends-sheet": "Stats, Trends: a row opens (your note 12/12). The sheet shows the last 14 days beside the 8 weeks before (right, answers, time per answer; for Listening also right with no replay), then each of the last ten weeks",
+  "time-sheet": "Stats, the sheet behind the Time tile (your notes 12/13): the line reads Minutes in sessions; a played day is shaded by its minutes in four steps of blue, on a fixed scale, in place of one gold for every day; a day under a minute reads 1 in place of nothing; a tap on a day reads it out. Four ways to write a day's minutes are in the What changed box",
+// SHIPPED (Tom, 2026-12-13, v699): "trip-length", a trip has a length and the clock stops while you are there (chat's ruling 12/11, piece 1 of 4). Setup asks how many days the trip is, a week unless said; a trip made before this counts as a week. The trip closes on the day you come back, and the readiness you left with is kept. The days there never count against a word, a review date, Momentum, or the flame's run. On the trip Home says Day 3 of 7, a session can raise a dial and nothing lowers one, and the plan's two lines leave Learn
+// SHIPPED (Tom, 2026-12-13, v699): "hero-gold", on Stats' top tile only the big number is gold; the fourteen bars, Right and Sessions are white
+// SHIPPED (Tom, 2026-12-13, v699): "quickest-line", the Quickest tile reads 37s with the s against its number, and over average in place of over your usual; the list behind the tile follows
+// SHIPPED (Tom, 2026-12-13, v699): "trends-kinds", Trends names Picking Multiple choice and counts a matching board on its own as Matching from here on (the boards already played stay inside Multiple choice)
+// SHIPPED (Tom, 2026-12-13, v699): "trends-sheet", a Trends row opens: the last 14 days beside the 8 weeks before (right, answers, time per answer; for Listening also right with no replay), then each of the last ten weeks
 // SHIPPED (Tom, 2026-12-12, v697): "trends-line", the line under Trends reads Last 14 days vs. the 8 weeks before. It was: The last 14 days against your own average
 // SHIPPED (Tom, 2026-12-12, v697): "places-record", Places on Stats as a record that never fades (chat's ruling 12/11; Tom: Stats is success). Each place shows the success rate there, all time, counted back from the sessions already played, and how much of it is met (31 of 34). The bar marks the rate on a scale from 75 to 100 (Tom's call; the met bar rejected), the two ends written once under the bars. The fading score stays only in the review picker. Under twenty answers a place shows only what is met. The place sheet lists every line as Met or Not yet. A review answer is counted to its place
 // SHIPPED (Tom, 2026-12-11, v694): "flame-zero", the flame at the top goes grey and reads 0 when no streak is running (a streak is running if you played today or yesterday); the next session lights it at 1 and it counts up a day at a time. Before, the old count stayed lit after a missed day
@@ -115,7 +116,7 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692. None right now.)
-const LOOK_CLASSES = { "hero-gold": "hero-one" };
+const LOOK_CLASSES = {};
 function applyLook() {
   const cl = document.documentElement.classList;
   Object.keys(LOOK_CLASSES).forEach(f => cl.toggle(LOOK_CLASSES[f], (f in STAGED) && isStaged(f)));

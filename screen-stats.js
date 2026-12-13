@@ -253,27 +253,51 @@ function statsPlaceRecordSheet(p) {
 }
 
 /* ---- the month sheet: a grid, a cell per day with its minutes, paged back to the first day ---- */
-function statsMonthSheet(d) {
+/* THE TIME SHEET, RE-CUT (STAGED "time-sheet"; Tom 12/13). His notes, in order:
+   - 'the sub headline reads "minutes you spent in sessions, back to your first day" I feel like back to your first day is obvious ...
+     It should jut be "minutes in sessions"': the line is "Minutes in sessions."
+   - "there's some days highlighted without any minutes listed": a day with under 30 seconds in sessions was lit, and its minutes
+     rounded to 0, which was not drawn. A day played now reads at least 1.
+   - "Is there also a way to show weight for the minutes across the month? ... like 30 is better than 1 min": a played day is shaded in
+     four steps on a fixed scale (1 to 4 min, 5 to 14, 15 to 29, 30 and up), so thirty minutes looks the same in any month. The shade is
+     the Time tile's blue (blue is activity on this page); the gold squares are gone.
+   - "the current smaller min number under the date number isn't an ideal style, lets think of other options": four ways to try
+     (TIME_CELLS), picked in the What changed box, kept on the device only, staging on only. In every one a tap on a played day reads it
+     out beside the month's total.
+   Off: the sheet as live. */
+const TIME_CELLS = [["", "Date over minutes"], ["shade", "Shade only"], ["mins", "Minutes big"], ["bar", "A bar"]];
+function timeCellNow() { try { return stagingOn() ? (localStorage.getItem("sts_time_cell") || "") : ""; } catch (_) { return ""; } }
+function statsMonthSheet(d, opts) {   // opts.ym "2026-11": the month to open on (the What changed box opens on a month that has minutes)
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const today = todayStr(), first = d.firstTimed || today;
-  let y = +today.slice(0, 4), m = +today.slice(5, 7) - 1;
+  const start = opts && opts.ym ? opts.ym + "-01" : today;
+  let y = +start.slice(0, 4), m = +start.slice(5, 7) - 1;
   const firstY = +first.slice(0, 4), firstM = +first.slice(5, 7) - 1;
-  const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div><div class="sheet-title">Time</div><div class="st-subline">Minutes you spent in sessions, back to your first day.</div><div class="st-month"></div></div></div>`);
+  const cut = isStaged("time-sheet"), cell = cut ? timeCellNow() : "";
+  const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div><div class="sheet-title">Time</div><div class="st-subline">${cut ? "Minutes in sessions." : "Minutes you spent in sessions, back to your first day."}</div><div class="st-month${cut ? ` tm tm-${cell || "now"}` : ""}"></div></div></div>`);
   const draw = () => {
     const box = wrap.querySelector(".st-month"), label = new Date(y, m, 1).toLocaleDateString("en-US", { month: "long", year: y === +today.slice(0, 4) ? undefined : "numeric" });
     const days = new Date(y, m + 1, 0).getDate(), lead = (new Date(y, m, 1).getDay() + 6) % 7;   // Monday first
     let total = 0, cells = "";
     for (let i = 1; i <= days; i++) {
-      const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`, ms = d.byDay[iso] || 0, mins = Math.round(ms / 60000);
+      const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(i).padStart(2, "0")}`, ms = d.byDay[iso] || 0, mins = cut && ms ? Math.max(1, Math.round(ms / 60000)) : Math.round(ms / 60000);
       total += ms;
-      cells += `<span class="st-day${ms ? " on" : ""}${iso < first ? " blank" : ""}${iso === today ? " today" : ""}${iso > today ? " future" : ""}">${i}<small>${mins || ""}</small></span>`;
+      const lv = !cut || !ms ? "" : ` lv${mins >= 30 ? 4 : mins >= 15 ? 3 : mins >= 5 ? 2 : 1}`;
+      const inner = !cut || !ms ? `${i}<small>${mins || ""}</small>` : cell === "shade" ? `${i}` : cell === "mins" ? `<em>${i}</em><b>${mins}</b>` : cell === "bar" ? `${i}<span class="st-bar"><i style="width:${Math.min(100, Math.round(100 * mins / 30))}%"></i></span>` : `${i}<small>${mins}</small>`;
+      cells += `<span class="st-day${ms ? " on" : ""}${lv}${iso < first ? " blank" : ""}${iso === today ? " today" : ""}${iso > today ? " future" : ""}"${cut && ms ? ` data-iso="${iso}" data-ms="${ms}" role="button" tabindex="0"` : ""}>${inner}</span>`;
     }
     const atStart = y === firstY && m === firstM, atEnd = y === +today.slice(0, 4) && m === +today.slice(5, 7) - 1;
     const sinceLine = atStart && first !== today && first.slice(0, 7) === `${y}-${String(m + 1).padStart(2, "0")}` ? `, since the ${+first.slice(8, 10)}${["th", "st", "nd", "rd"][(+first.slice(8, 10) % 10 > 3 || [11, 12, 13].includes(+first.slice(8, 10) % 100)) ? 0 : +first.slice(8, 10) % 10]}` : "";
     box.innerHTML = `<div class="st-mhead"><button class="st-nav${atStart ? " off" : ""}" aria-label="Earlier">${icon("caret-left", 16)}</button><span class="st-mtitle">${label}</span><button class="st-nav${atEnd ? " off" : ""}" aria-label="Later">${icon("caret-right", 16)}</button></div>
       <div class="st-mgrid">${["M", "T", "W", "T", "F", "S", "S"].map(x => `<span class="st-md">${x}</span>`).join("")}${"<span></span>".repeat(lead)}${cells}</div>
-      <div class="st-line"><span>${total ? `${_stHours(total)} in ${label}${sinceLine}.` : `Nothing in ${label}.`}</span></div>`;
+      <div class="st-line"><span>${total ? `${_stHours(total)} in ${label}${sinceLine}.` : `Nothing in ${label}.`}</span><span class="st-picked"></span></div>`;
     box.querySelectorAll(".st-nav").forEach((b, i) => b.addEventListener("click", () => { if (b.classList.contains("off")) return; m += i ? 1 : -1; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } draw(); }));
+    if (cut) box.querySelectorAll(".st-day[data-iso]").forEach(c => c.addEventListener("click", () => {   // a tap on a played day reads it out
+      const was = c.classList.contains("sel"); box.querySelectorAll(".st-day.sel").forEach(x => x.classList.remove("sel"));
+      const out = box.querySelector(".st-picked"); if (was) { out.textContent = ""; return; }
+      c.classList.add("sel"); const ms = +c.dataset.ms;
+      out.textContent = `${_stShortDate(c.dataset.iso + "T12:00:00")}: ${ms < 60000 ? "under 1 min" : _stHours(ms)}`;
+    }));
   };
   draw();
   document.body.appendChild(wrap);

@@ -2739,9 +2739,21 @@ button.sx-tr { background: none; border: 0; padding: 0; margin: 0; text-align: l
 .sx-cmp > div.h { border-top: 0; padding-top: 0; } .sx-cmp > div.h b { font-family: var(--font-text); font-weight: 400; font-size: var(--type-1); color: var(--text-dim); }
 .sx-cmp span { color: var(--text-dim); white-space: nowrap; } .sx-cmp b { font-family: var(--font-display); font-weight: var(--w-head); font-size: var(--type-4); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sx-cmp > div:not(.h) b:last-child { color: var(--text-dim); }
-/* the top tile, only the number gold (STAGED "hero-gold", Tom 12/12: "all the yellow in the top of the hero on stats is giving AI ... let's do gold
-   number only and make sessions in white too"): the fourteen bars and the three figures under the line go white */
-html.hero-one .sx-strip i.on { background: color-mix(in srgb, var(--text) 62%, transparent); } html.hero-one .sx-qs dd.gold, html.hero-one .sx-qs dd.blue { color: var(--text); }
+/* the top tile, only the number gold (shipped v699; Tom 12/12: "all the yellow in the top of the hero on stats is giving AI ... let's do gold
+   number only and make sessions in white too"): the fourteen bars and the three figures under the line are white */
+.sx-strip i.on { background: color-mix(in srgb, var(--text) 62%, transparent); } .sx-qs dd.gold, .sx-qs dd.blue { color: var(--text); }
+/* the Time sheet, re-cut (STAGED "time-sheet", Tom 12/13): a played day is shaded in four steps of the page's blue; four ways to write its minutes */
+.tm .st-day.on { color: var(--text); background: color-mix(in srgb, var(--sx-blue) 24%, transparent); cursor: pointer; }
+.tm .st-day.lv2 { background: color-mix(in srgb, var(--sx-blue) 46%, transparent); } .tm .st-day.lv3 { background: color-mix(in srgb, var(--sx-blue) 72%, transparent); }
+.tm .st-day.lv4 { background: var(--sx-blue); color: #0b1220; }
+.tm .st-day.sel { outline: 2px solid var(--text); outline-offset: 1px; }
+.tm .st-day.today { box-shadow: none; position: relative; } .tm .st-day.today::after { content: ""; position: absolute; top: 4px; right: 5px; width: 4px; height: 4px; border-radius: 50%; background: var(--text); }   /* today is a dot here: the ring is the day you tapped */
+.tm .st-day { font-size: var(--type-2); } .tm .st-day small { font-size: var(--type-1); line-height: 12px; height: 12px; font-weight: 700; }
+.st-picked { font-family: var(--font-display); font-weight: 700; color: var(--text); white-space: nowrap; }
+.tm-mins .st-day.on { position: relative; } .tm-mins .st-day em { position: absolute; top: 3px; left: 5px; font-style: normal; font-size: 9.5px; line-height: 1; opacity: .75; }
+.tm-mins .st-day b { font-family: var(--font-display); font-weight: 700; font-size: var(--type-3); line-height: 1; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.tm-bar .st-day.on, .tm-bar .st-day.lv2, .tm-bar .st-day.lv3, .tm-bar .st-day.lv4 { background: color-mix(in srgb, var(--bg-elevated) 50%, transparent); color: var(--text); }
+.tm-bar .st-bar { display: block; width: 68%; height: 4px; border-radius: 2px; background: var(--sx-track); margin-top: 4px; overflow: hidden; } .tm-bar .st-bar i { display: block; height: 100%; border-radius: 2px; background: var(--sx-blue); }
 /* the two half tiles */
 .sx-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); align-items: stretch; margin-bottom: var(--space-3); } .sx-pair .sx-tile { margin: 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }   /* a button centres what it holds: both tiles start from the top */
 .sx-k { font-size: var(--type-2); color: var(--text-dim); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

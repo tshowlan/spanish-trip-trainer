@@ -489,6 +489,7 @@ function lookShow(o) {   // o: { tab, find, say, f }
   _lookBack();
   const bar = el(`<div id="look-bar" style="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 104px);z-index:400;background:#14182e;border:1px solid var(--accent);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-family:var(--font-text);font-size:13px;line-height:1.4;color:#f6f4ea"><div></div><div id="look-bar-row" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center"></div></div>`);
   bar.firstElementChild.textContent = o.say;
+  if (o.top) { bar.style.bottom = "auto"; bar.style.top = "calc(env(safe-area-inset-top, 0px) + 12px)"; }   // over a sheet, which fills the bottom of the screen
   const ring = still => {
     if (o.prep) o.prep();   // a Show me may first draw a sample of the thing, when the real screen has none to show
     const t = document.querySelector(o.find);
@@ -555,41 +556,30 @@ function _redrawSeg(f) {
     after();
   });
 }
-// trip-length changes what Home and the scores read: a flip redraws Home where it stands
-function _tripSeg(after) {
-  return _lookSeg("trip-length", () => { tripWindowsReset(); if (document.querySelector("#app .home")) { renderHome(); setTimeout(() => { if (_lookCur) _lookCur.ring(true); }, 80); } after(); });
+/* The Time sheet on Stats (STAGED "time-sheet"): Before / After, and under After four ways to write a day's minutes. The Show me opens the
+   sheet on the latest month that has minutes; a learner with none gets a labelled sample month. */
+function _timeSheetOpen() {
+  const d = statsData(), months = Object.keys(d.byDay || {}).filter(k => d.byDay[k] > 0).map(k => k.slice(0, 7)).sort();
+  if (months.length) { statsMonthSheet(d, { ym: months[months.length - 1] }); return; }
+  const ym = todayStr().slice(0, 7), s = {}; [[1, 20000], [2, 31], [3, 1], [5, 12], [8, 3], [9, 4], [10, 47], [12, 18], [13, 7]].forEach(([day, min]) => { const k = `${ym}-${String(day).padStart(2, "0")}`; if (k <= todayStr()) s[k] = min > 1000 ? min : min * 60000; });
+  statsMonthSheet(Object.assign({}, d, { byDay: s, firstTimed: ym + "-01" }), { ym });
+  const t = document.querySelector(".st-sheet .st-subline"); if (t) t.textContent += " (A sample month: you have no timed sessions yet.)";
 }
-function _tripClockNote() {   // the stopped clock on the learner's own numbers: Retention read with it and without
-  const last = (state.archive || []).filter(a => a.destination === state.active).slice(-1)[0];
-  if (!last || !isStaged("trip-length")) return null;
-  const day = s => new Date(s + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  tripWindowsReset(); const on = retentionScore(); _tripClockOff = true; const off = retentionScore(); _tripClockOff = false;
-  const n = tripDaysOf(last);
-  return `Your own numbers: your trip began ${day(last.tripDate)}${last.days ? "" : " and has no length on record, so it counts as a week"} (${day(last.tripDate)} to ${day(_dateAdd(last.tripDate, n - 1))}). Those ${n} days no longer count against your words. Retention reads <b>${on}</b> with this on and <b>${off}</b> without.`;
+function _timeSeg(after) {
+  const redo = () => { if (document.querySelector(".st-sheet .st-month")) { _timeSheetOpen(); if (_lookCur) setTimeout(() => _lookCur && _lookCur.ring(true), 60); } after(); };
+  const box = el(`<span style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center"></span>`);
+  box.appendChild(_lookSeg("time-sheet", redo));
+  if (isStaged("time-sheet")) {
+    const now = timeCellNow();
+    TIME_CELLS.forEach(([k, t]) => { const b = el(`<button style="${k === now ? _LOOK_HOT : _LOOK_BTN}">${t}</button>`); b.addEventListener("click", () => { try { localStorage.setItem("sts_time_cell", k); } catch (_) {} redo(); }); box.appendChild(b); });
+  }
+  return box;
 }
 /* (The two drawings of Home after a trip, v694 to v696, are gone: Tom 12/12, "The after trip drawings look like after thoughts. We prob
    need to do a whole session on what are the expectations of a user". The brief for that session is in docs/chat-ledger.md.) */
 const LOOK_SECTIONS = [
-  { f: "trip-length", title: "A trip has a length, and the clock stops while you are there", seg: _tripSeg, rows: add => {
-    add.note("Setting up a trip now asks how many days it is (a week unless you say). The trip closes on the day you come back, not the day you leave. The days there never count against a word, a review date, Momentum, or the flame. On the trip a session can raise a dial and nothing lowers one. Home's tile on the trip (the daily pick) is the next piece; here Home only says which day it is.");
-    const n = _tripClockNote(); if (n) add.note(n);
-    add.show("The length question, in your trip profile.", { tab: "profile", find: "#trip-days", prep: () => { if (!document.querySelector(".profile-edit")) renderProfileEdit(); }, say: "After: Trip length sits under Trip date. The same row is in the setup for a new destination. Before: no such row.", missing: "Before: there is no length question. Flip to After." });
-    const r = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>Home on day 3 of a 7 day trip (a sample; nothing is saved).</span><button style="${_LOOK_BTN};flex:none">Show me</button></div>`);
-    r.querySelector("button").addEventListener("click", () => { lookShow({ f: "trip-length", seg: _tripSeg, tab: "home", find: ".trip .sub", prep: () => { if (!tripSim()) { tripSimSet({ day: 3, days: 7 }); renderHome(); } }, done: () => tripSimSet(null), say: "After: the countdown gives way to Day 3 of 7, and the dials stand where they stood when you left. Before: Home as it is today. A sample: it ends when you go back to the Test Lab or reload." }); });
-    add.node(r);
-  } },
-  { f: "hero-gold", title: "Stats, the top tile: only the number is gold", rows: add => {
-    add.show("The top tile on Stats.", { tab: "progress", find: ".sx-hero", say: "Flip Before and After. After: the bars, Right and Sessions are white; the big number stays gold. Tap the tile: the bars in its sheet follow.", missing: "The top tile has no number yet (no answers in the last 14 days), so there is nothing coloured to compare. The Four weeks preview in the Test lab card draws a full one." });
-  } },
-  { f: "quickest-line", title: "Stats, the Quickest tile's line", seg: _redrawSeg("quickest-line"), rows: add => {
-    add.show("The grey line in the Quickest tile.", { tab: "progress", find: ".sx-pair .sx-tile:last-child", say: "Flip Before and After. After: 37s, with the s against the number, and over average in place of over your usual. Tap the tile: the list behind it follows.", missing: "No Quickest tile on this page." });
-  } },
-  { f: "trends-kinds", title: "Stats, Multiple choice and Matching apart", seg: _redrawSeg("trends-kinds"), rows: add => {
-    add.note("Picking is named Multiple choice. From now on a matching board is counted on its own, as Matching; the boards you have already played stay inside Multiple choice. A Matching row appears once you play a board with this on, and its arrow stays flat until it has eight weeks behind it.");
-    add.show("The Trends tile.", { tab: "progress", find: ".sx-trs", say: "Flip Before and After. After: Picking reads Multiple choice. Matching joins once you have played a board.", missing: "Trends has no rows yet (nothing answered in the last 14 days)." });
-  } },
-  { f: "trends-sheet", title: "Stats, a Trends row opens", seg: _redrawSeg("trends-sheet"), rows: add => {
-    add.note("Tap Listening, Multiple choice, Building or Typing. The sheet puts the last 14 days beside the 8 weeks before: right, answers, time per answer (Listening also: right with no replay). Under that, each of the last ten weeks.");
-    add.show("The Trends tile: tap a row.", { tab: "progress", find: ".sx-trs", say: "After: tap a row to open it. Before: the rows do nothing.", missing: "Trends has no rows yet (nothing answered in the last 14 days)." });
+  { f: "time-sheet", title: "Stats, the Time sheet", seg: _timeSeg, rows: add => {
+    add.note("The sheet behind the Time tile. After: the line reads Minutes in sessions. A played day is shaded by its minutes in four steps of blue (1 to 4, 5 to 14, 15 to 29, 30 and up), a day under a minute reads 1 in place of nothing, and a tap on a day reads it out beside the month's total. Then four ways to write the minutes in a day: Date over minutes (as now, a little larger), Shade only, Minutes big, A bar. Your pick stays on this phone.");
+    add.show("The Time sheet, on your latest month with minutes.", { tab: "progress", top: true, find: ".st-sheet .st-month", prep: () => { if (!document.querySelector(".st-sheet .st-month")) _timeSheetOpen(); }, done: () => document.querySelectorAll(".sheet-wrap").forEach(n => n.remove()), say: "Before and After flip the whole sheet. Under After, tap the four names to change how a day shows its minutes. Tap a blue day." });
   } },
 ];
