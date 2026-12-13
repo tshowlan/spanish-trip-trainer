@@ -158,9 +158,11 @@ function renderHome(opts) {
   } else if (!started) {
     hero.appendChild(el(`<div class="empty-hero">Complete your first lesson to start your Trip Readiness score.</div>`));
   } else {
-    // ROOM UNDER THE PILL (STAGED pill-room, Tom 12/13: "the low pill ... is clipping with the action tile"): the pill stood 8 from the tile,
-    // inside the reach of the tile's gold glow. After: 24, the same distance the pill keeps between trips (styles.css)
-    if (isStaged("pill-room")) home.classList.add("pill-room");
+    // THE PILL'S CUT EDGE (STAGED pill-whole, Tom's recording 12/13 15-37): on his iPhone the bottom 3 device pixels of the pill under the
+    // big dial are cut off flat, at 8 from the tile and at 24 alike; under the Test Lab's gold outline the pill is whole. The dials are drawn
+    // on a layer of their own (v398) and the pill is the last thing on it; an outline makes the phone draw a larger layer. After: the pill
+    // carries an outline nobody can see (styles.css). (pill-room, v703, moved the tile away: the wrong reading of "clipping"; deleted.)
+    if (isStaged("pill-whole")) home.classList.add("pill-whole");
     const glide = _glideToday();
     // §3.2 crown: the Tripfluent chip's one-time sheen fires only when the user just CROSSED into
     // the top band (not on every render). Track the last top-band state; a genuine re-crossing re-fires.

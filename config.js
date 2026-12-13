@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v703";
+const APP_BUILD = "v704";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -24,7 +24,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-08, v684): Lato is the small text (grey lines, notes, translations), in place of Schibsted Grotesk; the free typeface closest to the Delta app's by measurement; drawn 4% larger so its letters match the height the app was laid out for
 // SHIPPED (Tom, 2026-12-09, v690): "text-face" as Mix: Lato for buttons, labels, tab and session names, and figures; Plus Jakarta Sans kept for the biggest words (tab headers, Spain, the Next session title, the chapter's name, sheet titles, the big phrase in a session) and the dial numbers. All Lato was tried and not picked
   "after-trip": "After the trip (chat's ruling 12/13, settled with Tom): a medal for each trip (the coin, your pick 12/13), graded by the band you left with, its rim lit to your departure number; the first open after the return shows the medal, then asks what you wanted to say and couldn't, then Where to next? with the number a next trip would start at; Home between trips rests on the medal, then, if you keep going, on a dial of sessions finished (your pick 12/13), and once all are finished on the medal inside a full green ring with Review as the tile; Stats' Trips row becomes the medals; a medal opens the trip's record. Off: Home after a trip is as live (Set your trip date over the three dials)",
-  "pill-room": "Home, for everyone (your note 12/13: the Low pill is clipping with the action tile): the pill under the big dial sits 24 from the tile in place of 8, clear of the tile's gold glow, the same distance it keeps on Home between trips; the tile and everything under it sit 16 lower",
+  "pill-whole": "Home, for everyone (your recording 12/13): on an iPhone the bottom edge of the pill under the big dial is cut off flat; After, the pill is drawn whole. Nothing moves: the pill stays 8 from the tile",
   "time-sheet": "Stats, the sheet behind the Time tile (your notes 12/13): the line reads Minutes in sessions; a played day is shaded by its minutes in four steps of blue, on a fixed scale, in place of one gold for every day; a day under a minute reads 1 in place of nothing; a tap on a day reads it out; a played day shows its minutes as the figure, the date small in the corner (your pick 12/13)",
 // SHIPPED (Tom, 2026-12-13, v699): "trip-length", a trip has a length and the clock stops while you are there (chat's ruling 12/11, piece 1 of 4). Setup asks how many days the trip is, a week unless said; a trip made before this counts as a week. The trip closes on the day you come back, and the readiness you left with is kept. The days there never count against a word, a review date, Momentum, or the flame's run. On the trip Home says Day 3 of 7, a session can raise a dial and nothing lowers one, and the plan's two lines leave Learn
 // SHIPPED (Tom, 2026-12-13, v699): "hero-gold", on Stats' top tile only the big number is gold; the fourteen bars, Right and Sessions are white

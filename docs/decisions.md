@@ -440,3 +440,5 @@ luminous law.)
 - 2026-12-13 — (Tom) "Where to next?", not "Where next?", on the screen and the tile.
 - 2026-12-13 — (Code, from Tom's note, staged) One rule for the pill under a ring on Home: 14 from the ring's drawn edge, 24 to the tile. The everyday Home takes it behind its own switch, pill-room (was 8, inside the tile's glow).
 - 2026-12-13 — (Code draft, staged, for chat) The at-rest tile's second line is "Spain again, or somewhere new." in place of "You won't start from zero.", which would be false for a place in another language (Tom's doubt).
+- 2026-12-13 — (Tom) The everyday Home's pill stays where it is, 8 from the tile ("i like the pill in the before stage"). v703's 24 and its switch pill-room are withdrawn; the pill between trips takes the same 8.
+- 2026-12-13 — (Code, staged pill-whole, unproven) The Low pill's bottom edge is cut by 1px on Tom's iPhone and whole under an outline; the fix gives the pill an unseen outline. A Show me for a drawing fault carries no gold outline.

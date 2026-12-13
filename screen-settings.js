@@ -496,7 +496,7 @@ function lookShow(o) {   // o: { tab, find, say, f }
     const t = document.querySelector(o.find);
     if (!t) { bar.firstElementChild.textContent = o.missing || o.say; return; }
     bar.firstElementChild.textContent = o.say;
-    t.setAttribute("data-look-ring", "1"); t.style.outline = "2px solid var(--accent)"; t.style.outlineOffset = "4px";
+    if (!o.noRing) { t.setAttribute("data-look-ring", "1"); t.style.outline = "2px solid var(--accent)"; t.style.outlineOffset = "4px"; }   // noRing: the gold outline would change what is being looked at (the pill's cut edge)
     if (!still) t.scrollIntoView({ block: "center" });
   };
   _lookCur = { ring, done: o.done };
@@ -611,14 +611,15 @@ function _afterEndShow(mode) {
   const stop = () => { document.querySelectorAll(".cer-layer").forEach(n => n.remove()); document.body.classList.remove("in-ceremony", "arriving", "cer-return"); betweenSimSet(null); if (typeof showTabbar === "function") showTabbar("home"); };
   return { tab: "home", top: true, find: ".at-hero", prep: () => { if (!document.querySelector(".cer-layer")) play(); }, done: stop, seg: _againSeg(() => { stop(); play(); }) };
 }
-// the everyday Home's pill (STAGED "pill-room"). Between trips Home has no readiness pill, so the Show me draws the everyday Home for the look.
+// the everyday Home's pill (STAGED "pill-whole"). No gold outline on this one: the outline itself makes the pill whole on an iPhone, so
+// it would hide the Before. Between trips Home has no readiness pill, so the Show me draws the everyday Home for the look.
 function _pillShow() {
   const prep = () => { if (typeof betweenTrips === "function" && betweenTrips()) { betweenSimSet({ mode: "off" }); renderHome(); } };
-  return { tab: "home", find: "#sc-readiness .band-chip", prep, done: () => betweenSimSet(null), missing: "No pill here yet: it comes with the dials, after a first session.",
-    say: "Before: the pill sits 8 from the tile, inside the tile's gold glow. After: 24. Hide puts this box away." };
+  return { tab: "home", noRing: true, find: "#sc-readiness .band-chip", prep, done: () => betweenSimSet(null), missing: "No pill here yet: it comes with the dials, after a first session.",
+    say: "Look at the bottom edge of the Low pill. Before: cut off flat. After: it should be round. No gold outline here, on purpose." };
 }
 function _pillSeg(after) {
-  return _lookSeg("pill-room", () => { if (document.querySelector(".home")) { renderHome(); if (_lookCur) setTimeout(() => _lookCur && _lookCur.ring(true), 60); } after(); });
+  return _lookSeg("pill-whole", () => { if (document.querySelector(".home")) { renderHome(); if (_lookCur) setTimeout(() => _lookCur && _lookCur.ring(true), 60); } after(); });
 }
 function _afterReturnShow() {
   const open = () => { document.body.classList.add("at-lab"); returnFlow(_labRec(), { preview: true, from: 0, done: () => { _atClose(); document.body.classList.remove("at-lab"); } }); };
@@ -634,7 +635,7 @@ function _afterStatsPrep() {
 }
 const LOOK_SECTIONS = [
   { f: "after-trip", title: "After the trip", rows: add => {
-    add.note("<b>Changed since v702, from your notes:</b> the ring is your pick, a dial while sessions are left and your medal inside the ring once all are finished. The pill keeps one distance on every Home: 14 from the ring, 24 from the tile. Where next? reads Where to next? everywhere. The tile's second line reads Spain again, or somewhere new. in place of You won't start from zero. (my draft).");
+    add.note("<b>Changed since v702, from your notes:</b> the ring is your pick, a dial while sessions are left and your medal inside the ring once all are finished. The pill keeps one distance on every Home: 14 from the ring, 8 from the tile, as on your everyday Home. Where next? reads Where to next? everywhere. The tile's second line reads Spain again, or somewhere new. in place of You won't start from zero. (my draft).");
     add.show("The last session ends: the ring closes on your medal.", Object.assign(_afterEndShow("finished"), { say: "The ring fills and turns green, the number gives way to your medal, the pill is crowned. Sample numbers." }));
     add.show("Home, all finished.", Object.assign(_afterHomeShow("finished"), { say: "Every session played: the medal inside the ring. Hide puts this box away." }));
     add.show("Home, finishing: the dial.", Object.assign(_afterHomeShow("finishing"), { say: "The number inside, the pill under it. Hide puts this box away." }));
@@ -647,9 +648,9 @@ const LOOK_SECTIONS = [
     add.node(_medalFourRow());
     add.note("Your own Home: with After on and no trip set, Home is at rest for real, and the three screens show once on your next visit to Home. Before puts the live Home back.");
   } },
-  { f: "pill-room", title: "Home, room under the pill", seg: _pillSeg, rows: add => {
-    add.note("The everyday Home, for everyone. Today the Low pill under the big dial sits 8 from the tile, and the tile's gold glow reaches 44, so the glow passes over the pill. After: 24 between them, the same as on Home between trips. The tile and everything under it sit 16 lower.");
-    add.show("Home: the pill and the tile.", _pillShow());
+  { f: "pill-whole", title: "Home, the pill's cut edge", seg: _pillSeg, rows: add => {
+    add.note("The everyday Home, for everyone. In your recording the bottom of the Low pill is cut off flat on your own Home, and whole only under the Test Lab's gold outline. After is my fix, which I can't see work from here: it needs your iPhone. The pill stays 8 from the tile, as you like it; v703's 24 is gone.");
+    add.show("Home: the bottom edge of the pill.", _pillShow());
   } },
   { f: "time-sheet", title: "Stats, the Time sheet", seg: _timeSeg, rows: add => {
     add.note("The sheet behind the Time tile. After: the line reads Minutes in sessions. A played day shows its minutes as the figure, with the date small in the corner (your pick), and is shaded by its minutes in four steps of blue (1 to 4, 5 to 14, 15 to 29, 30 and up). A day under a minute reads 1 in place of nothing. A tap on a day reads it out beside the month's total. The gold line under Nov 1 is fixed for everyone, Before and After.");

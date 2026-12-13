@@ -2845,12 +2845,12 @@ body.home-lit .stat.streak.out { color: #b9bcc8; }   /* over Home's photo: a coo
 .at-trip { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .at-mini { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; flex: none; }
 .at-hero { display: flex; justify-content: center; }
-.at-centre { background: none; border: 0; padding: 0; margin: 4px 0 var(--space-4); cursor: pointer; display: flex; flex-direction: column; align-items: center; color: inherit; filter: drop-shadow(0 12px 20px rgba(0,0,0,.4)); }
+.at-centre { background: none; border: 0; padding: 0; margin: 4px 0 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: inherit; filter: drop-shadow(0 12px 20px rgba(0,0,0,.4)); }
 .at-centre .at-band { margin-top: 14px; }
-/* THE PILL'S ROOM, one rule for every Home (Tom 12/13: the spacing around the pill was different on each): 14 from the ring's drawn edge
-   to the pill, as under the readiness dial, and 24 from the pill to the tile (16 here + the tile's own 8). The medal's band name at rest
-   keeps the same 24. The everyday Home takes the 24 with the pill-room switch, below. */
-.at-ring { display: flex; flex-direction: column; align-items: center; margin: 4px 0 var(--space-4); }
+/* THE PILL'S ROOM, one rule for every Home (Tom 12/13: the spacing around the pill was different on each; then, of the everyday Home, "i like
+   the pill in the before stage"): 14 from the ring's drawn edge to the pill, as under the readiness dial, and 8 from the pill to the tile
+   (the tile's own margin), as on the everyday Home. The medal's band name at rest keeps the same 8. */
+.at-ring { display: flex; flex-direction: column; align-items: center; margin: 4px 0 0; }
 .at-ring-w { position: relative; }
 .at-ring-w svg { display: block; transition: transform .7s cubic-bezier(.2,.7,.3,1) .7s; }
 .at-ring.closing:not(.full) .at-ring-w svg { transform: scale(.8776); }   /* 172 of 196: the dial's size, inside the full ring's box, until it closes */
@@ -2868,7 +2868,7 @@ body.home-lit .stat.streak.out { color: #b9bcc8; }   /* over Home's photo: a coo
 .at-ring.big .at-ring-u { margin-top: 6px; min-height: 25px; }   /* the crowned pill's height, held from the start so nothing moves when the pill changes at the close */
 .at-pill { color: var(--secondary); }
 @media (prefers-reduced-motion: reduce) { .at-ring-fg, .at-ring-w svg, .at-ring-n, .at-ring-m { transition: none; } }
-.home.pill-room .hero-tile { margin-top: var(--space-5); }   /* STAGED pill-room: 8 -> 24 under the readiness pill */
+.home.pill-whole #sc-readiness .band-chip { outline: 2px solid rgba(0,0,0,.01); outline-offset: 4px; }   /* STAGED pill-whole: the size of the Test Lab's gold outline, which made the pill whole on Tom's iPhone; unseen. Nothing moves */
 .at-row { display: flex; align-items: center; gap: 11px; width: 100%; margin-top: 12px; font-size: 16px; text-align: left; cursor: pointer;
   background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; min-height: 48px; color: var(--text);
   transition: transform var(--transition); }
