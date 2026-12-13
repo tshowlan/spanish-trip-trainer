@@ -570,4 +570,32 @@ function _redrawSeg(f) {
 }
 /* (The rows for after-trip, pill-whole and time-sheet left the box at v705: Tom's ship word 12/13, "im good with whats in the whats
    changed lets move forward". Their Show me helpers went with them. A Show me for a drawing fault carries no gold outline: lookShow noRing.) */
-const LOOK_SECTIONS = [];
+/* Trips in the backup (STAGED "trip-backup"). Nothing to look at on a screen, so the row reads the server back: what it holds after a
+   backup, beside what this phone holds. Ground truth, not a toast. */
+function _backupRow() {
+  const row = el(`<div style="margin-top:10px"><button style="${_LOOK_HOT}">Back up now and read it back</button><div class="set-d" style="margin-top:8px"></div></div>`);
+  const out = row.lastElementChild, say = t => { out.textContent = t; };
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const trips = a => { a = a || []; return n(a.length, "trip", "trips") + (a.length ? " (" + a.map(r => `${destInfo(r.destination).label} ${tripMonthYear(r, true)}`).join(", ") + ")" : ""); };
+  const here = () => `This phone: ${trips(state.archive)}, ${n((state.said || []).length, "answer", "answers")}.`;
+  say(here());
+  row.firstElementChild.addEventListener("click", async () => {
+    if (!tripBackupOn()) { say("Set this change to After first."); return; }
+    if (state.simMode) { say("The Test Lab's made-up progress is on, and nothing is backed up while it is. Leave it first."); return; }
+    if (!state.cloud || !state.cloud.optedIn || !state.cloud.playerId) { say("This phone has no backup to write to: no account and no group."); return; }
+    say("Backing up...");
+    try {
+      await cloudSync();
+      const r = await rpc("get_player", { p_id: state.cloud.playerId, p_secret: state.cloud.secret });
+      const pr = (r && r.progress) || {};
+      say(`The server holds: ${Array.isArray(pr.archive) ? trips(pr.archive) : "no trips"}, ${Array.isArray(pr.said) ? n(pr.said.length, "answer", "answers") : "no answers"}. ${here()}`);
+    } catch (e) { say("It failed: " + ((e && e.message) || e)); }
+  });
+  return row;
+}
+const LOOK_SECTIONS = [
+  { f: "trip-backup", title: "Trips and medals, in your backup", rows: add => {
+    add.note("Until now a finished trip, its medal and its record lived on this phone only, so a reinstall lost them; and an answer to What did you want to say and couldn't? reached nobody. After: both are kept in your backup with the rest of your progress, and come back on a restore. Nothing on any screen changes. The button reads the server back, so you see what it holds.");
+    add.node(_backupRow());
+  } },
+];

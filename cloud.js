@@ -69,7 +69,8 @@ async function cloudSync(opts) {
   // AN INSTANCE NEVER RE-PUSHES WHAT IT ALREADY PUSHED (2026-07-26): the farewell push
   // at close was re-sending boot-time state, overwriting anything the server gained while
   // this instance sat idle — the final clobber mechanism. Unchanged state = no-op push.
-  const sig = JSON.stringify([state.lessons, state.learn, state.history, state.sessions, state.streak]);
+  const tb = tripBackupOn();   // the trips and the after-trip answers ride the record (STAGED trip-backup): a change to either is a change to push
+  const sig = JSON.stringify([state.lessons, state.learn, state.history, state.sessions, state.streak, tb ? state.archive || [] : 0, tb ? state.said || [] : 0]);
   if (sig === _lastPushSig) return;
   try {
     await _syncPlayerRpc(opts, sc, scoreBundle);
@@ -89,7 +90,8 @@ async function _syncPlayerRpc(opts, sc, scoreBundle) {
     p_stats: Object.assign({ __score: scoreBundle }, state.topicStats || {}),
     // notif = the honest score snapshot the (server-side) notification engine cites; stored in the
     // existing progress JSON so no backend schema change is needed to start collecting it.
-    p_progress: { history: state.history, scoreHistory: state.scoreHistory || [], trips: state.trips, active: state.active, notif: notifSnapshot() }
+    p_progress: Object.assign({ history: state.history, scoreHistory: state.scoreHistory || [], trips: state.trips, active: state.active, notif: notifSnapshot() },
+      tripBackupOn() ? { archive: state.archive || [], said: state.said || [] } : {})
   }, opts);
 }
 function genCode() {
@@ -260,6 +262,30 @@ function _mergeHistory(local, server) {
   [...(server || []), ...(local || [])].forEach(r => { if (r && r.date) by.set(r.date, r); });
   return [...by.values()].sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-120);
 }
+/* THE TRIP ARCHIVE AND THE AFTER-TRIP ANSWERS IN THE SYNCED RECORD (STAGED trip-backup, 12/13). Until now a finished trip (state.archive:
+   its medal, its record) and an answer to "What did you want to say and couldn't?" (state.said) lived on the phone only: a reinstall lost
+   the trips, and the answers reached nobody. The server keeps the progress JSON as it is sent (no schema change) and get_group never
+   returns it, so nothing here is shown to a group.
+   Merging down follows the laws: a union, never a replacement. A trip is one record per destination and departure day; where both sides
+   hold it this phone's record stands (the same object, so a screen holding it keeps writing to the saved one) and takes the further
+   "shown" mark, so the return screens never play twice. An answer is one record per time and text. */
+function tripBackupOn() { return typeof isStaged === "function" && isStaged("trip-backup"); }
+function _mergeArchive(local, server) {
+  const out = (local || []).slice(), by = new Map();
+  out.forEach(r => { if (r && r.destination && r.tripDate) by.set(r.destination + "|" + r.tripDate, r); });
+  (server || []).forEach(r => {
+    if (!r || !r.destination || !r.tripDate) return;
+    const k = r.destination + "|" + r.tripDate, mine = by.get(k);
+    if (!mine) { by.set(k, r); out.push(r); }
+    else if ((r.shown || 0) > (mine.shown || 0)) mine.shown = r.shown;
+  });
+  return out.sort((a, b) => ((a && a.tripDate) || "") < ((b && b.tripDate) || "") ? -1 : ((a && a.tripDate) || "") > ((b && b.tripDate) || "") ? 1 : 0);
+}
+function _mergeSaid(local, server) {
+  const out = (local || []).slice(), seen = new Set(out.map(r => (r.at || "") + "|" + (r.text || "")));
+  (server || []).forEach(r => { if (!r || !r.text) return; const k = (r.at || "") + "|" + r.text; if (!seen.has(k)) { seen.add(k); out.push(r); } });
+  return out.sort((a, b) => (a.at || "") < (b.at || "") ? -1 : (a.at || "") > (b.at || "") ? 1 : 0);
+}
 function mergeTrip(local, server) {
   local = local || {}; server = server || {};
   return {
@@ -280,6 +306,12 @@ function applyPlayer(r) {
   if (r.progress) {
     if (r.progress.history) state.history = [...new Set([...(state.history || []), ...r.progress.history])];
     if (r.progress.scoreHistory) state.scoreHistory = _mergeHistory(state.scoreHistory, r.progress.scoreHistory);   // trend log is now durable
+    if (tripBackupOn()) {
+      const gotT = Array.isArray(r.progress.archive) ? r.progress.archive.length : null, gotS = Array.isArray(r.progress.said) ? r.progress.said.length : null;
+      if (gotT != null) state.archive = _mergeArchive(state.archive, r.progress.archive);
+      if (gotS != null) state.said = _mergeSaid(state.said, r.progress.said);
+      state.backupDebug = { at: Date.now(), gotTrips: gotT, keptTrips: (state.archive || []).length, gotSaid: gotS, keptSaid: (state.said || []).length };   // what this read received and what the phone holds after it
+    }
     if (r.progress.trips) {                                  // per-destination restore
       snapshotActive();                                     // fold live top-level progress into its trip first
       Object.keys(r.progress.trips).forEach(k => {
