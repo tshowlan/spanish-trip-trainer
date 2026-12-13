@@ -593,7 +593,31 @@ function _backupRow() {
   });
   return row;
 }
+/* Home on the trip, the daily pick (STAGED "daily-pick"). The Show me draws Home as day 3 of a 7 day trip (trips.js tripSim; nothing is
+   saved) and its two buttons flip the look. Start plays a real review of the learner's own lines. */
+function _pickSeg() {
+  return after => {
+    const cur = pickLook(), seg = el(`<span style="display:inline-flex;gap:6px;flex-wrap:wrap"></span>`);
+    PICK_LOOKS.forEach(([k, name]) => {
+      const b = el(`<button style="${k === cur ? _LOOK_HOT : _LOOK_BTN}">${name}</button>`);
+      b.addEventListener("click", () => { try { localStorage.setItem("sts_pick_look", k); } catch (_) {} closeSheet(); if (_lookCur) _lookCur.ring(true); after(); });
+      seg.appendChild(b);
+    });
+    return seg;
+  };
+}
+function _pickShow() {
+  return { tab: "home", noRing: true, find: ".hero-tile.hero-pick, .hero-tile.hero-picksheet", seg: _pickSeg(),
+    prep: () => { tripSimSet({ day: 3, days: 7 }); renderHome(); },
+    done: () => { tripSimSet(null); document.querySelectorAll(".pick-sheet").forEach(n => n.remove()); },
+    missing: "Nothing to pick from on this phone: no place has been started, or today's pick is already done.",
+    say: "Home on day 3 of a 7 day trip, a sample. Pick one to three places, then Start: it plays a real review of your own lines. Hide puts this box away." };
+}
 const LOOK_SECTIONS = [
+  { f: "daily-pick", title: "Home on the trip: the daily pick", seg: () => el(`<span></span>`), rows: add => {
+    add.note("On the trip, Home's tile asks one thing: which places you want sharp today. One to three places, then a short review built from them, weakest lines first. Once a day; after it the tile goes back to the plan's own. A place you have not started is not offered. <b>For your pick, two looks:</b> the places on the tile itself, or the tile opening a sheet. The two buttons are in the Show me.");
+    add.show("Home, day 3 of 7: the pick.", _pickShow());
+  } },
   { f: "trip-backup", title: "Trips and medals, in your backup", rows: add => {
     add.note("Until now a finished trip, its medal and its record lived on this phone only, so a reinstall lost them; and an answer to What did you want to say and couldn't? reached nobody. After: both are kept in your backup with the rest of your progress, and come back on a restore. Nothing on any screen changes. The button reads the server back, so you see what it holds. <b>New in v707:</b> a trip that was closed but whose record is gone (yours: Spain, Nov 11) is made again when the app opens, from your daily readiness log and your session log.");
     add.node(_backupRow());

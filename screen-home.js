@@ -232,7 +232,7 @@ function renderHome(opts) {
     betweenActions(home, btw, btwMode);
     const pr = presenceLine(); if (pr) home.appendChild(pr);
   } else if (started) {
-    home.appendChild(heroTile());
+    home.appendChild(dailyPickOn() ? dailyPickTile() : heroTile());   // on the trip the tile is the day's pick, once a day (STAGED daily-pick)
     if (Object.keys(state.learn || {}).length) home.appendChild(practiceButton());   // nothing met yet = nothing to practice: the row stays away so the tile is the only door (Tom 9/25)
     // the divergence line (§7.3) is PARKED (Tom 9/28): its coverage message nags every chapter-1 learner (the categories are chapter 3's places) and its review message is not the right nudge yet; revisit with chapter 3. divergenceLine() stays for then.
     const ins = insightLine(); if (ins) home.appendChild(ins);   // §3.2 gold-spark insight, in rhythm under Practice
@@ -822,7 +822,7 @@ function heroTile(over) {   // over: a state handed in (Home between trips, afte
     </div>
     ${button ? `<div class="hero-strip" aria-hidden="true">${icon("caret-right", 22)}</div>` : ""}
   </button>`);
-  t.addEventListener("click", () => enterWith(t, h.run));   // the bloom (staged): the tile lights up and the light carries you in
+  t.addEventListener("click", () => h.plain ? h.run() : enterWith(t, h.run));   // the bloom (staged): the tile lights up and the light carries you in. plain: a tap that opens a sheet is just a tap
   // THE WORDS BEHIND THE TILE (Tom 10/21, STAGED "tile-words", mock F): the kicker is a gold pill, the Hint button's part; a tap opens the
   // hint's bubble with the words this tile would open on: the due set a review would pick, or the session's words. The bubble lives in
   // .home (the tile clips to its corners), placed under the pill; a tap anywhere else closes it. The card itself still starts.
@@ -862,6 +862,74 @@ function heroTile(over) {   // over: a state handed in (Home between trips, afte
     setTimeout(() => document.addEventListener("pointerdown", close, true), 0);
   });
   return t;
+}
+
+/* HOME ON THE TRIP: THE DAILY PICK (STAGED "daily-pick"; chat's ruling 12/11 §4, Tom's idea, piece 3 of 4). On the trip the action tile
+   asks one question: which places do you want sharp today. One to three of the six places, then a short review built from them, weakest
+   lines first (the depth drill's own set, the same one By place serves). A place not started is not offered. One pick a day: the pick is
+   spent once a session has been finished after it was started, and the tile goes back to the plan's own; a pick that was left keeps the
+   tile, with its places still marked. Learn and Review are untouched.
+   TWO LOOKS for Tom's pick (kept on the phone, staging only): "tile", the places on the tile itself; "sheet", the tile opens a sheet.
+   The words are chat's. */
+const PICK_WORDS = { title: "Pick what you want sharp today", sub: "One to three places. About four minutes.", start: "Start" };
+const PICK_MAX = 3;
+const PICK_LOOKS = [["tile", "On the tile"], ["sheet", "In a sheet"]];
+function pickLook() { try { const k = localStorage.getItem("sts_pick_look"); if (stagingOn() && PICK_LOOKS.some(m => m[0] === k)) return k; } catch (_) {} return "tile"; }
+function pickPlaces() { return (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).map(pl => ({ pl, met: statsPlace(pl).met.map(m => m.it) })).filter(x => x.met.length); }
+function pickState() {
+  const p = state.profile, k = p && p.pick && p.pick.day === todayStr() ? p.pick : null;
+  if (!k) return { done: false, keys: [] };
+  return { done: (state.sessions || []).some(s => (s.at || "") > k.at), keys: k.keys || [] };
+}
+function dailyPickOn() { return isStaged("daily-pick") && typeof onTrip === "function" && onTrip() && !pickState().done && pickPlaces().length > 0; }
+function pickStart(keys) {
+  const ps = pickPlaces().filter(x => keys.includes(x.pl.key)); if (!ps.length) return;
+  const seen = new Set(), items = [];
+  ps.forEach(x => x.met.forEach(it => { if (!seen.has(it.id)) { seen.add(it.id); items.push(it); } }));
+  if (state.profile && !(typeof tripSim === "function" && tripSim())) { state.profile.pick = { day: todayStr(), at: new Date().toISOString(), keys: ps.map(x => x.pl.key) }; save(); }   // a Test Lab look marks nothing
+  startReview(items, { label: ps.map(x => x.pl.name).join(", ") });
+}
+// the places as toggles: up to three; with three on, the rest wait. onChange gets the keys picked.
+function _pickToggles(cls, onChange) {
+  const picked = new Set(pickState().keys), box = el(`<div class="${cls}" role="group" aria-label="${PICK_WORDS.title}"></div>`);
+  const sync = () => {
+    box.querySelectorAll("button").forEach(b => { const on = picked.has(b.dataset.k); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("wait", !on && picked.size >= PICK_MAX); });
+    onChange([...picked]);
+  };
+  pickPlaces().forEach(x => {
+    const b = el(`<button type="button" data-k="${x.pl.key}">${x.pl.name}</button>`);
+    b.addEventListener("click", e => { e.stopPropagation(); if (picked.has(x.pl.key)) picked.delete(x.pl.key); else if (picked.size < PICK_MAX) picked.add(x.pl.key); sync(); });
+    box.appendChild(b);
+  });
+  setTimeout(sync, 0);
+  return box;
+}
+function dailyPickTile() {
+  if (pickLook() === "sheet") return heroTile({ kind: "picksheet", kicker: "", plain: true, title: PICK_WORDS.title, sub: PICK_WORDS.sub, run: pickSheet });
+  const photo = (typeof introPhoto === "function") ? introPhoto({}) : "";
+  const t = el(`<div class="hero-tile as-button hero-pick">
+    ${photo ? `<div class="hero-img" style="background-image:url('${photo}')" aria-hidden="true"></div>` : ""}
+    <div class="hero-inner"><div class="hero-title">${PICK_WORDS.title}</div><div class="hero-sub">${PICK_WORDS.sub}</div></div></div>`);
+  const inner = t.querySelector(".hero-inner");
+  const go = el(`<button type="button" class="pick-go" disabled>${PICK_WORDS.start}${icon("caret-right", 16)}</button>`);
+  let keys = [];
+  inner.appendChild(_pickToggles("pick-chips", k => { keys = k; go.disabled = !k.length; }));
+  inner.appendChild(go);
+  go.addEventListener("click", () => { if (keys.length) enterWith(t, () => pickStart(keys)); });
+  return t;
+}
+function pickSheet() {
+  document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
+  const wrap = el(`<div class="sheet-wrap pick-sheet"><div class="sheet-backdrop"></div>
+    <div class="sheet"><div class="sheet-grab"></div><div class="sheet-title">${PICK_WORDS.title}</div><div class="pick-sub">${PICK_WORDS.sub}</div></div></div>`);
+  const sheet = wrap.querySelector(".sheet"), go = el(`<button class="btn pick-sheet-go" disabled>${PICK_WORDS.start}</button>`);
+  let keys = [];
+  sheet.appendChild(_pickToggles("pick-rows", k => { keys = k; go.disabled = !k.length; }));
+  sheet.appendChild(go);
+  go.addEventListener("click", () => { if (!keys.length) return; enterWith(go, () => { closeSheet(); pickStart(keys); }); });
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("show")); setTimeout(() => wrap.classList.add("show"), 60);
+  wrap.querySelector(".sheet-backdrop").addEventListener("click", closeSheet);
 }
 
 /* §3.2.4 — quiet Practice chooser (replaces the Due/Mistakes tiles §3.3 kills). One secondary

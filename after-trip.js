@@ -28,6 +28,7 @@ function lastTripRecord() { const a = tripRecords(state.active); return a[a.leng
 // the trip just finished, when no next trip is set: the record Home stands on between trips (null before a first trip, and once a new one is set)
 function betweenTrips() {
   if (!afterTripOn()) return null;
+  if (typeof tripSim === "function" && tripSim()) return null;   // the Test Lab is showing a day on a trip (trips.js): that Home, not this one
   const sim = betweenSim(); if (sim) return sim.mode === "off" ? null : sim.rec;   // "off": the Test Lab asks for the everyday Home (the pill's Show me)
   if (state.profile && state.profile.tripDate) return null;
   return lastTripRecord();
