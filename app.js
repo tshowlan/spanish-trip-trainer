@@ -14,6 +14,7 @@ if (typeof migrateRetentionEntry === "function") migrateRetentionEntry();   // r
 if (typeof repairLabDue1105 === "function") repairLabDue1105();             // one-time: the 11/5 lab press that sank the place sentences (Tom 11/6)
 migrateXpToFloor();   // one-time XP→legacy-tier-floor grandfather (§4.1); no-op once migrated
 checkTripCompletion();// §5.1: archive a trip whose date has passed (also runs tier eval)
+if (typeof rebuildLostTrip === "function") rebuildLostTrip();   // a closed trip whose record went with the phone's storage (STAGED trip-backup)
 applyTierUpdate();    // evaluate status tier on app open (§2.2)
 initTabbar();
 const _lf = $("#lang-flag"); if (_lf) _lf.addEventListener("click", renderTrips);   // §3.2 header language switcher

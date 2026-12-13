@@ -161,7 +161,7 @@ const AT_WORDS = {
   ringWord: "finished", ringAll: n => `All ${n}`,
   left: n => `${n} Trip Readiness`, prepared: n => `${n} day${n === 1 ? "" : "s"} practiced`,   // Tom 12/13, in place of "You left at 84." and "You prepared on 31 days."
   pill: "Sessions finished", of: n => `of ${n}`,   // DRAFTS (Code): the pill under the dial, and the line under its number
-  carried: (s, p) => `${s} session${s === 1 ? "" : "s"} and ${p} phrase${p === 1 ? "" : "s"}.`,
+  carried: (s, p) => p == null ? `${s} session${s === 1 ? "" : "s"}.` : `${s} session${s === 1 ? "" : "s"} and ${p} phrase${p === 1 ? "" : "s"}.`,   // p null: a rebuilt record (trips.js), the phrase count of that day is not known
   played: (a, b) => `You played on ${a} of the ${b} day${b === 1 ? "" : "s"} there.`,
 };
 
@@ -243,7 +243,7 @@ function whereNextScreen(o) {
 function tripRecordSheet(rec) {
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const c = tripRecordCounts(rec), di = destInfo(rec.destination);
-  const lines = [AT_WORDS.left(Math.round(rec.readinessAtDeparture || 0)), c.prepared ? AT_WORDS.prepared(c.prepared) : "", AT_WORDS.carried(rec.sessionsCompleted || 0, rec.phrasesLearned || 0), c.played ? AT_WORDS.played(c.played, c.days) : ""].filter(Boolean);
+  const lines = [AT_WORDS.left(Math.round(rec.readinessAtDeparture || 0)), c.prepared ? AT_WORDS.prepared(c.prepared) : "", AT_WORDS.carried(rec.sessionsCompleted || 0, rec.phrasesLearned == null ? null : rec.phrasesLearned), c.played ? AT_WORDS.played(c.played, c.days) : ""].filter(Boolean);
   const wrap = el(`<div class="sheet-wrap at-rec"><div class="sheet-backdrop"></div><div class="sheet"><div class="sheet-grab"></div>
     <div class="at-rec-top"><div class="at-rec-medal">${medalSVG(rec, 112)}</div><div class="sheet-title">${di.label} · ${tripRange(rec)}</div><div class="at-band">${medalBand(rec).label}</div></div>
     <div class="at-rec-lines">${lines.map(l => `<p>${l}</p>`).join("")}</div></div></div>`);

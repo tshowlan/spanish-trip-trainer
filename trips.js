@@ -93,6 +93,34 @@ function tripDaysStepper(get, set) {
    archive, de-anchor home, and run tier evaluation. Returns the frozen record (for the one-time
    summary) or null. Readiness is the value AS OF the trip date (nearest daily snapshot ≤ date),
    never recomputed later from decayed state. */
+/* A TRIP RECORD LOST WITH THE PHONE'S STORAGE, REBUILT (STAGED trip-backup, 12/13). Tom's phone: the backup says his Spain trip was
+   closed on Nov 11 (profile.completedTripDate, written only when a trip is archived) and his archive is empty. The archive was never in
+   the backup, so wiping the app's storage took the record and a restore could not bring it back. What the backup does hold is enough to
+   make the record again by the same rule that made it: the last daily readiness on or before the departure day, and the sessions
+   logged by then. The count of phrases owned that day cannot be known now and is left empty, not guessed. Nothing is rebuilt
+   without a daily readiness to stand on. A rebuilt record is marked, and gives way to the real one if a backup ever holds it. */
+function rebuildLostTrip(noSave) {
+  if (typeof tripBackupOn !== "function" || !tripBackupOn()) return null;
+  const p = state.profile;
+  if (!p || p.tripDate || !p.completedTripDate || !state.active) return null;
+  const day = p.completedTripDate;
+  state.archive = state.archive || [];
+  if (state.archive.some(a => a && a.destination === state.active && a.tripDate === day)) return null;
+  const h0 = (state.scoreHistory || []).filter(h => h && h.date <= day && h.readiness != null).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  if (!h0) return null;
+  const rec = {
+    destination: state.active, tripDate: day,
+    language: (activePack().tts || "es").slice(0, 2),
+    readinessAtDeparture: h0.readiness, bandLabel: readinessBand(h0.readiness).label,
+    sessionsCompleted: (state.sessions || []).filter(s => sessionDay(s) <= day).length,
+    phrasesLearned: null, completedAt: null, rebuilt: todayStr()
+  };
+  if (p.tripDays != null) rec.days = tripDaysOf(p);
+  state.archive.push(rec);
+  state.archive.sort((a, b) => ((a && a.tripDate) || "") < ((b && b.tripDate) || "") ? -1 : ((a && a.tripDate) || "") > ((b && b.tripDate) || "") ? 1 : 0);
+  if (!noSave) save();
+  return rec;
+}
 function checkTripCompletion() {
   const p = state.profile;
   if (!p || !p.tripDate || daysUntil(p.tripDate) > 0) return null;

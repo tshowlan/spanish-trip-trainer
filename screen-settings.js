@@ -595,7 +595,7 @@ function _backupRow() {
 }
 const LOOK_SECTIONS = [
   { f: "trip-backup", title: "Trips and medals, in your backup", rows: add => {
-    add.note("Until now a finished trip, its medal and its record lived on this phone only, so a reinstall lost them; and an answer to What did you want to say and couldn't? reached nobody. After: both are kept in your backup with the rest of your progress, and come back on a restore. Nothing on any screen changes. The button reads the server back, so you see what it holds.");
+    add.note("Until now a finished trip, its medal and its record lived on this phone only, so a reinstall lost them; and an answer to What did you want to say and couldn't? reached nobody. After: both are kept in your backup with the rest of your progress, and come back on a restore. Nothing on any screen changes. The button reads the server back, so you see what it holds. <b>New in v707:</b> a trip that was closed but whose record is gone (yours: Spain, Nov 11) is made again when the app opens, from your daily readiness log and your session log.");
     add.node(_backupRow());
   } },
 ];

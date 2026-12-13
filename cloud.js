@@ -277,7 +277,11 @@ function _mergeArchive(local, server) {
     if (!r || !r.destination || !r.tripDate) return;
     const k = r.destination + "|" + r.tripDate, mine = by.get(k);
     if (!mine) { by.set(k, r); out.push(r); }
-    else if ((r.shown || 0) > (mine.shown || 0)) mine.shown = r.shown;
+    else {
+      const shown = Math.max(r.shown || 0, mine.shown || 0);
+      if (mine.rebuilt && !r.rebuilt) { Object.keys(mine).forEach(f => delete mine[f]); Object.assign(mine, r); }   // the record as it was made beats one made again (trips.js rebuildLostTrip)
+      if (shown) mine.shown = shown;
+    }
   });
   return out.sort((a, b) => ((a && a.tripDate) || "") < ((b && b.tripDate) || "") ? -1 : ((a && a.tripDate) || "") > ((b && b.tripDate) || "") ? 1 : 0);
 }
@@ -334,6 +338,9 @@ function applyPlayer(r) {
       if (r.progress.profile && !state.profile) state.profile = r.progress.profile;
       state.topicStats = _mergeStats(state.topicStats, r.stats);
     }
+    // a closed trip that neither this phone nor the backup holds a record of is made again, once the merge above is done (trips.js);
+    // the caller saves, as for the rest of the read
+    if (tripBackupOn() && typeof rebuildLostTrip === "function" && rebuildLostTrip(true) && state.backupDebug) state.backupDebug.keptTrips = (state.archive || []).length;
   }
 }
 
