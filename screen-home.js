@@ -158,6 +158,9 @@ function renderHome(opts) {
   } else if (!started) {
     hero.appendChild(el(`<div class="empty-hero">Complete your first lesson to start your Trip Readiness score.</div>`));
   } else {
+    // ROOM UNDER THE PILL (STAGED pill-room, Tom 12/13: "the low pill ... is clipping with the action tile"): the pill stood 8 from the tile,
+    // inside the reach of the tile's gold glow. After: 24, the same distance the pill keeps between trips (styles.css)
+    if (isStaged("pill-room")) home.classList.add("pill-room");
     const glide = _glideToday();
     // §3.2 crown: the Tripfluent chip's one-time sheen fires only when the user just CROSSED into
     // the top band (not on every render). Track the last top-band state; a genuine re-crossing re-fires.
@@ -241,7 +244,7 @@ function renderHome(opts) {
   }
 
   app.appendChild(home);
-  if (cer) sessionEndCeremony(home, btw ? { before: {}, after: {}, facts: cer.facts, quick: true, factsAt: btwMode === "rest" ? 350 : 1700 } : cer, reduced);      // §6b: ceremony layer on top; status moments wait. Between trips there are no dials: the ring moves itself (after-trip.js), then the ledger writes
+  if (cer) sessionEndCeremony(home, btw ? { before: {}, after: {}, facts: cer.facts, quick: true, factsAt: +hero.dataset.settle || 350 } : cer, reduced);      // §6b: ceremony layer on top; status moments wait. Between trips there are no dials: the ring moves itself (after-trip.js), then the ledger writes
   else maybeStatusMoment();
 }
 

@@ -479,6 +479,12 @@ The hear sessions' cards no longer hold their words back while the line plays (t
     - Open for chat: whether the joined numbers (treinta y cinco) belong to the plain session or the prices; how many sittings; the titles and row lines; where each sits among the places.
 
 - **12/1, ONBOARDING: A FULL REDESIGN IS WANTED (Tom). Not started; no ask yet.** It is the oldest surface. When Tom calls it, Code sends a brief first: what each question still changes in the app today (several fed the old chapters, which are off since v623; the level check stopped seeding progress at v568), and what the plan screen promises against what chapters 1 and 2 teach.
+- **12/13 (v703), AFTER THE TRIP, ROUND 3 (Tom played v702). The ring is picked; two lines of chat's need a second look.**
+  - **Tom picked the ring.** A dial while sessions are left (the number over "of 30", a pill under it). At 30 of 30 the medal sits inside the full green ring and the pill reads "All 30 finished", crowned like Tripfluent. The last session's end closes it in place. The open question in the entry below is closed.
+  - **"Where to next?"** is Tom's wording, everywhere "Where next?" stood.
+  - **"You won't start from zero." is off the tile (Tom's doubt):** once a place speaks another language it is false. Code's draft in its place: "Spain again, or somewhere new." The promise now lives only on the row's number ("starts at 23"), which is shown only where it is true. Chat: a better line, or keep the draft.
+  - **Same weakness, unchanged, chat's call:** the line under the screen's title, "What you learned comes with you."
+  - **Draft words still Code's:** the pill "Sessions finished" and "of 30" under the number.
 - **12/13 (v702), AFTER THE TRIP, ROUND 2 (Tom played v701). Tom's words replace three of chat's lines; one design question is open.**
   - **Tom picked the coin.** Item 2 of the entry below is closed.
   - **Tom's words, in place of chat's:** under the question, "Help us improve the Tripfluent experience." (was "It goes to the person who writes the lessons."). On the record: "84 Trip Readiness" and "31 days practiced" (were "You left at 84." and "You prepared on 31 days."). The other two record lines are unchanged for now.

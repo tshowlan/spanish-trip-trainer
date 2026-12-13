@@ -436,3 +436,7 @@ luminous law.)
 - 2026-12-13 — (Tom) The medal is the coin, picked from three drawings (coin, ribbon, enamel); the other two are deleted. Not a ship word.
 - 2026-12-13 — (Tom, his words over chat's) Under the after-trip question the line is "Help us improve the Tripfluent experience." (was "It goes to the person who writes the lessons."). On the trip's record: "84 Trip Readiness" and "29 days practiced" (were "You left at 84." and "You prepared on 31 days.").
 - 2026-12-13 — (Code, staged) Between trips a session's end has no dials: the ring moves up by one in place, then the session's list writes. The last session closes the ring. Four looks of the ring are staged for Tom's pick (as now, dial, marks, medal).
+- 2026-12-13 — (Tom) The ring between trips: a dial while sessions are left, and at 30 of 30 the medal inside the full green ring with the pill "All 30 finished" ("very screenshottable"). The other two looks (as now, marks) are deleted. Not a ship word.
+- 2026-12-13 — (Tom) "Where to next?", not "Where next?", on the screen and the tile.
+- 2026-12-13 — (Code, from Tom's note, staged) One rule for the pill under a ring on Home: 14 from the ring's drawn edge, 24 to the tile. The everyday Home takes it behind its own switch, pill-room (was 8, inside the tile's glow).
+- 2026-12-13 — (Code draft, staged, for chat) The at-rest tile's second line is "Spain again, or somewhere new." in place of "You won't start from zero.", which would be false for a place in another language (Tom's doubt).

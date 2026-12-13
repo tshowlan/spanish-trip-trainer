@@ -18,7 +18,7 @@ function afterTripOn() { return typeof isStaged === "function" && isStaged("afte
 /* ---------- between trips: which record, which state ---------- */
 // A TEST LAB VIEW (never saved, staging on only): Home in one of its three between-trip states with sample counts, so each can be seen
 // without a finished trip or a played deck. Set by the What changed box's Show me, dropped when it closes; a reload drops it too.
-let _betweenSimV = null;   // { mode: "rest" | "finishing" | "finished", rec, done, total }
+let _betweenSimV = null;   // { mode: "rest" | "finishing" | "finished" | "off", rec, done, total }
 function betweenSimSet(v) { _betweenSimV = v; }
 function betweenSim() { return _betweenSimV && stagingOn() ? _betweenSimV : null; }
 const MEDAL_SAMPLE = { destination: "spain", tripDate: "2026-11-11", days: 6, readinessAtDeparture: 84, sessionsCompleted: 26, phrasesLearned: 212, sample: true };
@@ -27,7 +27,7 @@ function lastTripRecord() { const a = tripRecords(state.active); return a[a.leng
 // the trip just finished, when no next trip is set: the record Home stands on between trips (null before a first trip, and once a new one is set)
 function betweenTrips() {
   if (!afterTripOn()) return null;
-  const sim = betweenSim(); if (sim) return sim.rec;
+  const sim = betweenSim(); if (sim) return sim.mode === "off" ? null : sim.rec;   // "off": the Test Lab asks for the everyday Home (the pill's Show me)
   if (state.profile && state.profile.tripDate) return null;
   return lastTripRecord();
 }
@@ -153,13 +153,13 @@ function tripRecordCounts(rec) {
 const AT_WORDS = {
   cont: "Continue",
   ask: "What did you want to say and couldn't?", askUnder: "Help us improve the Tripfluent experience.", send: "Send", skip: "Skip",
-  next: "Where next?", nextUnder: "What you learned comes with you.", again: n => `${n} again`, startsAt: n => `starts at ${n}`, plan: "Plan a trip", notYet: "Not yet",
-  tileNextSub: "You won't start from zero.",
+  next: "Where to next?", nextUnder: "What you learned comes with you.", again: n => `${n} again`, startsAt: n => `starts at ${n}`, plan: "Plan a trip", notYet: "Not yet",
+  tileNextSub: place => `${place} again, or somewhere new.`,   // DRAFT (Code, 12/13). chat's line was "You won't start from zero."; Tom: that will not hold once a place speaks another language. The number on each row of Where to next? carries the promise, where it is true
   keep: "Keep going", keepSub: n => `${n} session${n === 1 ? "" : "s"} you haven't played`,
   review: "Review", reviewSub: "Hold it for next time.",
-  ringOf: (a, b) => `${a} of ${b}`, ringWord: "finished", ringAll: n => `All ${n}`,
+  ringWord: "finished", ringAll: n => `All ${n}`,
   left: n => `${n} Trip Readiness`, prepared: n => `${n} day${n === 1 ? "" : "s"} practiced`,   // Tom 12/13, in place of "You left at 84." and "You prepared on 31 days."
-  pill: "Sessions finished", pillAll: "All finished", of: n => `of ${n}`,   // DRAFTS (Code): the pill under the ring, in the ring looks that have one
+  pill: "Sessions finished", of: n => `of ${n}`,   // DRAFTS (Code): the pill under the dial, and the line under its number
   carried: (s, p) => `${s} session${s === 1 ? "" : "s"} and ${p} phrase${p === 1 ? "" : "s"}.`,
   played: (a, b) => `You played on ${a} of the ${b} day${b === 1 ? "" : "s"} there.`,
 };
@@ -213,7 +213,7 @@ function saidKeep(rec, text) {
   state.said.push({ at: new Date().toISOString(), destination: rec.destination, tripDate: rec.tripDate, text: String(text).slice(0, 600) });
   save();
 }
-// Where next? Also Home's tile and row between trips, and the empty setting on Stats.
+// Where to next? Also Home's tile and row between trips, and the empty setting on Stats.
 function whereNextScreen(o) {
   o = o || {};
   const rows = DESTINATIONS.slice().sort((a, b) => (a.key === state.active ? -1 : b.key === state.active ? 1 : 0)).map(d => {
@@ -260,59 +260,52 @@ function _atRow(title, sub, run, cls) {
   b.addEventListener("click", run);
   return b;
 }
-// THE RING'S LOOK, four to pick from (Tom 12/13: a full blue circle is thin for finishing everything; the lone big circle has nothing
-// under it where the readiness dial has its pill, and the emptiness may read as machine-made). The pick is kept on the phone, staging only.
-//   now:   the ring as first built: the count inside, blue when full.
-//   dial:  the readiness dial's own grammar: the number inside, a pill under it. Full: green, and the pill wears the Tripfluent crown.
-//   marks: the dial, with the ring cut into one mark per session, so it reads as sessions and not as a percent.
-//   medal: the trip's medal inside the ring, the count on a pill under it; the header's small medal goes.
-const RING_KINDS = [["now", "As now"], ["dial", "Dial"], ["marks", "Marks"], ["medal", "Medal"]];
-function ringKind() { try { const k = localStorage.getItem("sts_ring"); if (stagingOn() && RING_KINDS.some(m => m[0] === k)) return k; } catch (_) {} return "now"; }
-const _RING_CIRC = 2 * Math.PI * 52;
-function _ringWords(kind, rec, done, total, crossed) {   // what stands inside the ring and under it, at a count
+// THE RING (Tom's pick 12/13, from four looks). While sessions are left it is a dial: the number inside and a pill under it, the
+// readiness dial's own build. With every session finished the trip's medal takes the number's place, the ring is green and the pill
+// wears the Tripfluent crown ("very screenshottable"). The last session's end closes it in place: the ring fills, turns green, grows to
+// the full ring's size, the number gives way to the medal, and the pill is crowned with its one-time shine.
+const _RING_CIRC = 2 * Math.PI * 52, RING_DIAL = 172, RING_FULL = 196;
+function _ringPill(done, total, crossed) {
+  return total > 0 && done >= total ? `<span class="band-chip band-top crown${crossed ? " just-crossed" : ""}">${AT_WORDS.ringAll(total)} ${AT_WORDS.ringWord}</span>` : `<span class="band-chip at-pill">${AT_WORDS.pill}</span>`;
+}
+// move a drawn ring to a count, in place (the session's end ticks it). late: the pill changes after the ring has closed, not before
+function ringSet(ring, rec, done, total, crossed, late) {
   const full = total > 0 && done >= total;
-  const pill = t => full ? `<span class="band-chip band-top crown${crossed ? " just-crossed" : ""}">${t}</span>` : `<span class="band-chip at-pill">${t}</span>`;
-  if (kind === "dial" || kind === "marks") return { c: `<b class="at-num">${done}</b><i>${AT_WORDS.of(total)}</i>`, u: pill(full ? AT_WORDS.pillAll : AT_WORDS.pill) };
-  if (kind === "medal") return { c: null, u: pill(full ? `${AT_WORDS.ringAll(total)} ${AT_WORDS.ringWord}` : `${AT_WORDS.ringOf(done, total)} ${AT_WORDS.ringWord}`) };
-  return { c: `<b>${full ? AT_WORDS.ringAll(total) : AT_WORDS.ringOf(done, total)}</b><i>${AT_WORDS.ringWord}</i>`, u: "" };
-}
-function ringSet(ring, rec, done, total, crossed) {   // move a drawn ring to a count, in place (the session's end ticks it)
-  const kind = ring.dataset.kind, w = _ringWords(kind, rec, done, total, crossed), full = total > 0 && done >= total;
-  const fg = ring.querySelector(".at-ring-fg"); if (fg) fg.style.strokeDashoffset = (_RING_CIRC * (1 - (total ? done / total : 0))).toFixed(2);
-  ring.querySelectorAll(".at-mark").forEach((m, i) => m.classList.toggle("on", i < done));
+  const fg = ring.querySelector(".at-ring-fg"); if (fg) fg.style.strokeDashoffset = (_RING_CIRC * (1 - (total ? Math.min(1, done / total) : 0))).toFixed(2);
   ring.classList.toggle("full", full);
-  const c = ring.querySelector(".at-ring-c"), u = ring.querySelector(".at-ring-u");
-  if (c && w.c != null) c.innerHTML = w.c;
-  if (u) u.innerHTML = w.u;
-  ring.setAttribute("aria-label", `${full ? AT_WORDS.ringAll(total) : AT_WORDS.ringOf(done, total)} ${AT_WORDS.ringWord}`);
+  const n = ring.querySelector(".at-ring-n"), u = ring.querySelector(".at-ring-u");
+  if (n && !(full && late)) n.innerHTML = `<b class="at-num">${done}</b><i>${AT_WORDS.of(total)}</i>`;   // closing: the number that fades out is the one that stood there
+  const pill = () => { if (u) u.innerHTML = _ringPill(done, total, crossed); };
+  if (late) setTimeout(pill, 1500); else pill();
+  ring.setAttribute("aria-label", full ? `${AT_WORDS.ringAll(total)} ${AT_WORDS.ringWord}` : `${done} ${AT_WORDS.of(total)}, ${AT_WORDS.pill}`);
 }
-function ringEl(rec, done, total, kind) {
-  kind = kind || ringKind();
-  let track;
-  if (kind === "marks" && total > 0) {
-    const step = 360 / total, gap = Math.min(step * .3, Math.max(2.4, step * .2)), pt = a => { const r = (a - 90) * Math.PI / 180; return `${(60 + 52 * Math.cos(r)).toFixed(2)} ${(60 + 52 * Math.sin(r)).toFixed(2)}`; };
-    track = ""; for (let i = 0; i < total; i++) track += `<path class="at-mark" d="M${pt(i * step + gap / 2)}A52 52 0 0 1 ${pt((i + 1) * step - gap / 2)}" fill="none" stroke-width="7"/>`;
-  } else track = `<circle class="at-ring-bg" cx="60" cy="60" r="52" fill="none" stroke-width="7"/>
-      <circle class="at-ring-fg" cx="60" cy="60" r="52" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${_RING_CIRC.toFixed(2)}" stroke-dashoffset="${_RING_CIRC.toFixed(2)}" transform="rotate(-90 60 60)"/>`;
-  const size = kind === "now" ? 188 : kind === "medal" ? 196 : 172;
-  const ring = el(`<div class="at-ring k-${kind}" data-kind="${kind}" role="img"><div class="at-ring-w" style="width:${size}px;height:${size}px"><svg viewBox="0 0 120 120" width="${size}" height="${size}">${track}</svg>
-    ${kind === "medal" ? `<button class="at-ring-c at-ring-m" aria-label="${destInfo(rec.destination).label} ${tripMonthYear(rec)}, the trip's record">${medalSVG(rec, 132)}</button>` : `<div class="at-ring-c"></div>`}</div>
-    ${kind === "now" ? "" : `<div class="at-ring-u"></div>`}</div>`);
+// closes: this ring is about to be closed in place (the last session's end). It holds the medal from the start, unseen, and stands in the
+// full ring's box so nothing under it moves when it grows.
+function ringEl(rec, done, total, closes) {
+  const full = total > 0 && done >= total, big = full || !!closes, size = big ? RING_FULL : RING_DIAL;
+  const ring = el(`<div class="at-ring${big ? " big" : ""}${closes && !full ? " closing" : ""}" role="img"><div class="at-ring-w" style="width:${size}px;height:${size}px"><svg viewBox="0 0 120 120" width="${size}" height="${size}">
+      <circle class="at-ring-bg" cx="60" cy="60" r="52" fill="none" stroke-width="7"/>
+      <circle class="at-ring-fg" cx="60" cy="60" r="52" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${_RING_CIRC.toFixed(2)}" stroke-dashoffset="${_RING_CIRC.toFixed(2)}" transform="rotate(-90 60 60)"/></svg>
+    <div class="at-ring-c at-ring-n"></div>
+    ${big ? `<button class="at-ring-c at-ring-m" aria-label="${destInfo(rec.destination).label} ${tripMonthYear(rec)}, the trip's record">${medalSVG(rec, 132)}</button>` : ""}</div>
+    <div class="at-ring-u"></div></div>`);
   const m = ring.querySelector(".at-ring-m"); if (m) m.addEventListener("click", () => tripRecordSheet(rec));
   ringSet(ring, rec, done, total, false);
   return ring;
 }
-// the header between trips: the place alone; while finishing and after, the medal sits small beside it (unless the ring holds it)
+// the header between trips: the place alone; while finishing, the medal sits small beside it (at rest and all finished it is the centre)
 function betweenHeader(rec, mode) {
-  const d = destInfo(rec.destination), mini = mode !== "rest" && ringKind() !== "medal";
+  const d = destInfo(rec.destination), mini = mode === "finishing";
   const t = el(`<div class="trip at-trip"><div class="dest">${d.label}</div>${mini ? `<button class="at-mini" aria-label="${d.label} ${tripMonthYear(rec)}, the trip's record">${medalSVG(rec, 44)}</button>` : ""}</div>`);
   const m = t.querySelector(".at-mini"); if (m) m.addEventListener("click", () => tripRecordSheet(rec));
   return t;
 }
-// the centre: the medal at rest, one ring of sessions finished once the learner steps in.
+// the centre: the medal at rest, the ring once the learner steps in.
 // o.ceremony (a session just ended): the ring is drawn at the count Home last showed, then moves to today's; the last session closes it.
+// hero.dataset.settle: how long the ring's move takes, so the session's list waits for it.
 function betweenHero(rec, mode, o) {
   const hero = el(`<div class="hero at-hero"></div>`);
+  hero.dataset.settle = 350;
   if (mode === "rest") {
     const b = el(`<button class="at-centre" aria-label="${destInfo(rec.destination).label} ${tripMonthYear(rec)}, the trip's record">${medalSVG(rec, 172)}<span class="at-band">${medalBand(rec).label}</span></button>`);
     b.addEventListener("click", () => tripRecordSheet(rec));
@@ -323,11 +316,12 @@ function betweenHero(rec, mode, o) {
   let from = c.done;
   if (o && o.ceremony) from = sim ? Math.max(0, c.done - 1) : (b && b.seen != null && b.seen < c.done ? b.seen : c.done);
   if (b && b.seen !== c.done) { b.seen = c.done; save(); }
-  const ring = ringEl(rec, from, c.total);
+  const closes = c.total > 0 && from < c.total && c.done >= c.total;
+  const ring = ringEl(rec, from, c.total, closes);
   hero.appendChild(ring);
   if (from !== c.done) {
-    const go = () => { if (ring.isConnected) ringSet(ring, rec, c.done, c.total, c.done >= c.total); };
-    if (o.reduced) go(); else setTimeout(go, 700);
+    const go = () => { if (ring.isConnected) ringSet(ring, rec, c.done, c.total, closes, closes && !o.reduced); };
+    if (o.reduced) go(); else { setTimeout(go, 700); hero.dataset.settle = closes ? 3000 : 1700; }
   }
   return hero;
 }
@@ -337,7 +331,7 @@ function betweenActions(home, rec, mode) {
   const where = () => whereNextScreen({ preview: !!sim });
   const hasMet = Object.keys(state.learn || {}).length > 0 || !!sim;
   if (mode === "rest") {
-    home.appendChild(heroTile({ kind: "where", kicker: "", title: AT_WORDS.next, sub: AT_WORDS.tileNextSub, run: where }));
+    home.appendChild(heroTile({ kind: "where", kicker: "", title: AT_WORDS.next, sub: AT_WORDS.tileNextSub(destInfo(rec.destination).label), run: where }));
     if (c.left > 0) home.appendChild(_atRow(AT_WORDS.keep, AT_WORDS.keepSub(c.left), () => { if (sim) { toast("A look only: the sample stays at rest"); return; } betweenKeepGoing(); }, "at-keep"));
     if (hasMet) home.appendChild(practiceButton({ count: false }));
   } else if (mode === "finishing") {

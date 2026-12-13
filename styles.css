@@ -2845,23 +2845,30 @@ body.home-lit .stat.streak.out { color: #b9bcc8; }   /* over Home's photo: a coo
 .at-trip { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .at-mini { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; flex: none; }
 .at-hero { display: flex; justify-content: center; }
-.at-centre { background: none; border: 0; padding: 0; margin: 4px 0 18px; cursor: pointer; display: flex; flex-direction: column; align-items: center; color: inherit; filter: drop-shadow(0 12px 20px rgba(0,0,0,.4)); }
+.at-centre { background: none; border: 0; padding: 0; margin: 4px 0 var(--space-4); cursor: pointer; display: flex; flex-direction: column; align-items: center; color: inherit; filter: drop-shadow(0 12px 20px rgba(0,0,0,.4)); }
 .at-centre .at-band { margin-top: 14px; }
-.at-ring { display: flex; flex-direction: column; align-items: center; margin: 4px 0 18px; }
+/* THE PILL'S ROOM, one rule for every Home (Tom 12/13: the spacing around the pill was different on each): 14 from the ring's drawn edge
+   to the pill, as under the readiness dial, and 24 from the pill to the tile (16 here + the tile's own 8). The medal's band name at rest
+   keeps the same 24. The everyday Home takes the 24 with the pill-room switch, below. */
+.at-ring { display: flex; flex-direction: column; align-items: center; margin: 4px 0 var(--space-4); }
 .at-ring-w { position: relative; }
+.at-ring-w svg { display: block; transition: transform .7s cubic-bezier(.2,.7,.3,1) .7s; }
+.at-ring.closing:not(.full) .at-ring-w svg { transform: scale(.8776); }   /* 172 of 196: the dial's size, inside the full ring's box, until it closes */
 .at-ring-bg { stroke: color-mix(in srgb, var(--text) 12%, transparent); }
 .at-ring-fg { stroke: var(--secondary); transition: stroke-dashoffset .9s cubic-bezier(.2,.7,.3,1), stroke .5s ease .5s; }
-.at-mark { stroke: color-mix(in srgb, var(--text) 12%, transparent); transition: stroke .5s ease; }
-.at-mark.on { stroke: var(--secondary); }
-.at-ring.full:not(.k-now) .at-ring-fg, .at-ring.full:not(.k-now) .at-mark.on { stroke: var(--green); }
+.at-ring.full .at-ring-fg { stroke: var(--green); }
 .at-ring-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: none; border: 0; padding: 0; color: inherit; }
-.at-ring-m { cursor: pointer; filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); }
-.at-ring-c .at-num { font-size: var(--type-7); line-height: 1; }
-.at-ring-u { margin-top: 10px; min-height: 26px; display: flex; align-items: center; }
-.at-pill { color: var(--secondary); }
-@media (prefers-reduced-motion: reduce) { .at-ring-fg, .at-mark { transition: none; } }
-.at-ring-c b { font-family: var(--font-title); font-weight: 700; font-size: var(--type-6); line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+.at-ring-n { transition: opacity .35s ease .6s; }
+.at-ring.full .at-ring-n { opacity: 0; }
+.at-ring-m { cursor: pointer; filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); opacity: 0; transform: scale(.86); pointer-events: none; transition: opacity .6s ease .95s, transform .8s cubic-bezier(.2,.8,.2,1) .95s; }
+.at-ring.full .at-ring-m { opacity: 1; transform: none; pointer-events: auto; }
+.at-ring-c .at-num { font-family: var(--font-title); font-weight: 700; font-size: var(--type-7); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
 .at-ring-c i { font-style: normal; font-size: var(--type-2); color: var(--text-dim); margin-top: 4px; }
+.at-ring-u { margin-top: 7px; display: flex; align-items: center; min-height: 22px; }
+.at-ring.big .at-ring-u { margin-top: 6px; min-height: 25px; }   /* the crowned pill's height, held from the start so nothing moves when the pill changes at the close */
+.at-pill { color: var(--secondary); }
+@media (prefers-reduced-motion: reduce) { .at-ring-fg, .at-ring-w svg, .at-ring-n, .at-ring-m { transition: none; } }
+.home.pill-room .hero-tile { margin-top: var(--space-5); }   /* STAGED pill-room: 8 -> 24 under the readiness pill */
 .at-row { display: flex; align-items: center; gap: 11px; width: 100%; margin-top: 12px; font-size: 16px; text-align: left; cursor: pointer;
   background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; min-height: 48px; color: var(--text);
   transition: transform var(--transition); }
