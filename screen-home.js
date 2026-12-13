@@ -822,7 +822,7 @@ function heroTile(over) {   // over: a state handed in (Home between trips, afte
     </div>
     ${button ? `<div class="hero-strip" aria-hidden="true">${icon("caret-right", 22)}</div>` : ""}
   </button>`);
-  t.addEventListener("click", () => h.plain ? h.run() : enterWith(t, h.run));   // the bloom (staged): the tile lights up and the light carries you in. plain: a tap that opens a sheet is just a tap
+  t.addEventListener("click", () => enterWith(t, h.run));   // the bloom (staged): the tile lights up and the light carries you in
   // THE WORDS BEHIND THE TILE (Tom 10/21, STAGED "tile-words", mock F): the kicker is a gold pill, the Hint button's part; a tap opens the
   // hint's bubble with the words this tile would open on: the due set a review would pick, or the session's words. The bubble lives in
   // .home (the tile clips to its corners), placed under the pill; a tap anywhere else closes it. The card itself still starts.
@@ -869,12 +869,10 @@ function heroTile(over) {   // over: a state handed in (Home between trips, afte
    lines first (the depth drill's own set, the same one By place serves). A place not started is not offered. One pick a day: the pick is
    spent once a session has been finished after it was started, and the tile goes back to the plan's own; a pick that was left keeps the
    tile, with its places still marked. Learn and Review are untouched.
-   TWO LOOKS for Tom's pick (kept on the phone, staging only): "tile", the places on the tile itself; "sheet", the tile opens a sheet.
+   The places sit on the tile itself (Tom's pick 12/13, "i like the on the tile", over a sheet behind the tile; the sheet is deleted).
    The words are chat's. */
 const PICK_WORDS = { title: "Pick what you want sharp today", sub: "One to three places. About four minutes.", start: "Start" };
 const PICK_MAX = 3;
-const PICK_LOOKS = [["tile", "On the tile"], ["sheet", "In a sheet"]];
-function pickLook() { try { const k = localStorage.getItem("sts_pick_look"); if (stagingOn() && PICK_LOOKS.some(m => m[0] === k)) return k; } catch (_) {} return "tile"; }
 function pickPlaces() { return (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).map(pl => ({ pl, met: statsPlace(pl).met.map(m => m.it) })).filter(x => x.met.length); }
 function pickState() {
   const p = state.profile, k = p && p.pick && p.pick.day === todayStr() ? p.pick : null;
@@ -905,7 +903,6 @@ function _pickToggles(cls, onChange) {
   return box;
 }
 function dailyPickTile() {
-  if (pickLook() === "sheet") return heroTile({ kind: "picksheet", kicker: "", plain: true, title: PICK_WORDS.title, sub: PICK_WORDS.sub, run: pickSheet });
   const photo = (typeof introPhoto === "function") ? introPhoto({}) : "";
   const t = el(`<div class="hero-tile as-button hero-pick">
     ${photo ? `<div class="hero-img" style="background-image:url('${photo}')" aria-hidden="true"></div>` : ""}
@@ -917,19 +914,6 @@ function dailyPickTile() {
   inner.appendChild(go);
   go.addEventListener("click", () => { if (keys.length) enterWith(t, () => pickStart(keys)); });
   return t;
-}
-function pickSheet() {
-  document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
-  const wrap = el(`<div class="sheet-wrap pick-sheet"><div class="sheet-backdrop"></div>
-    <div class="sheet"><div class="sheet-grab"></div><div class="sheet-title">${PICK_WORDS.title}</div><div class="pick-sub">${PICK_WORDS.sub}</div></div></div>`);
-  const sheet = wrap.querySelector(".sheet"), go = el(`<button class="btn pick-sheet-go" disabled>${PICK_WORDS.start}</button>`);
-  let keys = [];
-  sheet.appendChild(_pickToggles("pick-rows", k => { keys = k; go.disabled = !k.length; }));
-  sheet.appendChild(go);
-  go.addEventListener("click", () => { if (!keys.length) return; enterWith(go, () => { closeSheet(); pickStart(keys); }); });
-  document.body.appendChild(wrap);
-  requestAnimationFrame(() => wrap.classList.add("show")); setTimeout(() => wrap.classList.add("show"), 60);
-  wrap.querySelector(".sheet-backdrop").addEventListener("click", closeSheet);
 }
 
 /* §3.2.4 — quiet Practice chooser (replaces the Due/Mistakes tiles §3.3 kills). One secondary

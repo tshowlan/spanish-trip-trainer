@@ -104,6 +104,7 @@ function renderProfile() {
     stg.querySelector("#lab-staged-list").appendChild(row);
   });
   wrap.appendChild(lookFixesBox());   // what changed, each with a place to see it (Tom 12/1)
+  wrap.appendChild(returnAgainRow());   // the return screens, again (Tom 12/13)
   wrap.appendChild(statsAsOfRow());   // Stats as it stood on the day the trip began; up here, where Tom looks (12/9: he never found it at the foot of the page)
   wrap.appendChild(stg);
   // SOUND CHECK (Tom 11/27): on iOS 27, with the silent switch on, the chime plays and the voice does not. Six buttons, each one way of
@@ -548,6 +549,28 @@ function lookFixesBox() {
 }
 /* STATS AS IT STOOD ON THE DAY THE TRIP BEGAN (Tom 12/9: "in the test lab have a toggle to make my numbers back to when my trip began").
    A view, not a change: screen-stats.js statsData() counts back from that day while the switch is on. It sits under the What changed box. */
+/* THE FIRST OPEN AFTER A TRIP, AGAIN (Tom 12/13: "add a button in test lab to show the experience again for what happens when i log back
+   in for the first time after the trip"). On a phone that is between trips it is the real thing: the trip's record is marked as not yet
+   shown and Home plays the three screens as it did on the return, so an answer that is sent is kept. With a trip set, or no finished trip,
+   the screens play as a look (the last trip, or a sample) and nothing is sent or saved. */
+function returnAgainRow() {
+  const rec = typeof lastTripRecord === "function" ? lastTripRecord() : null;
+  const real = !!rec && typeof betweenTrips === "function" && betweenTrips() === rec;
+  const say = real ? "Plays the three screens as they came up when you got back: the medal, the question, Where to next? It is the real thing: an answer you send is kept, and Plan a trip plans one."
+    : rec ? "A trip is set, so this plays as a look, on your last trip: the medal, the question, Where to next? Nothing is sent or saved."
+    : "No finished trip on this phone, so it plays on a sample trip: the medal, the question, Where to next? Nothing is sent or saved.";
+  const row = el(`<div class="lab-row" id="return-again-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px">
+    <div style="font-weight:700">The first open after a trip, again</div>
+    <div class="set-d" style="margin-top:4px">${say}</div>
+    <div style="display:flex;gap:6px;margin-top:8px"><button style="${_LOOK_HOT}">Play it</button></div></div>`);
+  row.querySelector("button").addEventListener("click", () => {
+    if (typeof returnFlow !== "function") return;
+    if (real) { rec.shown = 0; save(); navTo("home"); return; }   // Home's own check finds the record unshown and plays the screens
+    navTo("home");
+    setTimeout(() => returnFlow(rec || MEDAL_SAMPLE, { preview: true, from: 0 }), 500);
+  });
+  return row;
+}
 function statsAsOfRow() {
   const t = typeof statsTripStart === "function" ? statsTripStart() : null;
   let on = false; try { on = localStorage.getItem("sts_stats_asof") === "1"; } catch (_) {}
@@ -594,28 +617,19 @@ function _backupRow() {
   return row;
 }
 /* Home on the trip, the daily pick (STAGED "daily-pick"). The Show me draws Home as day 3 of a 7 day trip (trips.js tripSim; nothing is
-   saved) and its two buttons flip the look. Start plays a real review of the learner's own lines. */
-function _pickSeg() {
-  return after => {
-    const cur = pickLook(), seg = el(`<span style="display:inline-flex;gap:6px;flex-wrap:wrap"></span>`);
-    PICK_LOOKS.forEach(([k, name]) => {
-      const b = el(`<button style="${k === cur ? _LOOK_HOT : _LOOK_BTN}">${name}</button>`);
-      b.addEventListener("click", () => { try { localStorage.setItem("sts_pick_look", k); } catch (_) {} closeSheet(); if (_lookCur) _lookCur.ring(true); after(); });
-      seg.appendChild(b);
-    });
-    return seg;
-  };
+   saved). Before is the plan's own tile on that day. Start plays a real review of the learner's own lines. */
+function _pickSeg(after) {
+  return _lookSeg("daily-pick", () => { if (_lookCur) _lookCur.ring(true); after(); });
 }
 function _pickShow() {
-  return { tab: "home", noRing: true, find: ".hero-tile.hero-pick, .hero-tile.hero-picksheet", seg: _pickSeg(),
+  return { tab: "home", noRing: true, find: ".home .hero-tile",
     prep: () => { tripSimSet({ day: 3, days: 7 }); renderHome(); },
-    done: () => { tripSimSet(null); document.querySelectorAll(".pick-sheet").forEach(n => n.remove()); },
-    missing: "Nothing to pick from on this phone: no place has been started, or today's pick is already done.",
-    say: "Home on day 3 of a 7 day trip, a sample. Pick one to three places, then Start: it plays a real review of your own lines. Hide puts this box away." };
+    done: () => tripSimSet(null),
+    say: "Home on day 3 of a 7 day trip, a sample. After: pick one to three places, then Start plays a real review of your own lines. If no place is started on this phone, the tile stays the plan's. Hide puts this box away." };
 }
 const LOOK_SECTIONS = [
-  { f: "daily-pick", title: "Home on the trip: the daily pick", seg: () => el(`<span></span>`), rows: add => {
-    add.note("On the trip, Home's tile asks one thing: which places you want sharp today. One to three places, then a short review built from them, weakest lines first. Once a day; after it the tile goes back to the plan's own. A place you have not started is not offered. <b>For your pick, two looks:</b> the places on the tile itself, or the tile opening a sheet. The two buttons are in the Show me.");
+  { f: "daily-pick", title: "Home on the trip: the daily pick", seg: _pickSeg, rows: add => {
+    add.note("On the trip, Home's tile asks one thing: which places you want sharp today. One to three places, then a short review built from them, weakest lines first. Once a day; after it the tile goes back to the plan's own. A place you have not started is not offered. The places sit on the tile (your pick); the sheet is gone.");
     add.show("Home, day 3 of 7: the pick.", _pickShow());
   } },
   { f: "trip-backup", title: "Trips and medals, in your backup", rows: add => {

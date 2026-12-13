@@ -2891,7 +2891,7 @@ body.home-lit .stat.streak.out { color: #b9bcc8; }   /* over Home's photo: a coo
 .at-m span { font-size: var(--type-1); line-height: 1.3; color: var(--text-dim); white-space: nowrap; }
 
 /* ============================== HOME ON THE TRIP: THE DAILY PICK (STAGED "daily-pick") ============================== */
-/* look "tile": the places on the tile. The tile is no longer one button: the places toggle, Start starts. */
+/* the places on the tile (Tom's pick 12/13). The tile is no longer one button: the places toggle, Start starts. */
 .hero-tile.hero-pick { cursor: default; }
 .hero-tile.hero-pick:active { transform: none; border-bottom-width: 4px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
 .hero-tile.hero-pick .hero-inner { width: 100%; }
@@ -2906,13 +2906,3 @@ body.home-lit .stat.streak.out { color: #b9bcc8; }   /* over Home's photo: a coo
   font: 700 var(--type-3)/1 var(--font-display); color: #1a1600; background: var(--accent); border: 0; transition: opacity var(--transition); }
 .pick-go svg { display: block; }
 .pick-go:disabled { opacity: .38; cursor: default; }
-/* look "sheet": the tile is the button it always was; the places are rows in a sheet */
-.pick-sub { font-size: var(--type-2); line-height: 1.45; color: var(--text-dim); margin: calc(-1 * var(--space-1)) 0 var(--space-3); }
-.pick-rows { display: flex; flex-direction: column; gap: var(--space-2); }
-.pick-rows button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 0 var(--space-4); text-align: left; cursor: pointer;
-  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; color: var(--text); font: 700 var(--type-3)/1 var(--font-display); transition: opacity var(--transition); }
-.pick-rows button::after { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border); flex: none; }
-.pick-rows button.on { border-color: var(--secondary); background: color-mix(in srgb, var(--secondary) 14%, transparent); }
-.pick-rows button.on::after { border-color: var(--secondary); background: var(--secondary); box-shadow: inset 0 0 0 3px var(--bg-elevated); }
-.pick-rows button.wait { opacity: .45; }
-.pick-sheet-go { margin-top: var(--space-4); }

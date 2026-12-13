@@ -446,3 +446,4 @@ luminous law.)
 - 2026-12-13 — (Code, staged trip-backup) The trip archive and the after-trip answers ride the existing progress JSON; no server change. Merge down is a union: one trip per destination and departure day, the phone's record stands and takes the further "shown"; one answer per time and text.
 - 2026-12-13 — (Code, staged inside trip-backup) A closed trip with no record is rebuilt from the daily readiness log (the last figure on or before the departure day) and the session log; the phrase count is left empty, never guessed; a real record from a backup replaces a rebuilt one.
 - 2026-12-13 — (Code, staged daily-pick, for chat) After the day's pick the tile is the plan's own again; a pick left unfinished is not spent; the set is By place's own composer over the picked places.
+- 2026-12-13 — (Tom) The daily pick's places sit on the tile ("i like the on the tile"); the sheet look is deleted. Not a ship word.
