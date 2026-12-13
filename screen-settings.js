@@ -483,6 +483,7 @@ function _lookBack() {
   if (_lookCur && _lookCur.done) { const d = _lookCur.done; _lookCur = null; d(); }   // a Show me that drew a sample takes it away
   _lookCur = null;
   const bar = document.getElementById("look-bar"); if (bar) bar.remove();
+  const chip = document.getElementById("look-chip"); if (chip) chip.remove();
   document.querySelectorAll("[data-look-ring]").forEach(e => { e.style.outline = ""; e.style.outlineOffset = ""; e.removeAttribute("data-look-ring"); });
 }
 function lookShow(o) {   // o: { tab, find, say, f }
@@ -502,7 +503,18 @@ function lookShow(o) {   // o: { tab, find, say, f }
   const draw = () => {
     const row = bar.querySelector("#look-bar-row"); row.innerHTML = "";
     row.appendChild(o.seg ? o.seg(draw) : _lookSeg(o.f, draw));
-    const back = el(`<button style="${_LOOK_BTN};margin-left:auto">Back to the Test Lab</button>`);
+    // HIDE (Tom 12/13: the bar covered the screen it was showing): the bar folds into a small chip in the corner and the gold outline
+    // goes with it; a tap on the chip brings both back
+    const hide = el(`<button style="${_LOOK_BTN};margin-left:auto">Hide</button>`);
+    hide.addEventListener("click", () => {
+      bar.style.display = "none";
+      document.querySelectorAll("[data-look-ring]").forEach(e => { e.style.outline = ""; });
+      const chip = el(`<button id="look-chip" style="position:fixed;right:10px;top:calc(env(safe-area-inset-top, 0px) + 8px);z-index:400;font:600 12px var(--font-display);padding:7px 11px;border-radius:99px;border:1px solid var(--accent);background:#14182e;color:#f6f4ea;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.45)">Test Lab</button>`);
+      chip.addEventListener("click", () => { chip.remove(); bar.style.display = ""; document.querySelectorAll("[data-look-ring]").forEach(e => { e.style.outline = "2px solid var(--accent)"; }); });
+      document.body.appendChild(chip);
+    });
+    row.appendChild(hide);
+    const back = el(`<button style="${_LOOK_BTN}">Back to the Test Lab</button>`);
     back.addEventListener("click", () => { _lookBack(); navTo("profile"); setTimeout(() => { const b = document.getElementById("look-box"); if (b) { b.scrollIntoView({ block: "start" }); window.scrollBy(0, -72); } }, 420); });
     row.appendChild(back);
   };
@@ -570,46 +582,47 @@ function _timeSeg(after) {
 }
 /* (The two drawings of Home after a trip, v694 to v696, are gone: Tom 12/12, "The after trip drawings look like after thoughts. We prob
    need to do a whole session on what are the expectations of a user". The brief for that session is in docs/chat-ledger.md.) */
-/* After the trip (STAGED "after-trip", chat's ruling 12/13). The medal has three drawings to pick from; the pick is kept on this phone
-   only (sts_medal) and every Show me carries the three buttons, so a drawing can be changed where it is being looked at. Each Show me
-   draws from the last finished trip, or from a labelled sample when there is none. Nothing a Show me does is saved. */
+/* After the trip (STAGED "after-trip", chat's ruling 12/13). Tom picked the coin (12/13). The ring has four looks to pick from; the
+   pick is kept on this phone only (sts_ring) and the ring's Show me rows carry the four buttons. Each Show me draws from the last
+   finished trip, or from a labelled sample when there is none. Nothing a Show me does is saved. */
 function _labRec() { return (typeof lastTripRecord === "function" && lastTripRecord()) || MEDAL_SAMPLE; }
-function _medalSeg(redraw) {
+const _noSeg = () => el(`<span></span>`);   // a Show me with nothing to flip
+function _ringSeg(redraw) {
   return after => {
-    const cur = medalKind(), seg = el(`<span style="display:inline-flex;gap:6px;flex:none"></span>`);
-    MEDAL_KINDS.forEach(([k, name]) => {
+    const cur = ringKind(), seg = el(`<span style="display:inline-flex;gap:6px;flex-wrap:wrap"></span>`);
+    RING_KINDS.forEach(([k, name]) => {
       const b = el(`<button style="${k === cur ? _LOOK_HOT : _LOOK_BTN}">${name}</button>`);
-      b.addEventListener("click", () => { try { localStorage.setItem("sts_medal", k); } catch (_) {} if (redraw) redraw(); after(); });
+      b.addEventListener("click", () => { try { localStorage.setItem("sts_ring", k); } catch (_) {} if (redraw) redraw(); after(); });
       seg.appendChild(b);
     });
     return seg;
   };
 }
-function _medalPickRow() {   // in the box: the three drawings by name, and the four finishes of the one picked
-  const row = el(`<div style="margin-top:10px"></div>`);
-  const draw = () => {
-    row.innerHTML = "";
-    const seg = _medalSeg(draw)(() => {}); seg.style.flexWrap = "wrap"; row.appendChild(seg);
-    const four = el(`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;background:#05060d;border-radius:12px;padding:12px 8px;justify-items:center"></div>`);
-    [[30, "Low"], [52, "Fair"], [84, "Strong"], [91, "Tripfluent"]].forEach(([n, name]) => four.appendChild(el(`<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${medalSVG(Object.assign({}, MEDAL_SAMPLE, { readinessAtDeparture: n }), 64)}<span style="font:600 11px/1.35 var(--font-display);color:#a7a494;text-align:center">${name}<br>${n}</span></div>`)));
-    row.appendChild(four);
-  };
-  draw();
-  return row;
+function _medalFourRow() {   // in the box: the coin in its four finishes
+  const four = el(`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;background:#05060d;border-radius:12px;padding:12px 8px;justify-items:center"></div>`);
+  [[30, "Low"], [52, "Fair"], [84, "Strong"], [91, "Tripfluent"]].forEach(([n, name]) => four.appendChild(el(`<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${medalSVG(Object.assign({}, MEDAL_SAMPLE, { readinessAtDeparture: n }), 64)}<span style="font:600 11px/1.35 var(--font-display);color:#a7a494;text-align:center">${name}<br>${n}</span></div>`)));
+  return four;
+}
+function _afterSim(mode) {
+  const c0 = (betweenSimSet(null), deckSessions()), sim = { mode, rec: _labRec() };
+  if (mode === "finished") { sim.total = c0.total || 28; sim.done = sim.total; }
+  else if (!c0.left || !c0.total) { sim.total = c0.total || 28; sim.done = Math.max(0, sim.total - 9); }   // nothing left to play on this phone: a sample count
+  betweenSimSet(sim);
 }
 function _afterHomeShow(mode) {
-  const prep = () => {
-    const c0 = (betweenSimSet(null), deckSessions()), sim = { mode, rec: _labRec() };
-    if (mode === "finished") { sim.total = c0.total || 28; sim.done = sim.total; }
-    else if (!c0.left || !c0.total) { sim.total = c0.total || 28; sim.done = Math.max(0, sim.total - 9); }   // nothing left to play on this phone: a sample count
-    betweenSimSet(sim); renderHome();
-  };
-  return { tab: "home", find: ".at-hero", prep, done: () => betweenSimSet(null), seg: _medalSeg(() => { renderHome(); if (_lookCur) setTimeout(() => _lookCur && _lookCur.ring(true), 60); }) };
+  const prep = () => { _afterSim(mode); renderHome(); };
+  return { tab: "home", find: ".at-hero", prep, done: () => betweenSimSet(null), seg: mode === "rest" ? _noSeg : _ringSeg(() => { renderHome(); if (_lookCur) setTimeout(() => _lookCur && _lookCur.ring(true), 60); }) };
+}
+// the session's end between trips: Home's own ceremony over the ring, with a sample ledger. The ring starts one short and moves.
+function _afterEndShow(mode) {
+  const play = () => { _afterSim(mode); renderHome({ ceremony: { before: {}, after: {}, facts: { newN: 6, stronger: 3 } } }); };
+  const stop = () => { document.querySelectorAll(".cer-layer").forEach(n => n.remove()); document.body.classList.remove("in-ceremony", "arriving", "cer-return"); betweenSimSet(null); if (typeof showTabbar === "function") showTabbar("home"); };
+  return { tab: "home", top: true, find: ".at-hero", prep: () => { if (!document.querySelector(".cer-layer")) play(); }, done: stop, seg: _ringSeg(() => { stop(); play(); }) };
 }
 function _afterReturnShow() {
   const open = () => { document.body.classList.add("at-lab"); returnFlow(_labRec(), { preview: true, from: 0, done: () => { _atClose(); document.body.classList.remove("at-lab"); } }); };
   return { tab: "home", top: true, find: ".at-wrap", prep: () => { if (!document.querySelector(".at-wrap")) open(); }, done: () => { _atClose(); document.body.classList.remove("at-lab"); },
-    seg: _medalSeg(open), missing: "The three screens are done. Back to the Test Lab to run them again.",
+    seg: _noSeg, missing: "The three screens are done. Back to the Test Lab to run them again.",
     say: `A look only: nothing is sent or saved.${_labRec().sample ? " A sample trip." : ""}` };
 }
 function _afterStatsPrep() {
@@ -620,14 +633,18 @@ function _afterStatsPrep() {
 }
 const LOOK_SECTIONS = [
   { f: "after-trip", title: "After the trip", rows: add => {
-    add.note("Chat's ruling from your session today. A trip earns a medal: the lighthouse, the place and the year on its face, its metal by the band you left with (iron, bronze, silver, gold), its rim lit to your departure number. Three drawings to pick from; the pick changes every screen below.");
-    add.node(_medalPickRow());
+    add.note("The medal is the coin (your pick). Its metal is the band you left with; its rim is lit to your departure number.");
+    add.node(_medalFourRow());
+    add.note("<b>New, for your pick: the ring.</b> Four looks, on the buttons in each Show me below. As now: the count inside, blue when full. Dial: the number inside and a pill under it, like the readiness dial; full, it turns green and the pill wears the Tripfluent crown. Marks: the dial cut into one mark per session. Medal: your medal inside the ring, the count on the pill.");
+    add.show("Home, finishing: the ring.", Object.assign(_afterHomeShow("finishing"), { say: "Pick a look. Hide puts this box away so the whole screen shows." }));
+    add.show("Home, all finished.", Object.assign(_afterHomeShow("finished"), { say: "Every session played. Pick a look." }));
+    add.show("A session ends while finishing: the ring moves up by one.", Object.assign(_afterEndShow("finishing"), { say: "The ring starts one short and moves; then the session's list writes. Sample numbers. Tap a look to play it again." }));
+    add.show("The last session ends: the ring closes.", Object.assign(_afterEndShow("finished"), { say: "The ring closes; in Dial, Marks and Medal it turns green and the pill is crowned, as when you reach Tripfluent. Tap a look to play it again." }));
+    add.note("<b>Changed since v701:</b> under the question the line reads Help us improve the Tripfluent experience. The trip's record reads 84 Trip Readiness and 31 days practiced.");
     add.show("The first open after a trip, once: the medal, the question, Where next?", _afterReturnShow());
-    add.show("Home at rest: the medal, and nothing asked.", Object.assign(_afterHomeShow("rest"), { say: "Home after the trip. The medal opens the trip's record. The tile is Where next?; Keep going shows only if sessions are left." }));
-    add.show("Home, finishing: one ring in place of the three dials.", Object.assign(_afterHomeShow("finishing"), { say: "Entered by Keep going, or by playing a session not yet played. The ring counts sessions and only goes up. The medal sits small by the place name." }));
-    add.show("Home, all finished: the ring full, the tile is Review.", Object.assign(_afterHomeShow("finished"), { say: "Every session played. New sessions open the ring again." }));
-    add.show("Stats, Trips: the medals and one empty setting.", { tab: "progress", top: true, find: ".at-medals", prep: _afterStatsPrep, seg: _medalSeg(() => { renderStats(); if (_lookCur) setTimeout(() => _lookCur && _lookCur.ring(false), 60); }), say: "Oldest first. A medal opens its trip's record; the empty one opens Where next?" });
-    add.show("The trip's record, behind a medal.", { tab: "progress", top: true, find: ".at-rec .sheet", prep: () => { if (!document.querySelector(".at-rec")) tripRecordSheet(_labRec()); }, done: () => document.querySelectorAll(".sheet-wrap").forEach(n => n.remove()), seg: _medalSeg(() => { tripRecordSheet(_labRec()); }), say: "Counted from your session log: the days you prepared before leaving and the days you played there." });
+    add.show("The trip's record, behind a medal.", { tab: "progress", top: true, find: ".at-rec .sheet", prep: () => { if (!document.querySelector(".at-rec")) tripRecordSheet(_labRec()); }, done: () => document.querySelectorAll(".sheet-wrap").forEach(n => n.remove()), seg: _noSeg, say: "Counted from your session log: the days you practiced before leaving and the days you played there." });
+    add.show("Home at rest: the medal, and nothing asked.", Object.assign(_afterHomeShow("rest"), { say: "Home after the trip. The medal opens the trip's record." }));
+    add.show("Stats, Trips: the medals and one empty setting.", { tab: "progress", top: true, find: ".at-medals", prep: _afterStatsPrep, seg: _noSeg, say: "Oldest first. A medal opens its trip's record; the empty one opens Where next?" });
     add.note("Your own Home: with After on and no trip set, Home is at rest for real, and the three screens show once on your next visit to Home. Before puts the live Home back.");
   } },
   { f: "time-sheet", title: "Stats, the Time sheet", seg: _timeSeg, rows: add => {

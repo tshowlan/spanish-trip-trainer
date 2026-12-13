@@ -144,14 +144,14 @@ function renderHome(opts) {
   const _ph = typeof tripPhase === "function" ? tripPhase() : null, there = _ph && _ph.phase === "on" ? _ph : null;
   // BETWEEN TRIPS (STAGED after-trip, chat 12/13 §4): the trip is over and no next one is set. Home stands on the medal, then on one ring
   // of sessions finished once the learner steps in. No countdown, no dials, nothing that fades.
-  const btw = !cer && typeof betweenTrips === "function" ? betweenTrips() : null, btwMode = btw ? betweenState() : null;
+  const btw = typeof betweenTrips === "function" ? betweenTrips() : null, btwMode = btw ? betweenState() : null;
   setHomeAtmo();
   // §3.2 trip header: the destination name is the anchor over the photo; subline is pure countdown
   const tripEl = el(`<div class="trip"><div class="dest">${d.label}</div><div class="sub${days === null && !there ? " set-date" : ""}">${there ? `Day ${there.day} of ${there.days}` : days !== null ? days + " days out" : "Set your trip date"}</div></div>`);   // on the trip the countdown gives way to the day (chat 12/11 §3, trip-length)
   if (days === null && !there) tripEl.querySelector(".set-date").addEventListener("click", renderOnboarding);
   home.appendChild(btw ? betweenHeader(btw, btwMode) : tripEl);
 
-  const hero = btw ? betweenHero(btw, btwMode) : el(`<div class="hero"></div>`);
+  const hero = btw ? betweenHero(btw, btwMode, cer ? { ceremony: true, reduced } : null) : el(`<div class="hero"></div>`);
 
   if (btw) {
     home.classList.add("at-home", "at-" + btwMode);
@@ -193,7 +193,7 @@ function renderHome(opts) {
   }
   home.appendChild(hero);
 
-  if (started && cer) {
+  if (started && cer && !btw) {
     // dial law (§6b): post-session arrival renders the dials settled and motionless — the
     // ceremony consumes the animation budget. Arcs + numbers land instantly, then tick.
     setTimeout(() => {
@@ -241,7 +241,7 @@ function renderHome(opts) {
   }
 
   app.appendChild(home);
-  if (cer) sessionEndCeremony(home, cer, reduced);      // §6b: ceremony layer on top; status moments wait
+  if (cer) sessionEndCeremony(home, btw ? { before: {}, after: {}, facts: cer.facts, quick: true, factsAt: btwMode === "rest" ? 350 : 1700 } : cer, reduced);      // §6b: ceremony layer on top; status moments wait. Between trips there are no dials: the ring moves itself (after-trip.js), then the ledger writes
   else maybeStatusMoment();
 }
 
@@ -301,7 +301,7 @@ function sessionEndCeremony(home, data, reduced) {
   const anyMoved = ["readiness", "momentum", "retention"].some(moved);
   // the still ceremony (STAGED ceremony-still, Tom 11/5): the dials perform the same entrance whether or not a number moved; only the
   // ticks and deltas wait for a change. Before: a session that moved nothing skipped the performance (§6b), and the end felt broken.
-  const emptyish = reduced || (!anyMoved && !isStaged("ceremony-still"));   // no isolated-performance beat (§6b cases)
+  const emptyish = reduced || !!data.quick || (!anyMoved && !isStaged("ceremony-still"));   // no isolated-performance beat (§6b cases); quick: no dials to perform (between trips)
   const hero = home.querySelector(".hero");
   const cardR = home.querySelector("#sc-readiness"), cardM = home.querySelector("#sc-momentum"), cardT = home.querySelector("#sc-retention");
   const timers = [];
@@ -357,7 +357,7 @@ function sessionEndCeremony(home, data, reduced) {
     // delta on a still dial reads as a contradiction — they arrive with home instead).
     // The ledger still writes itself, just without Act 1 to wait for.
     [cardM, cardT].forEach(c => { if (c) c.classList.remove("dial-pop"); });
-    act2(350);
+    act2(data.factsAt || 350);
   } else {
     // Act 1, the performance: Readiness isolated ticking its delta, then the sides pop
     // into home's exact geometry and tick in turn (sequential composes)
