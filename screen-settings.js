@@ -570,7 +570,66 @@ function _timeSeg(after) {
 }
 /* (The two drawings of Home after a trip, v694 to v696, are gone: Tom 12/12, "The after trip drawings look like after thoughts. We prob
    need to do a whole session on what are the expectations of a user". The brief for that session is in docs/chat-ledger.md.) */
+/* After the trip (STAGED "after-trip", chat's ruling 12/13). The medal has three drawings to pick from; the pick is kept on this phone
+   only (sts_medal) and every Show me carries the three buttons, so a drawing can be changed where it is being looked at. Each Show me
+   draws from the last finished trip, or from a labelled sample when there is none. Nothing a Show me does is saved. */
+function _labRec() { return (typeof lastTripRecord === "function" && lastTripRecord()) || MEDAL_SAMPLE; }
+function _medalSeg(redraw) {
+  return after => {
+    const cur = medalKind(), seg = el(`<span style="display:inline-flex;gap:6px;flex:none"></span>`);
+    MEDAL_KINDS.forEach(([k, name]) => {
+      const b = el(`<button style="${k === cur ? _LOOK_HOT : _LOOK_BTN}">${name}</button>`);
+      b.addEventListener("click", () => { try { localStorage.setItem("sts_medal", k); } catch (_) {} if (redraw) redraw(); after(); });
+      seg.appendChild(b);
+    });
+    return seg;
+  };
+}
+function _medalPickRow() {   // in the box: the three drawings by name, and the four finishes of the one picked
+  const row = el(`<div style="margin-top:10px"></div>`);
+  const draw = () => {
+    row.innerHTML = "";
+    const seg = _medalSeg(draw)(() => {}); seg.style.flexWrap = "wrap"; row.appendChild(seg);
+    const four = el(`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;background:#05060d;border-radius:12px;padding:12px 8px;justify-items:center"></div>`);
+    [[30, "Low"], [52, "Fair"], [84, "Strong"], [91, "Tripfluent"]].forEach(([n, name]) => four.appendChild(el(`<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${medalSVG(Object.assign({}, MEDAL_SAMPLE, { readinessAtDeparture: n }), 64)}<span style="font:600 11px/1.35 var(--font-display);color:#a7a494;text-align:center">${name}<br>${n}</span></div>`)));
+    row.appendChild(four);
+  };
+  draw();
+  return row;
+}
+function _afterHomeShow(mode) {
+  const prep = () => {
+    const c0 = (betweenSimSet(null), deckSessions()), sim = { mode, rec: _labRec() };
+    if (mode === "finished") { sim.total = c0.total || 28; sim.done = sim.total; }
+    else if (!c0.left || !c0.total) { sim.total = c0.total || 28; sim.done = Math.max(0, sim.total - 9); }   // nothing left to play on this phone: a sample count
+    betweenSimSet(sim); renderHome();
+  };
+  return { tab: "home", find: ".at-hero", prep, done: () => betweenSimSet(null), seg: _medalSeg(() => { renderHome(); if (_lookCur) setTimeout(() => _lookCur && _lookCur.ring(true), 60); }) };
+}
+function _afterReturnShow() {
+  const open = () => { document.body.classList.add("at-lab"); returnFlow(_labRec(), { preview: true, from: 0, done: () => { _atClose(); document.body.classList.remove("at-lab"); } }); };
+  return { tab: "home", top: true, find: ".at-wrap", prep: () => { if (!document.querySelector(".at-wrap")) open(); }, done: () => { _atClose(); document.body.classList.remove("at-lab"); },
+    seg: _medalSeg(open), missing: "The three screens are done. Back to the Test Lab to run them again.",
+    say: `A look only: nothing is sent or saved.${_labRec().sample ? " A sample trip." : ""}` };
+}
+function _afterStatsPrep() {
+  if (document.querySelector(".at-medals")) return;
+  const sc = document.querySelector(".stats-screen"); if (!sc) return;
+  sc.appendChild(el(`<div class="st-headwrap"><div class="st-head">Trips</div><div class="st-subline">A sample: no finished trip on this phone.</div></div>`));
+  sc.appendChild(statsMedalsRow([MEDAL_SAMPLE]));
+}
 const LOOK_SECTIONS = [
+  { f: "after-trip", title: "After the trip", rows: add => {
+    add.note("Chat's ruling from your session today. A trip earns a medal: the lighthouse, the place and the year on its face, its metal by the band you left with (iron, bronze, silver, gold), its rim lit to your departure number. Three drawings to pick from; the pick changes every screen below.");
+    add.node(_medalPickRow());
+    add.show("The first open after a trip, once: the medal, the question, Where next?", _afterReturnShow());
+    add.show("Home at rest: the medal, and nothing asked.", Object.assign(_afterHomeShow("rest"), { say: "Home after the trip. The medal opens the trip's record. The tile is Where next?; Keep going shows only if sessions are left." }));
+    add.show("Home, finishing: one ring in place of the three dials.", Object.assign(_afterHomeShow("finishing"), { say: "Entered by Keep going, or by playing a session not yet played. The ring counts sessions and only goes up. The medal sits small by the place name." }));
+    add.show("Home, all finished: the ring full, the tile is Review.", Object.assign(_afterHomeShow("finished"), { say: "Every session played. New sessions open the ring again." }));
+    add.show("Stats, Trips: the medals and one empty setting.", { tab: "progress", top: true, find: ".at-medals", prep: _afterStatsPrep, seg: _medalSeg(() => { renderStats(); if (_lookCur) setTimeout(() => _lookCur && _lookCur.ring(false), 60); }), say: "Oldest first. A medal opens its trip's record; the empty one opens Where next?" });
+    add.show("The trip's record, behind a medal.", { tab: "progress", top: true, find: ".at-rec .sheet", prep: () => { if (!document.querySelector(".at-rec")) tripRecordSheet(_labRec()); }, done: () => document.querySelectorAll(".sheet-wrap").forEach(n => n.remove()), seg: _medalSeg(() => { tripRecordSheet(_labRec()); }), say: "Counted from your session log: the days you prepared before leaving and the days you played there." });
+    add.note("Your own Home: with After on and no trip set, Home is at rest for real, and the three screens show once on your next visit to Home. Before puts the live Home back.");
+  } },
   { f: "time-sheet", title: "Stats, the Time sheet", seg: _timeSeg, rows: add => {
     add.note("The sheet behind the Time tile. After: the line reads Minutes in sessions. A played day shows its minutes as the figure, with the date small in the corner (your pick), and is shaded by its minutes in four steps of blue (1 to 4, 5 to 14, 15 to 29, 30 and up). A day under a minute reads 1 in place of nothing. A tap on a day reads it out beside the month's total. The gold line under Nov 1 is fixed for everyone, Before and After.");
     add.show("The Time sheet, on your latest month with minutes.", { tab: "progress", top: true, find: ".st-sheet .st-month", prep: () => { if (!document.querySelector(".st-sheet .st-month")) _timeSheetOpen(); }, done: () => document.querySelectorAll(".sheet-wrap").forEach(n => n.remove()), say: "Flip Before and After. After: minutes big, days shaded by their minutes. Tap a blue day. Nov 1 has no gold line in either." });

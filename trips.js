@@ -122,7 +122,7 @@ function checkTripCompletion() {
   };
   if (withLen) rec.days = days;   // the trip's length, kept with it: its days never count against a word
   state.archive.push(rec);
-  delete p.leftAt; delete p.tripHold; tripWindowsReset();
+  delete p.leftAt; delete p.tripHold; delete p.between; tripWindowsReset();   // between: Home's marks from the last return (after-trip.js) start again at this one
   p.completedTripDate = p.tripDate; p.tripDate = null;   // §5.1.3 home reverts to non-anchored mode
   save();
   if (typeof applyTierUpdate === "function") applyTierUpdate();   // §5.1.4 trip completion is a tier trigger

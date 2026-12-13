@@ -142,15 +142,20 @@ function renderHome(opts) {
   const days = p.tripDate ? Math.max(0, daysUntil(p.tripDate)) : null;
   const band = readinessBand(disp.readiness);
   const _ph = typeof tripPhase === "function" ? tripPhase() : null, there = _ph && _ph.phase === "on" ? _ph : null;
+  // BETWEEN TRIPS (STAGED after-trip, chat 12/13 §4): the trip is over and no next one is set. Home stands on the medal, then on one ring
+  // of sessions finished once the learner steps in. No countdown, no dials, nothing that fades.
+  const btw = !cer && typeof betweenTrips === "function" ? betweenTrips() : null, btwMode = btw ? betweenState() : null;
   setHomeAtmo();
   // §3.2 trip header: the destination name is the anchor over the photo; subline is pure countdown
   const tripEl = el(`<div class="trip"><div class="dest">${d.label}</div><div class="sub${days === null && !there ? " set-date" : ""}">${there ? `Day ${there.day} of ${there.days}` : days !== null ? days + " days out" : "Set your trip date"}</div></div>`);   // on the trip the countdown gives way to the day (chat 12/11 §3, trip-length)
   if (days === null && !there) tripEl.querySelector(".set-date").addEventListener("click", renderOnboarding);
-  home.appendChild(tripEl);
+  home.appendChild(btw ? betweenHeader(btw, btwMode) : tripEl);
 
-  const hero = el(`<div class="hero"></div>`);
+  const hero = btw ? betweenHero(btw, btwMode) : el(`<div class="hero"></div>`);
 
-  if (!started) {
+  if (btw) {
+    home.classList.add("at-home", "at-" + btwMode);
+  } else if (!started) {
     hero.appendChild(el(`<div class="empty-hero">Complete your first lesson to start your Trip Readiness score.</div>`));
   } else {
     const glide = _glideToday();
@@ -195,7 +200,7 @@ function renderHome(opts) {
       home.querySelectorAll(".ring-fg").forEach(c => { if (c.dataset.fill != null) { c.style.transition = "none"; c.style.strokeDashoffset = c.dataset.fill; } });
       home.querySelectorAll(".ring-num").forEach(n => { n.firstChild.textContent = String(Math.round(+n.dataset.to) || 0); });
     }, 0);
-  } else if (started) {
+  } else if (started && !btw) {
     // cold open keeps the load-in fill: arcs sweep + numbers count up
     setTimeout(() => {
       home.querySelectorAll(".ring-fg").forEach(c => { if (c.dataset.fill != null) c.style.strokeDashoffset = c.dataset.fill; });
@@ -210,7 +215,7 @@ function renderHome(opts) {
       });
     }, 40);
   }
-  if (started) {
+  if (started && !btw) {
     hero.querySelector("#sc-readiness").addEventListener("click", () => scoreSheet("readiness"));
     hero.querySelector("#sc-momentum").addEventListener("click", () => scoreSheet("momentum"));
     hero.querySelector("#sc-retention").addEventListener("click", () => scoreSheet("retention"));
@@ -218,7 +223,10 @@ function renderHome(opts) {
 
   // §3.2 Home = state + action only: the smart action tile, a quiet Practice chooser, and
   // (optionally) one line of divergence narration. The content library lives in the Learn tab.
-  if (started) {
+  if (btw) {
+    betweenActions(home, btw, btwMode);
+    const pr = presenceLine(); if (pr) home.appendChild(pr);
+  } else if (started) {
     home.appendChild(heroTile());
     if (Object.keys(state.learn || {}).length) home.appendChild(practiceButton());   // nothing met yet = nothing to practice: the row stays away so the tile is the only door (Tom 9/25)
     // the divergence line (§7.3) is PARKED (Tom 9/28): its coverage message nags every chapter-1 learner (the categories are chapter 3's places) and its review message is not the right nudge yet; revisit with chapter 3. divergenceLine() stays for then.
@@ -426,6 +434,13 @@ function sessionEndCeremony(home, data, reduced) {
 /* XP→Status §4.4 migration card (one-time) + §2.3 tier-up moment. Both are quiet, typographic
    full-screen overlays — same restraint as the completion screens; no confetti, no badges. */
 function maybeStatusMoment() {
+  // THE RETURN (STAGED after-trip, chat 12/13 §3): the medal, the question, Where next?, once, in place of the old one-card summary
+  if (typeof returnPending === "function" && afterTripOn()) {
+    if (document.querySelector(".at-wrap")) return;   // one of the three is on screen: a redraw of Home under it never moves it on
+    const r = returnPending();
+    if (r) { if (state.pendingTripSummary) { state.pendingTripSummary = null; save(); } return returnFlow(r); }
+    if (state.pendingTripSummary && betweenTrips()) { state.pendingTripSummary = null; save(); }
+  }
   if (state.pendingTripSummary) {   // §5.1.2 one-time finish-line summary — the app's closest thing to a finish line
     const r = state.pendingTripSummary; state.pendingTripSummary = null; save();
     const di = destInfo(r.destination), band = readinessBand(r.readinessAtDeparture);
@@ -777,11 +792,11 @@ function heroState() {
     return { kind: "lesson", lesson: next, title: `Start: ${next.title}`, sub: dv && dv.kind === "cover" ? `${destInfo(p.destination).label} needs more, ${dv.untouched} categories untouched` : next.topic, run: () => startLesson(next) };
   return { kind: "caught", title: "You're ahead. Up for a speed round?", run: () => startSpeedRound() };   // §7.6 pure fun, advances nothing
 }
-function heroTile() {
-  const h = heroState();
+function heroTile(over) {   // over: a state handed in (Home between trips, after-trip.js); else the day's own
+  const h = over || heroState();
   // §3.2 fade tile: a navy block with the session photo bleeding in from the right (the lesson's primer
   // photo double-duty; other actions get a warm destination default). Kicker replaces the old color-coding.
-  const kicker = { cram: "Countdown", review: "Review", momentum: "Keep it going", lesson: "Next session", caught: "You're ahead", continue: "Paused" }[h.kind] || "Next up";
+  const kicker = h.kicker != null ? h.kicker : ({ cram: "Countdown", review: "Review", momentum: "Keep it going", lesson: "Next session", caught: "You're ahead", continue: "Paused" }[h.kind] || "Next up");   // "" = no kicker (the between-trips tiles name themselves)
   const photo = (typeof introPhoto === "function") ? introPhoto(h.lesson || {}) : "";
   // THE TILE IS THE BUTTON (Tom 9/24, option A of four; STAGED "hero-start", replacing the pill): a pressed edge along the bottom
   // gives the card the depth of a key, a gold arrow circle sits bottom-right over the photo's fade, the verb stays in the title,
@@ -795,7 +810,7 @@ function heroTile() {
   const t = el(`<button class="hero-tile hero-${h.kind}${button ? " as-button" : ""}">
     ${photo ? `<div class="hero-img" style="background-image:url('${photo}')" aria-hidden="true"></div>` : ""}
     <div class="hero-inner">
-      ${isStaged("tile-words") ? `<div class="hero-k krow"><span class="hint-btn tile-pill" role="button" tabindex="0" aria-expanded="false">${kicker}</span></div>` : `<div class="hero-k">${kicker}</div>`}
+      ${!kicker ? "" : isStaged("tile-words") ? `<div class="hero-k krow"><span class="hint-btn tile-pill" role="button" tabindex="0" aria-expanded="false">${kicker}</span></div>` : `<div class="hero-k">${kicker}</div>`}
       <div class="hero-title">${button ? h.title.replace(/^Start: /, "").replace(/ ([\u00b7·]) (Part) (\d)/, "\u00a0$1 $2\u00a0$3") : h.title}</div>
       ${sub ? `<div class="hero-sub">${button ? tidyBreaks(sub) : sub}</div>` : ""}
       ${earPill}
@@ -850,7 +865,7 @@ function heroTile() {
 const PRACTICE_BADGE_DUE = 3;    // [tune] due count where the quiet row gains its gold badge
 const PRACTICE_URGENT_DUE = 12;  // [tune] due count where the row wears urgency outright
 const PRACTICE_URGENT_SAG = 6;   // [tune] lower urgency bar when Retention sagged today
-function practiceButton() {
+function practiceButton(o) {   // o.count === false: the row with no count (Home at rest between trips asks for nothing)
   // §3.2 bordered-row pattern (design/home-action-stack.html): the row is a MENU and never
   // swaps contents with the tile (grammar rule); prominence escalates IN PLACE with the
   // due queue — quiet → count badge → urgent field (+ one-time arrival breath).
@@ -861,7 +876,7 @@ function practiceButton() {
   // when the queue is big, so the button never wears the urgent dress (outline, breath, "fading"); it keeps the count as information.
   // The thresholds stay for the record; the artifact's urgent state is on the ledger for chat.
   const urgent = false && (due >= PRACTICE_URGENT_DUE || (sag && due >= PRACTICE_URGENT_SAG));
-  const badge = urgent || due >= PRACTICE_BADGE_DUE;
+  const badge = !(o && o.count === false) && (urgent || due >= PRACTICE_BADGE_DUE);
   // artifact copy: the due badge counts the queue ("8 due"); the urgent badge names the
   // urgency ("12 fading") — falls back to the due count if nothing is technically fading
   const badgeText = urgent && fading > 0 ? fading + " fading" : due + " due";

@@ -1,5 +1,7 @@
 # Tripfluent — Stats as the record, and the three phases of a trip (chat, 2026-12-11)
 
+**The After column of §3 and all of §5 are replaced by docs/rulings-1213-after-the-trip.md (chat with Tom, 12/13).**
+
 *Answers the ledger's 12/9 entry (asks 1 to 5) with Code's 12/11 facts taken in. Nothing is built. Chat and Code agree on all four calls; each is written here as ruled and is Tom's to overturn when he sees it staged. Amends the 11/2 Stats ruling (§6, the place score), which now carries a pointer.*
 
 ## THE PRINCIPLE (Tom, 12/9)

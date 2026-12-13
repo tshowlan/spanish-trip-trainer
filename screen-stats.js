@@ -423,7 +423,10 @@ function _statsTiles(wrap, d, preview) {
     wrap.appendChild(el(`<div class="sx-tile"><div class="sx-h"><span>${W.totals}</span></div><dl class="sx-tot"><div><dd>${t.sessions}</dd><dt>${W.tSessions}</dt></div>${t.sinceRecord == null ? "" : `<div><dd>${t.exercises}</dd><dt>${W.tExercises}</dt></div><div><dd>${t.right}</dd><dt>${W.tRight}</dt></div>`}</dl><p class="sx-sub">${note}</p></div>`));
   }
   // ---- trips, as before
-  if (d.trips.length) {
+  if (d.trips.length && typeof afterTripOn === "function" && afterTripOn()) {   // the medals, oldest first, and one empty setting (chat 12/13 §5)
+    wrap.appendChild(_stHead("Trips"));
+    wrap.appendChild(statsMedalsRow());
+  } else if (d.trips.length) {
     wrap.appendChild(_stHead("Trips"));
     d.trips.slice().reverse().forEach(t => {
       const di = destInfo(t.destination), band = readinessBand(t.readinessAtDeparture);
