@@ -479,6 +479,7 @@ The hear sessions' cards no longer hold their words back while the line plays (t
     - Open for chat: whether the joined numbers (treinta y cinco) belong to the plain session or the prices; how many sittings; the titles and row lines; where each sits among the places.
 
 - **12/1, ONBOARDING: A FULL REDESIGN IS WANTED (Tom). Not started; no ask yet.** It is the oldest surface. When Tom calls it, Code sends a brief first: what each question still changes in the app today (several fed the old chapters, which are off since v623; the level check stopped seeding progress at v568), and what the plan screen promises against what chapters 1 and 2 teach.
+- **12/13 (v705), AFTER THE TRIP IS LIVE (Tom's ship word).** The items in the three entries below are still open for chat, now on live screens: four bands not five; the tile's second line (Code's draft "Spain again, or somewhere new."); "What you learned comes with you."; the pill "Sessions finished" and "of 30"; past trip length editable. None blocks anything.
 - **12/13 (v703), AFTER THE TRIP, ROUND 3 (Tom played v702). The ring is picked; two lines of chat's need a second look.**
   - **Tom picked the ring.** A dial while sessions are left (the number over "of 30", a pill under it). At 30 of 30 the medal sits inside the full green ring and the pill reads "All 30 finished", crowned like Tripfluent. The last session's end closes it in place. The open question in the entry below is closed.
   - **"Where to next?"** is Tom's wording, everywhere "Where next?" stood.

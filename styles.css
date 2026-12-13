@@ -2868,7 +2868,7 @@ body.home-lit .stat.streak.out { color: #b9bcc8; }   /* over Home's photo: a coo
 .at-ring.big .at-ring-u { margin-top: 6px; min-height: 25px; }   /* the crowned pill's height, held from the start so nothing moves when the pill changes at the close */
 .at-pill { color: var(--secondary); }
 @media (prefers-reduced-motion: reduce) { .at-ring-fg, .at-ring-w svg, .at-ring-n, .at-ring-m { transition: none; } }
-.home.pill-whole #sc-readiness .band-chip { outline: 2px solid rgba(0,0,0,.01); outline-offset: 4px; }   /* STAGED pill-whole: the size of the Test Lab's gold outline, which made the pill whole on Tom's iPhone; unseen. Nothing moves */
+.home.pill-whole #sc-readiness .band-chip { outline: 2px solid rgba(0,0,0,.01); outline-offset: 4px; }   /* pill-whole (SHIPPED v705): the size of the Test Lab's gold outline, which made the pill whole on Tom's iPhone; unseen. Nothing moves */
 .at-row { display: flex; align-items: center; gap: 11px; width: 100%; margin-top: 12px; font-size: 16px; text-align: left; cursor: pointer;
   background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; min-height: 48px; color: var(--text);
   transition: transform var(--transition); }
@@ -2883,7 +2883,6 @@ body.home-lit .stat.streak.out { color: #b9bcc8; }   /* over Home's photo: a coo
 .at-rec-top .sheet-title { margin: 14px 0 0; }
 .at-rec-top .at-band { margin-top: 6px; }
 .at-rec-medal { flex: none; filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); }
-body.at-lab .at-in { padding-top: calc(env(safe-area-inset-top, 0px) + 156px); }   /* the Test Lab's bar sits at the top of these screens */
 .at-rec-lines { margin-top: 18px; }
 .at-rec-lines p { margin: 0; padding: 11px 0; font-size: var(--type-3); line-height: 1.4; border-top: 1px solid var(--border); }
 .at-medals { display: flex; gap: 14px; overflow-x: auto; padding: 4px 0 6px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }

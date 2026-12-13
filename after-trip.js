@@ -1,4 +1,4 @@
-/* ============================== AFTER THE TRIP (STAGED "after-trip") ==============================
+/* ============================== AFTER THE TRIP (SHIPPED v705, Tom 12/13; the switch "after-trip" reads on) ==============================
    chat's ruling 12/13, settled with Tom in session (docs/rulings-1213-after-the-trip.md). It replaces the After column of §3 and all of §5
    in the 12/11 ruling. Six pieces, all behind the one switch:
    1. THE HEAD START: the Trip Readiness Home would show the moment that trip is set. The existing readiness function, run for a trip that
@@ -18,6 +18,7 @@ function afterTripOn() { return typeof isStaged === "function" && isStaged("afte
 /* ---------- between trips: which record, which state ---------- */
 // A TEST LAB VIEW (never saved, staging on only): Home in one of its three between-trip states with sample counts, so each can be seen
 // without a finished trip or a played deck. Set by the What changed box's Show me, dropped when it closes; a reload drops it too.
+// (No row sets it since the ship, v705; kept for the next look at these screens.)
 let _betweenSimV = null;   // { mode: "rest" | "finishing" | "finished" | "off", rec, done, total }
 function betweenSimSet(v) { _betweenSimV = v; }
 function betweenSim() { return _betweenSimV && stagingOn() ? _betweenSimV : null; }

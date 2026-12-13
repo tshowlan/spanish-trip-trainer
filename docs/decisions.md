@@ -442,3 +442,4 @@ luminous law.)
 - 2026-12-13 — (Code draft, staged, for chat) The at-rest tile's second line is "Spain again, or somewhere new." in place of "You won't start from zero.", which would be false for a place in another language (Tom's doubt).
 - 2026-12-13 — (Tom) The everyday Home's pill stays where it is, 8 from the tile ("i like the pill in the before stage"). v703's 24 and its switch pill-room are withdrawn; the pill between trips takes the same 8.
 - 2026-12-13 — (Code, staged pill-whole, unproven) The Low pill's bottom edge is cut by 1px on Tom's iPhone and whole under an outline; the fix gives the pill an unseen outline. A Show me for a drawing fault carries no gold outline.
+- 2026-12-13 — (Tom, ship word) "im good with whats in the whats changed lets move forward": after-trip, pill-whole and time-sheet ship (v705). After the trip ships with its answer kept on the phone and the trip archive not backed up; both are the next build.

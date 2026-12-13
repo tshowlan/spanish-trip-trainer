@@ -142,7 +142,7 @@ function renderHome(opts) {
   const days = p.tripDate ? Math.max(0, daysUntil(p.tripDate)) : null;
   const band = readinessBand(disp.readiness);
   const _ph = typeof tripPhase === "function" ? tripPhase() : null, there = _ph && _ph.phase === "on" ? _ph : null;
-  // BETWEEN TRIPS (STAGED after-trip, chat 12/13 §4): the trip is over and no next one is set. Home stands on the medal, then on one ring
+  // BETWEEN TRIPS (after-trip, SHIPPED v705, chat 12/13 §4): the trip is over and no next one is set. Home stands on the medal, then on one ring
   // of sessions finished once the learner steps in. No countdown, no dials, nothing that fades.
   const btw = typeof betweenTrips === "function" ? betweenTrips() : null, btwMode = btw ? betweenState() : null;
   setHomeAtmo();
@@ -158,7 +158,7 @@ function renderHome(opts) {
   } else if (!started) {
     hero.appendChild(el(`<div class="empty-hero">Complete your first lesson to start your Trip Readiness score.</div>`));
   } else {
-    // THE PILL'S CUT EDGE (STAGED pill-whole, Tom's recording 12/13 15-37): on his iPhone the bottom 3 device pixels of the pill under the
+    // THE PILL'S CUT EDGE (pill-whole, SHIPPED v705, Tom's recording 12/13 15-37): on his iPhone the bottom 3 device pixels of the pill under the
     // big dial are cut off flat, at 8 from the tile and at 24 alike; under the Test Lab's gold outline the pill is whole. The dials are drawn
     // on a layer of their own (v398) and the pill is the last thing on it; an outline makes the phone draw a larger layer. After: the pill
     // carries an outline nobody can see (styles.css). (pill-room, v703, moved the tile away: the wrong reading of "clipping"; deleted.)
@@ -439,7 +439,7 @@ function sessionEndCeremony(home, data, reduced) {
 /* XP→Status §4.4 migration card (one-time) + §2.3 tier-up moment. Both are quiet, typographic
    full-screen overlays — same restraint as the completion screens; no confetti, no badges. */
 function maybeStatusMoment() {
-  // THE RETURN (STAGED after-trip, chat 12/13 §3): the medal, the question, Where next?, once, in place of the old one-card summary
+  // THE RETURN (after-trip, SHIPPED v705, chat 12/13 §3): the medal, the question, Where to next?, once, in place of the old one-card summary
   if (typeof returnPending === "function" && afterTripOn()) {
     if (document.querySelector(".at-wrap")) return;   // one of the three is on screen: a redraw of Home under it never moves it on
     const r = returnPending();
