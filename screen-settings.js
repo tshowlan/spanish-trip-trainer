@@ -556,7 +556,7 @@ function _redrawSeg(f) {
     after();
   });
 }
-/* The Time sheet on Stats (STAGED "time-sheet"): Before / After, and under After four ways to write a day's minutes. The Show me opens the
+/* The Time sheet on Stats (STAGED "time-sheet"). The Show me opens the
    sheet on the latest month that has minutes; a learner with none gets a labelled sample month. */
 function _timeSheetOpen() {
   const d = statsData(), months = Object.keys(d.byDay || {}).filter(k => d.byDay[k] > 0).map(k => k.slice(0, 7)).sort();
@@ -566,20 +566,13 @@ function _timeSheetOpen() {
   const t = document.querySelector(".st-sheet .st-subline"); if (t) t.textContent += " (A sample month: you have no timed sessions yet.)";
 }
 function _timeSeg(after) {
-  const redo = () => { if (document.querySelector(".st-sheet .st-month")) { _timeSheetOpen(); if (_lookCur) setTimeout(() => _lookCur && _lookCur.ring(true), 60); } after(); };
-  const box = el(`<span style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center"></span>`);
-  box.appendChild(_lookSeg("time-sheet", redo));
-  if (isStaged("time-sheet")) {
-    const now = timeCellNow();
-    TIME_CELLS.forEach(([k, t]) => { const b = el(`<button style="${k === now ? _LOOK_HOT : _LOOK_BTN}">${t}</button>`); b.addEventListener("click", () => { try { localStorage.setItem("sts_time_cell", k); } catch (_) {} redo(); }); box.appendChild(b); });
-  }
-  return box;
+  return _lookSeg("time-sheet", () => { if (document.querySelector(".st-sheet .st-month")) { _timeSheetOpen(); if (_lookCur) setTimeout(() => _lookCur && _lookCur.ring(true), 60); } after(); });
 }
 /* (The two drawings of Home after a trip, v694 to v696, are gone: Tom 12/12, "The after trip drawings look like after thoughts. We prob
    need to do a whole session on what are the expectations of a user". The brief for that session is in docs/chat-ledger.md.) */
 const LOOK_SECTIONS = [
   { f: "time-sheet", title: "Stats, the Time sheet", seg: _timeSeg, rows: add => {
-    add.note("The sheet behind the Time tile. After: the line reads Minutes in sessions. A played day is shaded by its minutes in four steps of blue (1 to 4, 5 to 14, 15 to 29, 30 and up), a day under a minute reads 1 in place of nothing, and a tap on a day reads it out beside the month's total. Then four ways to write the minutes in a day: Date over minutes (as now, a little larger), Shade only, Minutes big, A bar. Your pick stays on this phone.");
-    add.show("The Time sheet, on your latest month with minutes.", { tab: "progress", top: true, find: ".st-sheet .st-month", prep: () => { if (!document.querySelector(".st-sheet .st-month")) _timeSheetOpen(); }, done: () => document.querySelectorAll(".sheet-wrap").forEach(n => n.remove()), say: "Before and After flip the whole sheet. Under After, tap the four names to change how a day shows its minutes. Tap a blue day." });
+    add.note("The sheet behind the Time tile. After: the line reads Minutes in sessions. A played day shows its minutes as the figure, with the date small in the corner (your pick), and is shaded by its minutes in four steps of blue (1 to 4, 5 to 14, 15 to 29, 30 and up). A day under a minute reads 1 in place of nothing. A tap on a day reads it out beside the month's total. The gold line under Nov 1 is fixed for everyone, Before and After.");
+    add.show("The Time sheet, on your latest month with minutes.", { tab: "progress", top: true, find: ".st-sheet .st-month", prep: () => { if (!document.querySelector(".st-sheet .st-month")) _timeSheetOpen(); }, done: () => document.querySelectorAll(".sheet-wrap").forEach(n => n.remove()), say: "Flip Before and After. After: minutes big, days shaded by their minutes. Tap a blue day. Nov 1 has no gold line in either." });
   } },
 ];
