@@ -646,7 +646,20 @@ function _pickShow() {
     done: () => tripSimSet(null),
     say: "Home on day 3 of a 7 day trip, a sample. After: pick one to three places, then Start plays a real review of your own lines. If no place is started on this phone, the tile stays the plan's. Hide puts this box away." };
 }
+function _recSeg(after) {
+  return _lookSeg("record-lines", () => { if (_lookCur) _lookCur.ring(true); after(); });
+}
+function _recShow() {
+  return { tab: "home", top: true, find: ".at-rec .at-rec-lines",
+    prep: () => { if (typeof tripRecordSheet === "function") tripRecordSheet(Object.assign({}, MEDAL_SAMPLE, { counts: { prepared: 31, played: 4, days: 6 } })); },
+    done: () => document.querySelectorAll(".sheet-wrap.at-rec").forEach(n => n.remove()),
+    say: "A sample trip's record, since you played on no day of your own trip and the line does not show on yours. After: the last line is yours, and the sessions line has no full stop." };
+}
 const LOOK_SECTIONS = [
+  { f: "record-lines", title: "The trip record's last two lines", seg: _recSeg, rows: add => {
+    add.note("Your words for the days-there line: <b>4 days played in Spain</b>, in place of You played on 4 of the 6 days there. The sessions line loses its full stop, so the four lines read as one list. The line only shows when you played on a day of the trip, so yours does not have it.");
+    add.show("A sample record, with the line.", _recShow());
+  } },
   { f: "daily-pick", title: "Home on the trip: the daily pick", seg: _pickSeg, rows: add => {
     add.note("On the trip, Home's tile asks one thing: which places you want sharp today. One to three places, then a short review built from them, weakest lines first. Once a day; after it the tile goes back to the plan's own. A place you have not started is not offered. The places sit on the tile (your pick); the sheet is gone.");
     add.show("Home, day 3 of 7: the pick.", _pickShow());

@@ -448,3 +448,4 @@ luminous law.)
 - 2026-12-13 — (Code, staged daily-pick, for chat) After the day's pick the tile is the plan's own again; a pick left unfinished is not spent; the set is By place's own composer over the picked places.
 - 2026-12-13 — (Tom) The daily pick's places sit on the tile ("i like the on the tile"); the sheet look is deleted. Not a ship word.
 - 2026-12-13 — (Tom) "Spain again, or somewhere new." stays as the at-rest tile's second line. His Spain trip was Nov 11 to 15 (five days).
+- 2026-12-13 — (Tom) The trip record's days-there line is "N day(s) played in <place>", not "You played on N of the M days there." Staged as record-lines (v711); not a ship word.

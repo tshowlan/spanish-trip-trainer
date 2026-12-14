@@ -2080,6 +2080,13 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v711 (2026-12-13): STAGED record-lines: the trip record's days-there line in Tom's words, the sessions line without its full stop
+- Tom: "we should just say 1 day played in Spain not you played... and sounds good clicked it down to 15". He set his trip to five days with the v710 row.
+- STAGED `record-lines` (after-trip.js AT_WORDS): the days-there line reads "4 days played in Spain" ("1 day played in Spain" for one), in place of chat's "You played on 4 of the 6 days there."; the sessions line loses its full stop ("26 sessions and 212 phrases", "88 sessions"), so the four lines read as one list. Off: chat's sentences, as live.
+- Code's call, flagged to Tom: the full stop. He named only the last line; the stop was in the question he answered.
+- The line shows only when a day of the trip was played, so Tom's own record does not have it. The What changed box has a Show me that opens a sample record (tripRecordCounts returns rec.counts when a record carries them), with Before/After.
+- Checked in the preview at 375: After and Before lines, one day reads "1 day", staging off reads chat's lines, the Show me opens the sample, Before/After flip it in place, Back closes the sheet. Not checked on a phone.
+
 ## v710 (2026-12-13): a Test Lab control sets the last trip's real length; the readback says what an answer is; Tom keeps "Spain again, or somewhere new."
 - Tom: "my trip was from the 11th to the 15th actually. Also does the backup need to say something for answers. Spain again, or somewhere new works. Also dont know what other two lines you are referring to".
 - screen-settings.js tripLengthRow, under the replay row (only when the phone has a finished trip): "Your last trip's length", minus and plus, saved on each press as rec.days (1 to 60); the record's dates, its days-there line and the stopped clock's window read from it. His record reads Nov 11 to 17 until he presses minus twice; from his backup's numbers it will then read: Spain, Nov 11 to 15, 2026, Fair, 42 Trip Readiness, 29 days practiced, 88 sessions. (no days-there line: he played on no day there).

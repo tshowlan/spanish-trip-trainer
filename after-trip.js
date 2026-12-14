@@ -145,6 +145,7 @@ function tripRange(rec) {   // "Nov 11 to 16, 2026"; across a month "Nov 28 to D
 }
 // what the record sheet counts from the session log: the days prepared before the departure (since any earlier trip there) and the days played there
 function tripRecordCounts(rec) {
+  if (rec.counts) return rec.counts;   // the Test Lab's sample record carries its own counts
   const log = rec.destination === state.active ? (state.sessions || []) : (((state.trips || {})[rec.destination] || {}).sessions || []);
   const days = tripDaysOf(rec), lastDay = _dateAdd(rec.tripDate, days - 1);
   const prev = tripRecords(rec.destination).filter(r => r.tripDate < rec.tripDate).pop(), from = prev ? _dateAdd(prev.tripDate, tripDaysOf(prev) - 1) : "";
@@ -162,8 +163,10 @@ const AT_WORDS = {
   ringWord: "finished", ringAll: n => `All ${n}`,
   left: n => `${n} Trip Readiness`, prepared: n => `${n} day${n === 1 ? "" : "s"} practiced`,   // Tom 12/13, in place of "You left at 84." and "You prepared on 31 days."
   pill: "Sessions finished", of: n => `of ${n}`,   // DRAFTS (Code): the pill under the dial, and the line under its number
-  carried: (s, p) => p == null ? `${s} session${s === 1 ? "" : "s"}.` : `${s} session${s === 1 ? "" : "s"} and ${p} phrase${p === 1 ? "" : "s"}.`,   // p null: a rebuilt record (trips.js), the phrase count of that day is not known
-  played: (a, b) => `You played on ${a} of the ${b} day${b === 1 ? "" : "s"} there.`,
+  // record-lines (STAGED, Tom 12/13: "we should just say 1 day played in Spain not you played..."): the last line in his short form, and
+  // the sessions line loses its full stop so the four lines read as one list. Off: chat's sentences, as live
+  carried: (s, p) => (p == null ? `${s} session${s === 1 ? "" : "s"}` : `${s} session${s === 1 ? "" : "s"} and ${p} phrase${p === 1 ? "" : "s"}`) + (isStaged("record-lines") ? "" : "."),   // p null: a rebuilt record (trips.js), the phrase count of that day is not known
+  played: (a, b, place) => isStaged("record-lines") ? `${a} day${a === 1 ? "" : "s"} played in ${place}` : `You played on ${a} of the ${b} day${b === 1 ? "" : "s"} there.`,
 };
 
 /* ---------- 3. the return: the medal, the question, where next ---------- */
@@ -244,7 +247,7 @@ function whereNextScreen(o) {
 function tripRecordSheet(rec) {
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const c = tripRecordCounts(rec), di = destInfo(rec.destination);
-  const lines = [AT_WORDS.left(Math.round(rec.readinessAtDeparture || 0)), c.prepared ? AT_WORDS.prepared(c.prepared) : "", AT_WORDS.carried(rec.sessionsCompleted || 0, rec.phrasesLearned == null ? null : rec.phrasesLearned), c.played ? AT_WORDS.played(c.played, c.days) : ""].filter(Boolean);
+  const lines = [AT_WORDS.left(Math.round(rec.readinessAtDeparture || 0)), c.prepared ? AT_WORDS.prepared(c.prepared) : "", AT_WORDS.carried(rec.sessionsCompleted || 0, rec.phrasesLearned == null ? null : rec.phrasesLearned), c.played ? AT_WORDS.played(c.played, c.days, di.label) : ""].filter(Boolean);
   const wrap = el(`<div class="sheet-wrap at-rec"><div class="sheet-backdrop"></div><div class="sheet"><div class="sheet-grab"></div>
     <div class="at-rec-top"><div class="at-rec-medal">${medalSVG(rec, 112)}</div><div class="sheet-title">${di.label} · ${tripRange(rec)}</div><div class="at-band">${medalBand(rec).label}</div></div>
     <div class="at-rec-lines">${lines.map(l => `<p>${l}</p>`).join("")}</div></div></div>`);
