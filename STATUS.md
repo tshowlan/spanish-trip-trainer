@@ -2080,6 +2080,15 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v716 (2026-12-13): STAGED pick-paused: on the trip a session paused today takes Home's tile, in front of the daily pick
+- Tom: "if i pause a daily pick session it should show me the paused session on home action tile".
+- Was: on the trip Home drew the pick tile whenever the day's pick was not spent, so a paused pick session was hidden behind it (the places stayed marked, and Start made a new session). Off the trip a paused session already comes first (heroState, shipped `resume`).
+- STAGED `pick-paused` (screen-home.js renderHome): with a session paused today, the tile is heroTile(), which is the Paused tile ("Continue: Review", "2 of 17 done. It picks up where you left off."). Any session paused today, not only the pick's. Finishing it logs a session after the pick's start, which spends the pick as before.
+- The tile's words are the paused tile's own, unchanged; it does not name the places picked.
+- Box: a Show me on day 3 of a 7 day sample trip with the steps to pause one. Under the sample the pick is not marked, the pause is real.
+- Checked in the preview at 375: pick two places, start (17 questions), pause at 2: Home shows Paused / Continue: Review / 2 of 17 done; Before shows the pick tile; resume opens the session at question 2 of 17 and clears the pause. The saved copy was not touched. Not checked on a phone.
+- Ship words owed: pick-paused, reveal-still, where-pill, trip-backup.
+
 ## v715 (2026-12-13): STAGED reveal-still (the English line drops 2 px after it appears); SHIPPED daily-pick; the where-pill reads New trip
 - Tom (with recording ScreenRecording_12-13-2026 21-10-47): "yes i meant new trip. And the daily pick looks good. But i saw that the translation on exercises shifts down after materializing".
 - **Measured from his recording** (1180x2556, read at 60 frames a second, scratchpad rows.swift): on Listen and build the sentence, the English line "A cortado, thanks." first shows at 4.035s on rows 982-1016, holds there, and sits on rows 984-1018 from 4.185s on, in one step. The Spanish under it (rows 1095-1144) never moves. 2 device px = two thirds of a point.

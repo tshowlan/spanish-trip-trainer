@@ -453,3 +453,4 @@ luminous law.)
 - 2026-12-13 — (Tom) The Where to next? tile is "kinda bare"; a pill in its corner is built staged (where-pill, v713) in three draft wordings for his pick.
 - 2026-12-13 — (Tom) Daily pick tile: the middle size ("i like the middle"); the other two deleted. Where to next? pill: not "Back home" (we are already on Home); the tile is for the next trip, so New trip (Next trip kept as a second button until he confirms). Picks, not ship words.
 - 2026-12-13 — (Tom) daily-pick SHIPPED v715 ("the daily pick looks good"). The Where to next? pill is "New trip" ("yes i meant new trip"). The English line dropping after a right answer: measured from his recording (2 device px, 150ms after it shows, the end of the reveal's rise); fix staged as reveal-still, unproven until his phone.
+- 2026-12-13 — (Tom) A paused daily pick session shows on Home's tile as the paused session. Staged as pick-paused (v716).

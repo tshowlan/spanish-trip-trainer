@@ -648,7 +648,19 @@ function _revealRow() {
   row.querySelector("button").addEventListener("click", () => { navTo("home"); setTimeout(() => { if (typeof practiceChooser === "function") practiceChooser(); }, 450); });
   return row;
 }
+// Home on day 3 of a 7 day trip, a sample (trips.js tripSim; the pick itself is not marked under a sample, a pause is real)
+function _pickPausedSeg(after) { return _lookSeg("pick-paused", () => { if (_lookCur) _lookCur.ring(true); after(); }); }
+function _pickPausedShow() {
+  return { tab: "home", noRing: true, top: true, seg: _pickPausedSeg, find: ".home .hero-tile",
+    prep: () => { tripSimSet({ day: 3, days: 7 }); renderHome(); },
+    done: () => tripSimSet(null),
+    say: "Home on day 3 of a 7 day trip, a sample. Press Hide, pick a place, press the arrow, answer one or two, then leave with the X and pause. After: Home's tile is the paused session. Before: the pick tile again." };
+}
 const LOOK_SECTIONS = [
+  { f: "pick-paused", title: "A paused daily pick, on Home", seg: _pickPausedSeg, rows: add => {
+    add.note("You paused a daily pick session and Home still showed the pick tile. After: a session paused today takes the tile (Paused, Continue: Review, how far you got), as it does off the trip. Finishing it spends the day's pick. The pause is a real one: it stays on Home's tile today until you finish it.");
+    add.show("Home, day 3 of 7: pause a pick.", _pickPausedShow());
+  } },
   { f: "reveal-still", title: "The English line after a right answer", rows: add => {
     add.note("Your recording 12/13 (21:10), measured frame by frame: the English line appears, sits still for 150 ms, then drops 2 pixels in a single frame. That frame is the one where the reveal's own rise ends and the iPhone hands its layer back to the page. After: the reveal keeps its layer, so nothing is handed back. It cannot be seen in my preview; only your phone can say.");
     add.node(_revealRow());

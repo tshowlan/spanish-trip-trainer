@@ -232,7 +232,11 @@ function renderHome(opts) {
     betweenActions(home, btw, btwMode);
     const pr = presenceLine(); if (pr) home.appendChild(pr);
   } else if (started) {
-    home.appendChild(dailyPickOn() ? dailyPickTile() : heroTile());   // on the trip the tile is the day's pick, once a day (STAGED daily-pick)
+    // A PAUSED SESSION OUTRANKS THE PICK (STAGED pick-paused; Tom 12/13: "if i pause a daily pick session it should show me the paused
+    // session on home action tile"). Off the trip a session paused today already takes the tile first (heroState); on the trip the pick
+    // tile stood in front of it. Finishing the resumed session spends the pick, as before. Off: the pick tile, with its places marked.
+    const pausedNow = isStaged("pick-paused") && isStaged("resume") && state.paused && state.paused.day === dayKey() && state.paused.n > 0;
+    home.appendChild(dailyPickOn() && !pausedNow ? dailyPickTile() : heroTile());   // on the trip the tile is the day's pick, once a day (daily-pick, shipped v715)
     if (Object.keys(state.learn || {}).length) home.appendChild(practiceButton());   // nothing met yet = nothing to practice: the row stays away so the tile is the only door (Tom 9/25)
     // the divergence line (§7.3) is PARKED (Tom 9/28): its coverage message nags every chapter-1 learner (the categories are chapter 3's places) and its review message is not the right nudge yet; revisit with chapter 3. divergenceLine() stays for then.
     const ins = insightLine(); if (ins) home.appendChild(ins);   // §3.2 gold-spark insight, in rhythm under Practice
