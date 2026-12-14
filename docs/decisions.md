@@ -449,3 +449,4 @@ luminous law.)
 - 2026-12-13 — (Tom) The daily pick's places sit on the tile ("i like the on the tile"); the sheet look is deleted. Not a ship word.
 - 2026-12-13 — (Tom) "Spain again, or somewhere new." stays as the at-rest tile's second line. His Spain trip was Nov 11 to 15 (five days).
 - 2026-12-13 — (Tom) The trip record's days-there line is "N day(s) played in <place>", not "You played on N of the M days there." Staged as record-lines (v711); not a ship word.
+- 2026-12-13 — (Tom) record-lines SHIPPED v712 ("the last two lines in trip record is good"). The daily pick tile may be too big; three sizes built for his pick (As now 233, Middle 165, Normal size 135).

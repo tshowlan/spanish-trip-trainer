@@ -902,16 +902,23 @@ function _pickToggles(cls, onChange) {
   setTimeout(sync, 0);
   return box;
 }
+/* THE TILE'S SIZE (Tom 12/13: "the tile may be too big, is there an option closer to the normal size tile"). Three to pick from in the
+   Test Lab, kept on this phone only: "a" as built (the places under two lines of words, a Start button under them, about 235 tall),
+   "b" middle (both lines, smaller places, and Start is the arrow strip the normal tile carries), "c" the normal tile's own height (the
+   title, the places, the strip; the second line goes). In b and c the strip is the only start: dim until a place is picked. */
+const PICK_SIZES = [["a", "As now"], ["b", "Middle"], ["c", "Normal size"]];
+function pickSize() { let v = "a"; try { v = localStorage.getItem("sts_pick_size") || "a"; } catch (_) {} return PICK_SIZES.some(x => x[0] === v) ? v : "a"; }
 function dailyPickTile() {
-  const photo = (typeof introPhoto === "function") ? introPhoto({}) : "";
-  const t = el(`<div class="hero-tile as-button hero-pick">
+  const photo = (typeof introPhoto === "function") ? introPhoto({}) : "", size = pickSize(), strip = size !== "a";
+  const t = el(`<div class="hero-tile as-button hero-pick${strip ? " pick-strip pick-" + size : ""}">
     ${photo ? `<div class="hero-img" style="background-image:url('${photo}')" aria-hidden="true"></div>` : ""}
-    <div class="hero-inner"><div class="hero-title">${PICK_WORDS.title}</div><div class="hero-sub">${PICK_WORDS.sub}</div></div></div>`);
+    <div class="hero-inner"><div class="hero-title">${PICK_WORDS.title}</div>${size === "c" ? "" : `<div class="hero-sub">${PICK_WORDS.sub}</div>`}</div></div>`);
   const inner = t.querySelector(".hero-inner");
-  const go = el(`<button type="button" class="pick-go" disabled>${PICK_WORDS.start}${icon("caret-right", 16)}</button>`);
+  const go = strip ? el(`<button type="button" class="hero-strip pick-go-strip" aria-label="${PICK_WORDS.start}" disabled>${icon("caret-right", 22)}</button>`)
+    : el(`<button type="button" class="pick-go" disabled>${PICK_WORDS.start}${icon("caret-right", 16)}</button>`);
   let keys = [];
   inner.appendChild(_pickToggles("pick-chips", k => { keys = k; go.disabled = !k.length; }));
-  inner.appendChild(go);
+  (strip ? t : inner).appendChild(go);
   go.addEventListener("click", () => { if (keys.length) enterWith(t, () => pickStart(keys)); });
   return t;
 }

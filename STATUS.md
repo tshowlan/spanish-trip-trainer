@@ -2080,6 +2080,15 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v712 (2026-12-13): SHIPPED record-lines; the staged daily pick's tile in three sizes for Tom's pick
+- Tom: "can i see other size options for the daily pick. I think the tile may be too big, like is there an option closer to the normal size tile. And the last two lines in trip record is good".
+- SHIPPED `record-lines` (his word on it): "4 days played in Spain" and no full stop on the sessions line are the record's lines for everyone. Its box row, sample counts and switch are removed.
+- Daily pick (still STAGED `daily-pick`), three sizes behind named buttons in the box and in the Show me bar, kept in localStorage `sts_pick_size` (this phone only, default a): **As now** 233 tall; **Middle** 165 (both lines, places 34 high, the normal tile's arrow strip is Start, dim until a place is picked); **Normal size** 135, the usual tile's height (title, places 32 high, the strip; the second line "One to three places. About four minutes." goes). The normal tile is 135.
+- Beside the strip the title needs 272 wide to stay on one line; a 375 screen leaves 274 (the inner's right padding is 4, the places keep 16). If it ever wraps the tile grows by a line.
+- The Show me bar for the pick now sits at the top, so the tile is clear of it.
+- Checked in the preview at 375: heights 233 / 165 / 135, title on one line in all three, no place name cut, three picked makes the rest wait and lights Start in each, buttons in the box and the bar change the tile on the spot, Before gives the plan's tile, Back clears the sample; staging off, the record reads the new lines. The saved copy was not touched. Not checked: a phone, the press on the strip (the pane draws no motion).
+- Open after his pick: the two sizes not picked are deleted; chat hears if the second line goes (Normal size).
+
 ## v711 (2026-12-13): STAGED record-lines: the trip record's days-there line in Tom's words, the sessions line without its full stop
 - Tom: "we should just say 1 day played in Spain not you played... and sounds good clicked it down to 15". He set his trip to five days with the v710 row.
 - STAGED `record-lines` (after-trip.js AT_WORDS): the days-there line reads "4 days played in Spain" ("1 day played in Spain" for one), in place of chat's "You played on 4 of the 6 days there."; the sessions line loses its full stop ("26 sessions and 212 phrases", "88 sessions"), so the four lines read as one list. Off: chat's sentences, as live.

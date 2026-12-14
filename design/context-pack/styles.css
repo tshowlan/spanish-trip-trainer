@@ -2906,3 +2906,18 @@ body.home-lit .stat.streak.out { color: #b9bcc8; }   /* over Home's photo: a coo
   font: 700 var(--type-3)/1 var(--font-display); color: #1a1600; background: var(--accent); border: 0; transition: opacity var(--transition); }
 .pick-go svg { display: block; }
 .pick-go:disabled { opacity: .38; cursor: default; }
+/* the tile's smaller sizes (Test Lab pick): the normal tile's arrow strip is the Start, the places are shorter */
+.hero-tile.hero-pick.pick-strip .hero-inner { width: calc(100% - 33px); padding-right: 4px; }   /* the title needs 272 to stay on one line; a 375 screen leaves 274 this way */
+.hero-tile.hero-pick.pick-strip .pick-chips, .hero-tile.hero-pick.pick-strip .hero-sub { margin-right: 12px; }
+.hero-tile.hero-pick.pick-strip .hero-img { right: 33px; }
+.hero-tile.hero-pick .pick-go-strip { border: 0; border-left: 1px solid rgba(255,255,255,.14); padding: 0; cursor: pointer; }
+.hero-tile.hero-pick .pick-go-strip svg { transition: opacity var(--transition); }
+.hero-tile.hero-pick .pick-go-strip:disabled { cursor: default; }
+.hero-tile.hero-pick .pick-go-strip:disabled svg { opacity: .3; }
+.hero-tile.hero-pick.pick-strip:has(.pick-go-strip:active:not(:disabled)) { transform: translateY(3px); border-bottom-width: 1px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }   /* the key goes down, as the normal tile's does */
+.hero-tile.hero-pick.pick-b .pick-chips { gap: 6px; margin-top: 10px; }
+.hero-tile.hero-pick.pick-b .pick-chips button { min-height: 34px; }
+.hero-tile.hero-pick.pick-c .hero-title { margin: 0; }
+.hero-tile.hero-pick.pick-c .hero-inner { padding-bottom: 14px; }   /* 135 in all, the normal tile's height */
+.hero-tile.hero-pick.pick-c .pick-chips { gap: 6px; margin-top: 8px; }
+.hero-tile.hero-pick.pick-c .pick-chips button { min-height: 32px; }

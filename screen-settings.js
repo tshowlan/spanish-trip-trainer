@@ -640,29 +640,30 @@ function _backupRow() {
 function _pickSeg(after) {
   return _lookSeg("daily-pick", () => { if (_lookCur) _lookCur.ring(true); after(); });
 }
+// the tile's size, three named buttons (Tom 12/13: "can i see other size options for the daily pick"); kept on this phone only
+function _pickSizeBtns(after) {
+  const cur = typeof pickSize === "function" ? pickSize() : "a";
+  const row = el(`<span style="display:inline-flex;flex-wrap:wrap;gap:6px">${PICK_SIZES.map(z => `<button data-z="${z[0]}" style="${z[0] === cur ? _LOOK_HOT : _LOOK_BTN}">${z[1]}</button>`).join("")}</span>`);
+  row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { try { localStorage.setItem("sts_pick_size", b.dataset.z); } catch (_) {} if (_lookCur) _lookCur.ring(true); after(); }));
+  return row;
+}
+function _pickBarSeg(after) {
+  const w = el(`<span style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center"></span>`);
+  w.appendChild(_pickSeg(after)); w.appendChild(_pickSizeBtns(after));
+  return w;
+}
 function _pickShow() {
-  return { tab: "home", noRing: true, find: ".home .hero-tile",
+  return { tab: "home", noRing: true, top: true, seg: _pickBarSeg, find: ".home .hero-tile",
     prep: () => { tripSimSet({ day: 3, days: 7 }); renderHome(); },
     done: () => tripSimSet(null),
-    say: "Home on day 3 of a 7 day trip, a sample. After: pick one to three places, then Start plays a real review of your own lines. If no place is started on this phone, the tile stays the plan's. Hide puts this box away." };
-}
-function _recSeg(after) {
-  return _lookSeg("record-lines", () => { if (_lookCur) _lookCur.ring(true); after(); });
-}
-function _recShow() {
-  return { tab: "home", top: true, find: ".at-rec .at-rec-lines",
-    prep: () => { if (typeof tripRecordSheet === "function") tripRecordSheet(Object.assign({}, MEDAL_SAMPLE, { counts: { prepared: 31, played: 4, days: 6 } })); },
-    done: () => document.querySelectorAll(".sheet-wrap.at-rec").forEach(n => n.remove()),
-    say: "A sample trip's record, since you played on no day of your own trip and the line does not show on yours. After: the last line is yours, and the sessions line has no full stop." };
+    say: "Home on day 3 of a 7 day trip, a sample. After: pick one to three places, then Start plays a real review of your own lines. If no place is started on this phone, the tile stays the plan's. The three size buttons change the tile on the spot. Hide puts this box away." };
 }
 const LOOK_SECTIONS = [
-  { f: "record-lines", title: "The trip record's last two lines", seg: _recSeg, rows: add => {
-    add.note("Your words for the days-there line: <b>4 days played in Spain</b>, in place of You played on 4 of the 6 days there. The sessions line loses its full stop, so the four lines read as one list. The line only shows when you played on a day of the trip, so yours does not have it.");
-    add.show("A sample record, with the line.", _recShow());
-  } },
   { f: "daily-pick", title: "Home on the trip: the daily pick", seg: _pickSeg, rows: add => {
     add.note("On the trip, Home's tile asks one thing: which places you want sharp today. One to three places, then a short review built from them, weakest lines first. Once a day; after it the tile goes back to the plan's own. A place you have not started is not offered. The places sit on the tile (your pick); the sheet is gone.");
     add.show("Home, day 3 of 7: the pick.", _pickShow());
+    add.note("<b>New in v712, the tile's size, your pick:</b> As now (233 tall), Middle (165: both lines, smaller places, and the arrow strip on the right is Start), Normal size (135, the same as the usual tile: the second line goes). The buttons are here and in the Show me.");
+    add.node(_pickSizeBtns(() => { const b = document.getElementById("look-box"); if (b) b.querySelectorAll("[data-z]").forEach(x => { x.style.cssText = x.dataset.z === pickSize() ? _LOOK_HOT : _LOOK_BTN; }); }));
   } },
   { f: "trip-backup", title: "Trips and medals, in your backup", rows: add => {
     add.note("Until now a finished trip, its medal and its record lived on this phone only, so a reinstall lost them; and an answer to What did you want to say and couldn't? reached nobody. After: both are kept in your backup with the rest of your progress, and come back on a restore. Nothing on any screen changes. The button reads the server back, so you see what it holds. <b>New in v707:</b> a trip that was closed but whose record is gone (yours: Spain, Nov 11) is made again when the app opens, from your daily readiness log and your session log.");
