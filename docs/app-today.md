@@ -115,6 +115,7 @@
 - 11/29 (v662): chat's 11/29 rulings, all staged. prices-hour: no ¿A qué hora ___? line (the Shop's card and two lines are cut), The hour has a new line and tracks y media, euros is said more often and in full, three wrong taps fills a spot on chapter 1's keypad too. learn-resume: the sheet's body reworded. NEW le-pedir: "Perdón, ¿le puedo pedir?" / "can I order from you?" on the Table.
 - 11/29 (v663): STAGED chips-still: a tapped number or day on an intro card no longer pushes the rows under it down. prices-hour: Part 1's intro card shows where euros goes (a third example, one more sentence; Code's draft).
 - 11/29 (v664): chips-still (staged) also lets a session screen's slide-in let go when it lands, which should stop the card moving a pixel or two while a finger is on a chip. Compare switch chip-press-flat (off): a chip presses without sinking.
+- 12/13 (v713): STAGED where-pill: the Where to next? tile gets a pill in its corner, three wordings to pick from in the Test Lab. Live has none.
 - 12/13 (v712): a trip's record reads "4 days played in Spain" for the days played there, and the sessions line has no full stop (live). The staged daily pick tile comes in three sizes to pick from in the Test Lab.
 - 12/13 (v711): STAGED record-lines: on a trip's record the days-there line reads "4 days played in Spain" (Tom's words) and the sessions line has no full stop. Live still reads chat's sentences.
 - 12/13 (v710): the Test Lab can set the last trip's real length (Tom's was Nov 11 to 15, not a week).

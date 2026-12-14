@@ -2080,6 +2080,13 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v713 (2026-12-13): STAGED where-pill: a pill on the Where to next? tile, three wordings for Tom's pick
+- Tom: "i also think the where to next tile is kinda bare. Should we add a yellow pill saying something in the top left corner ?"
+- STAGED `where-pill`: Home at rest between trips, the tile carries the same pill every other Home tile has (heroTile kicker; it was built with none). It is a label, not a button (`plainPill`): the other tiles' pill opens the words behind the tile, this tile has none, so a tap on it is a tap on the tile. Off: no pill, as live.
+- Three wordings, all Code's DRAFTS, behind named buttons in the box and the Show me bar (localStorage `sts_where_pill`, this phone only): Back home (first), Trip finished, New trip.
+- The Show me draws Home at rest as a sample (betweenSimSet), so it shows on any phone.
+- Checked in the preview at 375: the pill sits where the normal tile's does (16 in, 27 down, 22 tall; tile still 135), each button changes the words on the spot, Before removes it, a tap on the pill opens Where to next? once and no words bubble, Back clears the sample, staging off gives no pill. The saved copy was not touched. Not checked on a phone.
+
 ## v712 (2026-12-13): SHIPPED record-lines; the staged daily pick's tile in three sizes for Tom's pick
 - Tom: "can i see other size options for the daily pick. I think the tile may be too big, like is there an option closer to the normal size tile. And the last two lines in trip record is good".
 - SHIPPED `record-lines` (his word on it): "4 days played in Spain" and no full stop on the sessions line are the record's lines for everyone. Its box row, sample counts and switch are removed.

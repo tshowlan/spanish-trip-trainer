@@ -658,7 +658,30 @@ function _pickShow() {
     done: () => tripSimSet(null),
     say: "Home on day 3 of a 7 day trip, a sample. After: pick one to three places, then Start plays a real review of your own lines. If no place is started on this phone, the tile stays the plan's. The three size buttons change the tile on the spot. Hide puts this box away." };
 }
+// the Where to next? tile's pill: three wordings behind named buttons (kept on this phone only)
+function _wherePillBtns(after) {
+  let cur = 0; try { cur = +localStorage.getItem("sts_where_pill") || 0; } catch (_) {}
+  const row = el(`<span style="display:inline-flex;flex-wrap:wrap;gap:6px">${WHERE_PILLS.map((w, i) => `<button data-wp="${i}" style="${i === cur ? _LOOK_HOT : _LOOK_BTN}">${w}</button>`).join("")}</span>`);
+  row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { try { localStorage.setItem("sts_where_pill", b.dataset.wp); } catch (_) {} if (_lookCur) _lookCur.ring(true); after(); }));
+  return row;
+}
+function _whereBarSeg(after) {
+  const w = el(`<span style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center"></span>`);
+  w.appendChild(_lookSeg("where-pill", () => { if (_lookCur) _lookCur.ring(true); after(); })); w.appendChild(_wherePillBtns(after));
+  return w;
+}
+function _whereShow() {
+  return { tab: "home", noRing: true, top: true, seg: _whereBarSeg, find: ".home .hero-where",
+    prep: () => { betweenSimSet({ mode: "rest", rec: (typeof lastTripRecord === "function" && lastTripRecord()) || MEDAL_SAMPLE, done: 26, total: 30 }); renderHome(); },
+    done: () => betweenSimSet(null),
+    say: "Home at rest between trips, a sample. After: a pill in the tile's top left corner. The three buttons change its words on the spot. Hide puts this box away." };
+}
 const LOOK_SECTIONS = [
+  { f: "where-pill", title: "Where to next? tile: a pill", rows: add => {
+    add.note("The tile had no pill in its corner; every other Home tile has one. After: it has one, in the same look. Three wordings to pick from, all drafts. It is a label, not a button: a tap on it opens Where to next? like the rest of the tile.");
+    add.show("Home at rest: the tile.", _whereShow());
+    add.node(_wherePillBtns(() => { const b = document.getElementById("look-box"); let cur = 0; try { cur = +localStorage.getItem("sts_where_pill") || 0; } catch (_) {} if (b) b.querySelectorAll("[data-wp]").forEach(x => { x.style.cssText = +x.dataset.wp === cur ? _LOOK_HOT : _LOOK_BTN; }); }));
+  } },
   { f: "daily-pick", title: "Home on the trip: the daily pick", seg: _pickSeg, rows: add => {
     add.note("On the trip, Home's tile asks one thing: which places you want sharp today. One to three places, then a short review built from them, weakest lines first. Once a day; after it the tile goes back to the plan's own. A place you have not started is not offered. The places sit on the tile (your pick); the sheet is gone.");
     add.show("Home, day 3 of 7: the pick.", _pickShow());

@@ -815,7 +815,7 @@ function heroTile(over) {   // over: a state handed in (Home between trips, afte
   const t = el(`<button class="hero-tile hero-${h.kind}${button ? " as-button" : ""}">
     ${photo ? `<div class="hero-img" style="background-image:url('${photo}')" aria-hidden="true"></div>` : ""}
     <div class="hero-inner">
-      ${!kicker ? "" : isStaged("tile-words") ? `<div class="hero-k krow"><span class="hint-btn tile-pill" role="button" tabindex="0" aria-expanded="false">${kicker}</span></div>` : `<div class="hero-k">${kicker}</div>`}
+      ${!kicker ? "" : isStaged("tile-words") ? (h.plainPill ? `<div class="hero-k krow"><span class="hint-btn tile-pill">${kicker}</span></div>` : `<div class="hero-k krow"><span class="hint-btn tile-pill" role="button" tabindex="0" aria-expanded="false">${kicker}</span></div>`) : `<div class="hero-k">${kicker}</div>`}
       <div class="hero-title">${button ? h.title.replace(/^Start: /, "").replace(/ ([\u00b7·]) (Part) (\d)/, "\u00a0$1 $2\u00a0$3") : h.title}</div>
       ${sub ? `<div class="hero-sub">${button ? tidyBreaks(sub) : sub}</div>` : ""}
       ${earPill}
@@ -826,7 +826,7 @@ function heroTile(over) {   // over: a state handed in (Home between trips, afte
   // THE WORDS BEHIND THE TILE (Tom 10/21, STAGED "tile-words", mock F): the kicker is a gold pill, the Hint button's part; a tap opens the
   // hint's bubble with the words this tile would open on: the due set a review would pick, or the session's words. The bubble lives in
   // .home (the tile clips to its corners), placed under the pill; a tap anywhere else closes it. The card itself still starts.
-  const pill = t.querySelector(".tile-pill");
+  const pill = h.plainPill ? null : t.querySelector(".tile-pill");   // plainPill: a label only (the Where to next? tile); a tap on it is a tap on the tile
   if (pill) pill.addEventListener("click", e => {
     e.stopPropagation(); e.preventDefault();
     const home = t.closest(".home"); if (!home) return;

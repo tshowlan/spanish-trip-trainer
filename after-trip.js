@@ -329,13 +329,23 @@ function betweenHero(rec, mode, o) {
   }
   return hero;
 }
+/* THE PILL ON THE WHERE TO NEXT? TILE (STAGED where-pill; Tom 12/13: "the where to next tile is kinda bare. Should we add a yellow pill
+   saying something in the top left corner"). Every other Home tile carries one; this tile was built without. It is a label only: the
+   other tiles' pill opens the words behind the tile, and here there are none, so a tap on it opens Where to next? like the rest of the
+   tile. Three wordings to pick from in the Test Lab, all Code's DRAFTS (kept on this phone only). Off: no pill, as live. */
+const WHERE_PILLS = ["Back home", "Trip finished", "New trip"];
+function wherePill() {
+  if (!isStaged("where-pill")) return "";
+  let i = 0; try { i = +localStorage.getItem("sts_where_pill") || 0; } catch (_) {}
+  return WHERE_PILLS[i] || WHERE_PILLS[0];
+}
 // the tile and the rows under it (chat 12/13 §4, the table)
 function betweenActions(home, rec, mode) {
   const c = deckSessions(), next = typeof firstOpenLesson === "function" ? firstOpenLesson() : null, sim = betweenSim();
   const where = () => whereNextScreen({ preview: !!sim });
   const hasMet = Object.keys(state.learn || {}).length > 0 || !!sim;
   if (mode === "rest") {
-    home.appendChild(heroTile({ kind: "where", kicker: "", title: AT_WORDS.next, sub: AT_WORDS.tileNextSub(destInfo(rec.destination).label), run: where }));
+    home.appendChild(heroTile({ kind: "where", kicker: wherePill(), plainPill: true, title: AT_WORDS.next, sub: AT_WORDS.tileNextSub(destInfo(rec.destination).label), run: where }));
     if (c.left > 0) home.appendChild(_atRow(AT_WORDS.keep, AT_WORDS.keepSub(c.left), () => { if (sim) { toast("A look only: the sample stays at rest"); return; } betweenKeepGoing(); }, "at-keep"));
     if (hasMet) home.appendChild(practiceButton({ count: false }));
   } else if (mode === "finishing") {
