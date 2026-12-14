@@ -864,7 +864,7 @@ function heroTile(over) {   // over: a state handed in (Home between trips, afte
   return t;
 }
 
-/* HOME ON THE TRIP: THE DAILY PICK (STAGED "daily-pick"; chat's ruling 12/11 §4, Tom's idea, piece 3 of 4). On the trip the action tile
+/* HOME ON THE TRIP: THE DAILY PICK (SHIPPED v715, switch "daily-pick"; chat's ruling 12/11 §4, Tom's idea, piece 3 of 4). On the trip the action tile
    asks one question: which places do you want sharp today. One to three of the six places, then a short review built from them, weakest
    lines first (the depth drill's own set, the same one By place serves). A place not started is not offered. One pick a day: the pick is
    spent once a session has been finished after it was started, and the tile goes back to the plan's own; a pick that was left keeps the

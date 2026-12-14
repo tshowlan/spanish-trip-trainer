@@ -4898,6 +4898,7 @@ function resolveCorrect(item, q, info) {
     ${note}
     ${isStaged("journey-1") ? "" : `<button class="btn res-cont">Continue</button>`}
   </div>`);
+  if (isStaged("reveal-still")) grown.classList.add("held");        // STAGED (Tom's recording 12/13): the reveal keeps its layer, so the English line does not drop when the rise ends (styles.css)
   let advanced = false;
   const goNext = () => { if (advanced) return; advanced = true; slideOut(next); };
   if (isStaged("journey-1")) {                                     // Continue lives at the bottom of the screen, every exercise (Tom 9/13)

@@ -156,6 +156,7 @@ const AT_WORDS = {
   cont: "Continue",
   ask: "What did you want to say and couldn't?", askUnder: "Help us improve the Tripfluent experience.", send: "Send", skip: "Skip",
   next: "Where to next?", nextUnder: "What you learned comes with you.", again: n => `${n} again`, startsAt: n => `starts at ${n}`, plan: "Plan a trip", notYet: "Not yet",
+  wherePill: "New trip",   // Tom 12/13
   tileNextSub: place => `${place} again, or somewhere new.`,   // Code's line, kept by Tom 12/13 ("Spain again, or somewhere new works"). chat's line was "You won't start from zero."; Tom: that will not hold once a place speaks another language. The number on each row of Where to next? carries the promise, where it is true
   keep: "Keep going", keepSub: n => `${n} session${n === 1 ? "" : "s"} you haven't played`,
   review: "Review", reviewSub: "Hold it for next time.",
@@ -332,13 +333,9 @@ function betweenHero(rec, mode, o) {
 /* THE PILL ON THE WHERE TO NEXT? TILE (STAGED where-pill; Tom 12/13: "the where to next tile is kinda bare. Should we add a yellow pill
    saying something in the top left corner"). Every other Home tile carries one; this tile was built without. It is a label only: the
    other tiles' pill opens the words behind the tile, and here there are none, so a tap on it opens Where to next? like the rest of the
-   tile. Two wordings in the Test Lab (kept on this phone only); the first is the one he named. Off: no pill, as live. */
-const WHERE_PILLS = ["New trip", "Next trip"];   // Tom 12/13: "we are already on the home page so saying go back home is odd. And the tile is literally for the next trip so that actually makes the most sense to me". Back home and Trip finished are gone
-function wherePill() {
-  if (!isStaged("where-pill")) return "";
-  let i = 0; try { i = +localStorage.getItem("sts_where_pill2") || 0; } catch (_) {}
-  return WHERE_PILLS[i] || WHERE_PILLS[0];
-}
+   tile. It reads New trip (Tom 12/13: "the tile is literally for the next trip"; "yes i meant new trip"; Back home is odd on Home).
+   Off: no pill, as live. */
+function wherePill() { return isStaged("where-pill") ? AT_WORDS.wherePill : ""; }
 // the tile and the rows under it (chat 12/13 §4, the table)
 function betweenActions(home, rec, mode) {
   const c = deckSessions(), next = typeof firstOpenLesson === "function" ? firstOpenLesson() : null, sim = betweenSim();

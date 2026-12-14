@@ -1530,6 +1530,12 @@ body.in-runner .footer { background: transparent; border-top: none; }
    later). iPhone draws a fading element on a layer of its own and hands it back to the page when the fade is done; the hand-back lands a
    pixel lower. Same cure as the Home rows (10/2): the layer exists from the start, nothing is handed over. */
 .res-grown .res-en, .res-grown .res-audio, .res-grown .res-note { will-change: opacity; }
+/* THE DROP WHEN THE RISE ENDS (STAGED reveal-still; Tom's recording 12/13 21-10-47, measured frame by frame at 60 a second): the meaning
+   line shows at rows 982-1016, holds, and sits at 984-1018 from the frame 150ms later, in one step; the Spanish under it never moves. Its
+   own fade starts 150ms into the reveal's 300ms rise, so that frame is the end of the rise: the reveal's layer (transform and opacity) is
+   handed back to the page and everything in it lands 2 device px lower. The 10/17 cure, one level up: the reveal's layer exists from the
+   start and stays. Likely exposed by chips-still (11/29), which took #qbody off its own layer; not proven. */
+.res-grown.held { will-change: transform, opacity; }
 .res-grown.show .res-en { opacity: 1; transition-delay: 150ms; }
 .res-grown.show .res-audio { opacity: 1; transition-delay: 300ms; }
 .res-grown.show .res-note { opacity: 1; transition-delay: 450ms; }

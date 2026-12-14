@@ -635,45 +635,27 @@ function _backupRow() {
   });
   return row;
 }
-/* Home on the trip, the daily pick (STAGED "daily-pick"). The Show me draws Home as day 3 of a 7 day trip (trips.js tripSim; nothing is
-   saved). Before is the plan's own tile on that day. Start plays a real review of the learner's own lines. */
-function _pickSeg(after) {
-  return _lookSeg("daily-pick", () => { if (_lookCur) _lookCur.ring(true); after(); });
-}
-function _pickShow() {
-  return { tab: "home", noRing: true, top: true, find: ".home .hero-tile",
-    prep: () => { tripSimSet({ day: 3, days: 7 }); renderHome(); },
-    done: () => tripSimSet(null),
-    say: "Home on day 3 of a 7 day trip, a sample. After: pick one to three places, then Start plays a real review of your own lines. If no place is started on this phone, the tile stays the plan's. The arrow on the right is Start, dim until a place is picked. Hide puts this box away." };
-}
-// the Where to next? tile's pill: three wordings behind named buttons (kept on this phone only)
-function _wherePillBtns(after) {
-  let cur = 0; try { cur = +localStorage.getItem("sts_where_pill2") || 0; } catch (_) {}
-  const row = el(`<span style="display:inline-flex;flex-wrap:wrap;gap:6px">${WHERE_PILLS.map((w, i) => `<button data-wp="${i}" style="${i === cur ? _LOOK_HOT : _LOOK_BTN}">${w}</button>`).join("")}</span>`);
-  row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { try { localStorage.setItem("sts_where_pill2", b.dataset.wp); } catch (_) {} if (_lookCur) _lookCur.ring(true); after(); }));
-  return row;
-}
-function _whereBarSeg(after) {
-  const w = el(`<span style="display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center"></span>`);
-  w.appendChild(_lookSeg("where-pill", () => { if (_lookCur) _lookCur.ring(true); after(); })); w.appendChild(_wherePillBtns(after));
-  return w;
-}
+function _whereSeg(after) { return _lookSeg("where-pill", () => { if (_lookCur) _lookCur.ring(true); after(); }); }
 function _whereShow() {
-  return { tab: "home", noRing: true, top: true, seg: _whereBarSeg, find: ".home .hero-where",
+  return { tab: "home", noRing: true, top: true, seg: _whereSeg, find: ".home .hero-where",
     prep: () => { betweenSimSet({ mode: "rest", rec: (typeof lastTripRecord === "function" && lastTripRecord()) || MEDAL_SAMPLE, done: 26, total: 30 }); renderHome(); },
     done: () => betweenSimSet(null),
-    say: "Home at rest between trips, a sample. After: a pill in the tile's top left corner. The two buttons change its words on the spot. Hide puts this box away." };
+    say: "Home at rest between trips, a sample. After: a pill in the tile's top left corner, New trip. Hide puts this box away." };
+}
+// reveal-still has no screen to point at: it shows after any right answer. The button opens Review, the quickest way to one.
+function _revealRow() {
+  const row = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>Play a few answers, then flip Before and play a few more.</span><button style="${_LOOK_BTN};flex:none">Open Review</button></div>`);
+  row.querySelector("button").addEventListener("click", () => { navTo("home"); setTimeout(() => { if (typeof practiceChooser === "function") practiceChooser(); }, 450); });
+  return row;
 }
 const LOOK_SECTIONS = [
-  { f: "where-pill", title: "Where to next? tile: a pill", rows: add => {
-    add.note("The tile had no pill in its corner; every other Home tile has one. After: it has one, in the same look. It reads New trip (your pick 12/13: the tile is for the next trip); Next trip is one press away if those are the words you meant. It is a label, not a button: a tap on it opens Where to next? like the rest of the tile.");
-    add.show("Home at rest: the tile.", _whereShow());
-    add.node(_wherePillBtns(() => { const b = document.getElementById("look-box"); let cur = 0; try { cur = +localStorage.getItem("sts_where_pill2") || 0; } catch (_) {} if (b) b.querySelectorAll("[data-wp]").forEach(x => { x.style.cssText = +x.dataset.wp === cur ? _LOOK_HOT : _LOOK_BTN; }); }));
+  { f: "reveal-still", title: "The English line after a right answer", rows: add => {
+    add.note("Your recording 12/13 (21:10), measured frame by frame: the English line appears, sits still for 150 ms, then drops 2 pixels in a single frame. That frame is the one where the reveal's own rise ends and the iPhone hands its layer back to the page. After: the reveal keeps its layer, so nothing is handed back. It cannot be seen in my preview; only your phone can say.");
+    add.node(_revealRow());
   } },
-  { f: "daily-pick", title: "Home on the trip: the daily pick", seg: _pickSeg, rows: add => {
-    add.note("On the trip, Home's tile asks one thing: which places you want sharp today. One to three places, then a short review built from them, weakest lines first. Once a day; after it the tile goes back to the plan's own. A place you have not started is not offered. The places sit on the tile (your pick); the sheet is gone.");
-    add.show("Home, day 3 of 7: the pick.", _pickShow());
-    add.note("<b>The tile's size is your pick, the middle one</b> (v714): both lines, shorter places, and the arrow strip on the right is Start. The other two sizes are deleted.");
+  { f: "where-pill", title: "Where to next? tile: a pill", rows: add => {
+    add.note("The tile had no pill in its corner; every other Home tile has one. After: it reads New trip (your words 12/13). It is a label, not a button: a tap on it opens Where to next? like the rest of the tile.");
+    add.show("Home at rest: the tile.", _whereShow());
   } },
   { f: "trip-backup", title: "Trips and medals, in your backup", rows: add => {
     add.note("Until now a finished trip, its medal and its record lived on this phone only, so a reinstall lost them; and an answer to What did you want to say and couldn't? reached nobody. After: both are kept in your backup with the rest of your progress, and come back on a restore. Nothing on any screen changes. The button reads the server back, so you see what it holds. <b>New in v707:</b> a trip that was closed but whose record is gone (yours: Spain, Nov 11) is made again when the app opens, from your daily readiness log and your session log.");

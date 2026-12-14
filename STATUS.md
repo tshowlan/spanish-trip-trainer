@@ -2080,6 +2080,17 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v715 (2026-12-13): STAGED reveal-still (the English line drops 2 px after it appears); SHIPPED daily-pick; the where-pill reads New trip
+- Tom (with recording ScreenRecording_12-13-2026 21-10-47): "yes i meant new trip. And the daily pick looks good. But i saw that the translation on exercises shifts down after materializing".
+- **Measured from his recording** (1180x2556, read at 60 frames a second, scratchpad rows.swift): on Listen and build the sentence, the English line "A cortado, thanks." first shows at 4.035s on rows 982-1016, holds there, and sits on rows 984-1018 from 4.185s on, in one step. The Spanish under it (rows 1095-1144) never moves. 2 device px = two thirds of a point.
+- **The timing names the frame:** the line's fade starts 150ms into the reveal's 300ms rise (.res-grown: opacity and translateY 5px), so 150ms after it shows is the end of the rise. The 10/17 finding was the same drop at the end of the line's own fade (cured with will-change: opacity on the line). This one is the parent's hand-back.
+- STAGED `reveal-still`: resolveCorrect gives the reveal the class `held` (`will-change: transform, opacity`), so its layer exists from the start and stays. Off: as live.
+- **Not proven:** the preview draws no frames and is not an iPhone. Only Tom's phone can say. Suspected trigger, also unproven: chips-still (11/29, staged, on in his phone) took #qbody off its own layer.
+- SHIPPED `daily-pick` (his word: "the daily pick looks good"): Home on the trip, places on the tile, the middle size, the arrow strip is Start. Its box section and helpers are removed.
+- `where-pill` (still STAGED): the pill reads New trip ("yes i meant new trip"); the Next trip button and `WHERE_PILLS` are gone, the word lives in AT_WORDS.wherePill.
+- Checked in the preview at 375: After gives the reveal the class and will-change transform, opacity; Before and staging off do not; the box's Open Review opens the Review sheet; the pill reads New trip in After and is absent in Before; with staging off and a trip two days old, Home shows the pick tile (165, six places). The saved copy was not touched.
+- Ship words owed: reveal-still (after he plays it), where-pill, trip-backup.
+
 ## v714 (2026-12-13): daily pick tile = the middle size (Tom's pick); the where-pill reads New trip
 - Tom: "we are already on the home page so saying go back home is odd. And the tile is literally for the next trip so that actually makes the most sense to me. And i like the middle for the daily pick".
 - Daily pick (still STAGED `daily-pick`): the middle size is the tile: 165 tall, both lines, places 34 high, the normal tile's arrow strip is Start (dim until a place is picked). The first build (233, gold Start button) and the 135 one are deleted, with their buttons, `PICK_SIZES`, `pickSize` and `sts_pick_size`.
