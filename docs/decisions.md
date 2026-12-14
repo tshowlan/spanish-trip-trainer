@@ -451,3 +451,4 @@ luminous law.)
 - 2026-12-13 — (Tom) The trip record's days-there line is "N day(s) played in <place>", not "You played on N of the M days there." Staged as record-lines (v711); not a ship word.
 - 2026-12-13 — (Tom) record-lines SHIPPED v712 ("the last two lines in trip record is good"). The daily pick tile may be too big; three sizes built for his pick (As now 233, Middle 165, Normal size 135).
 - 2026-12-13 — (Tom) The Where to next? tile is "kinda bare"; a pill in its corner is built staged (where-pill, v713) in three draft wordings for his pick.
+- 2026-12-13 — (Tom) Daily pick tile: the middle size ("i like the middle"); the other two deleted. Where to next? pill: not "Back home" (we are already on Home); the tile is for the next trip, so New trip (Next trip kept as a second button until he confirms). Picks, not ship words.

@@ -332,11 +332,11 @@ function betweenHero(rec, mode, o) {
 /* THE PILL ON THE WHERE TO NEXT? TILE (STAGED where-pill; Tom 12/13: "the where to next tile is kinda bare. Should we add a yellow pill
    saying something in the top left corner"). Every other Home tile carries one; this tile was built without. It is a label only: the
    other tiles' pill opens the words behind the tile, and here there are none, so a tap on it opens Where to next? like the rest of the
-   tile. Three wordings to pick from in the Test Lab, all Code's DRAFTS (kept on this phone only). Off: no pill, as live. */
-const WHERE_PILLS = ["Back home", "Trip finished", "New trip"];
+   tile. Two wordings in the Test Lab (kept on this phone only); the first is the one he named. Off: no pill, as live. */
+const WHERE_PILLS = ["New trip", "Next trip"];   // Tom 12/13: "we are already on the home page so saying go back home is odd. And the tile is literally for the next trip so that actually makes the most sense to me". Back home and Trip finished are gone
 function wherePill() {
   if (!isStaged("where-pill")) return "";
-  let i = 0; try { i = +localStorage.getItem("sts_where_pill") || 0; } catch (_) {}
+  let i = 0; try { i = +localStorage.getItem("sts_where_pill2") || 0; } catch (_) {}
   return WHERE_PILLS[i] || WHERE_PILLS[0];
 }
 // the tile and the rows under it (chat 12/13 §4, the table)

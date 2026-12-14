@@ -2080,6 +2080,13 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v714 (2026-12-13): daily pick tile = the middle size (Tom's pick); the where-pill reads New trip
+- Tom: "we are already on the home page so saying go back home is odd. And the tile is literally for the next trip so that actually makes the most sense to me. And i like the middle for the daily pick".
+- Daily pick (still STAGED `daily-pick`): the middle size is the tile: 165 tall, both lines, places 34 high, the normal tile's arrow strip is Start (dim until a place is picked). The first build (233, gold Start button) and the 135 one are deleted, with their buttons, `PICK_SIZES`, `pickSize` and `sts_pick_size`.
+- `where-pill` (still STAGED): "Back home" and "Trip finished" are gone. The pill reads **New trip**; **Next trip** is a second button, since his words were "the next trip" and the option was "New trip" (Code read it as New trip; asked in the report). Key is now `sts_where_pill2` so an old press cannot point at the wrong word.
+- Checked in the preview at 375: the tile is 165, title on one line, six places none cut, a fourth cannot be picked, the strip is off with none picked and starts a review of the three picked (12 items under "Counter, Table, Street"); the pill reads New trip, the button gives Next trip and back; both Show me samples clear on Back. The saved copy was not touched. Not checked: a phone, the strip's press (no motion in the pane).
+- Not ship words: both are picks. Ship words owed: daily-pick, trip-backup, where-pill.
+
 ## v713 (2026-12-13): STAGED where-pill: a pill on the Where to next? tile, three wordings for Tom's pick
 - Tom: "i also think the where to next tile is kinda bare. Should we add a yellow pill saying something in the top left corner ?"
 - STAGED `where-pill`: Home at rest between trips, the tile carries the same pill every other Home tile has (heroTile kicker; it was built with none). It is a label, not a button (`plainPill`): the other tiles' pill opens the words behind the tile, this tile has none, so a tap on it is a tap on the tile. Off: no pill, as live.
