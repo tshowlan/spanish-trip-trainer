@@ -653,6 +653,21 @@ html.look-opts-whole .opts { outline: 2px solid rgba(0,0,0,.01); outline-offset:
 #qbody.qenter { animation: qenter 350ms cubic-bezier(.2,.7,.3,1) both; }   /* [tune] 400 -> 350 (Tom, 2026-08-03) */
 @keyframes qenter { from { transform: translateX(110%); } to { transform: none; } }
 #qbody.qenter.qrest { animation-fill-mode: backwards; }   /* STAGED chips-still (Tom 11/29): the slide-in ends at the card's own resting place, so nothing needs holding; letting go takes #qbody off its own layer */
+/* THE SLIDE WITH NO HAND-OVER (STAGED slide-flat; Tom's recordings 12/14 21-07 and 21-25, measured at 60 a second). While a screen slides in
+   it is drawn on a layer of its own, and on that layer the phone puts things a little off their true place: the ruled lines 1 pixel low,
+   the card's buttons 2 high, the tile block 5 high (2 for a one-row block), with every block on a whole point (whole-points was on). On
+   the frame the slide ends the layer is let go and each thing lands in its true place: the jump on load. It began 11/29: chips-still made
+   the slide let go at its end (qrest); before that the screen stayed on its layer for good (the 10/28 recording has the tiles resting at
+   the "during the slide" rows) and paid for it another way, the whole screen moving under a pressed chip. So there are two ways of
+   drawing and they do not agree; the cure is to use only one. Here the slide moves the screen by its place in the page (left), not by a
+   transform, so it is never on a layer of its own: the same drawing from the first frame to the last, and out again. Not seen in the
+   preview, which draws no frames; whether the travel is as smooth is his call on the phone. */
+@keyframes qenter-flat { from { left: 110%; } to { left: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  html.look-slide-flat #qbody { position: relative; left: 0; }
+  html.look-slide-flat #qbody.qenter { animation: qenter-flat 350ms cubic-bezier(.2,.7,.3,1) backwards; }
+  html.look-slide-flat #qbody.leaving { animation: none; transform: none; left: -110%; transition: left 350ms cubic-bezier(.4,.05,.7,.5); }
+}
 /* §8.3 wrong answer — restrained iOS-passcode shake, no red splash */
 .shake-x { animation: shake .34s; }
 /* reduced motion: the slide becomes a crossfade — no travel (Sprint 2 ruling 2) */

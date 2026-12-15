@@ -600,7 +600,7 @@ function posReadoutRow() {
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button style="${_LOOK_BTN}">On, and open a card</button><button style="${_LOOK_BTN}">On, and build a sentence</button><button style="${on ? _LOOK_BTN : _LOOK_HOT}">Off</button></div></div>`);
   const [bCard, bBuild, bOff] = row.querySelectorAll("button");
   const set = v => { try { localStorage.setItem("sts_pos_readout", v ? "1" : "0"); } catch (_) {} };
-  bCard.addEventListener("click", () => { set(true); const l = _cardLesson(); if (!l) { toast("No unplayed session opens on a card"); return renderProfile(); } navTo("home"); setTimeout(() => startLesson(l), 450); });
+  bCard.addEventListener("click", () => { set(true); startCardPreview(); });
   bBuild.addEventListener("click", () => { set(true); startBuildPreview(false); });
   bOff.addEventListener("click", () => { set(false); const pr = document.getElementById("pos-readout"); if (pr) pr.remove(); toast("Readout off"); renderProfile(); });
   return row;
@@ -664,13 +664,6 @@ function _ringDigitsShow() {
     done: () => betweenSimSet(null),
     say: "Home between trips, a sample at 17 of 30. Flip Before and After and watch the 1." };
 }
-// the first unplayed session that opens on a card with two answer buttons: a words session (not numbers, signs, sounds or the asks, whose
-// first screens are their own) or a place's sentences (its frame card). For the opts-whole row.
-function _cardLesson() {
-  for (const st of (DECK ? DECK.stages : [])) for (const l of st.lessons)
-    if (!l.bonus && !lessonDone(l.id) && (l.sentences || (l.wordsSession && !l.numbers && !l.plates && !l.sounds && !l.tables && !l.asks))) return l;
-  return null;
-}
 // A change with no one screen to point at (it shows after an answer, or on a card): a line and a button that opens the quickest way to it.
 function _playRow(text, label, open, here) {   // here: the thing opens from the Test Lab and comes back to it (a lab run); otherwise from Home
   const row = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${text}</span><button style="${_LOOK_BTN};flex:none">${label}</button></div>`);
@@ -686,6 +679,11 @@ function _pickPausedShow() {
     say: "Home on day 3 of a 7 day trip, a sample. Press Hide, pick a place, press the arrow, answer one or two, then leave with the X and pause. After: Home's tile is the paused session. Before: the pick tile again." };
 }
 const LOOK_SECTIONS = [
+  { f: "slide-flat", title: "Screens that jump as they arrive", rows: add => {
+    add.note("Your recordings 12/14 (21:07 and 21:25), measured: while a screen slides in, the tiles are drawn 5 pixels higher than their true place (2 for a single row) and a card's two buttons 2 pixels higher, and they land on the frame the slide ends. The same jump is in your 19:51 recording, from before tonight's changes, so the whole-point rounding did not cause it, and it did not cure it either. It began on 11/29, when I changed the slide to let go at its end (the fix for the card moving under a pressed number). After: the slide moves the screen in a way that never needs letting go, so everything is in its true place from the first frame. Please watch two things: that nothing jumps as a screen arrives, and that the slide itself is as smooth as before. I cannot see either in my preview.");
+    add.node(_playRow("Four sentences to build, straight in. Watch the tiles as each one arrives.", "Build a sentence", () => startBuildPreview(false), true));
+    add.node(_playRow("Four new word cards, straight in. Watch the two buttons as each one arrives.", "Open a card", () => startCardPreview(), true));
+  } },
   { f: "whole-points", title: "Why things jump: every block on a whole point", rows: add => {
     add.note("Your question 12/14. The sentence screens place things at shares of the screen's height (the built line at 47 per cent, the tiles at 73). A share of the screen is almost never a whole pixel: at your phone's screen size the built line comes out at 354.44 points in my preview. The phone has to round that, and it rounds one way for things painted with the page and another for things that are sliding, fading or pressed. So each time something near a part-pixel starts or stops moving, it can hop a pixel or two. That is the drop after a right answer, the bump in the built line, the card that moved under a pressed chip, the cut pill and the cut buttons: one cause, fixed one place at a time until now. After: every one of those places is rounded to a whole point first. Nothing moves by as much as one point, so there is nothing to see except that things hold still. The readout under this box shows the numbers on your phone: a star marks a block still on a part-point.");
     add.node(_playRow("Four sentences to build, straight in. Nothing is recorded.", "Build a sentence", () => startBuildPreview(false), true));
@@ -696,7 +694,7 @@ const LOOK_SECTIONS = [
   } },
   { f: "opts-whole", title: "The two buttons on a new word card", rows: add => {
     add.note("<b>Changed in v720.</b> Your recording 12/14 (21:07): the buttons are whole now, but the whole row drops 2 pixels on the frame the card stops sliding. Your screenshot from before shows the same offset: the buttons drawn 3 pixels lower than their layer, which is what cut them. Cause, as measured: the row's true place is a part-point (the card's small lines are half a point tall), and the phone puts the row's layer on the whole point. After: the row is nudged, by under half a point, to start on a whole point, so the two agree. It cannot be seen in my preview.");
-    add.node(_playRow("Your next session that opens on a card with two buttons. Leave with the X and Quit: nothing is counted.", "Open a card", () => { const l = _cardLesson(); if (l) startLesson(l); else toast("No unplayed session opens on a card: any new word card shows it"); }));
+    add.node(_playRow("Four new word cards, straight in. Nothing is recorded.", "Open a card", () => startCardPreview(), true));
   } },
   { f: "ring-digits", title: "The number inside the ring", rows: add => {
     add.note("You asked if the ring's number is Jakarta. It is, but it was set in the typeface's fixed-width digits: the 1 has a foot and the figures sit wider, so it looks like a different typeface from the other dial numbers. After: the same digits as the readiness dial. Look at the 1.");

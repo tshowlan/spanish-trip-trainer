@@ -2455,6 +2455,17 @@ function startBuildPreview(listen) {
   run = { lesson: { id: "__lab_look__", topic: "Review", items: [] }, qs, idx: 0, wrong: 0, restored: 0, answered: false, reasks: {}, pct: 0, review: true, lab: true, labEnd: "That is the four. Nothing was recorded.", missed: new Map(), daylight: fieldDaylight(), soundOff: false };
   renderQuestion();
 }
+/* THE CARD PREVIEW (Tom 12/14: the Test Lab's card button opened a session that began on a listening exercise, not a card). Four new word
+   cards from the first plain words session, straight in, as a lab run: nothing is recorded, the X and the end go back to the Test Lab. */
+function startCardPreview() {
+  let L = null;
+  for (const st of (DECK ? DECK.stages : [])) { for (const l of st.lessons) if (!L && l.wordsSession && !l.numbers && !l.plates && !l.sounds && !l.tables && !l.asks && (l.items || []).filter(x => x.contextEs && !x.card).length >= 3) L = l; }
+  if (!L) { toast("No word cards in this deck."); return; }
+  const items = sample(L.items.filter(x => x.contextEs && !x.card), 4);
+  const qs = items.map(it => ({ type: "present", item: it, arc: true }));
+  run = { lesson: Object.assign({}, L, { id: "__lab_look__" }), qs, idx: 0, wrong: 0, restored: 0, answered: false, reasks: {}, pct: 0, review: true, lab: true, labEnd: "That is the four. Nothing was recorded.", missed: new Map(), daylight: fieldDaylight(), soundOff: false };
+  renderQuestion();
+}
 /* The session sheet: quit + (when the escape fired) the sound-off reset point */
 /* PAUSE AND RESUME (STAGED resume, Tom 11/4): leaving a session parks it; Home's tile offers it back until the day ends. The beats are
    kept with their items as ids and revived from the index, so the session resumes exactly where it stopped, same forms, same order. */
