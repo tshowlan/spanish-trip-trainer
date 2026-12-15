@@ -2970,7 +2970,28 @@ function renderWeld(q) {
       // layout is read from a hidden clone, never from the live row (toggling the live row's classes killed the growth, v554), and the
       // green of each row is sized from that clone before it draws.
       const probe = ans.cloneNode(true); probe.classList.add("fused", "snap"); probe.style.cssText = "visibility:hidden; pointer-events:none;";
-      ans.parentElement.appendChild(probe); fitSweeps(probe); probe.remove();
+      ans.parentElement.appendChild(probe); fitSweeps(probe);
+      // THE WORDS GROW ON A LINE THAT DOES NOT MOVE (STAGED fuse-steady; Tom's recording 12/14 19-51, measured at 60 a second on both builds in
+      // it): while the text size animates, the iPhone rounds the line's metrics to whole points at every size, so the baseline steps up and
+      // down a point all through the growth (rows 1143, 1141, 1143, 1140, 1143, 1147, then 1144 at rest: "starts to settle low but bumps up").
+      // Start and rest are a third of a point apart; everything between is rounding. So the line's height and baseline are taken from a
+      // holder set at the final size from the first frame (.wl), and only the letters inside it (.wt) grow. Where the letters sit at the
+      // tap and at rest is measured in both shapes, old and new, and carried as two offsets, so neither end moves from where it is today.
+      if (isStaged("fuse-steady")) {
+        const yOf = row => { const w = row.querySelector(".word"), t = w && (w.querySelector(".wt") || w); if (!t) return 0; const r = document.createRange(); r.selectNodeContents(t); return r.getBoundingClientRect().top - w.getBoundingClientRect().top; };
+        const w0 = ans.querySelector(".word"), cs = w0 && getComputedStyle(w0);
+        if (cs) {
+          const y0old = yOf(ans), yFold = yOf(probe);
+          ans.style.setProperty("--t-fs", cs.fontSize); ans.style.setProperty("--t-ff", cs.fontFamily); ans.style.setProperty("--t-fw", cs.fontWeight);
+          ans.querySelectorAll(".word").forEach(w => { const wl = el(`<span class="wl"><span class="wt"></span></span>`); wl.firstChild.textContent = w.textContent; w.textContent = ""; w.appendChild(wl); });
+          ans.classList.add("steady");
+          const y0new = yOf(ans);
+          const probe2 = ans.cloneNode(true); probe2.classList.add("fused", "snap"); probe2.style.visibility = "hidden"; probe2.style.pointerEvents = "none";
+          ans.parentElement.appendChild(probe2); const yFnew = yOf(probe2); probe2.remove();
+          ans.style.setProperty("--r0", (y0old - y0new).toFixed(3) + "px"); ans.style.setProperty("--rF", (yFold - yFnew).toFixed(3) + "px");
+        }
+      }
+      probe.remove();
       requestAnimationFrame(() => ans.classList.add("fused"));
       bank.classList.add("recede");
       setTimeout(() => fitSweeps(), 600);   // the settled row says the same; a safety for a wrap the clone could not foresee
@@ -4898,7 +4919,7 @@ function resolveCorrect(item, q, info) {
     ${note}
     ${isStaged("journey-1") ? "" : `<button class="btn res-cont">Continue</button>`}
   </div>`);
-  if (isStaged("reveal-still")) grown.classList.add("held");        // STAGED (Tom's recording 12/13): the reveal keeps its layer, so the English line does not drop when the rise ends (styles.css)
+  if (isStaged("reveal-still")) grown.classList.add("held");        // STAGED (Tom's recordings 12/13, 12/14): the reveal keeps its layer and fades in where it rests, with no rise (styles.css)
   let advanced = false;
   const goNext = () => { if (advanced) return; advanced = true; slideOut(next); };
   if (isStaged("journey-1")) {                                     // Continue lives at the bottom of the screen, every exercise (Tom 9/13)

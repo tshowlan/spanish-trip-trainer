@@ -527,6 +527,11 @@ body.home-lit .trip .sub { color: rgba(255,255,255,.9); text-shadow: 0 1px 6px r
 .microrep { font-size: var(--text-sm); color: var(--text-dim); line-height: 1.5; min-height: 44px; display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .microrep .q { color: var(--text); font-weight: 500; }
 .opts { display: flex; gap: 8px; margin-top: 4px; transform: translateZ(0); }   /* on their own layer: the bottom edge of the two buttons tore while the speaker's bars animated above them (Tom's recording 10/6) */
+/* THE TWO BUTTONS, WHOLE (STAGED opts-whole; Tom's screenshot 12/14, enlarged: the bottom border of both buttons is missing and the corners
+   stop short, cut flat). The row has been a layer of its own since 10/6, and the buttons' bottom border is that layer's last row of pixels:
+   the same fault as the pill under Home's dial (pill-whole, v704), so the same cure, an unseen outline that gives the layer room past the
+   buttons. Nothing moves. Why it began lately is not known. */
+html.look-opts-whole .opts { outline: 2px solid rgba(0,0,0,.01); outline-offset: 4px; }
 .opt { flex: 1; border: 1px solid var(--border); background: var(--bg-card); border-radius: var(--radius-md); padding: 12px;
   font-family: var(--font-display); font-size: 15px; font-weight: 500; color: var(--text); cursor: pointer; min-height: 48px; text-align: center;
   transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition), background var(--transition); }
@@ -1535,7 +1540,10 @@ body.in-runner .footer { background: transparent; border-top: none; }
    own fade starts 150ms into the reveal's 300ms rise, so that frame is the end of the rise: the reveal's layer (transform and opacity) is
    handed back to the page and everything in it lands 2 device px lower. The 10/17 cure, one level up: the reveal's layer exists from the
    start and stays. Likely exposed by chips-still (11/29), which took #qbody off its own layer; not proven. */
-.res-grown.held { will-change: transform, opacity; }
+.res-grown.held { will-change: transform, opacity; transform: none; }
+/* AND NO RISE (12/14, the same switch; Tom's recording 19-51, with the layer held): the drop is gone, the line rests at rows 981-1017. But it
+   shows at 983, is at 982 three frames on and 981 six frames after that: its fade starts halfway through the reveal's 5px rise, so the end
+   of the rise is seen as a creep upward ("does slightly bump up after materializing"). Held, the reveal fades in where it rests. */
 .res-grown.show .res-en { opacity: 1; transition-delay: 150ms; }
 .res-grown.show .res-audio { opacity: 1; transition-delay: 300ms; }
 .res-grown.show .res-note { opacity: 1; transition-delay: 450ms; }
@@ -2068,6 +2076,17 @@ img.scene-art { width: 286px; }
 #qbody.anchored .build-answer { will-change: transform; }
 #qbody.anchored .build-answer.snap, #qbody.anchored .build-answer.snap .word { transition: none !important; }   /* the fuse that would re-wrap takes its final shape at once */
 #qbody.anchored .build-answer .sweep.sweep-1 { bottom: auto; top: 42px; }
+/* THE WORDS GROW ON A LINE THAT DOES NOT MOVE (STAGED fuse-steady, lesson.js fuse; Tom's recording 12/14). .wl is the holder: the final
+   typeface and size from the first frame, so the line's height and baseline never change. .wt is the letters: they start as the tile's
+   own text (--t-ff, --t-fs, --t-fw, read at the tap) and grow to the final size with no line of their own (line-height 0), so their
+   changing metrics cannot move anything. --r0 and --rF are where the letters sat at the tap and at rest in the old shape, measured. */
+#qbody.anchored .build-answer.steady .word { transition: background 450ms, border-color 450ms, box-shadow 450ms, padding 450ms cubic-bezier(.2,.7,.3,1); }
+#qbody.anchored .build-answer.steady .wl { display: block; height: 36px; line-height: 36px; font-family: var(--font-title); font-size: 22px; font-weight: 600; white-space: nowrap; }
+#qbody.anchored .build-answer.steady .wt { position: relative; top: var(--r0, 0px); line-height: 0; font-family: var(--t-ff); font-size: var(--t-fs, 17px); font-weight: var(--t-fw, 500);
+  transition: font-size 450ms cubic-bezier(.2,.7,.3,1), top 450ms cubic-bezier(.2,.7,.3,1); }
+#qbody.anchored .build-answer.steady.fused .wt { top: var(--rF, 0px); font-family: var(--font-title); font-size: 22px; font-weight: 600; }
+#qbody.anchored .build-answer.steady.snap .wt { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { #qbody.anchored .build-answer.steady .wt { transition: none; } }
 #qbody.anchored > .res-note.under-build { position: absolute; left: 0; right: 0; margin: 0; font-size: 12.5px; font-weight: 400; color: var(--text-dim); opacity: 0; transition: opacity 300ms cubic-bezier(.2,.7,.3,1) 450ms; will-change: opacity; }   /* the sentence's note under the built row (10/25) */
 #qbody.anchored > .res-note.under-build.show { opacity: 1; }
 #qbody.anchored .res-grown { margin-top: 18px; }

@@ -648,10 +648,17 @@ function _ringDigitsShow() {
     done: () => betweenSimSet(null),
     say: "Home between trips, a sample at 17 of 30. Flip Before and After and watch the 1." };
 }
-// reveal-still has no screen to point at: it shows after any right answer. The button opens Review, the quickest way to one.
-function _revealRow() {
-  const row = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>Play a few answers, then flip Before and play a few more.</span><button style="${_LOOK_BTN};flex:none">Open Review</button></div>`);
-  row.querySelector("button").addEventListener("click", () => { navTo("home"); setTimeout(() => { if (typeof practiceChooser === "function") practiceChooser(); }, 450); });
+// the first unplayed session that opens on a card with two answer buttons: a words session (not numbers, signs, sounds or the asks, whose
+// first screens are their own) or a place's sentences (its frame card). For the opts-whole row.
+function _cardLesson() {
+  for (const st of (DECK ? DECK.stages : [])) for (const l of st.lessons)
+    if (!l.bonus && !lessonDone(l.id) && (l.sentences || (l.wordsSession && !l.numbers && !l.plates && !l.sounds && !l.tables && !l.asks))) return l;
+  return null;
+}
+// A change with no one screen to point at (it shows after an answer, or on a card): a line and a button that opens the quickest way to it.
+function _playRow(text, label, open) {
+  const row = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${text}</span><button style="${_LOOK_BTN};flex:none">${label}</button></div>`);
+  row.querySelector("button").addEventListener("click", () => { navTo("home"); setTimeout(open, 450); });
   return row;
 }
 // Home on day 3 of a 7 day trip, a sample (trips.js tripSim; the pick itself is not marked under a sample, a pause is real)
@@ -663,6 +670,14 @@ function _pickPausedShow() {
     say: "Home on day 3 of a 7 day trip, a sample. Press Hide, pick a place, press the arrow, answer one or two, then leave with the X and pause. After: Home's tile is the paused session. Before: the pick tile again." };
 }
 const LOOK_SECTIONS = [
+  { f: "fuse-steady", title: "The built sentence, as the tiles become words", rows: add => {
+    add.note("Your recording 12/14, measured frame by frame on both sentences in it: while the words grow, the line steps up and down a point several times, sits a point low for four frames near the end, then jumps up to rest (the bump you saw at 7.5 seconds). An iPhone rounds a line to whole points each time its text size changes. After: the line's place is fixed from the first frame and only the letters grow, so there is nothing to round. It starts and rests where it does today. My preview does not round this way, so only your phone can say.");
+    add.node(_playRow("Build a sentence or two, then flip Before and build more.", "Open Review", () => { if (typeof practiceChooser === "function") practiceChooser(); }));
+  } },
+  { f: "opts-whole", title: "The two buttons on a new word card", rows: add => {
+    add.note("Your screenshot 12/14, enlarged: the bottom border of both buttons is missing and the corners stop short. It is the same fault as the pill under Home's dial, so it has the same cure: the buttons' drawing layer gets room past their edge. Nothing moves. I do not know why it began lately, and it cannot be seen in my preview.");
+    add.node(_playRow("Your next session that opens on a card with two buttons. Leave with the X and Quit: nothing is counted.", "Open a card", () => { const l = _cardLesson(); if (l) startLesson(l); else toast("No unplayed session opens on a card: any new word card shows it"); }));
+  } },
   { f: "ring-digits", title: "The number inside the ring", rows: add => {
     add.note("You asked if the ring's number is Jakarta. It is, but it was set in the typeface's fixed-width digits: the 1 has a foot and the figures sit wider, so it looks like a different typeface from the other dial numbers. After: the same digits as the readiness dial. Look at the 1.");
     add.show("Home between trips: the ring.", _ringDigitsShow());
@@ -672,8 +687,8 @@ const LOOK_SECTIONS = [
     add.show("Home, day 3 of 7: pause a pick.", _pickPausedShow());
   } },
   { f: "reveal-still", title: "The English line after a right answer", rows: add => {
-    add.note("Your recording 12/13 (21:10), measured frame by frame: the English line appears, sits still for 150 ms, then drops 2 pixels in a single frame. That frame is the one where the reveal's own rise ends and the iPhone hands its layer back to the page. After: the reveal keeps its layer, so nothing is handed back. It cannot be seen in my preview; only your phone can say.");
-    add.node(_revealRow());
+    add.note("<b>Changed in v718.</b> Your recording 12/14, with After on: the drop at the end is gone (the line rests and stays). What you saw at 8.3 seconds is the line creeping up 2 pixels over 150 ms while it fades in: it appears halfway through the reveal's small rise. After now has no rise: the line fades in where it rests. That also takes the 5 pixel rise off the Spanish answer line on screens where it appears with the English. Before is as live: the rise, then the drop.");
+    add.node(_playRow("Play a few answers, then flip Before and play a few more.", "Open Review", () => { if (typeof practiceChooser === "function") practiceChooser(); }));
   } },
   { f: "where-pill", title: "Where to next? tile: a pill", rows: add => {
     add.note("The tile had no pill in its corner; every other Home tile has one. After: it reads New trip (your words 12/13). It is a label, not a button: a tap on it opens Where to next? like the rest of the tile.");
