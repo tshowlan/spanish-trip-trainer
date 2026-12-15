@@ -468,17 +468,22 @@ function tidyBreaks(s) {
    - taps: for each tap, how long the finger was down, how long before the page began to handle it, and how long until the next frame was
      drawn. The slow ones (over 150ms from lift to drawn) are kept, with what was tapped and whether the voice was speaking.
    An iPhone has no built-in record of these that a page can read (no long-task or event timing in its browser), so they are measured here. */
-const SPEED = { on: false, boot: null, stalls: [], taps: [], lastTaps: [] };
+const SPEED = { on: false, boot: null, stalls: [], taps: [], lastTaps: [], audio: [], calls: {} };
 (function () {
   try { SPEED.on = localStorage.getItem("sts_staging") === "1"; } catch (_) {}
-  try { const o = JSON.parse(localStorage.getItem("sts_speed_log") || "{}"); SPEED.stalls = o.stalls || []; SPEED.taps = o.taps || []; SPEED.boots = o.boots || []; } catch (_) { SPEED.boots = []; }
+  try { const o = JSON.parse(localStorage.getItem("sts_speed_log") || "{}"); SPEED.stalls = o.stalls || []; SPEED.taps = o.taps || []; SPEED.boots = o.boots || []; SPEED.audio = o.audio || []; } catch (_) { SPEED.boots = []; }
   if (!SPEED.boots) SPEED.boots = [];
   if (!SPEED.on) return;
   const now = () => performance.now();
-  const keep = () => { try { localStorage.setItem("sts_speed_log", JSON.stringify({ boots: SPEED.boots.slice(-6), stalls: SPEED.stalls.slice(-40), taps: SPEED.taps.slice(-40) })); } catch (_) {} };
+  const keep = () => { try { localStorage.setItem("sts_speed_log", JSON.stringify({ boots: SPEED.boots.slice(-6), stalls: SPEED.stalls.slice(-40), taps: SPEED.taps.slice(-40), audio: SPEED.audio.slice(-40) })); } catch (_) {} };
   const voice = () => { try { return !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)); } catch (_) { return false; } };
   const where = () => { try { if (typeof run !== "undefined" && run && run.qs && run.qs[run.idx]) return "session: " + (run.qs[run.idx].type || "?"); const t = document.querySelector(".tab.active, .tabbar .active"); return t ? (t.textContent || "").trim() : "app"; } catch (_) { return "app"; } };
   SPEED.keep = keep; SPEED.where = where;
+  // sound calls (audio.js _timeAudio): how long the page was held inside each call that cuts the voice, starts it, or plays a ding
+  SPEED.sound = (name, ms) => {
+    const c = SPEED.calls[name] || (SPEED.calls[name] = { n: 0, max: 0, slow: 0 }); c.n++; if (ms > c.max) c.max = Math.round(ms);
+    if (ms > 50) { c.slow++; SPEED.audio.push({ at: Date.now(), what: name, ms: Math.round(ms), where: where() }); if (SPEED.audio.length > 60) SPEED.audio.splice(0, 20); keep(); }
+  };
   // freezes
   let last = now(), quietUntil = now() + 1500;   // the start is its own line; a page coming back from the background is not a freeze
   document.addEventListener("visibilitychange", () => { quietUntil = now() + 1500; last = now(); });

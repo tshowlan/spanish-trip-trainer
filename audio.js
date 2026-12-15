@@ -14,19 +14,47 @@ function voiceFor(lang, who) {
 }
 // NO onend hook, on purpose (Sprint 2 ruling 1): the voice finishing gates NOTHING —
 // advance-on-TTS is the graveyarded auto-advance, and removing the socket keeps it dead.
+/* THE VOICE IS NOT CUT (STAGED tap-first, second cut 12/15; Tom's speed log and recording 12/15 07-29). His phone logged five freezes of
+   0.76 to 0.83 s on cards, each when an answer met the voice: the page cannot run at all for that long, so the button's turn to green
+   stalls and nothing can be tapped. The first cut of this switch (v722) only moved the freeze to one frame after the tap: Continue showed
+   at once, the green 0.8 s later (his recording: 1.483 and 2.317). The freeze is the phone's, in a sound call: cutting the voice, starting
+   a new word over one still being said, or the ding beside the voice; which one is now timed (_timeAudio, the Speed log names it).
+   So under the switch nothing cuts the voice: an answer's ding waits for the word to end, and a new word asked for while one is being said
+   is held (the newest only) and said when that one ends. Both are dropped if their screen has gone. Off: as live, cut and say. */
+let _curU = null, _held = null, _heldNet = 0; const _afterVoice = [];
+function _voiceBusy() { try { return "speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending); } catch (_) { return false; } }
+function _voiceSteady() { return typeof isStaged === "function" && isStaged("tap-first"); }
+function _timeAudio(name, fn) {
+  const t = performance.now();
+  try { return fn(); } finally { try { if (typeof SPEED !== "undefined" && SPEED.sound) SPEED.sound(name, performance.now() - t); } catch (_) {} }
+}
+function _voiceFree() {   // the word being said has ended: the ding that waited, then the word that waited
+  const dings = _afterVoice.splice(0), h = _held; _held = null; clearTimeout(_heldNet);
+  dings.forEach(f => { try { f(); } catch (_) {} });
+  if (h && document.getElementById("qbody") === h.node) setTimeout(() => speak(h.text, h.rate, h.opts), dings.length ? 320 : 0);
+}
 function speak(text, rate, opts) {
   if (!("speechSynthesis" in window)) return;
+  const steady = _voiceSteady();
   // opts.queue lets rapid-fire surfaces (the conveyor) FINISH each phrase instead of
   // beheading it (Tom: "agua wasn't finished before otra cana came in") - utterances
   // queue naturally when we skip the cancel; everything else keeps cancel-and-speak
-  if (!(opts && opts.queue)) speechSynthesis.cancel();
+  if (!(opts && opts.queue)) {
+    if (steady && _voiceBusy() && !(opts && opts._now)) {   // held, not cut: the newest request waits for the word being said
+      _held = { text, rate, opts, node: document.getElementById("qbody") };
+      clearTimeout(_heldNet); _heldNet = setTimeout(() => { const h = _held; _held = null; if (h && document.getElementById("qbody") === h.node) speak(h.text, h.rate, Object.assign({}, h.opts || {}, { _now: true })); }, 3000);   // the net: a voice that never reports its end
+      return;
+    }
+    _timeAudio("cut the voice", () => speechSynthesis.cancel());
+  }
   const lang = (typeof activePack === "function" ? activePack().tts : "es-ES");
   const u = new SpeechSynthesisUtterance(String(text).replace(/_+/g, " "));   // an ask's slot ("Quiero ___") is silence, not "underscore"
   const who = opts && opts.who;
   u.lang = lang; const v = voiceFor(lang, who); if (v) u.voice = v; u.rate = rate || 0.9;
   if (who === "them" && v && v === voiceFor(lang)) u.pitch = 0.8;   // one Spanish voice on this phone: they speak lower
   if (opts && opts.onend) { u.onend = opts.onend; u.onerror = opts.onend; }   // the line's end, for surfaces that wait for it (the hear-first card)
-  speechSynthesis.speak(u);
+  if (steady) { _curU = u; const fin = () => { if (_curU === u) { _curU = null; _voiceFree(); } }; u.addEventListener("end", fin); u.addEventListener("error", fin); }   // kept in _curU: an utterance nobody holds can lose its end event
+  _timeAudio("start the voice", () => speechSynthesis.speak(u));
 }
 
 /* The dings, as media clips. Live WebAudio on iOS is muted by the silent switch and its
@@ -104,25 +132,24 @@ function playSound(kind, opts) {
   // plays if he waits, dies if he answers near the voice's end). A GRADE ding always means
   // the exercise is answered, so the phrase has done its job: cancel speech first, freeing
   // the audio session. Grade dings only - the conveyor's queued speech must never be cut.
-  // THE LOOK FIRST, THEN THE SOUND (STAGED tap-first; Tom's recording 12/14 21-44, timed at 60 a second): on ¿Dónde está? the button went
-  // down at 11.950 and was green with Continue at 12.037 (0.09 s). On ¿Cuánto cuesta? it went down at 14.383 and was green at 15.220
-  // (0.84 s), pressed the whole time, and the voice was still saying the phrase. The read: cutting the voice (the line below) holds the
-  // page until the phone has let go of it, and the green and Continue are drawn only after this function returns. So when the voice is
-  // speaking, the cut and the ding wait for the next drawn frame: the screen answers the tap at once, the sound follows a frame later.
+  // THE DING WAITS FOR THE WORD (STAGED tap-first, see speak): live, the voice is cut here so the ding is not swallowed; under the switch the
+  // voice is never cut, and a grade ding asked for while it speaks is played when the word ends (or after 1.6 s if the end is never
+  // reported), unless its screen has gone by then.
   const _grade = kind === "correct" || kind === "wrong";
-  const _talking = "speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending);
-  if (_grade && _talking && !(opts && opts._late) && typeof isStaged === "function" && isStaged("tap-first")) {
-    let done = false; const go = () => { if (done) return; done = true; playSound(kind, Object.assign({}, opts || {}, { _late: true })); };
-    requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 150);   // the timer is the net for a frame that never comes
+  const _talking = _voiceBusy(), _steady = _voiceSteady();
+  if (_grade && _talking && _steady && !(opts && opts._late)) {
+    const node = document.getElementById("qbody"); let done = false;
+    const go = () => { if (done) return; done = true; if (document.getElementById("qbody") === node) playSound(kind, Object.assign({}, opts || {}, { _late: true })); };
+    _afterVoice.push(go); setTimeout(go, 1600);
     return;
   }
-  if (_grade && _talking) speechSynthesis.cancel();
+  if (_grade && _talking && !_steady) _timeAudio("cut the voice", () => speechSynthesis.cancel());
   // opts.rate re-pitches the baked clip (preservesPitch off, so rate IS pitch) - the pairs
   // board climbs a chord as matches land [tune]; everything else plays at 1
   try { el.preservesPitch = false; el.webkitPreservesPitch = false; } catch (e) {}
   el.playbackRate = (opts && opts.rate) || 1;
   // one imperceptible retry: right at TTS teardown iOS can reject the first play()
-  el.play().catch(() => { setTimeout(() => { try { el.play().catch(() => {}); } catch (_) {} }, 60); });
+  _timeAudio("play the ding", () => el.play()).catch(() => { setTimeout(() => { try { el.play().catch(() => {}); } catch (_) {} }, 60); });
   // rewind AFTER (and on ended), not before: a pre-play seek adds latency to the next ding
   el.onended = () => { el.currentTime = 0; };
   if (!el.paused && el.currentTime > 0.03) { el.currentTime = 0; }   // rapid re-fire: restart mid-clip

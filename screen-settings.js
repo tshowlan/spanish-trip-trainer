@@ -610,11 +610,14 @@ function speedLogRow() {
   stalls.forEach(x => line(`${clock(x.at)} · ${secs(x.ms)} · ${x.where}${x.voice ? " · the voice was speaking" : ""}`, true));
   line(`<b>Slow taps</b> (over 0.15 s from lifting your finger to the screen changing): ${(S.taps || []).length ? "" : "none recorded."}`);
   taps.forEach(x => line(`${clock(x.at)} · "${String(x.what).replace(/</g, "&lt;")}" · ${x.where} · finger down ${x.held == null ? "?" : secs(x.held)}, then ${secs(x.wait + x.drawn)} before the screen changed (${secs(x.wait)} waiting to be handled, ${secs(x.drawn)} to handle and draw)${x.voice ? " · the voice was speaking" : ""}`, true));
+  const calls = Object.keys(S.calls || {});
+  line(`<b>Sound calls</b> since the app was opened: ${calls.length ? calls.map(k => `${k} ${S.calls[k].n} times, longest ${secs(S.calls[k].max)}`).join("; ") + "." : "none yet."}`);
+  (S.audio || []).slice(-8).reverse().forEach(x => line(`${clock(x.at)} · ${x.what} held the page ${secs(x.ms)} · ${x.where}`, true));
   const fast = (S.lastTaps || []).filter(x => x.wait + x.drawn <= 150);
   if (fast.length) line(`Your last ${fast.length} ordinary taps took ${fast.map(x => secs(x.wait + x.drawn)).join(", ")}.`, true);
   const bar = el(`<div style="display:flex;gap:6px;margin-top:8px"><button style="${_LOOK_BTN}">Refresh</button><button style="${_LOOK_BTN}">Clear</button></div>`);
   bar.children[0].addEventListener("click", () => renderProfile());
-  bar.children[1].addEventListener("click", () => { S.stalls = []; S.taps = []; S.lastTaps = []; S.boots = S.boot ? [S.boot] : []; if (S.keep) S.keep(); toast("Speed log cleared"); renderProfile(); });
+  bar.children[1].addEventListener("click", () => { S.stalls = []; S.taps = []; S.lastTaps = []; S.audio = []; S.calls = {}; S.boots = S.boot ? [S.boot] : []; if (S.keep) S.keep(); toast("Speed log cleared"); renderProfile(); });
   row.appendChild(bar);
   return row;
 }
@@ -708,7 +711,7 @@ function _pickPausedShow() {
 }
 const LOOK_SECTIONS = [
   { f: "tap-first", title: "A tap made while the voice is speaking", rows: add => {
-    add.note("Your recording 12/14 (21:44), timed frame by frame. On ¿Dónde está? the button went down and was green, with Continue, 0.09 seconds later. On ¿Cuánto cuesta? it went down and stayed down for 0.84 seconds before it turned green, and the voice was still saying the phrase. When you answer, the app cuts the voice so the ding is not swallowed (a fix from August), and the phone holds the whole page while it lets go of the voice. So it is sporadic: it happens only when you answer before the voice has finished. After: the green and Continue are drawn first and the voice is cut a frame later. To check: open a card and tap the meaning at once, while the phrase is still being said. The Speed log under this box will say what your phone measured.");
+    add.note("<b>Changed in v723.</b> Your speed log (12/15): five freezes of about 0.8 seconds on cards, each when an answer met the voice. For that long the page cannot run at all, so the green stalls and nothing can be tapped. My first cut (v722) only moved the freeze to just after the tap: in your recording Continue shows at once and the green 0.8 seconds later. The freeze is inside one of the phone's sound calls, and one tap in your log froze when the phone said the voice was not speaking, so I do not yet know which call. After, now: nothing cuts the voice. If you answer while a word is being said, the result shows at once, the word finishes, and the ding follows it. A new card's word waits for the one being said. The Speed log now times each sound call, so if a freeze is left it will name the call.");
     add.node(_playRow("Four new word cards, straight in. Tap the meaning while the voice is still speaking.", "Open a card", () => startCardPreview(), true));
   } },
   { f: "slide-flat", title: "Screens that jump as they arrive", rows: add => {
