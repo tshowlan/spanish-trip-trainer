@@ -2869,6 +2869,10 @@ body.home-lit .stat.streak.out { color: #b9bcc8; }   /* over Home's photo: a coo
 .at-ring-m { cursor: pointer; filter: drop-shadow(0 8px 14px rgba(0,0,0,.4)); opacity: 0; transform: scale(.86); pointer-events: none; transition: opacity .6s ease .95s, transform .8s cubic-bezier(.2,.8,.2,1) .95s; }
 .at-ring.full .at-ring-m { opacity: 1; transform: none; pointer-events: auto; }
 .at-ring-c .at-num { font-family: var(--font-title); font-weight: 700; font-size: var(--type-7); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+/* THE RING'S NUMBER, IN THE DIALS' OWN DIGITS (STAGED ring-digits; Tom 12/14, of his own Home: "are the numbers in the dial Jakarta?"). They were:
+   the rule above already names Plus Jakarta Sans. But tabular-nums swaps in the typeface's fixed-width figures, whose 1 carries a foot and which
+   sit wider ("17" at 76px: 91 wide against 73), so the number read as another typeface beside the readiness dial's, which has never set it. */
+html.look-ring-digits .at-ring-c .at-num { font-variant-numeric: normal; }
 .at-ring-c i { font-style: normal; font-size: var(--type-2); color: var(--text-dim); margin-top: 4px; }
 .at-ring-u { margin-top: 7px; display: flex; align-items: center; min-height: 22px; }
 .at-ring.big .at-ring-u { margin-top: 6px; min-height: 25px; }   /* the crowned pill's height, held from the start so nothing moves when the pill changes at the close */

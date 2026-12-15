@@ -642,6 +642,12 @@ function _whereShow() {
     done: () => betweenSimSet(null),
     say: "Home at rest between trips, a sample. After: a pill in the tile's top left corner, New trip. Hide puts this box away." };
 }
+function _ringDigitsShow() {
+  return { tab: "home", noRing: true, find: ".home .at-ring",
+    prep: () => { betweenSimSet({ mode: "finishing", rec: (typeof lastTripRecord === "function" && lastTripRecord()) || MEDAL_SAMPLE, done: 17, total: 30 }); renderHome(); },
+    done: () => betweenSimSet(null),
+    say: "Home between trips, a sample at 17 of 30. Flip Before and After and watch the 1." };
+}
 // reveal-still has no screen to point at: it shows after any right answer. The button opens Review, the quickest way to one.
 function _revealRow() {
   const row = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>Play a few answers, then flip Before and play a few more.</span><button style="${_LOOK_BTN};flex:none">Open Review</button></div>`);
@@ -657,6 +663,10 @@ function _pickPausedShow() {
     say: "Home on day 3 of a 7 day trip, a sample. Press Hide, pick a place, press the arrow, answer one or two, then leave with the X and pause. After: Home's tile is the paused session. Before: the pick tile again." };
 }
 const LOOK_SECTIONS = [
+  { f: "ring-digits", title: "The number inside the ring", rows: add => {
+    add.note("You asked if the ring's number is Jakarta. It is, but it was set in the typeface's fixed-width digits: the 1 has a foot and the figures sit wider, so it looks like a different typeface from the other dial numbers. After: the same digits as the readiness dial. Look at the 1.");
+    add.show("Home between trips: the ring.", _ringDigitsShow());
+  } },
   { f: "pick-paused", title: "A paused daily pick, on Home", seg: _pickPausedSeg, rows: add => {
     add.note("You paused a daily pick session and Home still showed the pick tile. After: a session paused today takes the tile (Paused, Continue: Review, how far you got), as it does off the trip. Finishing it spends the day's pick. The pause is a real one: it stays on Home's tile today until you finish it.");
     add.show("Home, day 3 of 7: pause a pick.", _pickPausedShow());

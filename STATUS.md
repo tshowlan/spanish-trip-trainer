@@ -2080,6 +2080,13 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v717 (2026-12-14): STAGED ring-digits: the between-trips ring's number in the other dials' digits; the Review count answered, nothing changed
+- Tom (his own Home, 17 of 30, Review "101 due"): "Words are showing due for me right now and also are the numbers in the dial Jakarta?"
+- The number: it is Plus Jakarta Sans (`.at-ring-c .at-num`, --font-title, 700, 38px) but the rule also set `font-variant-numeric: tabular-nums`, which swaps in the typeface's fixed-width figures: the 1 has a foot and "17" is 45.6 wide against 36.5. `.ring-num` (the readiness dial) has never set it, so the two read as different typefaces.
+- STAGED `ring-digits` (the first LOOK_CLASSES entry since v692: class `look-ring-digits` on <html>; styles.css sets the number back to `normal`). Box: a Show me on a sample Home at 17 of 30 with Before/After.
+- The due count: no change. It is chat's 12/13 ruling (finishing: Review "shown, with its count"; at rest: no count). The number is real: in yesterday's copy of his backup, 119 of 169 met words were past their date, 45 dated before the trip, 58 inside it (due-cap put them there), 16 since; 95 were last seen in November. Asked Tom whether he wants the count off while finishing too.
+- Checked in the preview at 375: After = fixed-width off, 36.5 wide, identical to a `.ring-num` drawn beside it (same face, size, weight, width); Before = tabular, 45.6, the 1 with a foot, as on his screenshot; staging off = Before; Back clears the sample; saved copy untouched. Not checked on a phone.
+
 ## v716 (2026-12-13): STAGED pick-paused: on the trip a session paused today takes Home's tile, in front of the daily pick
 - Tom: "if i pause a daily pick session it should show me the paused session on home action tile".
 - Was: on the trip Home drew the pick tile whenever the day's pick was not spent, so a paused pick session was hidden behind it (the places stayed marked, and Start made a new session). Off the trip a paused session already comes first (heroState, shipped `resume`).

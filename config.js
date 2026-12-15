@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v716";
+const APP_BUILD = "v717";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -42,6 +42,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-02, v676): "learn-scales", Learn on the same scale: the title 24 to 28, NEXT / BY TODAY / FOR THE TRIP 9.5 to 11, the chapter's small lines by a pixel; a session row unchanged but for 1 pixel of gap (grey line 11, the gold tag inside it 9.5)
 // SHIPPED (Tom, 2026-12-02, v671): "look-accidents", the look audit's plain accidents: text inside buttons and the trip date field take the app's typeface; Stats' By exercise percentages sit in one column and the speed round's clock does not jitter; two stale lines reworded as Code's drafts (Profile says the Stats tab; the plan screen says handle taxis and the bill)
 // SHIPPED (Tom, 2026-12-02, v671): "press-no-bounce", a pressed answer, matching tile, word tile, number chip, or keypad key comes back up without the small bounce, and the session's gold progress bar grows without shooting past
+  "ring-digits": "Home between trips: the number inside the ring (17 of 30) is drawn with the same digits as the other dial numbers. It was already Plus Jakarta Sans, but in its fixed-width digits, where the 1 has a foot and the figures sit wider (your question 12/14). Off: as live, the 1 with a foot",
   "pick-paused": "On the trip, a session you paused today takes Home's tile (Paused, Continue), in front of the daily pick, as it does off the trip (your ask 12/13). Off: the pick tile stays, with its places marked",
   "reveal-still": "After a right answer the English line no longer drops 2 pixels a moment after it appears (your recording 12/13): the reveal keeps its own layer instead of handing it back to the page when its rise ends. Off: as live, the line drops",
   "where-pill": "Home between trips: the Where to next? tile carries a pill in its top left corner, like every other Home tile (your idea 12/13). It reads New trip (your words). Off: no pill, as live",
@@ -123,8 +124,8 @@ function isStaged(feature) {
   return STAGED_OPT_IN.includes(feature) ? stagedOn().includes(feature) : !stagedOff().includes(feature);
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
-// change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692. None right now.)
-const LOOK_CLASSES = {};
+// change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692.)
+const LOOK_CLASSES = { "ring-digits": "look-ring-digits" };
 function applyLook() {
   const cl = document.documentElement.classList;
   Object.keys(LOOK_CLASSES).forEach(f => cl.toggle(LOOK_CLASSES[f], (f in STAGED) && isStaged(f)));
