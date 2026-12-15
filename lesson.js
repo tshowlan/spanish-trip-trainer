@@ -635,6 +635,7 @@ function renderKeySound(q) {
     } else { haptic("press"); b.classList.add("dim"); opts.querySelectorAll(".opt").forEach(o => { if (o.dataset.ok === "1") o.classList.add("hinted"); }); }
   }));
   body.appendChild(opts);
+  if (isStaged("opts-whole")) _wholePoint(opts);   // the row is a layer of its own: it starts on a whole point (12/14)
   const canBack = run.idx > 0 && run.qs[run.idx - 1] && run.qs[run.idx - 1].type === "key_sound";
   if (canBack) { const f = footer(`<button class="btn grey" id="pback">${icon('caret-left', 18)} Back</button>`); f.querySelector("#pback").addEventListener("click", () => { run.idx--; renderQuestion(); }); }
   else clearFooter();
@@ -1919,7 +1920,42 @@ function sceneClass(topic) {
     "Lodging": "lodging", "Sights": "sights", "Numbers & Time": "numbers", "Advanced": "advanced"
   }[categoryOf(topic || "")] || "basics");
 }
+/* A ROW ON ITS OWN LAYER STARTS ON A WHOLE POINT (STAGED opts-whole, Tom's recording 12/14 21-07, measured at 60 a second): the card's two
+   buttons sit at rows 1164-1307 while the card slides in and at 1166-1309 from the frame the slide ends, the whole row at once, while every
+   other line of the card moves up one. 1164 is a whole point (388); 1166 is the nearest pixel to a half point. His screenshot from before
+   the outline shows the same thing from the other side: the buttons drawn at 1167 and cut flat at 1308, the foot of a box placed at the
+   whole point. So the row's true place is a part-point (the card's small lines are half a point tall: 15px at 1.5 is 22.5), its layer is
+   placed on the whole point, and the two disagree whenever the layer is handed over. The row is nudged (under half a point) so its top
+   is a whole point: then both agree. Measured on the device at the time, so it holds whatever the lines above come to. */
+function _wholePoint(e) {
+  const snap = () => {
+    if (!e.isConnected) return;
+    e.style.marginTop = "";
+    const base = parseFloat(getComputedStyle(e).marginTop) || 0, t = e.getBoundingClientRect().top, d = Math.round(t) - t;
+    if (Math.abs(d) > 0.02) e.style.marginTop = (base + d).toFixed(3) + "px";
+  };
+  snap(); setTimeout(snap, 420); if (document.fonts && document.fonts.ready) document.fonts.ready.then(snap);
+}
+/* THE POSITIONS READOUT (Test Lab, Tom 12/14: "Why does this shift keep happening in so many places?"). The preview is not an iPhone: it does
+   not round a line's height or place a layer the way the phone does, so every one of these faults has been fixed from recordings, one place
+   at a time. With the readout on, a session screen lists where the phone itself puts each block (top and height, in points, to a
+   thousandth) so the part-points can be read off a screenshot. Nothing is saved; it draws over the lower half and takes no taps. */
+function _posOn() { try { return localStorage.getItem("sts_pos_readout") === "1"; } catch (_) { return false; } }
+function _posReadout() {
+  let box = document.getElementById("pos-readout");
+  const qb = document.getElementById("qbody");
+  if (!_posOn() || !qb) { if (box) box.remove(); return; }
+  if (!box) { box = document.createElement("pre"); box.id = "pos-readout"; box.style.cssText = "position:fixed;left:6px;right:6px;bottom:104px;z-index:9000;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.82);color:#e8e6da;font:10px/13px ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre;overflow:hidden"; document.body.appendChild(box); }
+  const f = n => n.toFixed(3), name = e => (e.tagName.toLowerCase() + (e.classList.length ? "." + [...e.classList].slice(0, 2).join(".") : "")).slice(0, 24);
+  const vv = window.visualViewport, rows = [];
+  const add = (e, d) => { const r = e.getBoundingClientRect(); if (!r.height && !r.width) return; rows.push(("  ".repeat(d) + name(e)).padEnd(28) + f(r.top).padStart(9) + f(r.height).padStart(9) + (Math.abs(r.top - Math.round(r.top)) > 0.02 ? " *" : "")); };
+  add(qb, 0);
+  [...qb.children].forEach(c => { add(c, 1); if (rows.length < 20) [...c.children].slice(0, 4).forEach(g => add(g, 2)); });
+  box.textContent = `${typeof APP_BUILD !== "undefined" ? APP_BUILD : ""} dpr ${window.devicePixelRatio} inner ${window.innerWidth}x${window.innerHeight}` + (vv ? ` vv ${f(vv.height)} top ${f(vv.offsetTop)}` : "") + ` scroll ${f(window.scrollY)}\n` + "block".padEnd(28) + "top".padStart(9) + "height".padStart(9) + "\n" + rows.slice(0, 22).join("\n");
+}
+document.addEventListener("click", () => { if (_posOn()) setTimeout(_posReadout, 500); }, true);
 function renderQuestion() {
+  if (_posOn()) { setTimeout(_posReadout, 80); setTimeout(_posReadout, 800); } else { const pr = document.getElementById("pos-readout"); if (pr) pr.remove(); }
   const app = $("#app");
   const q = run.qs[run.idx];
   // progress only moves forward — re-queued misses extend the lesson, never rewind the bar
@@ -2241,6 +2277,7 @@ function renderPresent(q) {
     else { haptic("press"); b.classList.add("dim"); opts.querySelectorAll(".opt").forEach(o => { if (o.dataset.ok === "1") o.classList.add("hinted"); }); }
   }));
   body.appendChild(opts);
+  if (isStaged("opts-whole")) _wholePoint(opts);   // the row is a layer of its own: it starts on a whole point (12/14)
   // §feedback #1: Back — step back to the previous present card (never rewind into a graded question)
   const canBack = run.idx > 0 && run.qs[run.idx - 1] && run.qs[run.idx - 1].type === "present";
   if (canBack) {
@@ -3537,7 +3574,9 @@ function contextChoiceFeasible(item) {
 function _anchor(body) {
   body.classList.add("anchored");
   const top = body.getBoundingClientRect().top + (window.scrollY || 0);
-  body.style.setProperty("--qtop", Math.round(top) + "px");
+  // WHOLE POINTS (STAGED whole-points, 12/14): the offset is kept exact, not rounded, so that an anchor rounded to a whole point of the screen
+  // (styles.css) lands on that point whatever part-point the body itself starts on. Rounded, the body's own fraction leaked into every block.
+  body.style.setProperty("--qtop", (isStaged("whole-points") ? top.toFixed(3) : Math.round(top)) + "px");
   // the top line never sits under the Stronger whisper: its 16% anchor is a share of the screen, the whisper hangs a fixed distance under
   // the ring, so on a short phone (or one with a tall notch) the two met (Tom 10/5). The line takes whichever is lower.
   const st = document.getElementById("q-stick");

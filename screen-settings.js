@@ -104,6 +104,7 @@ function renderProfile() {
     stg.querySelector("#lab-staged-list").appendChild(row);
   });
   wrap.appendChild(lookFixesBox());   // what changed, each with a place to see it (Tom 12/1)
+  wrap.appendChild(posReadoutRow());   // where the phone itself puts each block of a session screen (Tom 12/14)
   wrap.appendChild(returnAgainRow());   // the return screens, again (Tom 12/13)
   { const tl = tripLengthRow(); if (tl) wrap.appendChild(tl); }   // the last trip's real length (Tom 12/13)
   wrap.appendChild(statsAsOfRow());   // Stats as it stood on the day the trip began; up here, where Tom looks (12/9: he never found it at the foot of the page)
@@ -589,6 +590,21 @@ function tripLengthRow() {
   draw();
   return row;
 }
+// THE POSITIONS READOUT (Tom 12/14, "Why does this shift keep happening in so many places?"): lesson.js _posReadout. On, every session screen
+// lists where this phone puts each block. He screenshots a card and a built sentence; Code reads the part-points off them.
+function posReadoutRow() {
+  let on = false; try { on = localStorage.getItem("sts_pos_readout") === "1"; } catch (_) {}
+  const row = el(`<div class="lab-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px">
+    <div style="font-weight:700">Positions readout, for Code</div>
+    <div class="set-d" style="margin-top:4px">On: a session screen shows a small dark box of numbers, where your phone puts each block. Please screenshot one new word card and one built sentence with it on, then turn it off. Nothing is saved. Now: <b>${on ? "on" : "off"}</b>.</div>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button style="${_LOOK_BTN}">On, and open a card</button><button style="${_LOOK_BTN}">On, and build a sentence</button><button style="${on ? _LOOK_BTN : _LOOK_HOT}">Off</button></div></div>`);
+  const [bCard, bBuild, bOff] = row.querySelectorAll("button");
+  const set = v => { try { localStorage.setItem("sts_pos_readout", v ? "1" : "0"); } catch (_) {} };
+  bCard.addEventListener("click", () => { set(true); const l = _cardLesson(); if (!l) { toast("No unplayed session opens on a card"); return renderProfile(); } navTo("home"); setTimeout(() => startLesson(l), 450); });
+  bBuild.addEventListener("click", () => { set(true); startBuildPreview(false); });
+  bOff.addEventListener("click", () => { set(false); const pr = document.getElementById("pos-readout"); if (pr) pr.remove(); toast("Readout off"); renderProfile(); });
+  return row;
+}
 function statsAsOfRow() {
   const t = typeof statsTripStart === "function" ? statsTripStart() : null;
   let on = false; try { on = localStorage.getItem("sts_stats_asof") === "1"; } catch (_) {}
@@ -670,12 +686,16 @@ function _pickPausedShow() {
     say: "Home on day 3 of a 7 day trip, a sample. Press Hide, pick a place, press the arrow, answer one or two, then leave with the X and pause. After: Home's tile is the paused session. Before: the pick tile again." };
 }
 const LOOK_SECTIONS = [
+  { f: "whole-points", title: "Why things jump: every block on a whole point", rows: add => {
+    add.note("Your question 12/14. The sentence screens place things at shares of the screen's height (the built line at 47 per cent, the tiles at 73). A share of the screen is almost never a whole pixel: at your phone's screen size the built line comes out at 354.44 points in my preview. The phone has to round that, and it rounds one way for things painted with the page and another for things that are sliding, fading or pressed. So each time something near a part-pixel starts or stops moving, it can hop a pixel or two. That is the drop after a right answer, the bump in the built line, the card that moved under a pressed chip, the cut pill and the cut buttons: one cause, fixed one place at a time until now. After: every one of those places is rounded to a whole point first. Nothing moves by as much as one point, so there is nothing to see except that things hold still. The readout under this box shows the numbers on your phone: a star marks a block still on a part-point.");
+    add.node(_playRow("Four sentences to build, straight in. Nothing is recorded.", "Build a sentence", () => startBuildPreview(false), true));
+  } },
   { f: "fuse-steady", title: "The built sentence, as the tiles become words", rows: add => {
     add.note("Your recording 12/14, measured frame by frame on both sentences in it: while the words grow, the line steps up and down a point several times, sits a point low for four frames near the end, then jumps up to rest (the bump you saw at 7.5 seconds). An iPhone rounds a line to whole points each time its text size changes. After: the line's place is fixed from the first frame and only the letters grow, so there is nothing to round. It starts and rests where it does today. My preview does not round this way, so only your phone can say.");
     add.node(_playRow("Four sentences to build, straight in. Nothing is recorded. Then flip Before and play them again.", "Build a sentence", () => startBuildPreview(false), true));
   } },
   { f: "opts-whole", title: "The two buttons on a new word card", rows: add => {
-    add.note("Your screenshot 12/14, enlarged: the bottom border of both buttons is missing and the corners stop short. It is the same fault as the pill under Home's dial, so it has the same cure: the buttons' drawing layer gets room past their edge. Nothing moves. I do not know why it began lately, and it cannot be seen in my preview.");
+    add.note("<b>Changed in v720.</b> Your recording 12/14 (21:07): the buttons are whole now, but the whole row drops 2 pixels on the frame the card stops sliding. Your screenshot from before shows the same offset: the buttons drawn 3 pixels lower than their layer, which is what cut them. Cause, as measured: the row's true place is a part-point (the card's small lines are half a point tall), and the phone puts the row's layer on the whole point. After: the row is nudged, by under half a point, to start on a whole point, so the two agree. It cannot be seen in my preview.");
     add.node(_playRow("Your next session that opens on a card with two buttons. Leave with the X and Quit: nothing is counted.", "Open a card", () => { const l = _cardLesson(); if (l) startLesson(l); else toast("No unplayed session opens on a card: any new word card shows it"); }));
   } },
   { f: "ring-digits", title: "The number inside the ring", rows: add => {

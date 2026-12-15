@@ -2460,6 +2460,28 @@ body.arriving:not(.arr-classic) .whisper, body.arriving:not(.arr-classic) .prese
 .peek-item .es .g { color: var(--accent); }   /* the sounds session's drawer: the key letters in gold, the say line on the right */
 .odd4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #qbody.anchored .answers.odd-answers { translate: none; transform: none; top: calc(63dvh - var(--qtop, 90px) - 71px); }   /* the centering is the translate property, not transform (the 10/7 fix missed it) */   /* not centered by a transform: the shake on one tile made the phone re-place the whole block (Tom 10/6); 71px = half the grid */   /* which one sounds different (mock D3): the four in the lower third, the ordinary choice tiles */
+/* EVERY ANCHOR ON A WHOLE POINT (STAGED whole-points; Tom 12/14: "Why does this shift keep happening in so many places?"). The anchored
+   layout places its blocks at shares of the screen's height (16, 47, 63, 73, 79 per cent), and a share of 852 points is almost never a whole
+   point: at his phone's size (393 by 852) the preview puts the built row at 354.438, the ruled band at 400.438, the top at 136.313 (the
+   positions readout, v720; his phone's own numbers are still to come). An iPhone
+   has three pixels to a point, so those are part-pixels, and the phone rounds a part-pixel one way for what is painted with the page and
+   another for what is on a layer of its own (anything sliding, fading, pressed, or held on a layer to stop an earlier jump). Each time a
+   layer comes or goes, what sits on a part-pixel can hop a pixel or two: the reveal's drop (10/17, 12/13), the built row's one-point rise
+   (10/28), the card that moved under a pressed chip (11/29), the cut pill and buttons (12/13, 12/14). Every cure so far was for one place.
+   Here the share is rounded to a whole point before the body's own offset comes off it (--qtop is exact under this switch), so each block
+   starts on a whole pixel and both ways of rounding agree. A block centred on its line by half its own height (.answers) has that half
+   rounded too. Where a browser does not know round(), the rule is dropped and the block stays where it is today. */
+html.look-whole-points #qbody.anchored .top { top: calc(round(max(16dvh, var(--top-min, 0px)), 1px) - var(--qtop, 90px)); }
+html.look-whole-points #qbody.anchored .answers:not(.atpad):not(.odd-answers) { translate: 0 round(-50%, 1px); }   /* centred on its line by half its height: an odd height gave a half point */
+html.look-whole-points #qbody.anchored .answers.at63 { top: calc(round(63dvh, 1px) - var(--qtop, 90px)); }
+html.look-whole-points #qbody.anchored .answers.at73 { top: calc(round(73dvh, 1px) - var(--qtop, 90px)); }
+html.look-whole-points #qbody.anchored .lines { top: calc(round(47dvh, 1px) - var(--qtop, 90px)); height: round(6.3dvh, 1px); }
+html.look-whole-points #qbody.anchored .build-answer { top: calc(round(47dvh, 1px) - var(--qtop, 90px) - 46px); row-gap: calc(round(6.3dvh, 1px) - 38px); }
+html.look-whole-points #qbody.anchored .build-answer.fused { row-gap: calc(round(6.3dvh, 1px) - 38px); }
+html.look-whole-points #qbody.anchored .answers.atbill { top: calc(round(66.6dvh, 1px) - var(--qtop, 90px)); }
+html.look-whole-points #qbody.anchored .res-grown.grown-below { top: calc(round(79dvh, 1px) - var(--qtop, 90px)); }
+html.look-whole-points #qbody.anchored .answers.odd-answers { top: calc(round(63dvh, 1px) - var(--qtop, 90px) - 71px); }
+@media (max-height: 700px) { html.look-whole-points #qbody.anchored:has(.atpad) .top { top: calc(round(12dvh, 1px) - var(--qtop, 90px)); } }
 .odd4 .choice { min-height: 66px; font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: 0; text-align: center; }
 .odd4 .choice.correct { border-color: var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); } .odd4 .choice.dim { opacity: .45; }
 .odd-sub { font-family: var(--font-text); font-size: 14px; color: var(--text-dim); margin-top: 8px; line-height: 1.45; }

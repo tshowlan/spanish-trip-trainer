@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v719";
+const APP_BUILD = "v720";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -42,8 +42,9 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-02, v676): "learn-scales", Learn on the same scale: the title 24 to 28, NEXT / BY TODAY / FOR THE TRIP 9.5 to 11, the chapter's small lines by a pixel; a session row unchanged but for 1 pixel of gap (grey line 11, the gold tag inside it 9.5)
 // SHIPPED (Tom, 2026-12-02, v671): "look-accidents", the look audit's plain accidents: text inside buttons and the trip date field take the app's typeface; Stats' By exercise percentages sit in one column and the speed round's clock does not jitter; two stale lines reworded as Code's drafts (Profile says the Stats tab; the plan screen says handle taxis and the bill)
 // SHIPPED (Tom, 2026-12-02, v671): "press-no-bounce", a pressed answer, matching tile, word tile, number chip, or keypad key comes back up without the small bounce, and the session's gold progress bar grows without shooting past
+  "whole-points": "Session screens: every block starts on a whole point of the screen. Until now they sat at shares of the screen's height (16, 47, 63, 73 per cent), which land on part-pixels on an iPhone; the phone rounds those differently each time something near them starts or stops moving, which is where the one and two pixel jumps have come from. Nothing moves by as much as one point. Off: as live",
   "fuse-steady": "Building a sentence: when the tiles become the sentence, the words grow on a line that does not move. Today the line steps up and down a point while it grows and ends with a small jump up (your recording 12/14, measured on both sentences in it). Off: as live",
-  "opts-whole": "New word cards: the two answer buttons are drawn whole. On your iPhone their bottom edge was cut off flat (your screenshot 12/14); the same fault and the same cure as the pill under Home's dial. Off: as live",
+  "opts-whole": "New word cards: the two answer buttons are drawn whole (their bottom edge was cut off flat, your screenshot 12/14) and do not drop 2 pixels when the card stops sliding in (your recording 12/14 21:07): their row gets room past its edge and starts on a whole point. Off: as live",
   "ring-digits": "Home between trips: the number inside the ring (17 of 30) is drawn with the same digits as the other dial numbers. It was already Plus Jakarta Sans, but in its fixed-width digits, where the 1 has a foot and the figures sit wider (your question 12/14). Off: as live, the 1 with a foot",
   "pick-paused": "On the trip, a session you paused today takes Home's tile (Paused, Continue), in front of the daily pick, as it does off the trip (your ask 12/13). Off: the pick tile stays, with its places marked",
   "reveal-still": "After a right answer the English line fades in where it rests and does not move: no drop a moment after it appears (your recording 12/13) and no creep upward as it fades in (your recording 12/14). The reveal keeps its own layer and no longer rises 5 pixels as it appears. Off: as live, the line rises and then drops",
@@ -127,7 +128,7 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692.)
-const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole" };
+const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points" };
 function applyLook() {
   const cl = document.documentElement.classList;
   Object.keys(LOOK_CLASSES).forEach(f => cl.toggle(LOOK_CLASSES[f], (f in STAGED) && isStaged(f)));
