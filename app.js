@@ -24,6 +24,7 @@ const _lf = $("#lang-flag"); if (_lf) _lf.addEventListener("click", renderTrips)
 function _bootRender(handled) {
   try { if (!handled) { if (!state.profile) renderOnboarding(); else renderHome(); } }
   catch (e) { console.error("Tripfluent: boot render failed", e); try { renderOnboarding(); } catch (_) {} }
+  if (typeof speedBootDone === "function") speedBootDone();   // the speed log's start line: the first screen is built (Test Lab)
 }
 handleAuthRedirect()
   .then(handled => { _bootRender(handled); })

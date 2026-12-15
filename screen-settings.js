@@ -104,6 +104,7 @@ function renderProfile() {
     stg.querySelector("#lab-staged-list").appendChild(row);
   });
   wrap.appendChild(lookFixesBox());   // what changed, each with a place to see it (Tom 12/1)
+  wrap.appendChild(speedLogRow());   // the start, the freezes and the slow taps, as this phone measured them (Tom 12/14)
   wrap.appendChild(posReadoutRow());   // where the phone itself puts each block of a session screen (Tom 12/14)
   wrap.appendChild(returnAgainRow());   // the return screens, again (Tom 12/13)
   { const tl = tripLengthRow(); if (tl) wrap.appendChild(tl); }   // the last trip's real length (Tom 12/13)
@@ -590,6 +591,33 @@ function tripLengthRow() {
   draw();
   return row;
 }
+// THE SPEED LOG (Tom 12/14: "Is there anything we can use to monitor load times of the app and anything that could be slowing things?").
+// ui.js SPEED measures; this row reads it out in plain lines. Kept across reloads, cleared by its button.
+function speedLogRow() {
+  const S = typeof SPEED !== "undefined" ? SPEED : null;
+  const clock = ms => new Date(ms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+  const secs = ms => (ms / 1000).toFixed(ms < 10000 ? 2 : 1) + " s";
+  const row = el(`<div class="lab-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px"><div style="font-weight:700">Speed log</div></div>`);
+  const line = (html, dim) => row.appendChild(el(`<div class="set-d" style="margin-top:5px${dim ? ";opacity:.75" : ""}">${html}</div>`));
+  if (!S || !S.on) { line("Turn staging on and reopen the app: the log runs only then."); return row; }
+  const b = S.boot || (S.boots || [])[S.boots.length - 1];
+  if (b) {
+    line(`<b>Last start</b> (${clock(b.at)}, ${b.build}): the first screen was ready <b>${secs(b.screen)}</b> after the app was opened. The page itself arrived in ${secs(b.page)}; all ${b.files} files were in by ${secs(b.filesMs)}.${(b.slow || []).length ? " Slowest files: " + b.slow.map(x => `${x.f} ${secs(x.ms)}`).join(", ") + "." : ""}`);
+    const older = (S.boots || []).slice(-6, -1).map(x => secs(x.screen)); if (older.length) line(`The starts before it: ${older.join(", ")}.`, true);
+  } else line("No start measured yet: close the app and open it again.");
+  const stalls = (S.stalls || []).slice(-8).reverse(), taps = (S.taps || []).slice(-8).reverse();
+  line(`<b>Freezes</b> (the app could not run for over 0.15 s): ${(S.stalls || []).length ? "" : "none recorded."}`);
+  stalls.forEach(x => line(`${clock(x.at)} · ${secs(x.ms)} · ${x.where}${x.voice ? " · the voice was speaking" : ""}`, true));
+  line(`<b>Slow taps</b> (over 0.15 s from lifting your finger to the screen changing): ${(S.taps || []).length ? "" : "none recorded."}`);
+  taps.forEach(x => line(`${clock(x.at)} · "${String(x.what).replace(/</g, "&lt;")}" · ${x.where} · finger down ${x.held == null ? "?" : secs(x.held)}, then ${secs(x.wait + x.drawn)} before the screen changed (${secs(x.wait)} waiting to be handled, ${secs(x.drawn)} to handle and draw)${x.voice ? " · the voice was speaking" : ""}`, true));
+  const fast = (S.lastTaps || []).filter(x => x.wait + x.drawn <= 150);
+  if (fast.length) line(`Your last ${fast.length} ordinary taps took ${fast.map(x => secs(x.wait + x.drawn)).join(", ")}.`, true);
+  const bar = el(`<div style="display:flex;gap:6px;margin-top:8px"><button style="${_LOOK_BTN}">Refresh</button><button style="${_LOOK_BTN}">Clear</button></div>`);
+  bar.children[0].addEventListener("click", () => renderProfile());
+  bar.children[1].addEventListener("click", () => { S.stalls = []; S.taps = []; S.lastTaps = []; S.boots = S.boot ? [S.boot] : []; if (S.keep) S.keep(); toast("Speed log cleared"); renderProfile(); });
+  row.appendChild(bar);
+  return row;
+}
 // THE POSITIONS READOUT (Tom 12/14, "Why does this shift keep happening in so many places?"): lesson.js _posReadout. On, every session screen
 // lists where this phone puts each block. He screenshots a card and a built sentence; Code reads the part-points off them.
 function posReadoutRow() {
@@ -679,6 +707,10 @@ function _pickPausedShow() {
     say: "Home on day 3 of a 7 day trip, a sample. Press Hide, pick a place, press the arrow, answer one or two, then leave with the X and pause. After: Home's tile is the paused session. Before: the pick tile again." };
 }
 const LOOK_SECTIONS = [
+  { f: "tap-first", title: "A tap made while the voice is speaking", rows: add => {
+    add.note("Your recording 12/14 (21:44), timed frame by frame. On ¿Dónde está? the button went down and was green, with Continue, 0.09 seconds later. On ¿Cuánto cuesta? it went down and stayed down for 0.84 seconds before it turned green, and the voice was still saying the phrase. When you answer, the app cuts the voice so the ding is not swallowed (a fix from August), and the phone holds the whole page while it lets go of the voice. So it is sporadic: it happens only when you answer before the voice has finished. After: the green and Continue are drawn first and the voice is cut a frame later. To check: open a card and tap the meaning at once, while the phrase is still being said. The Speed log under this box will say what your phone measured.");
+    add.node(_playRow("Four new word cards, straight in. Tap the meaning while the voice is still speaking.", "Open a card", () => startCardPreview(), true));
+  } },
   { f: "slide-flat", title: "Screens that jump as they arrive", rows: add => {
     add.note("Your recordings 12/14 (21:07 and 21:25), measured: while a screen slides in, the tiles are drawn 5 pixels higher than their true place (2 for a single row) and a card's two buttons 2 pixels higher, and they land on the frame the slide ends. The same jump is in your 19:51 recording, from before tonight's changes, so the whole-point rounding did not cause it, and it did not cure it either. It began on 11/29, when I changed the slide to let go at its end (the fix for the card moving under a pressed number). After: the slide moves the screen in a way that never needs letting go, so everything is in its true place from the first frame. Please watch two things: that nothing jumps as a screen arrives, and that the slide itself is as smooth as before. I cannot see either in my preview.");
     add.node(_playRow("Four sentences to build, straight in. Watch the tiles as each one arrives.", "Build a sentence", () => startBuildPreview(false), true));

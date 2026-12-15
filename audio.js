@@ -104,8 +104,19 @@ function playSound(kind, opts) {
   // plays if he waits, dies if he answers near the voice's end). A GRADE ding always means
   // the exercise is answered, so the phrase has done its job: cancel speech first, freeing
   // the audio session. Grade dings only - the conveyor's queued speech must never be cut.
-  if ((kind === "correct" || kind === "wrong") && "speechSynthesis" in window
-      && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+  // THE LOOK FIRST, THEN THE SOUND (STAGED tap-first; Tom's recording 12/14 21-44, timed at 60 a second): on ¿Dónde está? the button went
+  // down at 11.950 and was green with Continue at 12.037 (0.09 s). On ¿Cuánto cuesta? it went down at 14.383 and was green at 15.220
+  // (0.84 s), pressed the whole time, and the voice was still saying the phrase. The read: cutting the voice (the line below) holds the
+  // page until the phone has let go of it, and the green and Continue are drawn only after this function returns. So when the voice is
+  // speaking, the cut and the ding wait for the next drawn frame: the screen answers the tap at once, the sound follows a frame later.
+  const _grade = kind === "correct" || kind === "wrong";
+  const _talking = "speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending);
+  if (_grade && _talking && !(opts && opts._late) && typeof isStaged === "function" && isStaged("tap-first")) {
+    let done = false; const go = () => { if (done) return; done = true; playSound(kind, Object.assign({}, opts || {}, { _late: true })); };
+    requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 150);   // the timer is the net for a frame that never comes
+    return;
+  }
+  if (_grade && _talking) speechSynthesis.cancel();
   // opts.rate re-pitches the baked clip (preservesPitch off, so rate IS pitch) - the pairs
   // board climbs a chord as matches land [tune]; everything else plays at 1
   try { el.preservesPitch = false; el.webkitPreservesPitch = false; } catch (e) {}

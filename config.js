@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v721";
+const APP_BUILD = "v722";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -42,6 +42,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-02, v676): "learn-scales", Learn on the same scale: the title 24 to 28, NEXT / BY TODAY / FOR THE TRIP 9.5 to 11, the chapter's small lines by a pixel; a session row unchanged but for 1 pixel of gap (grey line 11, the gold tag inside it 9.5)
 // SHIPPED (Tom, 2026-12-02, v671): "look-accidents", the look audit's plain accidents: text inside buttons and the trip date field take the app's typeface; Stats' By exercise percentages sit in one column and the speed round's clock does not jitter; two stale lines reworded as Code's drafts (Profile says the Stats tab; the plan screen says handle taxis and the bill)
 // SHIPPED (Tom, 2026-12-02, v671): "press-no-bounce", a pressed answer, matching tile, word tile, number chip, or keypad key comes back up without the small bounce, and the session's gold progress bar grows without shooting past
+  "tap-first": "An answer tapped while the voice is still speaking shows its result at once. In your recording 12/14 the button turned green 0.09 s after one tap and 0.84 s after another, made while the phrase was still being said: the app cut the voice before drawing the result, and the phone holds the page while it does. Now the result is drawn first and the voice is cut a frame later. Off: as live",
   "slide-flat": "Session screens no longer jump as they arrive. While a screen slid in, the phone drew it slightly off its true place (the tiles 5 pixels high, a card's buttons 2 high) and it landed when the slide ended (your recordings 12/14). The slide now moves the screen a different way, so it is drawn in its true place from the first frame. Watch that the slide itself is still smooth. Off: as live",
   "whole-points": "Session screens: every block starts on a whole point of the screen. Until now they sat at shares of the screen's height (16, 47, 63, 73 per cent), which land on part-pixels on an iPhone; the phone rounds those differently each time something near them starts or stops moving, which is where the one and two pixel jumps have come from. Nothing moves by as much as one point. Off: as live",
   "fuse-steady": "Building a sentence: when the tiles become the sentence, the words grow on a line that does not move. Today the line steps up and down a point while it grows and ends with a small jump up (your recording 12/14, measured on both sentences in it). Off: as live",

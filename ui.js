@@ -459,3 +459,59 @@ function initPortraitOnly() {
 function tidyBreaks(s) {
   return String(s || "").replace(/(^|\s)(a|an|the|of|to|and|or|in|on|at)\s(?=\S)/gi, (m, pre, w) => `${pre}${w}\u00a0`);
 }
+
+/* THE SPEED LOG (Tom 12/14: "Is there anything we can use to monitor load times of the app and anything that could be slowing things?").
+   Runs only with staging on (his phone). Three things, kept for the Test Lab to show and across reloads (localStorage sts_speed_log):
+   - the start: how long the page, the scripts and the first screen took, and the slowest files;
+   - freezes: a beat every 50ms; a beat that comes more than 150ms late means the page could not run for that long. Logged with the
+     screen it happened on and whether the voice was speaking;
+   - taps: for each tap, how long the finger was down, how long before the page began to handle it, and how long until the next frame was
+     drawn. The slow ones (over 150ms from lift to drawn) are kept, with what was tapped and whether the voice was speaking.
+   An iPhone has no built-in record of these that a page can read (no long-task or event timing in its browser), so they are measured here. */
+const SPEED = { on: false, boot: null, stalls: [], taps: [], lastTaps: [] };
+(function () {
+  try { SPEED.on = localStorage.getItem("sts_staging") === "1"; } catch (_) {}
+  try { const o = JSON.parse(localStorage.getItem("sts_speed_log") || "{}"); SPEED.stalls = o.stalls || []; SPEED.taps = o.taps || []; SPEED.boots = o.boots || []; } catch (_) { SPEED.boots = []; }
+  if (!SPEED.boots) SPEED.boots = [];
+  if (!SPEED.on) return;
+  const now = () => performance.now();
+  const keep = () => { try { localStorage.setItem("sts_speed_log", JSON.stringify({ boots: SPEED.boots.slice(-6), stalls: SPEED.stalls.slice(-40), taps: SPEED.taps.slice(-40) })); } catch (_) {} };
+  const voice = () => { try { return !!(window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)); } catch (_) { return false; } };
+  const where = () => { try { if (typeof run !== "undefined" && run && run.qs && run.qs[run.idx]) return "session: " + (run.qs[run.idx].type || "?"); const t = document.querySelector(".tab.active, .tabbar .active"); return t ? (t.textContent || "").trim() : "app"; } catch (_) { return "app"; } };
+  SPEED.keep = keep; SPEED.where = where;
+  // freezes
+  let last = now(), quietUntil = now() + 1500;   // the start is its own line; a page coming back from the background is not a freeze
+  document.addEventListener("visibilitychange", () => { quietUntil = now() + 1500; last = now(); });
+  setInterval(() => {
+    const t = now(), late = t - last - 50; last = t;
+    if (late > 150 && t > quietUntil && !document.hidden) { SPEED.stalls.push({ at: Date.now(), ms: Math.round(late), where: where(), voice: voice() }); if (SPEED.stalls.length > 60) SPEED.stalls.splice(0, 20); keep(); }
+  }, 50);
+  // taps
+  let down = 0;
+  addEventListener("touchstart", e => { down = e.timeStamp; }, { capture: true, passive: true });
+  addEventListener("click", e => {
+    const t0 = now(), held = down ? Math.round(e.timeStamp - down) : null, wait = Math.max(0, Math.round(t0 - e.timeStamp)), v = voice(), scr = where();
+    const el0 = e.target && e.target.closest ? (e.target.closest("button, [role=button], .word, .opt, .choice, .lesson, .tab") || e.target) : e.target;
+    const what = ((el0 && (el0.getAttribute && el0.getAttribute("aria-label")) || (el0 && el0.textContent) || "").trim().replace(/\s+/g, " ").slice(0, 28)) || (el0 && el0.className ? String(el0.className).slice(0, 28) : "?");
+    down = 0;
+    let noted = false;
+    const note = () => {
+      if (noted) return; noted = true;
+      const drawn = Math.round(now() - t0), rec = { at: Date.now(), what, where: scr, held, wait, drawn, voice: v };
+      SPEED.lastTaps.push(rec); if (SPEED.lastTaps.length > 12) SPEED.lastTaps.shift();
+      if (wait + drawn > 150) { SPEED.taps.push(rec); if (SPEED.taps.length > 60) SPEED.taps.splice(0, 20); keep(); }
+    };
+    requestAnimationFrame(() => setTimeout(note, 0)); setTimeout(note, 1500);   // the timer is the net for a frame that never comes
+  }, true);
+})();
+// the start, called once by app.js when the first screen has been built
+function speedBootDone() {
+  if (!SPEED.on || SPEED.boot) return;
+  try {
+    const nav = (performance.getEntriesByType("navigation") || [])[0] || {};
+    const files = (performance.getEntriesByType("resource") || []).filter(r => /\.(js|css|woff2)(\?|$)/.test(r.name));
+    const slow = files.slice().sort((a, b) => b.duration - a.duration).slice(0, 3).map(r => ({ f: r.name.split("/").pop().split("?")[0], ms: Math.round(r.duration) }));
+    SPEED.boot = { at: Date.now(), build: typeof APP_BUILD !== "undefined" ? APP_BUILD : "", page: Math.round(nav.responseEnd || 0), scripts: Math.round(nav.domContentLoadedEventEnd || nav.domInteractive || 0), screen: Math.round(performance.now()), files: files.length, filesMs: Math.round(files.reduce((m, r) => Math.max(m, r.responseEnd), 0)), slow };
+    SPEED.boots.push(SPEED.boot); if (SPEED.keep) SPEED.keep();
+  } catch (_) {}
+}
