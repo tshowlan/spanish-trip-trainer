@@ -2400,6 +2400,24 @@ function startBatchPreview(key) {
   run = { lesson: { id: "__lab_batch__", topic: "Review", items: [] }, qs, idx: 0, wrong: 0, restored: 0, answered: false, reasks: {}, pct: 0, review: true, lab: true, missed: new Map(), daylight: fieldDaylight(), soundOff: false };
   renderQuestion();
 }
+/* THE BUILD PREVIEW (Tom 12/14, of the Test Lab's Open Review button: "can the open review button just take me to a relevant exercise
+   instead of just choose which review"): four place sentences to build, straight in, for looking at how the tiles become the sentence and
+   how the English line arrives. A lab run: nothing is recorded, the X and the end both go back to the Test Lab. Sentences already met come
+   first. listen: every one is a listen-and-build (the only build whose English line arrives after the answer); otherwise they alternate
+   with the plain build. With sound off a listen-and-build turns into the plain build by itself, as in a session. */
+function startBuildPreview(listen) {
+  const sent = (ALL_ITEMS || []).filter(x => x.sentence && x.hint);
+  if (!sent.length) { toast("No sentences in this deck to build."); return; }
+  const met = sent.filter(x => exposuresOf(x) >= 1);
+  const from = sample(met.length >= 4 ? met : sent, Math.min(4, sent.length));
+  const qs = from.map((it, i) => {
+    const pool = sent.filter(x => x.place === it.place);
+    const b = Object.assign(_sentenceBuild(it, pool.length > 1 ? pool : sent), { place: it.place, resNote: null });
+    return (listen || i % 2 === 0) ? Object.assign(b, { heard: it.es, listenBuild: true, cueRole: "Listen, then build it", cueMeaning: "", hint: null, noEn: false, noAudio: true }) : b;
+  });
+  run = { lesson: { id: "__lab_look__", topic: "Review", items: [] }, qs, idx: 0, wrong: 0, restored: 0, answered: false, reasks: {}, pct: 0, review: true, lab: true, labEnd: "That is the four. Nothing was recorded.", missed: new Map(), daylight: fieldDaylight(), soundOff: false };
+  renderQuestion();
+}
 /* The session sheet: quit + (when the escape fired) the sound-off reset point */
 /* PAUSE AND RESUME (STAGED resume, Tom 11/4): leaving a session parks it; Home's tile offers it back until the day ends. The beats are
    kept with their items as ids and revived from the index, so the session resumes exactly where it stopped, same forms, same order. */
@@ -5089,7 +5107,7 @@ function next() {
 /* ----- completion ----- */
 function finishLesson() {
   clearFooter();
-  if (run.lab) { run = null; if (typeof showTabbar === "function") showTabbar("profile"); renderProfile(); toast("That is the whole batch. Nothing was recorded."); return; }   // the batch preview ends where it began
+  if (run.lab) { const said = run.labEnd || "That is the whole batch. Nothing was recorded."; run = null; if (typeof showTabbar === "function") showTabbar("profile"); renderProfile(); toast(said); return; }   // the batch preview ends where it began
   const lesson = run.lesson;
   if (run.review) return finishReview();               // pure-review session: no lesson to mark
   const stars = run.wrong === 0 ? 3 : run.wrong <= 2 ? 2 : 1;

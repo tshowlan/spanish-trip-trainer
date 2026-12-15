@@ -656,9 +656,9 @@ function _cardLesson() {
   return null;
 }
 // A change with no one screen to point at (it shows after an answer, or on a card): a line and a button that opens the quickest way to it.
-function _playRow(text, label, open) {
+function _playRow(text, label, open, here) {   // here: the thing opens from the Test Lab and comes back to it (a lab run); otherwise from Home
   const row = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${text}</span><button style="${_LOOK_BTN};flex:none">${label}</button></div>`);
-  row.querySelector("button").addEventListener("click", () => { navTo("home"); setTimeout(open, 450); });
+  row.querySelector("button").addEventListener("click", () => { if (here) return open(); navTo("home"); setTimeout(open, 450); });
   return row;
 }
 // Home on day 3 of a 7 day trip, a sample (trips.js tripSim; the pick itself is not marked under a sample, a pause is real)
@@ -672,7 +672,7 @@ function _pickPausedShow() {
 const LOOK_SECTIONS = [
   { f: "fuse-steady", title: "The built sentence, as the tiles become words", rows: add => {
     add.note("Your recording 12/14, measured frame by frame on both sentences in it: while the words grow, the line steps up and down a point several times, sits a point low for four frames near the end, then jumps up to rest (the bump you saw at 7.5 seconds). An iPhone rounds a line to whole points each time its text size changes. After: the line's place is fixed from the first frame and only the letters grow, so there is nothing to round. It starts and rests where it does today. My preview does not round this way, so only your phone can say.");
-    add.node(_playRow("Build a sentence or two, then flip Before and build more.", "Open Review", () => { if (typeof practiceChooser === "function") practiceChooser(); }));
+    add.node(_playRow("Four sentences to build, straight in. Nothing is recorded. Then flip Before and play them again.", "Build a sentence", () => startBuildPreview(false), true));
   } },
   { f: "opts-whole", title: "The two buttons on a new word card", rows: add => {
     add.note("Your screenshot 12/14, enlarged: the bottom border of both buttons is missing and the corners stop short. It is the same fault as the pill under Home's dial, so it has the same cure: the buttons' drawing layer gets room past their edge. Nothing moves. I do not know why it began lately, and it cannot be seen in my preview.");
@@ -688,7 +688,7 @@ const LOOK_SECTIONS = [
   } },
   { f: "reveal-still", title: "The English line after a right answer", rows: add => {
     add.note("<b>Changed in v718.</b> Your recording 12/14, with After on: the drop at the end is gone (the line rests and stays). What you saw at 8.3 seconds is the line creeping up 2 pixels over 150 ms while it fades in: it appears halfway through the reveal's small rise. After now has no rise: the line fades in where it rests. That also takes the 5 pixel rise off the Spanish answer line on screens where it appears with the English. Before is as live: the rise, then the drop.");
-    add.node(_playRow("Play a few answers, then flip Before and play a few more.", "Open Review", () => { if (typeof practiceChooser === "function") practiceChooser(); }));
+    add.node(_playRow("Four listen-and-builds, straight in: the English line arrives after each. Nothing is recorded. Then flip Before and play them again.", "Play an answer", () => startBuildPreview(true), true));
   } },
   { f: "where-pill", title: "Where to next? tile: a pill", rows: add => {
     add.note("The tile had no pill in its corner; every other Home tile has one. After: it reads New trip (your words 12/13). It is a label, not a button: a tap on it opens Where to next? like the rest of the tile.");

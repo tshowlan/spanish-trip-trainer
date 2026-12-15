@@ -2080,6 +2080,13 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v719 (2026-12-14): the Test Lab's two play buttons open a build straight in (no Review chooser)
+- Tom: "can the open review button just take me to a relevant exercise instead of just choose which review".
+- `startBuildPreview(listen)` (lesson.js): four place sentences to build (met ones first), as a lab run (`run.lab`: nothing recorded; the X and the end return to the Test Lab; `run.labEnd` is the closing toast, the batch preview keeps its own). "Build a sentence" (fuse-steady row) alternates listen-and-build with the plain build; "Play an answer" (reveal-still row) is four listen-and-builds, the only build whose English line arrives after the answer. With sound off a listen-and-build becomes the plain build, as in a session.
+- `_playRow(text, label, open, here)`: here = opens from the Test Lab without going to Home first. "Open a card" is unchanged.
+- No staged switch: it is a Test Lab control only. Live sessions are untouched.
+- Checked in the preview at 375: each button opens on the first build with no chooser; four played through with the new shape and the held reveal on each; the English line present on every listen-and-build and absent on the plain build; the end and the X (Quit lesson) both land on the Test Lab; the saved copy and the in-memory learn, sessions, stats and session count identical before and after.
+
 ## v718 (2026-12-14): STAGED fuse-steady and opts-whole; reveal-still loses the rise (Tom's recording 12/14 19-51 and a screenshot)
 - Tom: "At 8.3 seconds the English translation does slightly bump up after materializing. Also around 7.5 the transition from the blocks to the regular text starts to settle low but bumps up to settle on the green line. It makes it feel jumpy. Can we make the words settle straight to where they sit on the green line. Also on the intro cards the two buttons have been clipping at the bottom for some reason".
 - Measured (rows.swift, 60 a second, 1180x2556), reveal-still was on (After):
