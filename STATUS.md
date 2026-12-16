@@ -2080,6 +2080,31 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v730 (2026-12-15): STAGED tab-quick (the tab bar answers the tap) and tab-pulse (the light flares as it lands)
+Tom, 12/15, with an ESPN recording (20-52-43): he is weighing a bubble tab bar and likes that a far tab is reached as fast as a near
+one; "Ours feels slightly delayed when clicking a farther tab". After three drawn options (today / the lantern on touch / a bubble
+carrying the lantern): "im aligned with just keeping B's timing though is there any light pulse of the tab bar that we can adopt?"
+**Measured from his ESPN recording** (the tab bar strip, frame by frame at 1/30 s): the bubble starts on the touch; one tab away it is
+centred in about 0.15 s, four tabs away in about 0.20 s; the dark pill is settled by 0.30 to 0.35 s; it overshoots a little; while
+moving it swells into a lens and the whole bar grows slightly. That bar is almost certainly the system's own (a native app gets it; a
+page cannot bend light). **Ours, read from nav.js and styles.css, not from a recording:** nothing in the bar moved until the page had
+faded out (180 ms), then the light travelled 260 ms: about 0.45 s from tap to landed, the same at any distance.
+- **STAGED `tab-quick`:** at the tap the gold tab and the light move (nav.js `_navLightNow`, before the fade), and the light lands in
+  200 ms (`html.look-tab-quick .navlight`). The page still fades and is drawn 180 ms later, unchanged. Still on finger-up (click), not
+  on touch-down: a touch that slides off the bar should not move the light.
+- **STAGED `tab-pulse`:** one soft bloom from the light's own place (`.nl-flare`, a new span inside `.navlight`), rising as the light
+  is carried, fullest at 0.2 s as it lands, clear by 0.52 s; held inside the bar by its clip. It is the one light, with nothing added
+  to any tab (the one-light law). Kept on its own layer always, so the phone never swaps layer for page drawing on it. Not under
+  reduced motion. With tab-quick off, the bloom waits the same 180 ms the light does.
+Both have a section in the What changed box (notes only: the bar is under his thumb).
+Checked in the preview (it runs no animation frames: logic and values only): both After = at the tap the light's place and the gold
+tab have changed, travel 0.2 s, a `nl-flare` animation of 520 ms, opacity 1 at 208 ms and 0 at its end; both Before and staging off =
+nothing at the tap or at 120 ms, changed by 420 ms, travel 0.26 s, no flare; pulse alone = flare delayed 180 ms; the same tab tapped
+again starts nothing; the saved copy identical; a still of the flare at its peak looks as intended at 393 wide. NOT judged for feel:
+only his phone can say whether 0.2 s and the flare's strength are right.
+**The Review count ("100 due"):** options given in chat, nothing built. His question, whether a daily share plus spreading the pile
+still lets a learner catch up, is answered in chat; the scheduling half needs chat's ruling.
+
 ## v729 (2026-12-15): SHIPPED whole-points, reveal-still, pick-paused, where-pill, trip-backup; the What changed box is empty
 Tom: "yes those two belong in the batch i approved, yes daily pick, new trip, and trips in medals in my backup are good". Live now:
 - **whole-points:** every block of a session screen starts on a whole point (look class kept on `<html>`, `--qtop` exact).

@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v729";
+const APP_BUILD = "v730";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -42,6 +42,8 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-02, v676): "learn-scales", Learn on the same scale: the title 24 to 28, NEXT / BY TODAY / FOR THE TRIP 9.5 to 11, the chapter's small lines by a pixel; a session row unchanged but for 1 pixel of gap (grey line 11, the gold tag inside it 9.5)
 // SHIPPED (Tom, 2026-12-02, v671): "look-accidents", the look audit's plain accidents: text inside buttons and the trip date field take the app's typeface; Stats' By exercise percentages sit in one column and the speed round's clock does not jitter; two stale lines reworded as Code's drafts (Profile says the Stats tab; the plan screen says handle taxis and the bill)
 // SHIPPED (Tom, 2026-12-02, v671): "press-no-bounce", a pressed answer, matching tile, word tile, number chip, or keypad key comes back up without the small bounce, and the session's gold progress bar grows without shooting past
+  "tab-quick": "The tab bar answers the tap: the gold tab and the light move the moment you tap, and the light lands in a fifth of a second however far it goes (it used to wait for the page to fade, about half a second from tap to landed; your ESPN recording 12/15, measured). Off: as live",
+  "tab-pulse": "The tab bar's light flares once as it is carried to a new tab: a soft bloom from the light's own place, fullest as it lands, gone in half a second (your ask 12/15). Off: no flare, as live",
 // RETIRED (2026-12-15, v726): "tap-first", never shipped. Built on the wrong cause (cutting the voice costs 0.00 s on his phone); its second cut made every ding wait for the word's end, the one moment the ding always froze the page. Replaced by ding-mixed.
 // SHIPPED (Tom, 2026-12-15, v727): "ding-mixed", the right-answer ding no longer freezes the page: on an iPhone the app asks for the mixing sound mode, the ding plays the moment you answer, over the word, and the word finishes instead of being cut; the ding is now silent when the phone is on silent, like the voice (Tom: "I can live with the ding not playing on silent")
 // SHIPPED (Tom, 2026-12-15, v728, "yep those are all good"): "slide-flat", session screens no longer jump as they arrive: the slide moves the screen by its position, so the phone draws it in its true place from the first frame (the tiles sat 5 pixels high during the slide, a card's buttons 2). Tom on his phone: "nothing is shifting"
@@ -131,7 +133,7 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692.)
-const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat" };
+const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse" };
 function applyLook() {
   const cl = document.documentElement.classList;
   // a SHIPPED look stays in the map and reads on for everyone (isStaged is true for a key no longer in STAGED): its CSS keeps the class it

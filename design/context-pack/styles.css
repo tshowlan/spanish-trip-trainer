@@ -958,6 +958,16 @@ body.in-runner .footer { background: transparent; border-top: none; }
 .navlight .nl-notch { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0;
   width: 22px; height: 2.5px; border-radius: 2px; background: var(--accent-2);
   box-shadow: 0 0 7px 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+/* STAGED tab-quick: the light lands in 200 ms at any distance (it leaves at the tap: nav.js _navLightNow). */
+html.look-tab-quick .navlight { transition-duration: 200ms; }
+/* STAGED tab-pulse: one bloom from the light's own place as it is carried, fullest as it lands. Always on its own layer (will-change), so
+   the phone never swaps layer drawing for page drawing on it; at rest it is fully clear. */
+.navlight .nl-flare { position: absolute; left: -26px; right: -26px; top: 0; bottom: 0; opacity: 0; pointer-events: none; transform-origin: 50% 100%; will-change: transform, opacity;
+  background: radial-gradient(60% 100% at 50% 104%, color-mix(in srgb, var(--accent) 58%, transparent) 0%, color-mix(in srgb, var(--accent) 22%, transparent) 46%, transparent 78%); }
+@keyframes nl-flare { 0% { opacity: 0; transform: scale(.7); } 40% { opacity: 1; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1.3); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.look-tab-pulse .navlight.pulse .nl-flare { animation: nl-flare 520ms cubic-bezier(.3,.6,.3,1) var(--pulse-wait, 0ms) both; }
+}
 /* the same light, scaled up: one oversized radial moved by transform (never background-position) */
 .bloom { position: fixed; left: 0; bottom: -620px; width: 1240px; height: 1240px; border-radius: 50%;
   pointer-events: none; z-index: 0; transform: translateX(-620px);

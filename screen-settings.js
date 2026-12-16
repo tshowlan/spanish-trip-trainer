@@ -823,4 +823,10 @@ function _playRow(text, label, open, here) {   // here: the thing opens from the
   return row;
 }
 const LOOK_SECTIONS = [
+  { f: "tab-quick", title: "The tab bar answers the tap", rows: add => {
+    add.note("Your ESPN recording (12/15), measured: its bubble starts on the touch and lands in 0.15 to 0.20 seconds, one tab away or four. Ours did nothing in the bar until the page had faded out, then travelled: about 0.45 seconds from tap to landed. After: the gold tab and the light move the moment you tap, and the light lands in 0.2 seconds at any distance. The page itself changes as before. Try Home to Profile and back, then flip Before and try again.");
+  } },
+  { f: "tab-pulse", title: "The light flares as it lands", rows: add => {
+    add.note("Your ask (12/15): a light pulse for the tab bar. After: as the light is carried to a new tab it blooms once, softly, from its own place, fullest as it lands and gone in half a second. It is the same one light, with nothing added to any tab. Before: no flare. If it is too much or too little, say which way.");
+  } },
 ];

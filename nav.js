@@ -12,7 +12,7 @@ function initTabbar() {
   const bar = document.getElementById("tabbar");
   if (!bar) return;
   // the light is ONE element that travels (decisions 2026-07-17), never per-tab decoration that swaps
-  bar.innerHTML = `<div class="navlight"><span class="nl-glow"></span><span class="nl-notch"></span></div>`
+  bar.innerHTML = `<div class="navlight"><span class="nl-glow"></span><span class="nl-flare"></span><span class="nl-notch"></span></div>`
     + TABS.map(t => `<button class="tab" data-tab="${t.id}">${icon(t.icon, 23)}<span>${t.label}</span></button>`).join("");
   bar.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => navTo(b.dataset.tab)));
 }
@@ -45,9 +45,30 @@ function _setBloom(active, anchorX) {
   if (!c.dataset.placed) { pos.style.transition = "none"; pos.style.setProperty("--tx", tx); void pos.offsetWidth; pos.style.transition = ""; c.dataset.placed = "1"; }   // no glide on first paint
   else pos.style.setProperty("--tx", tx);
 }
+/* THE LIGHT ANSWERS THE TAP (STAGED tab-quick, Tom 12/15: "Ours feels slightly delayed when clicking a farther tab"; his ESPN recording,
+   measured: its bubble starts on the touch and lands in 0.15 to 0.20 s, one tab away or four). Ours did nothing in the bar until the page
+   had faded out (180 ms), then travelled 260 ms: about 0.45 s from tap to landed. Under the switch the gold tab and the light move at the
+   tap and the light lands in 200 ms at any distance (styles.css); the page still fades and is drawn as before, 180 ms later.
+   THE LIGHT FLARES AS IT IS CARRIED (STAGED tab-pulse, his ask 12/15: "is there any light pulse of the tab bar that we can adopt?"): one
+   soft bloom from the light's own place, rising as it travels, at its fullest as it lands, gone by half a second. It rides the one light
+   (the one-light law): no per-tab decoration. */
+function _navLightNow(tabId) {
+  const bar = document.getElementById("tabbar"); if (!bar || !bar.classList.contains("show")) return;
+  const was = bar.querySelector(".tab.active"); if (was && was.dataset.tab === tabId) return;
+  if (isStaged("tab-quick")) {
+    bar.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+    _setBloom(tabId, _positionNavLight(tabId));
+  }
+  if (isStaged("tab-pulse") && !_reduceMotion()) {
+    const light = bar.querySelector(".navlight"); if (!light) return;
+    light.style.setProperty("--pulse-wait", isStaged("tab-quick") ? "0ms" : "180ms");          // without tab-quick the light leaves 180 ms later: the bloom waits with it
+    light.classList.remove("pulse"); void light.offsetWidth; light.classList.add("pulse");   // restart the one bloom
+  }
+}
 function navTo(tabId) {
   const tab = TABS.find(t => t.id === tabId) || TABS[0];
   const app = document.getElementById("app");
+  _navLightNow(tab.id);
   if (!app || _reduceMotion()) return tab.render();
   app.classList.add("tab-fade");                       // content crossfades while the light glides
   setTimeout(() => { tab.render(); app.classList.remove("tab-fade"); }, 180);
