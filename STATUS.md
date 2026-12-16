@@ -2080,6 +2080,26 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v724 (2026-12-15): the Sound test: the ding, every way, timed on Tom's phone
+Tom played v723: "It's still laggy." His Speed log, read off his two screenshots: seven freezes of 0.76 to 0.81 s on cards (one of 0.32);
+three slow taps (Please, Hello, Good evening / night: 0.80 to 0.83 s to handle and draw); and the new Sound calls line named the call:
+**cut the voice 26 times, longest 0.00 s; start the voice 26 times, longest 0.00 s; play the ding 10 times, longest 0.81 s**, six of the
+ten holding the page 0.78 to 0.81 s. So:
+- The freeze is inside the clip's `play()`. Cutting the voice never was the hold: my v722 and v723 reasons were both wrong on that point.
+- v723's late ding did not cure it: the ding played at the word's end froze the page just the same (7:43:52, a freeze with no tap).
+- Four dings of ten were instant. Which four, and why, the log cannot say.
+Not known: whether the hold needs the voice to be speaking, just ended, or recently used at all; whether the phone's other sound modes
+or WebAudio avoid it. No fix is guessed this time. **Built: a Sound test in the Test Lab** (screen-settings.js `soundBenchRow`, under the
+Speed log). Part 1, fourteen rounds with the app's own clip: the word alone; the ding alone, twice; the ding 0.4 s into the word; the voice
+cut then the ding (live today); the ding as the word ends and 0.3, 0.7, 1.5 s after it; the same two in `ambient` and in `transient` sound
+mode; and back in `playback`. Part 2, in its own tap: the same ding through WebAudio, alone, into the word, at its end. Each round records
+the seconds inside the play call, the longest the page could not run, whether the clip reported playing, how long the word took, and the
+phone's sound mode and state before and after. The list is kept across reloads. The sound mode is put back to `playback` whenever the
+test ends or is left. Nothing in a session changes; nothing staged or live changed in this build.
+Checked in the preview with a stand-in voice (the pane has no iPhone sound system, so its numbers mean nothing about the phone): all
+seventeen rounds ran and were saved; with the clip made to block 0.30 s whenever the stand-in voice was speaking, rounds 4, 10, 12 and 14
+read call 0.30 / froze 0.28 to 0.29 and every other round 0.00; the mode read playback at the end. NOT run on an iPhone.
+
 ## v723 (2026-12-15): tap-first re-cut: the voice is never cut; the Speed log times each sound call
 - Tom (speed log screenshot and recording 07-29-33, v722): "Here's a screenshot of the speed log and the delay when I press the tile while the word is being said".
 - His phone's log: start 0.53 s (page 0.17, 38 files by 0.50). FIVE FREEZES of 0.76 to 0.83 s, all on `session: present`. One slow tap ("Good morning": finger 0.13 s, 0.00 s waiting, 0.81 s to handle and draw) with the voice flag OFF. Eleven ordinary taps at 0.00 to 0.02 s.
