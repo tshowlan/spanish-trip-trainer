@@ -742,7 +742,7 @@ function soundBenchRow() {
     } catch (e) { if (document.body.contains(row)) now.textContent = e && e.message === "left" ? "" : "Stopped: " + (e && e.message); }
     finally {
       clearInterval(hb); running = false;
-      try { if (as && as.type !== "playback") as.type = "playback"; } catch (_) {}   // never leave the phone in a test mode
+      try { if (typeof _soundMode === "function") _soundMode(); else if (as && as.type !== "playback") as.type = "playback"; } catch (_) {}   // never leave the phone in a test mode: back to the mode the app asks for
       try { if (ctx) ctx.close(); } catch (_) {}
     }
   };
@@ -838,9 +838,11 @@ function _pickPausedShow() {
     say: "Home on day 3 of a 7 day trip, a sample. Press Hide, pick a place, press the arrow, answer one or two, then leave with the X and pause. After: Home's tile is the paused session. Before: the pick tile again." };
 }
 const LOOK_SECTIONS = [
-  { f: "tap-first", title: "A tap made while the voice is speaking", rows: add => {
-    add.note("<b>Changed in v723.</b> Your speed log (12/15): five freezes of about 0.8 seconds on cards, each when an answer met the voice. For that long the page cannot run at all, so the green stalls and nothing can be tapped. My first cut (v722) only moved the freeze to just after the tap: in your recording Continue shows at once and the green 0.8 seconds later. The freeze is inside one of the phone's sound calls, and one tap in your log froze when the phone said the voice was not speaking, so I do not yet know which call. After, now: nothing cuts the voice. If you answer while a word is being said, the result shows at once, the word finishes, and the ding follows it. A new card's word waits for the one being said. The Speed log now times each sound call, so if a freeze is left it will name the call.");
-    add.node(_playRow("Four new word cards, straight in. Tap the meaning while the voice is still speaking.", "Open a card", () => startCardPreview(), true));
+  { f: "ding-mixed", title: "The right-answer ding froze the page", rows: add => {
+    add.note("<b>New in v726, from your sound test.</b> Your phone's numbers: the ding alone takes 0.02 seconds. Played 0.4 seconds into the word it stopped the whole page for 0.80 seconds, and as the word ended, 0.79. From 0.3 seconds after the word it is 0.03 again. Your cards say the same: every slow ding came within 0.2 seconds of the word ending. The app asks the phone for a sound mode that takes the speaker over, so the phone makes the page wait while it hands the speaker across. In the phone's mixing mode the same two rounds took 0.02 seconds and the word ran to its end.");
+    add.note("<b>After:</b> the mixing mode. The ding plays the moment you answer, over the word, and the word finishes instead of being cut. <b>Before:</b> as live. The v723 change (the ding waiting for the word) is withdrawn: it put every ding exactly where the phone freezes.");
+    add.note("Only your phone can tell two things: whether the ding is loud enough over the word, and whether it still plays with the phone on silent. In the mixing mode it very likely will not, the same as the voice.");
+    add.node(_playRow("Four new word cards, straight in. Tap the meaning while the word is being said, and just as it ends.", "Open a card", () => startCardPreview(), true));
   } },
   { f: "slide-flat", title: "Screens that jump as they arrive", rows: add => {
     add.note("Your recordings 12/14 (21:07 and 21:25), measured: while a screen slides in, the tiles are drawn 5 pixels higher than their true place (2 for a single row) and a card's two buttons 2 pixels higher, and they land on the frame the slide ends. The same jump is in your 19:51 recording, from before tonight's changes, so the whole-point rounding did not cause it, and it did not cure it either. It began on 11/29, when I changed the slide to let go at its end (the fix for the card moving under a pressed number). After: the slide moves the screen in a way that never needs letting go, so everything is in its true place from the first frame. Please watch two things: that nothing jumps as a screen arrives, and that the slide itself is as smooth as before. I cannot see either in my preview.");

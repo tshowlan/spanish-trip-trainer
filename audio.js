@@ -14,50 +14,42 @@ function voiceFor(lang, who) {
 }
 // NO onend hook, on purpose (Sprint 2 ruling 1): the voice finishing gates NOTHING —
 // advance-on-TTS is the graveyarded auto-advance, and removing the socket keeps it dead.
-/* THE VOICE IS NOT CUT (STAGED tap-first, second cut 12/15; Tom's speed log and recording 12/15 07-29). His phone logged five freezes of
-   0.76 to 0.83 s on cards, each when an answer met the voice: the page cannot run at all for that long, so the button's turn to green
-   stalls and nothing can be tapped. The first cut of this switch (v722) only moved the freeze to one frame after the tap: Continue showed
-   at once, the green 0.8 s later (his recording: 1.483 and 2.317). The freeze is the phone's, in a sound call: cutting the voice, starting
-   a new word over one still being said, or the ding beside the voice; which one is now timed (_timeAudio, the Speed log names it).
-   So under the switch nothing cuts the voice: an answer's ding waits for the word to end, and a new word asked for while one is being said
-   is held (the newest only) and said when that one ends. Both are dropped if their screen has gone. Off: as live, cut and say. */
-let _curU = null, _held = null, _heldNet = 0; const _afterVoice = [];
+/* THE DING AND THE VOICE, MEASURED ON TOM'S PHONE (12/15, the Test Lab's Sound test, v725; iOS 27, his iPhone).
+   The clip's play() alone: 0.02 s. In the "playback" sound mode (set since v208): 0.4 s into a word 0.80 s, as the word ends 0.79 s, and
+   from 0.3 s after the word 0.03 s again; his cards agree (every ding within 0.2 s of a word's end held the page 0.78 to 0.81 s; 0.8 and
+   2.2 s after, 0.01 and 0.03). The whole page stops for that long: the green stalls and nothing can be tapped. In the "ambient" and the
+   "transient" modes the same two rounds took 0.02 s, and the word ran to its end. Cutting the voice costs 0.00 s and never was the hold;
+   a running WebAudio context kept the voice from speaking at all (rounds 16 and 17: NOT SPOKEN).
+   So, STAGED ding-mixed: the page asks for the ambient (mixing) mode, a grade ding plays at once and the voice is not cut for it.
+   Off: playback, and the voice is cut before a grade ding, as live.
+   RETIRED v726: tap-first (v722: draw first, cut a frame later; v723: the ding and the next word wait for the word's end). Both were
+   built on the cut being the hold. It was not, and v723 put every ding exactly at the word's end, the one place that always freezes. */
 function _voiceBusy() { try { return "speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending); } catch (_) { return false; } }
-function _voiceSteady() { return typeof isStaged === "function" && isStaged("tap-first"); }
+function _dingMixed() { return typeof isStaged === "function" && isStaged("ding-mixed"); }
+function _soundMode() {   // the sound mode the switch asks for, set only when the phone holds another (so the Test Lab's Before / After takes at the next sound)
+  try { const as = navigator.audioSession; if (!as) return; const want = _dingMixed() ? "ambient" : "playback"; if (as.type !== want) as.type = want; } catch (_) {}
+}
 function _timeAudio(name, fn, note) {
   const t = performance.now();
   try { return fn(); } finally { try { if (typeof SPEED !== "undefined" && SPEED.sound) SPEED.sound(name, performance.now() - t, note); } catch (_) {} }
 }
-/* WHERE THE VOICE WAS WHEN A DING WAS ASKED FOR (v725, the Speed log only). Tom's log: the ding's play() holds the page 0.8 s six times in ten,
-   and the Sound test timed it at 0.02 s alone. What separates the six from the four is the voice, so each ding is logged with it. */
+/* WHERE THE VOICE WAS WHEN A DING WAS ASKED FOR (v725, the Speed log only): each ding is logged with it, and with the sound mode. */
 let _sayAt = 0, _wordU = null, _wordStart = 0, _wordEnd = 0;
 function _voiceNote() {
   const t = performance.now(), ago = ms => ((t - ms) / 1000).toFixed(1) + " s";
   let sp = false; try { sp = speechSynthesis.speaking; } catch (_) {}
-  if (!_sayAt) return "no word said yet";
-  if (_wordEnd) return `the word ended ${ago(_wordEnd)} before${sp ? ", phone says speaking" : ""}`;
-  if (_wordStart) return `${ago(_wordStart)} into the word${sp ? "" : ", phone says quiet"}`;
-  return `the word asked for ${ago(_sayAt)} before, not begun${sp ? ", phone says speaking" : ""}`;
-}
-function _voiceFree() {   // the word being said has ended: the ding that waited, then the word that waited
-  const dings = _afterVoice.splice(0), h = _held; _held = null; clearTimeout(_heldNet);
-  dings.forEach(f => { try { f(); } catch (_) {} });
-  if (h && document.getElementById("qbody") === h.node) setTimeout(() => speak(h.text, h.rate, h.opts), dings.length ? 320 : 0);
+  let mode = ""; try { if (navigator.audioSession) mode = ", " + navigator.audioSession.type + " mode"; } catch (_) {}
+  if (!_sayAt) return "no word said yet" + mode;
+  if (_wordEnd) return `the word ended ${ago(_wordEnd)} before${sp ? ", phone says speaking" : ""}` + mode;
+  if (_wordStart) return `${ago(_wordStart)} into the word${sp ? "" : ", phone says quiet"}` + mode;
+  return `the word asked for ${ago(_sayAt)} before, not begun${sp ? ", phone says speaking" : ""}` + mode;
 }
 function speak(text, rate, opts) {
   if (!("speechSynthesis" in window)) return;
-  const steady = _voiceSteady();
   // opts.queue lets rapid-fire surfaces (the conveyor) FINISH each phrase instead of
   // beheading it (Tom: "agua wasn't finished before otra cana came in") - utterances
   // queue naturally when we skip the cancel; everything else keeps cancel-and-speak
-  if (!(opts && opts.queue)) {
-    if (steady && _voiceBusy() && !(opts && opts._now)) {   // held, not cut: the newest request waits for the word being said
-      _held = { text, rate, opts, node: document.getElementById("qbody") };
-      clearTimeout(_heldNet); _heldNet = setTimeout(() => { const h = _held; _held = null; if (h && document.getElementById("qbody") === h.node) speak(h.text, h.rate, Object.assign({}, h.opts || {}, { _now: true })); }, 3000);   // the net: a voice that never reports its end
-      return;
-    }
-    _timeAudio("cut the voice", () => speechSynthesis.cancel());
-  }
+  if (!(opts && opts.queue)) _timeAudio("cut the voice", () => speechSynthesis.cancel());
   const lang = (typeof activePack === "function" ? activePack().tts : "es-ES");
   const u = new SpeechSynthesisUtterance(String(text).replace(/_+/g, " "));   // an ask's slot ("Quiero ___") is silence, not "underscore"
   const who = opts && opts.who;
@@ -69,7 +61,6 @@ function speak(text, rate, opts) {
     u.addEventListener("start", () => { if (_wordU === u) _wordStart = performance.now(); });
     const fin = () => { if (_wordU === u) _wordEnd = performance.now(); }; u.addEventListener("end", fin); u.addEventListener("error", fin);
   }
-  if (steady) { _curU = u; const fin = () => { if (_curU === u) { _curU = null; _voiceFree(); } }; u.addEventListener("end", fin); u.addEventListener("error", fin); }   // kept in _curU: an utterance nobody holds can lose its end event
   _timeAudio("start the voice", () => speechSynthesis.speak(u));
 }
 
@@ -113,7 +104,7 @@ function _renderClip(notes, seconds, normTo) {
 }
 const _clips = {};
 try {
-  if (navigator.audioSession) navigator.audioSession.type = "playback";
+  _soundMode();   // "playback" live; "ambient" under STAGED ding-mixed (see THE DING AND THE VOICE, above)
   window._sndSess = { load: navigator.audioSession ? navigator.audioSession.type : null };   // what the phone answered, for the Test Lab's readout
   // gains re-leveled 8/19 (Tom: the ding sat well under the voice): correct/win bake at
   // 0.45/0.4 peak (~+8dB over the old 0.18, still clip-safe with note overlap); wrong stays
@@ -148,19 +139,12 @@ function playSound(kind, opts) {
   // plays if he waits, dies if he answers near the voice's end). A GRADE ding always means
   // the exercise is answered, so the phrase has done its job: cancel speech first, freeing
   // the audio session. Grade dings only - the conveyor's queued speech must never be cut.
-  // THE DING WAITS FOR THE WORD (STAGED tap-first, see speak): live, the voice is cut here so the ding is not swallowed; under the switch the
-  // voice is never cut, and a grade ding asked for while it speaks is played when the word ends (or after 1.6 s if the end is never
-  // reported), unless its screen has gone by then.
-  const _grade = kind === "correct" || kind === "wrong";
-  const _talking = _voiceBusy(), _steady = _voiceSteady();
-  const _note = (typeof SPEED !== "undefined" && SPEED.on) ? _voiceNote() + (opts && opts._late ? ", ding held for the word" : "") : "";
-  if (_grade && _talking && _steady && !(opts && opts._late)) {
-    const node = document.getElementById("qbody"); let done = false;
-    const go = () => { if (done) return; done = true; if (document.getElementById("qbody") === node) playSound(kind, Object.assign({}, opts || {}, { _late: true })); };
-    _afterVoice.push(go); setTimeout(go, 1600);
-    return;
-  }
-  if (_grade && _talking && !_steady) _timeAudio("cut the voice", () => speechSynthesis.cancel());
+  // STAGED ding-mixed: in the mixing sound mode the ding plays over the word at once and the voice is left alone (measured 12/15: 0.02 s,
+  // against 0.80 s in the playback mode). Off: as live, the cut first.
+  const _grade = kind === "correct" || kind === "wrong", _mixed = _dingMixed();
+  _soundMode();
+  const _note = (typeof SPEED !== "undefined" && SPEED.on) ? _voiceNote() : "";
+  if (_grade && _voiceBusy() && !_mixed) _timeAudio("cut the voice", () => speechSynthesis.cancel());
   // opts.rate re-pitches the baked clip (preservesPitch off, so rate IS pitch) - the pairs
   // board climbs a chord as matches land [tune]; everything else plays at 1
   try { el.preservesPitch = false; el.webkitPreservesPitch = false; } catch (e) {}

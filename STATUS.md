@@ -2080,6 +2080,31 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v726 (2026-12-15): the ding's freeze measured and its cause found; STAGED ding-mixed (the mixing sound mode); tap-first RETIRED
+Tom ran v725's Sound test ("Yes I heard Buenos Dias") and played cards; five screenshots. **His phone's numbers** (seconds inside the
+clip's play call; the page could not run for the same length each time):
+- playback mode (the app's, since v208): ding alone 0.03, 0.02 · 0.4 s into the word **0.80** (and the word's end was never reported) ·
+  voice cut, then ding 0.02 · as the word ends **0.79** · 0.3 / 0.7 / 1.5 s after the word 0.03, 0.02, 0.02 · and again at the end of the
+  run, into the word **0.79**.
+- ambient mode: into the word 0.02, as the word ends 0.02; words 1.29 and 1.07 s, both ended. transient mode: 0.02 and 0.02; 1.13, 1.08.
+- WebAudio: call 0.00, but with its context running the next two words read NOT SPOKEN. Out, as the v207/208 saga found.
+- His cards (thirteen dings): every one within 0.0 to 0.2 s of the word's end held the page 0.78 to 0.81 s; 0.8 s after, 0.01; 2.2 s
+  after, 0.03. Seven of the slow ones were v723's own held dings ("ding held for the word").
+**Cause, as far as measured:** in the playback mode the phone makes the page wait about 0.8 s when the clip starts while the voice is
+sounding or has only just stopped; in a mixing mode it does not. Why the phone does that (handing the speaker from the voice to the page)
+is my reading, not a measurement. The sporadic slow tap Tom first reported = an answer landing in the fifth of a second after the word.
+**tap-first is RETIRED** (never shipped): both cuts assumed the cut was the hold (it costs 0.00 s), and the second moved every ding to the
+word's end, the worst place. Its code is out of audio.js; speak() is cut-and-say again.
+**STAGED `ding-mixed`:** the page asks for the `ambient` sound mode (`_soundMode()`, at load and before each ding, so the Test Lab's
+Before / After takes at the next sound); a grade ding plays at once and the voice is not cut for it. Off / live: `playback`, the voice
+cut before a grade ding, unchanged. The Speed log's ding lines now carry the sound mode. The Sound test puts back the mode the app asks for.
+Checked in the preview with a stand-in voice and a stand-in sound mode (the pane has neither of the phone's): After = mode set to ambient
+once, the ding played 0.6 s into the word, no cut, the word ended after it; Before = mode set to playback, cut, then ding; staging off =
+playback never changed, cut, then ding; the saved copy identical; the Test Lab section renders with Open a card; no reference to
+tap-first left in the code. NOT PROVEN on his phone in a real card: the two ambient rounds are two samples. NOT KNOWN: whether the ding
+is loud enough over the word, and whether it still plays with the phone on silent (an ambient sound normally does not; the clip in
+playback mode does, measured 11/29).
+
 ## v725 (2026-12-15): the Sound test said nothing on his phone; it now speaks inside the tap; every ding logged with where the voice was
 Tom ran v724's Sound test (two screenshots, 8:02). Read off them: all seventeen rounds, call 0.00 to 0.08 s, froze 0.00 to 0.06 s, ding
 "yes"; **and every voiced round "word no end"**, round 1 (the word alone) included: the phone reported neither a start nor an end for any
