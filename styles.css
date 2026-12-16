@@ -988,8 +988,15 @@ body.in-runner .footer { background: transparent; border-top: none; }
   0% { opacity: 0; transform: scale(.78); } 20% { opacity: 1; transform: scale(1.1); } 29% { opacity: .42; transform: scale(.98); }
   39% { opacity: .9; transform: scale(1.14); } 49% { opacity: .3; transform: scale(.96); } 61% { opacity: .72; transform: scale(1.08); }
   73% { opacity: .22; transform: scale(1); } 85% { opacity: .4; transform: scale(1.04); } 100% { opacity: 0; transform: scale(1.02); } }
+/* THE THIRD, Tom 12/16: "it always has the small orange level we have and then the flicker doesnt bounce up. So it just grows and
+   descends." The same orange, always there at a low level under the active tab; when the light arrives it grows once (full at 0.2 s)
+   and comes back down to that level by 0.9 s. No second rise. */
+@keyframes nl-swell { 0% { opacity: .3; transform: scale(.9); } 22% { opacity: 1; transform: scale(1.12); } 100% { opacity: .3; transform: scale(.9); } }
+html.look-tab-pulse .navlight.steady .nl-flare { left: -20px; right: -20px; opacity: .3; transform: scale(.9);
+  background: radial-gradient(54% 94% at 50% 106%, rgba(226,128,52,.9) 0%, rgba(201,106,43,.66) 24%, rgba(168,72,26,.34) 50%, transparent 76%); }
 @media (prefers-reduced-motion: no-preference) {
-  html.look-tab-pulse .navlight.pulse .nl-flare { animation: nl-flare 520ms cubic-bezier(.3,.6,.3,1) var(--pulse-wait, 0ms) both; }
+  html.look-tab-pulse .navlight.steady.pulse .nl-flare { animation: nl-swell 900ms cubic-bezier(.35,.45,.3,1) var(--pulse-wait, 0ms) backwards; }
+  html.look-tab-pulse .navlight.pulse:not(.steady) .nl-flare { animation: nl-flare 520ms cubic-bezier(.3,.6,.3,1) var(--pulse-wait, 0ms) both; }
   html.look-tab-pulse .navlight.pulse.ember .nl-flare { left: -20px; right: -20px;
     background: radial-gradient(54% 94% at 50% 106%, rgba(226,128,52,.9) 0%, rgba(201,106,43,.66) 24%, rgba(168,72,26,.34) 50%, transparent 76%);
     animation: nl-ember 820ms linear var(--pulse-wait, 0ms) both; }

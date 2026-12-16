@@ -822,12 +822,12 @@ function _playRow(text, label, open, here) {   // here: the thing opens from the
   row.querySelector("button").addEventListener("click", () => { if (here) return open(); navTo("home"); setTimeout(open, 450); });
   return row;
 }
-// The two flares for the tab bar's light (STAGED tab-pulse): which one plays, picked here and kept on this phone (nav.js reads sts_tab_pulse).
+// The flares for the tab bar's light (STAGED tab-pulse): which one plays, picked here and kept on this phone (nav.js _flareKind reads sts_tab_flare).
 function _tabPulsePick() {
-  const row = el(`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button data-k="ember">Orange flicker</button><button data-k="bloom">Gold bloom</button></div>`);
-  const cur = () => { try { return localStorage.getItem("sts_tab_pulse") || "ember"; } catch (_) { return "ember"; } };
+  const row = el(`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button data-k="steady">Orange, always on</button><button data-k="ember">Orange flicker</button><button data-k="bloom">Gold bloom</button></div>`);
+  const cur = () => { try { return localStorage.getItem("sts_tab_flare") || "steady"; } catch (_) { return "steady"; } };
   const paint = () => row.querySelectorAll("button").forEach(b => { b.style.cssText = b.dataset.k === cur() ? _LOOK_HOT : _LOOK_BTN; });
-  row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { try { localStorage.setItem("sts_tab_pulse", b.dataset.k); } catch (_) {} paint(); }));
+  row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { try { localStorage.setItem("sts_tab_flare", b.dataset.k); } catch (_) {} paint(); if (typeof _flareKind === "function") _flareKind(); }));
   paint();
   return row;
 }
@@ -835,8 +835,8 @@ const LOOK_SECTIONS = [
   { f: "tab-quick", title: "The tab bar answers the tap, with a bounce", rows: add => {
     add.note("<b>Changed in v731.</b> You said it was better but missing movement: the glass bar bounces and settles. Now the light is carried on a spring: it reaches the new tab in under a fifth of a second at any distance, runs a little past, and settles back. On the way the gold line stretches (more on a long hop) and the glow swells, and both squash slightly as they land. Try Home to Profile, then Home to Learn, then flip Before. If the bounce is too much or too little, say which way.");
   } },
-  { f: "tab-pulse", title: "The light flares as it lands: two to compare", rows: add => {
-    add.note("<b>New in v732: a second flare.</b> You asked for a dark orange flicker, closer to the background lantern, that flickers as the light gets to the tab. Pick one below, then tap between tabs. <b>Orange flicker:</b> the lantern's own orange; it catches as the light arrives, gutters three times, each fainter, and is out in under a second. <b>Gold bloom:</b> the first one, a single soft bloom in the tab's gold. Before: no flare at all.");
+  { f: "tab-pulse", title: "The light flares as it lands: three to compare", rows: add => {
+    add.note("<b>New in v733: a third.</b> You asked for the small orange level to be there all the time, and for the light to grow and come back down with no second rise. <b>Orange, always on:</b> a low orange glow sits under the tab you are on; when the light arrives it grows once and settles back to that level. <b>Orange flicker:</b> yesterday's, catches and gutters three times, then out. <b>Gold bloom:</b> one soft bloom in the tab's gold, then nothing. Pick one, then tap between tabs. Before: no flare and no orange.");
     add.node(_tabPulsePick());
   } },
 ];

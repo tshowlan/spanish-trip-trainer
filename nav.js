@@ -54,6 +54,15 @@ function _setBloom(active, anchorX) {
    THE LIGHT FLARES AS IT IS CARRIED (STAGED tab-pulse, his ask 12/15: "is there any light pulse of the tab bar that we can adopt?"): one
    soft bloom from the light's own place, rising as it travels, at its fullest as it lands, gone by half a second. It rides the one light
    (the one-light law): no per-tab decoration. */
+// Which flare the light wears (STAGED tab-pulse; the Test Lab's pick, kept in sts_tab_flare): "steady" = a small orange glow that is
+// always under the active tab and only grows and comes back down when the light arrives (Tom 12/16: "it always has the small orange
+// level we have and then the flicker doesnt bounce up. So it just grows and descends"); "ember" = the flicker; "bloom" = the gold bloom.
+function _flareKind() {
+  const light = document.querySelector("#tabbar .navlight"); if (!light) return;
+  let kind = "steady"; try { kind = localStorage.getItem("sts_tab_flare") || "steady"; } catch (_) {}
+  const on = isStaged("tab-pulse");
+  light.classList.toggle("ember", on && kind === "ember"); light.classList.toggle("steady", on && kind === "steady");
+}
 function _navLightNow(tabId) {
   const bar = document.getElementById("tabbar"); if (!bar || !bar.classList.contains("show")) return;
   const was = bar.querySelector(".tab.active"); if (was && was.dataset.tab === tabId) return;
@@ -67,8 +76,7 @@ function _navLightNow(tabId) {
   if (isStaged("tab-pulse") && !_reduceMotion()) {
     const light = bar.querySelector(".navlight"); if (!light) return;
     light.style.setProperty("--pulse-wait", isStaged("tab-quick") ? "0ms" : "180ms");          // without tab-quick the light leaves 180 ms later: the bloom waits with it
-    let kind = "ember"; try { kind = localStorage.getItem("sts_tab_pulse") || "ember"; } catch (_) {}   // the Test Lab's pick between the two flares: the gold bloom, or the dark orange flicker (the newer one, shown first)
-    light.classList.toggle("ember", kind === "ember");
+    _flareKind();
     light.classList.remove("pulse"); void light.offsetWidth; light.classList.add("pulse");   // restart the one flare
   }
 }
@@ -87,6 +95,7 @@ function showTabbar(active) {
   ensureCandle();                                                                  // ONE corner light under every tab, made once, never restarted (Tom 9/29)
   if (!bar) return;
   bar.classList.add("show");
+  _flareKind();   // the steady orange glow is there from the first paint, not only after a tap
   bar.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === active));
   // measure a frame later: rects taken in the same tick the bar becomes visible are stale,
   // which anchored the bloom to garbage x on first paint (light landing off-column)

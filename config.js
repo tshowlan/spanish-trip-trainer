@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v732";
+const APP_BUILD = "v733";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -44,7 +44,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-02, v671): "press-no-bounce", a pressed answer, matching tile, word tile, number chip, or keypad key comes back up without the small bounce, and the session's gold progress bar grows without shooting past
 // SHIPPED (Tom, 2026-12-15, v732, "i like the 20+"): "due-plus", Home's Review row never counts past twenty: above twenty it reads 20+ due; the words, their dates and what a review picks are unchanged
   "tab-quick": "The tab bar answers the tap, with a bounce: the gold tab and the light move the moment you tap; the light is carried on a spring, reaching the new tab in under a fifth of a second however far it goes, running a little past and settling back, stretching on the way and squashing as it lands (your ESPN recording 12/15, and your second look: it needed movement). Off: as live",
-  "tab-pulse": "The tab bar's light flares once as it reaches a new tab. Two versions to compare, picked in the Test Lab: a soft gold bloom, or a dark orange flicker in the background lantern's colour that catches and gutters as the light arrives (your ask 12/15). Off: no flare, as live",
+  "tab-pulse": "The tab bar's light flares as it reaches a new tab. Three versions to compare, picked in the Test Lab: a low orange glow that is always under your tab and grows once then settles back (your ask 12/16); a dark orange flicker that catches and gutters; a single soft gold bloom. Off: no flare, as live",
 // RETIRED (2026-12-15, v726): "tap-first", never shipped. Built on the wrong cause (cutting the voice costs 0.00 s on his phone); its second cut made every ding wait for the word's end, the one moment the ding always froze the page. Replaced by ding-mixed.
 // SHIPPED (Tom, 2026-12-15, v727): "ding-mixed", the right-answer ding no longer freezes the page: on an iPhone the app asks for the mixing sound mode, the ding plays the moment you answer, over the word, and the word finishes instead of being cut; the ding is now silent when the phone is on silent, like the voice (Tom: "I can live with the ding not playing on silent")
 // SHIPPED (Tom, 2026-12-15, v728, "yep those are all good"): "slide-flat", session screens no longer jump as they arrive: the slide moves the screen by its position, so the phone draws it in its true place from the first frame (the tiles sat 5 pixels high during the slide, a card's buttons 2). Tom on his phone: "nothing is shifting"

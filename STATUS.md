@@ -2080,6 +2080,28 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v733 (2026-12-16): a third flare (a low orange glow, always on, that grows once and settles); the native app list begun
+Tom on v732: "can we try an option where it always has the small orange level we have and then the flicker doesnt bounce up. So it
+just grows and descends. Also at what stage can we add the liquid glass effects? only when we convert this to a native app? And if so
+are we making a running list of what we need to QA, confirm, or edit once we get to the native app stage, like the speaking skill".
+- **tab-pulse, a third version (staged):** `.navlight.steady`: the lantern's orange sits under the active tab all the time at a low
+  level (opacity 0.3, scale 0.9); when the light arrives it grows once, full at 0.2 s, and comes back down to that level by 0.9 s
+  (`@keyframes nl-swell`), with no second rise. `nav.js _flareKind()` puts the pick on the light at every showTabbar, so the glow is
+  there from the first paint. The Test Lab pick now has three: Orange, always on / Orange flicker / Gold bloom, kept under a new key
+  (`sts_tab_flare`) so the new one is selected first. Before = no flare and no orange. tab-quick unchanged.
+- **docs/native-app-list.md, new:** there was no such list; the items were scattered through decisions and STATUS. Fourteen lines in
+  three groups: to build once native (the speaking check, the glass tab bar, haptics, native push), to re-test (the ding beside the
+  voice, sound on silent, the voice, the strip behind the clock, pixel jumps), to confirm or decide (updates, staging, where progress
+  lives, paying, timing). It also sets out the two kinds of native (a shell around the web pages; screens rebuilt in Apple's toolkit)
+  and what each does and does not unlock. Rule: a web limit worked around gets a line there the same day.
+- His question on glass, answered in chat: the real effect is the phone's own tab bar, so native only; a shell can lay a native tab bar
+  over the web pages without rebuilding the screens. Not verified by building one.
+Checked in the preview (values, not motion; the pane's saved profile had been cleared, so the bar was driven directly with the tab
+renders stubbed): at rest the light is `steady`, the flare at 0.3 and 0.9 scale on the orange gradient; a tap runs `nl-swell`, 900 ms,
+opacity 0.3, 0.89, 1, 0.74, 0.47, 0.33, 0.3 at 0 to 899 ms (one rise, one fall), then 0.3 with no animation left; the pick switches to
+the flicker (rest 0) and the bloom (rest 0) and back; Before and staging off: no class, opacity 0. NOT judged for feel or for how the
+steady orange sits against the gold glow on his phone.
+
 ## v732 (2026-12-15): due-plus SHIPPED ("20+ due"); a second flare for the tab bar to compare (the dark orange flicker)
 Tom on v731: "i like the 20+. the tab bar looks good but can i see a second option to compare that has a dark orange flicker inside
 closer to the background lantern that flickers as the light gets to the tab page like liquid glass does".
