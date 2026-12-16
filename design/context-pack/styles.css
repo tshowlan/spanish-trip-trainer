@@ -958,8 +958,23 @@ body.in-runner .footer { background: transparent; border-top: none; }
 .navlight .nl-notch { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0;
   width: 22px; height: 2.5px; border-radius: 2px; background: var(--accent-2);
   box-shadow: 0 0 7px 1px color-mix(in srgb, var(--accent) 55%, transparent); }
-/* STAGED tab-quick: the light lands in 200 ms at any distance (it leaves at the tap: nav.js _navLightNow). */
-html.look-tab-quick .navlight { transition-duration: 200ms; }
+/* STAGED tab-quick: the light leaves at the tap (nav.js _navLightNow) and is CARRIED, not slid (Tom 12/15, second look: "its missing
+   movement, the liquid glass option has bounce and settles. It needs to feel more organic"). A spring, the same length at any distance:
+   it reaches the new tab at 0.17 s, runs about a tenth of the hop past it, and comes back to rest by 0.48 s (ESPN's bubble, measured:
+   there in 0.15 to 0.20 s, settled by 0.35). On the way the notch stretches along the hop (more for a longer one, --hop) and the glow
+   swells, and both squash a little as they land. The light keeps one layer for good (will-change), so the phone never swaps layer for
+   page drawing on the notch at the end of a hop. Older browsers without linear() get a plain overshoot curve. */
+@keyframes nl-notch-go { 0% { transform: translateX(-50%) scale(1); } 26% { transform: translateX(-50%) scale(calc(1.25 + .4 * var(--hop, 1)), .8); } 56% { transform: translateX(-50%) scale(.8, 1.2); } 80% { transform: translateX(-50%) scale(1.08, .96); } 100% { transform: translateX(-50%) scale(1); } }
+@keyframes nl-glow-go { 0% { transform: scale(1); } 28% { transform: scale(calc(1.14 + .08 * var(--hop, 1)), .9); } 58% { transform: scale(.93, 1.1); } 82% { transform: scale(1.03, .99); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.look-tab-quick .navlight { will-change: transform; transition: transform 300ms cubic-bezier(.3,1.45,.5,1); }
+  @supports (transition-timing-function: linear(0, 1)) {
+    html.look-tab-quick .navlight { transition: transform 480ms linear(0, 0.046, 0.161, 0.311, 0.473, 0.628, 0.765, 0.879, 0.966, 1.028, 1.067, 1.088, 1.095, 1.091, 1.08, 1.066, 1.051, 1.036, 1.023, 1.012, 1.004, 0.998, 0.994, 0.992, 1); }
+  }
+  html.look-tab-quick .navlight .nl-glow { transform-origin: 50% 100%; }
+  html.look-tab-quick .navlight.go .nl-notch { animation: nl-notch-go 480ms cubic-bezier(.3,.6,.4,1); }
+  html.look-tab-quick .navlight.go .nl-glow { animation: nl-glow-go 480ms cubic-bezier(.3,.6,.4,1); }
+}
 /* STAGED tab-pulse: one bloom from the light's own place as it is carried, fullest as it lands. Always on its own layer (will-change), so
    the phone never swaps layer drawing for page drawing on it; at rest it is fully clear. */
 .navlight .nl-flare { position: absolute; left: -26px; right: -26px; top: 0; bottom: 0; opacity: 0; pointer-events: none; transform-origin: 50% 100%; will-change: transform, opacity;

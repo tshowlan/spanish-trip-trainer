@@ -2080,6 +2080,25 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v731 (2026-12-15): tab-quick re-cut (a spring: there, a little past, settled; stretch and squash); STAGED due-plus (20+ due)
+Tom on v730: "the tab bar is better but its mlssing movement, the liquid glass option has bounce and settles. It needs to feel more
+organic. And honestly im leaning to 20+ and the todays 8 copy i think exists and is standard anyway. And we dont have to adjust the
+learning engine for just a comms issue".
+- **tab-quick, second cut (staged):** the light is carried on a spring (a `linear()` curve from a damped spring, damping 0.6): at the
+  new tab at 0.17 s whatever the distance, about 9.5 per cent of the hop past it, back at rest by 0.48 s. On the way the notch
+  stretches along the hop (`--hop`, 1 to 3: 1.65x for one tab, 2.45x for three) and the glow swells; both squash a little as they land
+  (`.navlight.go`, restarted each tap). The light keeps one layer for good under the switch (`will-change: transform`), so nothing is
+  swapped from layer to page drawing when a hop ends. Browsers without `linear()` get a plain overshoot curve, 300 ms. Reduced motion:
+  none of it. tab-pulse (the flare) is unchanged and still separate.
+- **STAGED `due-plus`:** Home's Review badge reads "20+ due" above twenty; twenty or fewer shows the number; under three, no badge, as
+  before. One line in screen-home.js `practiceButton`. The queue, the dates and what a review picks are untouched. The re-dating idea is
+  dropped on Tom's word (no engine change for a wording matter); the ledger's ruling request is withdrawn and replaced by a wording note.
+Checked in the preview (no motion there: values and logic): After = travel 0.48 s on the `linear()` curve, will-change transform,
+`--hop` 3 for Home to Profile and 1 for Profile to Stats, notch and glow animations running, the notch 2.45 wide and 0.8 tall at 125 ms
+and back to 1 at the end, no animation left over at rest; Before = 0.26 s, no will-change, no animation. Count: 101 and 21 read
+"20+ due", 20 reads "20 due", 8 reads "8 due", 2 no badge; Before and staging off read "101 due". The saved copy identical.
+NOT judged for feel: the amount of bounce and stretch is a first guess from ESPN's numbers; only his phone says.
+
 ## v730 (2026-12-15): STAGED tab-quick (the tab bar answers the tap) and tab-pulse (the light flares as it lands)
 Tom, 12/15, with an ESPN recording (20-52-43): he is weighing a bubble tab bar and likes that a far tab is reached as fast as a near
 one; "Ours feels slightly delayed when clicking a farther tab". After three drawn options (today / the lantern on touch / a bubble

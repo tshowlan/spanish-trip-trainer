@@ -48,7 +48,9 @@ function _setBloom(active, anchorX) {
 /* THE LIGHT ANSWERS THE TAP (STAGED tab-quick, Tom 12/15: "Ours feels slightly delayed when clicking a farther tab"; his ESPN recording,
    measured: its bubble starts on the touch and lands in 0.15 to 0.20 s, one tab away or four). Ours did nothing in the bar until the page
    had faded out (180 ms), then travelled 260 ms: about 0.45 s from tap to landed. Under the switch the gold tab and the light move at the
-   tap and the light lands in 200 ms at any distance (styles.css); the page still fades and is drawn as before, 180 ms later.
+   tap; the light is carried on a spring, there at 0.17 s at any distance, a little past, and settled by 0.48 s, stretching on the way
+   and squashing as it lands (styles.css; his second look 12/15: "missing movement ... bounce and settles ... more organic"). The page
+   still fades and is drawn as before, 180 ms later.
    THE LIGHT FLARES AS IT IS CARRIED (STAGED tab-pulse, his ask 12/15: "is there any light pulse of the tab bar that we can adopt?"): one
    soft bloom from the light's own place, rising as it travels, at its fullest as it lands, gone by half a second. It rides the one light
    (the one-light law): no per-tab decoration. */
@@ -56,7 +58,10 @@ function _navLightNow(tabId) {
   const bar = document.getElementById("tabbar"); if (!bar || !bar.classList.contains("show")) return;
   const was = bar.querySelector(".tab.active"); if (was && was.dataset.tab === tabId) return;
   if (isStaged("tab-quick")) {
+    const ids = TABS.map(t => t.id), hop = Math.max(1, Math.abs(ids.indexOf(tabId) - ids.indexOf(was ? was.dataset.tab : tabId)));
     bar.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+    const light = bar.querySelector(".navlight");
+    if (light && !_reduceMotion()) { light.style.setProperty("--hop", hop); light.classList.remove("go"); void light.offsetWidth; light.classList.add("go"); }   // the stretch and the squash, longer for a longer hop
     _setBloom(tabId, _positionNavLight(tabId));
   }
   if (isStaged("tab-pulse") && !_reduceMotion()) {

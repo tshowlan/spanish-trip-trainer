@@ -942,7 +942,11 @@ function practiceButton(o) {   // o.count === false: the row with no count (Home
   const badge = !(o && o.count === false) && (urgent || due >= PRACTICE_BADGE_DUE);
   // artifact copy: the due badge counts the queue ("8 due"); the urgent badge names the
   // urgency ("12 fading") — falls back to the due count if nothing is technically fading
-  const badgeText = urgent && fading > 0 ? fading + " fading" : due + " due";
+  // THE COUNT STOPS AT 20+ (STAGED due-plus, Tom 12/15: "i dont think showing 100 words due is an ideal experience ... im leaning to 20+ ...
+  // we dont have to adjust the learning engine for just a comms issue"). Past twenty the badge reads "20+ due"; the queue itself, what a
+  // review picks and every date are untouched.
+  const dueText = due > 20 && isStaged("due-plus") ? "20+ due" : due + " due";
+  const badgeText = urgent && fading > 0 ? fading + " fading" : dueText;
   const b = el(`<button class="practice${urgent ? " urgent" : ""}${isStaged("hero-start") ? " as-button" : ""}" role="button">
     <span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
     <span class="lbl">Review</span>
