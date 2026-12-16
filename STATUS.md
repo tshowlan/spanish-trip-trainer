@@ -2105,6 +2105,11 @@ tap-first left in the code. NOT PROVEN on his phone in a real card: the two ambi
 is loud enough over the word, and whether it still plays with the phone on silent (an ambient sound normally does not; the clip in
 playback mode does, measured 11/29).
 
+**Tom's phone, 8:24 PM, v726 (his Speed log screenshot, "I think it's working now"):** no freezes, no slow taps; nine dings, all in
+ambient mode, 0.01 to 0.04 s, among them 0.7 / 0.9 / 1.0 s into the word and 0.0 / 0.1 / 0.1 / 0.2 s after its end (the window that held
+the page 0.8 s in playback mode). The freeze is cured on his phone under ding-mixed. Not yet answered: how the ding sounds over the word,
+and the ding with the phone on silent. No ship word yet.
+
 ## v725 (2026-12-15): the Sound test said nothing on his phone; it now speaks inside the tap; every ding logged with where the voice was
 Tom ran v724's Sound test (two screenshots, 8:02). Read off them: all seventeen rounds, call 0.00 to 0.08 s, froze 0.00 to 0.06 s, ding
 "yes"; **and every voiced round "word no end"**, round 1 (the word alone) included: the phone reported neither a start nor an end for any
