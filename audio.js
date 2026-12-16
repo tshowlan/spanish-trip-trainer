@@ -20,15 +20,17 @@ function voiceFor(lang, who) {
    2.2 s after, 0.01 and 0.03). The whole page stops for that long: the green stalls and nothing can be tapped. In the "ambient" and the
    "transient" modes the same two rounds took 0.02 s, and the word ran to its end. Cutting the voice costs 0.00 s and never was the hold;
    a running WebAudio context kept the voice from speaking at all (rounds 16 and 17: NOT SPOKEN).
-   So, STAGED ding-mixed: the page asks for the ambient (mixing) mode, a grade ding plays at once and the voice is not cut for it.
-   Off: playback, and the voice is cut before a grade ding, as live.
+   So (ding-mixed, SHIPPED v727 on Tom's word 12/15: his Speed log on v726 read no freezes, nine dings at 0.01 to 0.04 s, and "I can live
+   with the ding not playing on silent"): where the browser lets a page choose its sound mode (iPhone), the page asks for the ambient
+   (mixing) mode, a grade ding plays at once and the voice is not cut for it. An ambient sound obeys the silent switch, as the voice does.
+   Where the page cannot choose (every other browser), nothing changes: the voice is cut before a grade ding, as before.
    RETIRED v726: tap-first (v722: draw first, cut a frame later; v723: the ding and the next word wait for the word's end). Both were
    built on the cut being the hold. It was not, and v723 put every ding exactly at the word's end, the one place that always freezes. */
 function _voiceBusy() { try { return "speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending); } catch (_) { return false; } }
-function _dingMixed() { return typeof isStaged === "function" && isStaged("ding-mixed"); }
-function _soundMode() {   // the sound mode the switch asks for, set only when the phone holds another (so the Test Lab's Before / After takes at the next sound)
-  try { const as = navigator.audioSession; if (!as) return; const want = _dingMixed() ? "ambient" : "playback"; if (as.type !== want) as.type = want; } catch (_) {}
+function _soundMode() {   // ask for the mixing mode, only when the phone holds another (the Test Lab's sound tools change it; the next sound puts it back)
+  try { const as = navigator.audioSession; if (as && as.type !== "ambient") as.type = "ambient"; } catch (_) {}
 }
+function _dingMixed() { try { return !!navigator.audioSession && navigator.audioSession.type === "ambient"; } catch (_) { return false; } }   // the phone took the mixing mode
 function _timeAudio(name, fn, note) {
   const t = performance.now();
   try { return fn(); } finally { try { if (typeof SPEED !== "undefined" && SPEED.sound) SPEED.sound(name, performance.now() - t, note); } catch (_) {} }
@@ -104,7 +106,7 @@ function _renderClip(notes, seconds, normTo) {
 }
 const _clips = {};
 try {
-  _soundMode();   // "playback" live; "ambient" under STAGED ding-mixed (see THE DING AND THE VOICE, above)
+  _soundMode();   // "ambient" since v727 ("playback" from v208 until then; see THE DING AND THE VOICE, above)
   window._sndSess = { load: navigator.audioSession ? navigator.audioSession.type : null };   // what the phone answered, for the Test Lab's readout
   // gains re-leveled 8/19 (Tom: the ding sat well under the voice): correct/win bake at
   // 0.45/0.4 peak (~+8dB over the old 0.18, still clip-safe with note overlap); wrong stays
@@ -118,6 +120,8 @@ try {
 } catch (e) { /* no offline audio: dings degrade to silence, the app is unaffected */ }
 // NO background keeper loop here, ever: a playing media element stomps on iOS
 // speechSynthesis, and the voice outranks the ding (learned v210, reverted v211).
+// SINCE v727 the page asks for the ambient mode, so what follows describes the playback mode it used until then; in the ambient mode the
+// clips are expected to fall silent with the switch too (not measured; Tom accepted it 12/15).
 // THE VOICE AND THE SILENT SWITCH (iOS 27, measured on Tom's phone 11/29 with the Test Lab's Sound check): the clips above play with the
 // switch on silent, speechSynthesis does not. Re-asking for the playback session inside a tap (STAGED silent-sound, v658), a silent clip
 // under the voice, and the "auto" session were all tried and none was heard. Nothing a page asks for changes it. silent-sound retired v660.
@@ -139,10 +143,10 @@ function playSound(kind, opts) {
   // plays if he waits, dies if he answers near the voice's end). A GRADE ding always means
   // the exercise is answered, so the phrase has done its job: cancel speech first, freeing
   // the audio session. Grade dings only - the conveyor's queued speech must never be cut.
-  // STAGED ding-mixed: in the mixing sound mode the ding plays over the word at once and the voice is left alone (measured 12/15: 0.02 s,
-  // against 0.80 s in the playback mode). Off: as live, the cut first.
-  const _grade = kind === "correct" || kind === "wrong", _mixed = _dingMixed();
-  _soundMode();
+  // In the mixing sound mode the ding plays over the word at once and the voice is left alone (measured 12/15: 0.02 s, against 0.80 s in
+  // the playback mode). Where the phone has no such mode, the cut first, as ever.
+  const _grade = kind === "correct" || kind === "wrong";
+  _soundMode(); const _mixed = _dingMixed();
   const _note = (typeof SPEED !== "undefined" && SPEED.on) ? _voiceNote() : "";
   if (_grade && _voiceBusy() && !_mixed) _timeAudio("cut the voice", () => speechSynthesis.cancel());
   // opts.rate re-pitches the baked clip (preservesPitch off, so rate IS pitch) - the pairs

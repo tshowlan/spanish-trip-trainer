@@ -2080,6 +2080,22 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v727 (2026-12-15): ding-mixed SHIPPED: the right-answer ding no longer freezes the page
+Tom's word, after playing v726: "I think it's working now", then "i can live with the ding not playing on silent". His Speed log on
+v726: no freezes, no slow taps, nine dings in ambient mode at 0.01 to 0.04 s, four of them 0.0 to 0.2 s after the word's end.
+Live now: where the browser lets a page choose its sound mode (iPhone), the app asks for the ambient (mixing) mode at load and before
+each ding; a right or wrong ding plays the moment the answer is given, over the word, and the voice is not cut for it. If the phone
+does not take the mode, and on every browser that has no such choice, the voice is cut before the ding, as before. The STAGED entry
+and its Test Lab section are gone; the Sound test and the Speed log stay in the Test Lab.
+Changed for him knowingly: with the phone on silent the ding is now expected to be silent too, like the voice (it used to play). Not
+measured: he accepted it without trying it. Not heard from him: whether the ding over the word sounds right; he raised no objection.
+Checked in the preview, staging off, with stand-ins: an iPhone stand-in gets the mode set to ambient once, the ding 0.6 s into the word,
+no cut, the word ending after it; a browser with no sound mode cuts then dings; a phone that refuses the mode cuts then dings; the Test
+Lab shows the Sound test and no ding entry; the saved copy identical.
+His question, "I'm assuming both won't be an issue when it's not a web app": answered in chat. A native app sets its own sound rules and
+the voice and ding would share one channel, so neither the handover nor the split on silent would arise; the same is expected of
+recorded voice clips inside the web app (planned once Spain's words are final). Neither is measured.
+
 ## v726 (2026-12-15): the ding's freeze measured and its cause found; STAGED ding-mixed (the mixing sound mode); tap-first RETIRED
 Tom ran v725's Sound test ("Yes I heard Buenos Dias") and played cards; five screenshots. **His phone's numbers** (seconds inside the
 clip's play call; the page could not run for the same length each time):
