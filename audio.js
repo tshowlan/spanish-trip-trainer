@@ -24,9 +24,20 @@ function voiceFor(lang, who) {
 let _curU = null, _held = null, _heldNet = 0; const _afterVoice = [];
 function _voiceBusy() { try { return "speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending); } catch (_) { return false; } }
 function _voiceSteady() { return typeof isStaged === "function" && isStaged("tap-first"); }
-function _timeAudio(name, fn) {
+function _timeAudio(name, fn, note) {
   const t = performance.now();
-  try { return fn(); } finally { try { if (typeof SPEED !== "undefined" && SPEED.sound) SPEED.sound(name, performance.now() - t); } catch (_) {} }
+  try { return fn(); } finally { try { if (typeof SPEED !== "undefined" && SPEED.sound) SPEED.sound(name, performance.now() - t, note); } catch (_) {} }
+}
+/* WHERE THE VOICE WAS WHEN A DING WAS ASKED FOR (v725, the Speed log only). Tom's log: the ding's play() holds the page 0.8 s six times in ten,
+   and the Sound test timed it at 0.02 s alone. What separates the six from the four is the voice, so each ding is logged with it. */
+let _sayAt = 0, _wordU = null, _wordStart = 0, _wordEnd = 0;
+function _voiceNote() {
+  const t = performance.now(), ago = ms => ((t - ms) / 1000).toFixed(1) + " s";
+  let sp = false; try { sp = speechSynthesis.speaking; } catch (_) {}
+  if (!_sayAt) return "no word said yet";
+  if (_wordEnd) return `the word ended ${ago(_wordEnd)} before${sp ? ", phone says speaking" : ""}`;
+  if (_wordStart) return `${ago(_wordStart)} into the word${sp ? "" : ", phone says quiet"}`;
+  return `the word asked for ${ago(_sayAt)} before, not begun${sp ? ", phone says speaking" : ""}`;
 }
 function _voiceFree() {   // the word being said has ended: the ding that waited, then the word that waited
   const dings = _afterVoice.splice(0), h = _held; _held = null; clearTimeout(_heldNet);
@@ -53,6 +64,11 @@ function speak(text, rate, opts) {
   u.lang = lang; const v = voiceFor(lang, who); if (v) u.voice = v; u.rate = rate || 0.9;
   if (who === "them" && v && v === voiceFor(lang)) u.pitch = 0.8;   // one Spanish voice on this phone: they speak lower
   if (opts && opts.onend) { u.onend = opts.onend; u.onerror = opts.onend; }   // the line's end, for surfaces that wait for it (the hear-first card)
+  if (typeof SPEED !== "undefined" && SPEED.on) {   // the Speed log's note of where the voice is (never read by the app itself)
+    _sayAt = performance.now(); _wordU = u; _wordStart = 0; _wordEnd = 0;
+    u.addEventListener("start", () => { if (_wordU === u) _wordStart = performance.now(); });
+    const fin = () => { if (_wordU === u) _wordEnd = performance.now(); }; u.addEventListener("end", fin); u.addEventListener("error", fin);
+  }
   if (steady) { _curU = u; const fin = () => { if (_curU === u) { _curU = null; _voiceFree(); } }; u.addEventListener("end", fin); u.addEventListener("error", fin); }   // kept in _curU: an utterance nobody holds can lose its end event
   _timeAudio("start the voice", () => speechSynthesis.speak(u));
 }
@@ -137,6 +153,7 @@ function playSound(kind, opts) {
   // reported), unless its screen has gone by then.
   const _grade = kind === "correct" || kind === "wrong";
   const _talking = _voiceBusy(), _steady = _voiceSteady();
+  const _note = (typeof SPEED !== "undefined" && SPEED.on) ? _voiceNote() + (opts && opts._late ? ", ding held for the word" : "") : "";
   if (_grade && _talking && _steady && !(opts && opts._late)) {
     const node = document.getElementById("qbody"); let done = false;
     const go = () => { if (done) return; done = true; if (document.getElementById("qbody") === node) playSound(kind, Object.assign({}, opts || {}, { _late: true })); };
@@ -149,7 +166,7 @@ function playSound(kind, opts) {
   try { el.preservesPitch = false; el.webkitPreservesPitch = false; } catch (e) {}
   el.playbackRate = (opts && opts.rate) || 1;
   // one imperceptible retry: right at TTS teardown iOS can reject the first play()
-  _timeAudio("play the ding", () => el.play()).catch(() => { setTimeout(() => { try { el.play().catch(() => {}); } catch (_) {} }, 60); });
+  _timeAudio("play the ding", () => el.play(), _note).catch(() => { setTimeout(() => { try { el.play().catch(() => {}); } catch (_) {} }, 60); });
   // rewind AFTER (and on ended), not before: a pre-play seek adds latency to the next ding
   el.onended = () => { el.currentTime = 0; };
   if (!el.paused && el.currentTime > 0.03) { el.currentTime = 0; }   // rapid re-fire: restart mid-clip

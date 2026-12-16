@@ -613,12 +613,13 @@ function speedLogRow() {
   taps.forEach(x => line(`${clock(x.at)} · "${String(x.what).replace(/</g, "&lt;")}" · ${x.where} · finger down ${x.held == null ? "?" : secs(x.held)}, then ${secs(x.wait + x.drawn)} before the screen changed (${secs(x.wait)} waiting to be handled, ${secs(x.drawn)} to handle and draw)${x.voice ? " · the voice was speaking" : ""}`, true));
   const calls = Object.keys(S.calls || {});
   line(`<b>Sound calls</b> since the app was opened: ${calls.length ? calls.map(k => `${k} ${S.calls[k].n} times, longest ${secs(S.calls[k].max)}`).join("; ") + "." : "none yet."}`);
-  (S.audio || []).slice(-8).reverse().forEach(x => line(`${clock(x.at)} · ${x.what} held the page ${secs(x.ms)} · ${x.where}`, true));
+  (S.audio || []).slice(-6).reverse().forEach(x => line(`${clock(x.at)} · ${x.what} held the page ${secs(x.ms)} · ${x.where}${x.note ? " · " + x.note : ""}`, true));
+  if ((S.dings || []).length) { line(`<b>The last dings</b>, each with where the voice was:`); S.dings.slice().reverse().forEach(x => line(`${clock(x.at)} · ${secs(x.ms)} · ${x.note || "no note"}`, true)); }
   const fast = (S.lastTaps || []).filter(x => x.wait + x.drawn <= 150);
   if (fast.length) line(`Your last ${fast.length} ordinary taps took ${fast.map(x => secs(x.wait + x.drawn)).join(", ")}.`, true);
   const bar = el(`<div style="display:flex;gap:6px;margin-top:8px"><button style="${_LOOK_BTN}">Refresh</button><button style="${_LOOK_BTN}">Clear</button></div>`);
   bar.children[0].addEventListener("click", () => renderProfile());
-  bar.children[1].addEventListener("click", () => { S.stalls = []; S.taps = []; S.lastTaps = []; S.audio = []; S.calls = {}; S.boots = S.boot ? [S.boot] : []; if (S.keep) S.keep(); toast("Speed log cleared"); renderProfile(); });
+  bar.children[1].addEventListener("click", () => { S.stalls = []; S.taps = []; S.lastTaps = []; S.audio = []; S.dings = []; S.calls = {}; S.boots = S.boot ? [S.boot] : []; if (S.keep) S.keep(); toast("Speed log cleared"); renderProfile(); });
   row.appendChild(bar);
   return row;
 }
@@ -631,7 +632,7 @@ function soundBenchRow() {
   let res = null; try { res = JSON.parse(localStorage.getItem("sts_sound_bench") || "null"); } catch (_) {}
   const row = el(`<div class="lab-row" style="border:1px solid var(--accent-2);border-radius:10px;padding:10px;display:block;margin-bottom:8px">
     <div style="font-weight:700">Sound test, for Code</div>
-    <div class="set-d" style="margin-top:4px">Your log says the ding is what freezes the page, but only some of the time. This finds out when. Sound on and not on silent, as when you play. Press Run and leave the phone alone for about a minute and a half: it says Buenos días and plays the ding in fourteen rounds, each a different way. Round 1 has no ding on purpose. If any other round has no ding you can hear, or cuts the word short, note its number. Then press Run part 2 (three more rounds), and screenshot the list.</div>
+    <div class="set-d" style="margin-top:4px">Your log says the ding is what freezes the page, but only some of the time. This finds out when. Sound on and not on silent, as when you play. Press Run and leave the phone alone for about a minute: it says Buenos días and plays the ding in fourteen rounds, each a different way. You should hear Buenos días in every round but 2 and 3; round 1 has no ding on purpose. If a round has no word, no ding, or a word cut short, note its number. Then press Run part 2 (three more rounds), and screenshot the list.</div>
     <div id="sb-now" style="font-weight:700;font-size:18px;margin-top:8px;min-height:24px"></div>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button style="${_LOOK_HOT}">Run the sound test</button><button style="${_LOOK_BTN}">Run part 2</button></div>
     <div id="sb-out" style="margin-top:8px;font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap"></div></div>`);
@@ -642,7 +643,7 @@ function soundBenchRow() {
   const draw = () => {
     if (!res) { out.textContent = ""; return; }
     out.textContent = [`${res.build} · ${new Date(res.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} · seconds. call = inside the play call, froze = longest the page could not run, word = how long the word took, last = the phone's sound mode`]
-      .concat((res.notes || []), (res.rows || []).map(r => `${r.n} ${r.name}\n${r.hold == null ? "no ding" : `call ${s2(r.hold)} ding ${r.ding}`} froze ${s2(r.froze)}${r.word ? ` word ${r.word}` : ""}${r.set != null ? ` set ${s2(r.set)}` : ""}${r.cutMs != null ? ` cut ${s2(r.cutMs)}` : ""} ${r.s0}${r.s1 && r.s1 !== r.s0 ? ">" + r.s1 : ""}`)).join("\n");
+      .concat((res.notes || []), (res.rows || []).map(r => `${r.n} ${r.name}\n${r.hold == null ? "no ding" : `call ${s2(r.hold)} ding ${r.ding}`} froze ${s2(r.froze)}${r.word ? ` word ${r.word}` : ""}${r.set != null ? ` set ${s2(r.set)}` : ""}${r.cutMs != null ? ` cut ${s2(r.cutMs)}` : ""}${r.sp ? ` voice ${r.sp}` : ""} ${r.s0}${r.s1 && r.s1 !== r.s0 ? ">" + r.s1 : ""}`)).join("\n");
   };
   draw();
   let hbLast = 0, hbMax = 0, running = false;
@@ -651,7 +652,7 @@ function soundBenchRow() {
     u.lang = lang; if (v) u.voice = v; u.rate = 0.9; window._sbU = u;
     const o = { t0: performance.now(), startAt: 0, endAt: 0, err: "" };
     o.started = new Promise(r => { u.onstart = () => { o.startAt = performance.now(); r(); }; setTimeout(r, 700); });
-    o.ended = new Promise(r => { const fin = e => { if (!o.endAt) { o.endAt = performance.now(); o.err = e && e.type === "error" ? (e.error || "error") : ""; } r(); }; u.onend = fin; u.onerror = fin; setTimeout(r, 5000); });
+    o.ended = new Promise(r => { const fin = e => { if (!o.endAt) { o.endAt = performance.now(); o.err = e && e.type === "error" ? (e.error || "error") : ""; } r(); }; u.onend = fin; u.onerror = fin; setTimeout(r, 3500); });
     speechSynthesis.speak(u); return o;
   };
   const clipDing = () => new Promise(done => {   // the app's own clip, played exactly as playSound plays it
@@ -671,25 +672,30 @@ function soundBenchRow() {
     if (o.type && as) { const t = performance.now(); try { as.type = o.type; } catch (e) { r.name += " (mode refused)"; } r.set = performance.now() - t; await wait(400); }
     hbMax = 0; hbLast = performance.now();
     let w = null;
-    if (o.voice) { w = sayWord(); await w.started; if (o.at === "in") await wait(400); else { await w.ended; await wait(o.gap || 0); } }
+    if (o.voice) { w = o.w || sayWord(); await w.started; if (o.at === "in") await wait(400); else { await w.ended; await wait(o.gap || 0); } }
     if (o.cut) { const t = performance.now(); speechSynthesis.cancel(); r.cutMs = performance.now() - t; }
-    r.s0 = sess();
+    r.s0 = sess(); if (o.voice) { let sp = false; try { sp = speechSynthesis.speaking; } catch (_) {} r.sp = sp ? "on" : "off"; }
     if (o.ding) { const d = await o.ding(); r.hold = d.hold; r.ding = d.played; r.s1 = sess(); }
-    if (w) { await w.ended; r.word = w.endAt ? s2(w.endAt - (w.startAt || w.t0)) + (w.err ? " " + w.err : "") : "no end"; }
+    if (w) { await w.ended; r.word = w.endAt ? s2(w.endAt - (w.startAt || w.t0)) + (w.err ? " " + w.err : "") : w.startAt ? "began, no end" : "NOT SPOKEN"; }
     await wait(300); r.froze = hbMax;
     res.rows.push(r); keep(); draw();
     await wait(1500);
+    return r;
   };
   const go = async (part) => {
     if (running) return; running = true;
     const hb = setInterval(() => { const t = performance.now(); if (hbLast && t - hbLast - 25 > hbMax) hbMax = t - hbLast - 25; hbLast = t; }, 25);
     let ctx = null;
+    // THE FIRST WORD IS SAID INSIDE THE TAP (v725). v724 said its first word 1.5 s after the tap, on a page that had not spoken yet: an iPhone
+    // drops that without a word or an event, so every round read "no end" and the ding was only ever timed alone. Said here, in the tap, the
+    // page may speak from then on. If the phone still reports no voice, the test stops and says so instead of timing dings in silence.
+    const first = sayWord();
     try {
       if (part === 1) {
         res = { at: Date.now(), build: APP_BUILD, rows: [], notes: [] }; keep(); draw();
-        await wait(1500);
         const D = clipDing, T = 14;
-        await round(1, T, "the word alone", { voice: true, at: "end" });
+        const r1 = await round(1, T, "the word alone", { voice: true, at: "end", w: first });
+        if (r1.word === "NOT SPOKEN") throw new Error("the phone reported no voice. Play one new word card, come back and run it again. If you did hear Buenos d\u00edas, tell Code.");
         await round(2, T, "the ding alone", { ding: D });
         await round(3, T, "the ding alone, again", { ding: D });
         await round(4, T, "ding 0.4 s into the word", { voice: true, at: "in", ding: D });
@@ -710,6 +716,7 @@ function soundBenchRow() {
         const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
         if (!AC || !OAC) { res.notes.push("part 2: this browser has no WebAudio"); keep(); draw(); return; }
         const t = performance.now(); ctx = new AC(); const made = performance.now() - t;
+        await first.ended;
         try { await Promise.race([ctx.resume(), wait(800)]); } catch (_) {}
         const off = new OAC(1, Math.ceil(44100 * 0.4), 44100);
         for (const [f, st, du] of [[659.25, 0, 0.12], [987.77, 0.09, 0.16]]) {

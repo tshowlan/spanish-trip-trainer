@@ -2080,6 +2080,27 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v725 (2026-12-15): the Sound test said nothing on his phone; it now speaks inside the tap; every ding logged with where the voice was
+Tom ran v724's Sound test (two screenshots, 8:02). Read off them: all seventeen rounds, call 0.00 to 0.08 s, froze 0.00 to 0.06 s, ding
+"yes"; **and every voiced round "word no end"**, round 1 (the word alone) included: the phone reported neither a start nor an end for any
+word in 5 s. The sound mode's state read "?" (his phone gives a type and no state). So the test never had the voice and the ding together:
+it timed the ding alone seventeen times. What that does show: the clip's play() alone costs 0.02 s on his phone, in every sound mode; the
+0.8 s hold on cards needs something the test lacked, and the voice is the thing it lacked.
+Why no voice, most likely (not proven, I cannot see his phone): the test said its first word 1.5 s after the tap, on a page that had not
+spoken since it was opened, and an iPhone lets a page speak only once it has spoken inside a tap; it drops the request with no event.
+The app's cards speak 0.35 s after a tap, which the phone counts as the tap. My test was wrong, not his run of it.
+Built (no change to the app, nothing staged or live touched):
+- **The Sound test says its first word inside the tap** (both buttons). A word the phone reports nothing for reads NOT SPOKEN, and if
+  round 1 is not spoken the test stops and says so, instead of timing dings in silence. Each voiced round now records whether the phone
+  says the voice is speaking at the ding. The wait for a silent word is 3.5 s, not 5.
+- **The Speed log lists the last twelve dings, each with where the voice was** (audio.js `_voiceNote`: "0.6 s into the word", "the word
+  ended 0.1 s before", "ding held for the word", and where the phone's own speaking flag disagrees). This comes from real cards, so it
+  answers the six-in-ten question even if the test fails again. Staging only; the app never reads it.
+Checked in the preview with a stand-in voice (numbers there say nothing about the phone): a voice that reports nothing stops the test
+after round 1 with the message; a voice that reports runs all fourteen and the first speak call happens inside the click; a card answered
+with tap-first on logs "the word ended 0.0 s before, ding held for the word"; with it off, "1.0 s into the word"; the saved copy
+identical after. NOT run on an iPhone.
+
 ## v724 (2026-12-15): the Sound test: the ding, every way, timed on Tom's phone
 Tom played v723: "It's still laggy." His Speed log, read off his two screenshots: seven freezes of 0.76 to 0.81 s on cards (one of 0.32);
 three slow taps (Please, Hello, Good evening / night: 0.80 to 0.83 s to handle and draw); and the new Sound calls line named the call:
