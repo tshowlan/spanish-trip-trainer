@@ -470,3 +470,4 @@ luminous law.)
 - 2026-12-15 — (Tom) The Review count is a wording matter, not a scheduling one: Home never counts past twenty ("20+ due", staged due-plus) and the learning engine is not changed for it. No re-dating of overdue words.
 - 2026-12-15 — (Tom) due-plus ships: Home never counts past twenty due ("i like the 20+").
 - 2026-12-16 — (Tom) A running native app list is kept (docs/native-app-list.md): what to build, re-test, confirm or decide at the native stage. A web limit that is worked around gets a line there the same day.
+- 2026-12-16 — (Code, at Tom's question) A tap on the tab you are on does not redraw the tab's first screen: the light answers in place and a scrolled page returns to its top; only a screen opened inside the tab is left by it (staged tab-same). The app's own tab changes still redraw.

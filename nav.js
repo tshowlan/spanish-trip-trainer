@@ -14,7 +14,7 @@ function initTabbar() {
   // the light is ONE element that travels (decisions 2026-07-17), never per-tab decoration that swaps
   bar.innerHTML = `<div class="navlight"><span class="nl-glow"></span><span class="nl-flare"></span><span class="nl-notch"></span></div>`
     + TABS.map(t => `<button class="tab" data-tab="${t.id}">${icon(t.icon, 23)}<span>${t.label}</span></button>`).join("");
-  bar.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => navTo(b.dataset.tab)));
+  bar.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => _tabTap(b.dataset.tab)));
 }
 const _reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 // slide the nav light onto the active tab; returns that tab's centre in VIEWPORT x (the bloom's anchor)
@@ -79,6 +79,27 @@ function _navLightNow(tabId) {
     _flareKind();
     light.classList.remove("pulse"); void light.offsetWidth; light.classList.add("pulse");   // restart the one flare
   }
+}
+/* THE TAB YOU ARE ON, TAPPED (STAGED tab-same, Tom 12/16: "when you press the tab you are already on, does it have to reload? is that
+   just how a web app works", and, of the flare starting when he picked it in the Test Lab: "the button flickers and stays put. Can we
+   have that happen when u press the tab you are on?"). It did reload, and only because navTo fades and redraws on every tap. Under the
+   switch a tap on the tab you are on: the light flares where it stands (whichever flare is picked; nothing if tab-pulse is off); if the
+   tab's own first screen is showing, nothing is drawn again, and a page scrolled down goes back to its top (the phone's own habit); if a
+   screen opened inside the tab is showing (the trip profile under Profile), it goes back to the tab's first screen, as before.
+   Only a finger on the bar comes here: the app's own navTo calls redraw as they always did. */
+function _flareHere() {
+  const light = document.querySelector("#tabbar .navlight"); if (!light || !isStaged("tab-pulse") || _reduceMotion()) return;
+  _flareKind(); light.style.setProperty("--pulse-wait", "0ms");
+  light.classList.remove("pulse"); void light.offsetWidth; light.classList.add("pulse");
+}
+function _tabTap(tabId) {
+  const bar = document.getElementById("tabbar"), act = bar && bar.querySelector(".tab.active");
+  if (!isStaged("tab-same") || !act || act.dataset.tab !== tabId) return navTo(tabId);
+  _flareHere();
+  const app = document.getElementById("app");
+  if (!app || !app.querySelector(":scope > .tab-screen, :scope > .home")) return navTo(tabId);   // a screen opened inside the tab: back to its first screen
+  const sc = document.scrollingElement || document.documentElement;
+  if (sc.scrollTop > 4) sc.scrollTo({ top: 0, behavior: _reduceMotion() ? "auto" : "smooth" });
 }
 function navTo(tabId) {
   const tab = TABS.find(t => t.id === tabId) || TABS[0];

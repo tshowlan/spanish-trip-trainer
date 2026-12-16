@@ -2080,6 +2080,24 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v734 (2026-12-16): STAGED tab-same (a tap on the tab you are on: the flare in place, no reload, back to the top)
+Tom on v733: "i like how whe i turn the toggle for orange always on the button flickers and stays put. Can we have that happen when u
+press the tab you are on? Also when you press the tab you are already on, does it have to reload? is that just how a web app works".
+What he saw at the toggle: picking Orange, always on put `.steady` on a light that still carried `.pulse` from his last tap, so the
+swell played where the light stood. Not designed, and he likes it.
+The reload is ours, not the web's: `navTo` fades the page out and draws it again on every tap of the bar, the current tab included.
+- **STAGED `tab-same`** (nav.js `_tabTap`, the bar's click handler; `navTo` itself is untouched, so the app's own calls redraw as they
+  always did). A tap on the active tab: `_flareHere()` restarts the picked flare where the light stands (nothing if tab-pulse is off or
+  under reduced motion); if the tab's own first screen is showing (`#app > .tab-screen` or `#app > .home`) nothing is drawn again, and a
+  page scrolled more than 4 px glides to its top (the phone's habit); if a screen opened inside the tab is showing (renderProfileEdit's
+  `.profile-edit`), it goes back to the tab's first screen through `navTo`, as before.
+Checked in the preview. The pane holds no profile, so the bar was driven with the four tab renders replaced by stand-ins that draw a
+`.tab-screen` and count their calls; the real screens' wrappers were confirmed from the code (each is appended straight into #app).
+After, scrolled 600 down, the active tab tapped: 0 draws, no fade, `nl-swell` running, the light not moved, one scrollTo top 0 smooth.
+At the top: 0 draws, the flare, no scroll call. With a `.profile-edit` screen showing: 1 draw, back on the first screen. Another tab:
+as ever. Before and staging off: 1 draw per tap (the reload). tab-pulse off: 0 draws, no flare. The saved copy identical.
+NOT run on the real screens or on his phone: the glide to the top on a long real page, and how the in-place flare feels.
+
 ## v733 (2026-12-16): a third flare (a low orange glow, always on, that grows once and settles); the native app list begun
 Tom on v732: "can we try an option where it always has the small orange level we have and then the flicker doesnt bounce up. So it
 just grows and descends. Also at what stage can we add the liquid glass effects? only when we convert this to a native app? And if so

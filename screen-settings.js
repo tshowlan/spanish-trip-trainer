@@ -832,6 +832,9 @@ function _tabPulsePick() {
   return row;
 }
 const LOOK_SECTIONS = [
+  { f: "tab-same", title: "Tapping the tab you are already on", rows: add => {
+    add.note("<b>New in v734.</b> You asked whether it has to reload. It does not: it reloaded only because every tap on the bar faded the page and drew it again. After: tap the tab you are on and the light flares where it stands (the flare picked below), the page is not drawn again, and if you had scrolled down it glides back to the top, as iPhone apps do. Scroll down this page and tap Profile to see it. Before: the fade and reload.");
+  } },
   { f: "tab-quick", title: "The tab bar answers the tap, with a bounce", rows: add => {
     add.note("<b>Changed in v731.</b> You said it was better but missing movement: the glass bar bounces and settles. Now the light is carried on a spring: it reaches the new tab in under a fifth of a second at any distance, runs a little past, and settles back. On the way the gold line stretches (more on a long hop) and the glow swells, and both squash slightly as they land. Try Home to Profile, then Home to Learn, then flip Before. If the bounce is too much or too little, say which way.");
   } },
