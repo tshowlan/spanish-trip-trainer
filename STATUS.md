@@ -2080,6 +2080,22 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v732 (2026-12-15): due-plus SHIPPED ("20+ due"); a second flare for the tab bar to compare (the dark orange flicker)
+Tom on v731: "i like the 20+. the tab bar looks good but can i see a second option to compare that has a dark orange flicker inside
+closer to the background lantern that flickers as the light gets to the tab page like liquid glass does".
+- **due-plus SHIPPED:** Home's Review badge reads "20+ due" above twenty, for everyone. Its entry left STAGED and the Test Lab.
+- **tab-pulse, a second version (staged):** the first flare is one soft gold bloom. The second is in the background lantern's own
+  orange (the candle wash's 201 106 43, a hotter 226 128 52 at its heart) and it flickers: it catches as the light arrives (full at
+  0.16 s), then gutters, 0.42, 0.9, 0.3, 0.72, 0.22, 0.4, and is out at 0.82 s (`@keyframes nl-ember`, `.navlight.pulse.ember`). A
+  picker under the section's note (`_tabPulsePick`: Orange flicker / Gold bloom, kept in localStorage `sts_tab_pulse`, read by nav.js
+  at each tap) chooses which plays; the orange one is the default, being the one to look at. Before = no flare.
+- tab-quick is unchanged from v731. Tom: "the tab bar looks good". Not shipped: he is still comparing, and the flare rides on it.
+Checked in the preview (values, not motion): with no pick stored the light carries `.ember` and runs `nl-ember`, 820 ms, opacity 1,
+0.42, 0.9, 0.3, 0.72, 0.22, 0.39, 0 at 164 to 819 ms, on the orange gradient; picking Gold bloom stores it, lights that button, and the
+next tap runs `nl-flare`, 520 ms, on the gold gradient; picking back returns the flicker. Staging off: 101 due reads "20+ due"; the Test
+Lab no longer lists the count. A still of the flicker at its fullest, 393 wide: a warm ember under the gold line, inside the bar. The
+saved copy identical. NOT judged for feel: the flicker's rhythm and strength are a first guess.
+
 ## v731 (2026-12-15): tab-quick re-cut (a spring: there, a little past, settled; stretch and squash); STAGED due-plus (20+ due)
 Tom on v730: "the tab bar is better but its mlssing movement, the liquid glass option has bounce and settles. It needs to feel more
 organic. And honestly im leaning to 20+ and the todays 8 copy i think exists and is standard anyway. And we dont have to adjust the

@@ -822,15 +822,21 @@ function _playRow(text, label, open, here) {   // here: the thing opens from the
   row.querySelector("button").addEventListener("click", () => { if (here) return open(); navTo("home"); setTimeout(open, 450); });
   return row;
 }
+// The two flares for the tab bar's light (STAGED tab-pulse): which one plays, picked here and kept on this phone (nav.js reads sts_tab_pulse).
+function _tabPulsePick() {
+  const row = el(`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button data-k="ember">Orange flicker</button><button data-k="bloom">Gold bloom</button></div>`);
+  const cur = () => { try { return localStorage.getItem("sts_tab_pulse") || "ember"; } catch (_) { return "ember"; } };
+  const paint = () => row.querySelectorAll("button").forEach(b => { b.style.cssText = b.dataset.k === cur() ? _LOOK_HOT : _LOOK_BTN; });
+  row.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { try { localStorage.setItem("sts_tab_pulse", b.dataset.k); } catch (_) {} paint(); }));
+  paint();
+  return row;
+}
 const LOOK_SECTIONS = [
-  { f: "due-plus", title: "Review: the count stops at 20+", rows: add => {
-    add.note("Your call (12/15): a hundred due is not a good thing to be shown, and it is only a matter of what Home says. After: with more than twenty words due, the Review row reads 20+ due. Twenty or fewer still shows the number. The words, their dates and what a review picks are all unchanged.");
-    add.show("Home: the Review row.", { tab: "home", find: ".home .practice", say: "The Review row. After: 20+ due. Before: the full count.", missing: "Home is not showing the Review row with a count right now (twenty or fewer due, or Home is at rest)." });
-  } },
   { f: "tab-quick", title: "The tab bar answers the tap, with a bounce", rows: add => {
     add.note("<b>Changed in v731.</b> You said it was better but missing movement: the glass bar bounces and settles. Now the light is carried on a spring: it reaches the new tab in under a fifth of a second at any distance, runs a little past, and settles back. On the way the gold line stretches (more on a long hop) and the glow swells, and both squash slightly as they land. Try Home to Profile, then Home to Learn, then flip Before. If the bounce is too much or too little, say which way.");
   } },
-  { f: "tab-pulse", title: "The light flares as it lands", rows: add => {
-    add.note("Your ask (12/15): a light pulse for the tab bar. After: as the light is carried to a new tab it blooms once, softly, from its own place, fullest as it lands and gone in half a second. It is the same one light, with nothing added to any tab. Before: no flare. If it is too much or too little, say which way.");
+  { f: "tab-pulse", title: "The light flares as it lands: two to compare", rows: add => {
+    add.note("<b>New in v732: a second flare.</b> You asked for a dark orange flicker, closer to the background lantern, that flickers as the light gets to the tab. Pick one below, then tap between tabs. <b>Orange flicker:</b> the lantern's own orange; it catches as the light arrives, gutters three times, each fainter, and is out in under a second. <b>Gold bloom:</b> the first one, a single soft bloom in the tab's gold. Before: no flare at all.");
+    add.node(_tabPulsePick());
   } },
 ];

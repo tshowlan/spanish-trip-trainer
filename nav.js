@@ -67,7 +67,9 @@ function _navLightNow(tabId) {
   if (isStaged("tab-pulse") && !_reduceMotion()) {
     const light = bar.querySelector(".navlight"); if (!light) return;
     light.style.setProperty("--pulse-wait", isStaged("tab-quick") ? "0ms" : "180ms");          // without tab-quick the light leaves 180 ms later: the bloom waits with it
-    light.classList.remove("pulse"); void light.offsetWidth; light.classList.add("pulse");   // restart the one bloom
+    let kind = "ember"; try { kind = localStorage.getItem("sts_tab_pulse") || "ember"; } catch (_) {}   // the Test Lab's pick between the two flares: the gold bloom, or the dark orange flicker (the newer one, shown first)
+    light.classList.toggle("ember", kind === "ember");
+    light.classList.remove("pulse"); void light.offsetWidth; light.classList.add("pulse");   // restart the one flare
   }
 }
 function navTo(tabId) {
