@@ -107,6 +107,7 @@ function renderProfile() {
   wrap.appendChild(speedLogRow());   // the start, the freezes and the slow taps, as this phone measured them (Tom 12/14)
   wrap.appendChild(soundBenchRow());   // the ding, every way, timed on his phone (Tom 12/15: the Speed log named the ding)
   wrap.appendChild(posReadoutRow());   // where the phone itself puts each block of a session screen (Tom 12/14)
+  wrap.appendChild(backupReadRow());   // the backup read back from the server (kept from trip-backup's ship, v729)
   wrap.appendChild(returnAgainRow());   // the return screens, again (Tom 12/13)
   { const tl = tripLengthRow(); if (tl) wrap.appendChild(tl); }   // the last trip's real length (Tom 12/13)
   wrap.appendChild(statsAsOfRow());   // Stats as it stood on the day the trip began; up here, where Tom looks (12/9: he never found it at the foot of the page)
@@ -786,8 +787,13 @@ function _redrawSeg(f) {
 }
 /* (The rows for after-trip, pill-whole and time-sheet left the box at v705: Tom's ship word 12/13, "im good with whats in the whats
    changed lets move forward". Their Show me helpers went with them. A Show me for a drawing fault carries no gold outline: lookShow noRing.) */
-/* Trips in the backup (STAGED "trip-backup"). Nothing to look at on a screen, so the row reads the server back: what it holds after a
-   backup, beside what this phone holds. Ground truth, not a toast. */
+/* Trips in the backup (trip-backup, SHIPPED v729). Nothing to look at on a screen, so the row reads the server back: what it holds after a
+   backup, beside what this phone holds. Ground truth, not a toast. Kept in the Test Lab after the ship (backupReadRow), as the check. */
+function backupReadRow() {
+  const row = el(`<div class="lab-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px"><div style="font-weight:700">Trips in your backup</div><div class="set-d" style="margin-top:4px">Your finished trips, their medals and your after-trip answers are kept in your backup. This backs up now and reads back what the server holds.</div></div>`);
+  row.appendChild(_backupRow());
+  return row;
+}
 function _backupRow() {
   const row = el(`<div style="margin-top:10px"><button style="${_LOOK_HOT}">Back up now and read it back</button><div class="set-d" style="margin-top:8px"></div></div>`);
   const out = row.lastElementChild, say = t => { out.textContent = t; };
@@ -810,46 +816,11 @@ function _backupRow() {
   });
   return row;
 }
-function _whereSeg(after) { return _lookSeg("where-pill", () => { if (_lookCur) _lookCur.ring(true); after(); }); }
-function _whereShow() {
-  return { tab: "home", noRing: true, top: true, seg: _whereSeg, find: ".home .hero-where",
-    prep: () => { betweenSimSet({ mode: "rest", rec: (typeof lastTripRecord === "function" && lastTripRecord()) || MEDAL_SAMPLE, done: 26, total: 30 }); renderHome(); },
-    done: () => betweenSimSet(null),
-    say: "Home at rest between trips, a sample. After: a pill in the tile's top left corner, New trip. Hide puts this box away." };
-}
 // A change with no one screen to point at (it shows after an answer, or on a card): a line and a button that opens the quickest way to it.
 function _playRow(text, label, open, here) {   // here: the thing opens from the Test Lab and comes back to it (a lab run); otherwise from Home
   const row = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${text}</span><button style="${_LOOK_BTN};flex:none">${label}</button></div>`);
   row.querySelector("button").addEventListener("click", () => { if (here) return open(); navTo("home"); setTimeout(open, 450); });
   return row;
 }
-// Home on day 3 of a 7 day trip, a sample (trips.js tripSim; the pick itself is not marked under a sample, a pause is real)
-function _pickPausedSeg(after) { return _lookSeg("pick-paused", () => { if (_lookCur) _lookCur.ring(true); after(); }); }
-function _pickPausedShow() {
-  return { tab: "home", noRing: true, top: true, seg: _pickPausedSeg, find: ".home .hero-tile",
-    prep: () => { tripSimSet({ day: 3, days: 7 }); renderHome(); },
-    done: () => tripSimSet(null),
-    say: "Home on day 3 of a 7 day trip, a sample. Press Hide, pick a place, press the arrow, answer one or two, then leave with the X and pause. After: Home's tile is the paused session. Before: the pick tile again." };
-}
 const LOOK_SECTIONS = [
-  { f: "whole-points", title: "Why things jump: every block on a whole point", rows: add => {
-    add.note("Your question 12/14. The sentence screens place things at shares of the screen's height (the built line at 47 per cent, the tiles at 73). A share of the screen is almost never a whole pixel: at your phone's screen size the built line comes out at 354.44 points in my preview. The phone has to round that, and it rounds one way for things painted with the page and another for things that are sliding, fading or pressed. So each time something near a part-pixel starts or stops moving, it can hop a pixel or two. That is the drop after a right answer, the bump in the built line, the card that moved under a pressed chip, the cut pill and the cut buttons: one cause, fixed one place at a time until now. After: every one of those places is rounded to a whole point first. Nothing moves by as much as one point, so there is nothing to see except that things hold still. The readout under this box shows the numbers on your phone: a star marks a block still on a part-point.");
-    add.node(_playRow("Four sentences to build, straight in. Nothing is recorded.", "Build a sentence", () => startBuildPreview(false), true));
-  } },
-  { f: "pick-paused", title: "A paused daily pick, on Home", seg: _pickPausedSeg, rows: add => {
-    add.note("You paused a daily pick session and Home still showed the pick tile. After: a session paused today takes the tile (Paused, Continue: Review, how far you got), as it does off the trip. Finishing it spends the day's pick. The pause is a real one: it stays on Home's tile today until you finish it.");
-    add.show("Home, day 3 of 7: pause a pick.", _pickPausedShow());
-  } },
-  { f: "reveal-still", title: "The English line after a right answer", rows: add => {
-    add.note("<b>Changed in v718.</b> Your recording 12/14, with After on: the drop at the end is gone (the line rests and stays). What you saw at 8.3 seconds is the line creeping up 2 pixels over 150 ms while it fades in: it appears halfway through the reveal's small rise. After now has no rise: the line fades in where it rests. That also takes the 5 pixel rise off the Spanish answer line on screens where it appears with the English. Before is as live: the rise, then the drop.");
-    add.node(_playRow("Four listen-and-builds, straight in: the English line arrives after each. Nothing is recorded. Then flip Before and play them again.", "Play an answer", () => startBuildPreview(true), true));
-  } },
-  { f: "where-pill", title: "Where to next? tile: a pill", rows: add => {
-    add.note("The tile had no pill in its corner; every other Home tile has one. After: it reads New trip (your words 12/13). It is a label, not a button: a tap on it opens Where to next? like the rest of the tile.");
-    add.show("Home at rest: the tile.", _whereShow());
-  } },
-  { f: "trip-backup", title: "Trips and medals, in your backup", rows: add => {
-    add.note("Until now a finished trip, its medal and its record lived on this phone only, so a reinstall lost them; and an answer to What did you want to say and couldn't? reached nobody. After: both are kept in your backup with the rest of your progress, and come back on a restore. Nothing on any screen changes. The button reads the server back, so you see what it holds. <b>New in v707:</b> a trip that was closed but whose record is gone (yours: Spain, Nov 11) is made again when the app opens, from your daily readiness log and your session log.");
-    add.node(_backupRow());
-  } },
 ];

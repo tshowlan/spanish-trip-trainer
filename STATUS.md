@@ -2080,6 +2080,25 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v729 (2026-12-15): SHIPPED whole-points, reveal-still, pick-paused, where-pill, trip-backup; the What changed box is empty
+Tom: "yes those two belong in the batch i approved, yes daily pick, new trip, and trips in medals in my backup are good". Live now:
+- **whole-points:** every block of a session screen starts on a whole point (look class kept on `<html>`, `--qtop` exact).
+- **reveal-still:** the English line after a right answer fades in where it rests.
+- **pick-paused:** on the trip, a session paused today takes Home's tile in front of the daily pick.
+- **where-pill:** the Where to next? tile carries the New trip pill.
+- **trip-backup:** finished trips, their medals and the after-trip answers ride the synced record; merge down is a union (the vault
+  laws); a closed trip whose record was lost is made again from the backup's own figures and marked rebuilt. His readback on 12/13
+  matched, one trip both sides.
+The five entries left STAGED and the Test Lab; `LOOK_SECTIONS` is empty and the box reads "Nothing to look at right now". The Show me
+helpers went with their sections. **Kept on purpose:** the backup readback, now its own Test Lab row ("Trips in your backup": back up
+now and read back what the server holds), because a sync feature needs its ground-truth check after the ship as well.
+This closes the note in v728: live now has the same set Tom played. Still staged (older, not named today): chips-still, le-pedir,
+learn-resume, prices-hour, reply-stays, three-to-a-tag, card-pair, and the two lab-only ones.
+Checked in the preview, staging off: all five read on and the older seven read off; `<html>` carries the four look classes; the
+between-trips tile has the New trip pill; a session paused today takes the tile on a sample trip day; a build screen's `--qtop` is
+"82.000px" and its built line sits at 315; `tripBackupOn()` true; with staging on the box is empty and the backup row and the Sound test
+are there; the saved copy identical. Not re-run here: a real backup and readback (the pane has no account), and a real restore.
+
 ## v728 (2026-12-15): SHIPPED slide-flat, fuse-steady, opts-whole, ring-digits
 Tom, asked about those four by name: "yep those are all good". Live for everyone now:
 - **slide-flat:** a session screen slides in by its position, with no layer, so nothing lands a few pixels off when the slide ends.

@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v728";
+const APP_BUILD = "v729";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -45,14 +45,14 @@ const STAGED = {
 // RETIRED (2026-12-15, v726): "tap-first", never shipped. Built on the wrong cause (cutting the voice costs 0.00 s on his phone); its second cut made every ding wait for the word's end, the one moment the ding always froze the page. Replaced by ding-mixed.
 // SHIPPED (Tom, 2026-12-15, v727): "ding-mixed", the right-answer ding no longer freezes the page: on an iPhone the app asks for the mixing sound mode, the ding plays the moment you answer, over the word, and the word finishes instead of being cut; the ding is now silent when the phone is on silent, like the voice (Tom: "I can live with the ding not playing on silent")
 // SHIPPED (Tom, 2026-12-15, v728, "yep those are all good"): "slide-flat", session screens no longer jump as they arrive: the slide moves the screen by its position, so the phone draws it in its true place from the first frame (the tiles sat 5 pixels high during the slide, a card's buttons 2). Tom on his phone: "nothing is shifting"
-  "whole-points": "Session screens: every block starts on a whole point of the screen. Until now they sat at shares of the screen's height (16, 47, 63, 73 per cent), which land on part-pixels on an iPhone; the phone rounds those differently each time something near them starts or stops moving, which is where the one and two pixel jumps have come from. Nothing moves by as much as one point. Off: as live",
+// SHIPPED (Tom, 2026-12-15, v729): "whole-points", session screens: every block starts on a whole point of the screen (they sat at shares of the screen's height, which land on part-pixels on an iPhone); nothing moves by as much as one point
 // SHIPPED (Tom, 2026-12-15, v728, "yep those are all good"): "fuse-steady", building a sentence: when the tiles become the sentence, the words grow on a line that does not move (it stepped up and down a point and ended with a small jump up)
 // SHIPPED (Tom, 2026-12-15, v728, "yep those are all good"): "opts-whole", new word cards: the two answer buttons are drawn whole (their bottom edge was cut off flat) and start on a whole point
 // SHIPPED (Tom, 2026-12-15, v728, "yep those are all good"): "ring-digits", Home between trips: the number inside the ring uses the same digits as the other dial numbers (no footed 1, no fixed-width figures)
-  "pick-paused": "On the trip, a session you paused today takes Home's tile (Paused, Continue), in front of the daily pick, as it does off the trip (your ask 12/13). Off: the pick tile stays, with its places marked",
-  "reveal-still": "After a right answer the English line fades in where it rests and does not move: no drop a moment after it appears (your recording 12/13) and no creep upward as it fades in (your recording 12/14). The reveal keeps its own layer and no longer rises 5 pixels as it appears. Off: as live, the line rises and then drops",
-  "where-pill": "Home between trips: the Where to next? tile carries a pill in its top left corner, like every other Home tile (your idea 12/13). It reads New trip (your words). Off: no pill, as live",
-  "trip-backup": "Your finished trips (their medals and records) and your after-trip answers are kept in your backup with the rest of your progress, so a reinstall brings them back and the answers can be read. A trip that was closed but whose record was lost is made again from the daily readiness log and the session log. Off: they live on this phone only",
+// SHIPPED (Tom, 2026-12-15, v729): "pick-paused", on the trip, a session paused today takes Home's tile (Paused, Continue), in front of the daily pick
+// SHIPPED (Tom, 2026-12-15, v729): "reveal-still", after a right answer the English line fades in where it rests: no drop a moment after it appears and no rise as it fades in
+// SHIPPED (Tom, 2026-12-15, v729): "where-pill", Home between trips: the Where to next? tile carries a pill in its top left corner, New trip (Tom's words)
+// SHIPPED (Tom, 2026-12-15, v729): "trip-backup", finished trips (their medals and records) and after-trip answers are kept in the backup with the rest of the progress; a closed trip whose record was lost is made again from what the backup holds, marked as rebuilt
   "chips-still": "A tapped number or day on an intro card no longer pushes the rows under it down, and the card should no longer move while your finger is on a chip (your two recordings 11/29; chapters 1 and 2)",
   "le-pedir": "The Table's line for asking a server (chat 11/29, your note): Perd\u00f3n, \u00bfpuedo pedir? becomes Perd\u00f3n, \u00bfle puedo pedir? / Excuse me, can I order from you? Le is chat's own Spanish, not found in print: your ear decides",
   "learn-resume": "A paused session opened from Learn asks first (Tom 11/26): Continue where you left off, or Start over. The sheet comes before the launch, which plays from the button you pick (your recording 11/26). Today its row starts it over without a word and the paused copy stays on Home. The pause still ends with the day",
@@ -135,7 +135,7 @@ const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-op
 function applyLook() {
   const cl = document.documentElement.classList;
   // a SHIPPED look stays in the map and reads on for everyone (isStaged is true for a key no longer in STAGED): its CSS keeps the class it
-  // was played with, so what ships is exactly what Tom saw (v728: slide-flat, opts-whole, ring-digits). A retired look is taken out of the map.
+  // was played with, so what ships is exactly what Tom saw (v728: slide-flat, opts-whole, ring-digits; v729: whole-points). A retired look is taken out of the map.
   Object.keys(LOOK_CLASSES).forEach(f => cl.toggle(LOOK_CLASSES[f], isStaged(f)));
 }
 applyLook();
