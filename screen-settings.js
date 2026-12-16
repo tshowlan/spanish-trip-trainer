@@ -817,12 +817,6 @@ function _whereShow() {
     done: () => betweenSimSet(null),
     say: "Home at rest between trips, a sample. After: a pill in the tile's top left corner, New trip. Hide puts this box away." };
 }
-function _ringDigitsShow() {
-  return { tab: "home", noRing: true, find: ".home .at-ring",
-    prep: () => { betweenSimSet({ mode: "finishing", rec: (typeof lastTripRecord === "function" && lastTripRecord()) || MEDAL_SAMPLE, done: 17, total: 30 }); renderHome(); },
-    done: () => betweenSimSet(null),
-    say: "Home between trips, a sample at 17 of 30. Flip Before and After and watch the 1." };
-}
 // A change with no one screen to point at (it shows after an answer, or on a card): a line and a button that opens the quickest way to it.
 function _playRow(text, label, open, here) {   // here: the thing opens from the Test Lab and comes back to it (a lab run); otherwise from Home
   const row = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${text}</span><button style="${_LOOK_BTN};flex:none">${label}</button></div>`);
@@ -838,26 +832,9 @@ function _pickPausedShow() {
     say: "Home on day 3 of a 7 day trip, a sample. Press Hide, pick a place, press the arrow, answer one or two, then leave with the X and pause. After: Home's tile is the paused session. Before: the pick tile again." };
 }
 const LOOK_SECTIONS = [
-  { f: "slide-flat", title: "Screens that jump as they arrive", rows: add => {
-    add.note("Your recordings 12/14 (21:07 and 21:25), measured: while a screen slides in, the tiles are drawn 5 pixels higher than their true place (2 for a single row) and a card's two buttons 2 pixels higher, and they land on the frame the slide ends. The same jump is in your 19:51 recording, from before tonight's changes, so the whole-point rounding did not cause it, and it did not cure it either. It began on 11/29, when I changed the slide to let go at its end (the fix for the card moving under a pressed number). After: the slide moves the screen in a way that never needs letting go, so everything is in its true place from the first frame. Please watch two things: that nothing jumps as a screen arrives, and that the slide itself is as smooth as before. I cannot see either in my preview.");
-    add.node(_playRow("Four sentences to build, straight in. Watch the tiles as each one arrives.", "Build a sentence", () => startBuildPreview(false), true));
-    add.node(_playRow("Four new word cards, straight in. Watch the two buttons as each one arrives.", "Open a card", () => startCardPreview(), true));
-  } },
   { f: "whole-points", title: "Why things jump: every block on a whole point", rows: add => {
     add.note("Your question 12/14. The sentence screens place things at shares of the screen's height (the built line at 47 per cent, the tiles at 73). A share of the screen is almost never a whole pixel: at your phone's screen size the built line comes out at 354.44 points in my preview. The phone has to round that, and it rounds one way for things painted with the page and another for things that are sliding, fading or pressed. So each time something near a part-pixel starts or stops moving, it can hop a pixel or two. That is the drop after a right answer, the bump in the built line, the card that moved under a pressed chip, the cut pill and the cut buttons: one cause, fixed one place at a time until now. After: every one of those places is rounded to a whole point first. Nothing moves by as much as one point, so there is nothing to see except that things hold still. The readout under this box shows the numbers on your phone: a star marks a block still on a part-point.");
     add.node(_playRow("Four sentences to build, straight in. Nothing is recorded.", "Build a sentence", () => startBuildPreview(false), true));
-  } },
-  { f: "fuse-steady", title: "The built sentence, as the tiles become words", rows: add => {
-    add.note("Your recording 12/14, measured frame by frame on both sentences in it: while the words grow, the line steps up and down a point several times, sits a point low for four frames near the end, then jumps up to rest (the bump you saw at 7.5 seconds). An iPhone rounds a line to whole points each time its text size changes. After: the line's place is fixed from the first frame and only the letters grow, so there is nothing to round. It starts and rests where it does today. My preview does not round this way, so only your phone can say.");
-    add.node(_playRow("Four sentences to build, straight in. Nothing is recorded. Then flip Before and play them again.", "Build a sentence", () => startBuildPreview(false), true));
-  } },
-  { f: "opts-whole", title: "The two buttons on a new word card", rows: add => {
-    add.note("<b>Changed in v720.</b> Your recording 12/14 (21:07): the buttons are whole now, but the whole row drops 2 pixels on the frame the card stops sliding. Your screenshot from before shows the same offset: the buttons drawn 3 pixels lower than their layer, which is what cut them. Cause, as measured: the row's true place is a part-point (the card's small lines are half a point tall), and the phone puts the row's layer on the whole point. After: the row is nudged, by under half a point, to start on a whole point, so the two agree. It cannot be seen in my preview.");
-    add.node(_playRow("Four new word cards, straight in. Nothing is recorded.", "Open a card", () => startCardPreview(), true));
-  } },
-  { f: "ring-digits", title: "The number inside the ring", rows: add => {
-    add.note("You asked if the ring's number is Jakarta. It is, but it was set in the typeface's fixed-width digits: the 1 has a foot and the figures sit wider, so it looks like a different typeface from the other dial numbers. After: the same digits as the readiness dial. Look at the 1.");
-    add.show("Home between trips: the ring.", _ringDigitsShow());
   } },
   { f: "pick-paused", title: "A paused daily pick, on Home", seg: _pickPausedSeg, rows: add => {
     add.note("You paused a daily pick session and Home still showed the pick tile. After: a session paused today takes the tile (Paused, Continue: Review, how far you got), as it does off the trip. Finishing it spends the day's pick. The pause is a real one: it stays on Home's tile today until you finish it.");

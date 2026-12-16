@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v727";
+const APP_BUILD = "v728";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -44,11 +44,11 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-02, v671): "press-no-bounce", a pressed answer, matching tile, word tile, number chip, or keypad key comes back up without the small bounce, and the session's gold progress bar grows without shooting past
 // RETIRED (2026-12-15, v726): "tap-first", never shipped. Built on the wrong cause (cutting the voice costs 0.00 s on his phone); its second cut made every ding wait for the word's end, the one moment the ding always froze the page. Replaced by ding-mixed.
 // SHIPPED (Tom, 2026-12-15, v727): "ding-mixed", the right-answer ding no longer freezes the page: on an iPhone the app asks for the mixing sound mode, the ding plays the moment you answer, over the word, and the word finishes instead of being cut; the ding is now silent when the phone is on silent, like the voice (Tom: "I can live with the ding not playing on silent")
-  "slide-flat": "Session screens no longer jump as they arrive. While a screen slid in, the phone drew it slightly off its true place (the tiles 5 pixels high, a card's buttons 2 high) and it landed when the slide ended (your recordings 12/14). The slide now moves the screen a different way, so it is drawn in its true place from the first frame. Watch that the slide itself is still smooth. Off: as live",
+// SHIPPED (Tom, 2026-12-15, v728, "yep those are all good"): "slide-flat", session screens no longer jump as they arrive: the slide moves the screen by its position, so the phone draws it in its true place from the first frame (the tiles sat 5 pixels high during the slide, a card's buttons 2). Tom on his phone: "nothing is shifting"
   "whole-points": "Session screens: every block starts on a whole point of the screen. Until now they sat at shares of the screen's height (16, 47, 63, 73 per cent), which land on part-pixels on an iPhone; the phone rounds those differently each time something near them starts or stops moving, which is where the one and two pixel jumps have come from. Nothing moves by as much as one point. Off: as live",
-  "fuse-steady": "Building a sentence: when the tiles become the sentence, the words grow on a line that does not move. Today the line steps up and down a point while it grows and ends with a small jump up (your recording 12/14, measured on both sentences in it). Off: as live",
-  "opts-whole": "New word cards: the two answer buttons are drawn whole (their bottom edge was cut off flat, your screenshot 12/14) and do not drop 2 pixels when the card stops sliding in (your recording 12/14 21:07): their row gets room past its edge and starts on a whole point. Off: as live",
-  "ring-digits": "Home between trips: the number inside the ring (17 of 30) is drawn with the same digits as the other dial numbers. It was already Plus Jakarta Sans, but in its fixed-width digits, where the 1 has a foot and the figures sit wider (your question 12/14). Off: as live, the 1 with a foot",
+// SHIPPED (Tom, 2026-12-15, v728, "yep those are all good"): "fuse-steady", building a sentence: when the tiles become the sentence, the words grow on a line that does not move (it stepped up and down a point and ended with a small jump up)
+// SHIPPED (Tom, 2026-12-15, v728, "yep those are all good"): "opts-whole", new word cards: the two answer buttons are drawn whole (their bottom edge was cut off flat) and start on a whole point
+// SHIPPED (Tom, 2026-12-15, v728, "yep those are all good"): "ring-digits", Home between trips: the number inside the ring uses the same digits as the other dial numbers (no footed 1, no fixed-width figures)
   "pick-paused": "On the trip, a session you paused today takes Home's tile (Paused, Continue), in front of the daily pick, as it does off the trip (your ask 12/13). Off: the pick tile stays, with its places marked",
   "reveal-still": "After a right answer the English line fades in where it rests and does not move: no drop a moment after it appears (your recording 12/13) and no creep upward as it fades in (your recording 12/14). The reveal keeps its own layer and no longer rises 5 pixels as it appears. Off: as live, the line rises and then drops",
   "where-pill": "Home between trips: the Where to next? tile carries a pill in its top left corner, like every other Home tile (your idea 12/13). It reads New trip (your words). Off: no pill, as live",
@@ -134,6 +134,8 @@ function isStaged(feature) {
 const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat" };
 function applyLook() {
   const cl = document.documentElement.classList;
-  Object.keys(LOOK_CLASSES).forEach(f => cl.toggle(LOOK_CLASSES[f], (f in STAGED) && isStaged(f)));
+  // a SHIPPED look stays in the map and reads on for everyone (isStaged is true for a key no longer in STAGED): its CSS keeps the class it
+  // was played with, so what ships is exactly what Tom saw (v728: slide-flat, opts-whole, ring-digits). A retired look is taken out of the map.
+  Object.keys(LOOK_CLASSES).forEach(f => cl.toggle(LOOK_CLASSES[f], isStaged(f)));
 }
 applyLook();

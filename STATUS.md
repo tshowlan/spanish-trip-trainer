@@ -2080,6 +2080,23 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v728 (2026-12-15): SHIPPED slide-flat, fuse-steady, opts-whole, ring-digits
+Tom, asked about those four by name: "yep those are all good". Live for everyone now:
+- **slide-flat:** a session screen slides in by its position, with no layer, so nothing lands a few pixels off when the slide ends.
+- **fuse-steady:** the built sentence grows on a line that does not move.
+- **opts-whole:** a new word card's two buttons are drawn whole and start on a whole point.
+- **ring-digits:** the between-trips ring number in the dial digits.
+How: the four entries left STAGED (SHIPPED comments) and the Test Lab; `applyLook` now reads a look whose key has left STAGED as on for
+everyone, so the three CSS looks keep the exact class Tom played them with (`look-slide-flat`, `look-opts-whole`, `look-ring-digits`).
+`_ringDigitsShow` deleted with its section.
+**Still staged, not named in his word, so not shipped:** whole-points, reveal-still, pick-paused, where-pill, trip-backup, and the older
+ones. Note: Tom played the four with whole-points and reveal-still also on (staging); live gets the four without those two. That
+combination is not one he has looked at; with staging on, his own phone is unchanged from what he approved.
+Checked in the preview, staging off: `<html>` carries the three look classes and not look-whole-points; all four switches read on,
+whole-points and reveal-still read off; a card arrives with the `qenter-flat` slide, positioned, its buttons' row with the 4px outline
+room; staging on: the Test Lab lists whole-points, reveal-still and the Sound test and none of the four; whole-points' Before / After
+still flips its class; the saved copy identical. The fuse itself was not re-run (its code is untouched; only its switch now reads on).
+
 ## v727 (2026-12-15): ding-mixed SHIPPED: the right-answer ding no longer freezes the page
 Tom's word, after playing v726: "I think it's working now", then "i can live with the ding not playing on silent". His Speed log on
 v726: no freezes, no slow taps, nine dings in ambient mode at 0.01 to 0.04 s, four of them 0.0 to 0.2 s after the word's end.
