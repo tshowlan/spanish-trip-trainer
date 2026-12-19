@@ -561,10 +561,6 @@ function _tagLines() {
   return box;
 }
 const LOOK_SECTIONS = [
-  { f: "le-pedir", title: "Table: can I order from you?", seg: _deckSeg("le-pedir"), rows: add => {
-    add.note("Staged since 11/29. Perd\u00f3n, \u00bfpuedo pedir? becomes Perd\u00f3n, \u00bfle puedo pedir? (Excuse me, can I order from you?). The le is chat's own Spanish, not found in print: your ear decides.");
-    add.node(_btnRow("The line by itself: its card, the sentence to build, and the replies.", [["Play the line", () => startBatchPreview("le-pedir")]]));
-  } },
   { f: "prices-hour", title: "Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));

@@ -2080,6 +2080,13 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v740 (2026-12-19): le-pedir SHIPPED
+Tom: "Can I order from you is good to go." One switch, named by its own title: shipped. The Table's line for asking a server is
+Perdón, ¿le puedo pedir? / Excuse me, can I order from you? for everyone. Its entry left STAGED, the box and `TRIP_BATCHES`.
+He also asked to be reminded what the three-lines item does; answered in chat, nothing changed for it.
+Not run in the preview this build: the same change to this same key was checked under v738 (staging off, the deck's Table line read
+¿le puedo pedir?), and the thirty files joined in load order pass. Still staged: prices-hour, three-to-a-tag, and the two lab-only.
+
 ## v739 (2026-12-19): v738's ship was WRONG and is undone; reply-stays and learn-resume SHIPPED
 Tom on v738: "I mean the they answer 3 replies, paused session, and misread #3. Can u put those back in test lab". His "those 3 are
 good" meant my three numbered steps as he read them: the reply change and the paused-session sheet. He had not approved the Table

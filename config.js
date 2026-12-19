@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v739";
+const APP_BUILD = "v740";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -16,7 +16,6 @@ const APP_BUILD = "v739";
 /* THE TRIP BATCHES (Tom 11/17): one line per trip-notes batch, in order. The Test Lab plays a batch by itself: only what it added or
    changed, back to back, nothing recorded. `key` is the batch's switch; the pack marks its items with `staged: key` or `swap.staged: key`. */
 const TRIP_BATCHES = [
-  { key: "le-pedir", label: "Table \u00b7 can I order from you?" },
   { key: "prices-hour", label: "Numbers \u00b7 Paying's prices" },   // the three number sessions are whole sessions on Learn; this plays the lines the batch changed inside Paying (Tom 11/29)
 ];
 const STAGED = {
@@ -58,7 +57,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-15, v729): "where-pill", Home between trips: the Where to next? tile carries a pill in its top left corner, New trip (Tom's words)
 // SHIPPED (Tom, 2026-12-15, v729): "trip-backup", finished trips (their medals and records) and after-trip answers are kept in the backup with the rest of the progress; a closed trip whose record was lost is made again from what the backup holds, marked as rebuilt
 // SHIPPED (Tom, 2026-12-19, v737, "number chips, new word card second meaning are good to go"): "chips-still", a tapped number or day on an intro card no longer pushes the rows under it down, and the card does not move while a finger is on a chip
-  "le-pedir": "The Table's line for asking a server (chat 11/29, your note): Perd\u00f3n, \u00bfpuedo pedir? becomes Perd\u00f3n, \u00bfle puedo pedir? / Excuse me, can I order from you? Le is chat's own Spanish, not found in print: your ear decides",
+// SHIPPED (Tom, 2026-12-19, v740, "Can I order from you is good to go"): "le-pedir", the Table's line for asking a server is Perd\u00f3n, \u00bfle puedo pedir? / Excuse me, can I order from you? (chat's le, not found in print; Tom's ear passed it)
 // SHIPPED (Tom, 2026-12-19, v739): "learn-resume", a paused session opened from Learn asks first: Previous session paused, N of M done, Continue where you left it, or start over? (the title and the question mark are Tom's words); the launch plays from the button picked
   "prices-hour": "Numbers in chapter 2, re-cut 11/29 on your play (chat): four sessions, one between two places. Numbers past ten (the tens and eleven to fifteen, plain, before Street sentences); Prices you'll hear \u00b7 Part 1 (how a price is built: y, con, euros; before Shop sentences); The hour (before Help sentences); Prices you'll hear \u00b7 Part 2 (the harder prices; before Paying sentences). No new word is first met inside a price. A price or a time is said once and tapped in, with a corner key: a comma for the cents, a colon for the hour. Paying's two totals speak real prices; Numbers \u00b7 2 has a new line. Three wrong taps on one spot and the app fills that one in, dim, on every keypad including chapter 1's. No \u00bfA qu\u00e9 hora ___? line ships; y media is a tracked word",
 // SHIPPED (Tom, 2026-12-19, v739): "reply-stays", They answer: the reply is only ever spoken on its own screen, a second tap on play does not say it twice, and the voice stops when a session ends or is left
