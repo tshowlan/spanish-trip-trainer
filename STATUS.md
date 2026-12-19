@@ -2080,6 +2080,25 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v739 (2026-12-19): v738's ship was WRONG and is undone; reply-stays and learn-resume SHIPPED
+Tom on v738: "I mean the they answer 3 replies, paused session, and misread #3. Can u put those back in test lab". His "those 3 are
+good" meant my three numbered steps as he read them: the reply change and the paused-session sheet. He had not approved the Table
+line, the numbers sessions or the three-lines rule. **I read an unclear ship word the wrong way and shipped three content changes on a
+guess.** I had even written down that it could be read two ways, and shipped instead of asking. They were live for about half an hour.
+- **Back to STAGED, with their Test Lab entries and buttons:** le-pedir, prices-hour, three-to-a-tag. Their STAGED lines, the three
+  entries, `_tagLines` and the two `TRIP_BATCHES` lines are restored word for word from v737 (read out of git, commit b066711).
+- **SHIPPED on his word:** reply-stays (the reply is only spoken on its own screen, and the voice stops when a session ends or is left)
+  and learn-resume (a paused session's row on Learn asks first: "Previous session paused", "N of M done. Continue where you left it, or
+  start over?"). Their entries, `startReplyPreview`, `_learnResumeShow` and `_lrKeep` are gone.
+- What the half hour did: anyone on the live app with staging off who opened it then saw the number sessions and the new Table line.
+  Tom plays with staging on and saw no difference. No saved data is shaped by these switches beyond answers to the sessions played.
+Checked in the preview: staging off = the three read off (no number sessions in the deck, the Table line is ¿puedo pedir?, Help has 12
+lines), the two read on, and a paused row is offered the sheet; staging on = the three read on (four number sessions, ¿le puedo
+pedir?, Help 11), the box lists the three with their eight buttons, five of them pressed and each a lab run; a lab play leaves the
+saved copy identical; the thirty files joined pass; no console errors.
+**Rule from this:** a ship word that could cover more than one set of switches is asked about, never guessed. Shipping is the direction
+that reaches other people.
+
 ## v738 (2026-12-19): SHIPPED le-pedir, prices-hour, three-to-a-tag
 Tom on v737, of the three entries named last in my list (Table: can I order from you?, Numbers in chapter 2, No more than three lines
 of one kind): "those 3 are good". I read "those 3" as those three, not as the three numbered steps; reply-stays and learn-resume

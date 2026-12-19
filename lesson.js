@@ -2400,7 +2400,7 @@ function soundBackOnWhisper(q) {
 }
 /* parking an ear session (Tom 9/26): leaving one before it is done saves it; the tile offers it first next new day */
 function parkEarSession() { if (!run || !run.lesson || lessonDone(run.lesson.id)) return; state.parkedEar = { id: run.lesson.id, day: dayKey() }; save(); }
-/* THE REPLY DOES NOT OUTLIVE ITS SESSION (STAGED reply-stays, Tom 12/19: "good between the initial exercises until the end where it sends
+/* THE REPLY DOES NOT OUTLIVE ITS SESSION (reply-stays, SHIPPED v739; Tom 12/19: "good between the initial exercises until the end where it sends
    back to the test lab and the they response can be still speaking"). Between two screens the next screen's own voice cuts the reply; at
    the end of a session, or on leaving one, there is no next screen, so the reply went on over whatever came after. Under the switch the
    voice is stopped when a session ends or is left. */
@@ -2488,14 +2488,6 @@ function startLessonPreview(id) {
   const seq = state.sessionSeq; let qs = []; try { qs = composeSession(L); } finally { state.sessionSeq = seq; save(); }
   if (!qs.length) { toast("Nothing to play in that session."); return; }
   _labStart(L, qs, "That is the session. Nothing was recorded.");
-}
-// three They answer screens (reply-stays): a sentence you say, then their reply, heard
-function startReplyPreview() {
-  const all = (ALL_ITEMS || []).filter(it => it.sentence && !it.card && it.replies && it.replies.length >= 2);
-  if (!all.length) { toast("No replies in this deck."); return; }
-  const met = all.filter(it => exposuresOf(it) >= 1);
-  const qs = sample(met.length >= 3 ? met : all, Math.min(3, all.length)).map(it => { const r = it.replies[0]; return { type: "reply_hear", item: it, es: r[0], en: r[1], set: { ask: it.es, line: it.es, place: it.place || "", replies: it.replies.map(x => x[0]) }, options: it.replies.map(x => x[1]), arc: true }; });
-  _labStart({ topic: "Review", items: [] }, qs, "That is the three. Nothing was recorded.");
 }
 /* The session sheet: quit + (when the escape fired) the sound-off reset point */
 /* PAUSE AND RESUME (STAGED resume, Tom 11/4): leaving a session parks it; Home's tile offers it back until the day ends. The beats are

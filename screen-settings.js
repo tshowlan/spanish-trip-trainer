@@ -552,34 +552,27 @@ function _btnRow(text, btns) {   // one line, then one button per thing to open;
   btns.forEach(([label, open]) => { const b = el(`<button style="${_LOOK_BTN}"></button>`); b.textContent = label; b.addEventListener("click", open); row.lastElementChild.appendChild(b); });
   return row;
 }
-// learn-resume: a sample pause of the first session, and its sheet, on Learn. The pause is kept in memory only and taken back on leaving;
-// the sheet's two buttons are the real ones and open the real session.
-let _lrKeep = null;
-function _learnResumeShow() {
-  const L = () => { for (const st of (DECK ? DECK.stages : [])) for (const l of st.lessons) if (l.wordsSession && !l.numbers && (l.items || []).length) return l; return null; };
-  const clear = () => { document.querySelectorAll(".sheet-wrap").forEach(n => n.remove()); if (_lrKeep) { if (state.paused && state.paused._sample) { if (_lrKeep.v) state.paused = _lrKeep.v; else delete state.paused; } _lrKeep = null; } };
-  return { tab: "learn", noRing: true, top: true, find: ".sheet-wrap .sheet",
-    seg: after => _lookSeg("learn-resume", () => { if (_lookCur) _lookCur.ring(true); after(); }),   // a flip takes the sheet down (Before) or puts it back (After)
-    prep: () => {
-      clear(); const l = L(); if (!l || !isStaged("learn-resume")) return;
-      const seq = state.sessionSeq; let qs = []; try { qs = composeSession(l); } finally { state.sessionSeq = seq; }
-      if (qs.length < 3) return;
-      _lrKeep = { v: state.paused || null };
-      state.paused = { _sample: true, day: dayKey(), lessonId: l.id, title: l.title, review: false, idx: 2, n: qs.length, wrong: 0, restored: 0, pct: 0, items: (l.items || []).map(it => it.id).filter(Boolean), qs: _serializeQs(qs) };
-      pausedSheet(l);
-      const sh = document.querySelector(".sheet-wrap"); if (sh) setTimeout(() => sh.classList.add("show"), 60);   // the sheet shows even where frames are not running
-    },
-    done: clear,
-    say: "A sample pause of the first session, 2 done. After: tapping its row on Learn asks this first. The two buttons are real and open the session.",
-    missing: "Before: no sheet. The row starts the session over without a word, and the paused copy stays on Home." };
+// three-to-a-tag: what the cap does, read from the deck as it stands (flip Before / After and the list is read again)
+function _tagLines() {
+  const all = (DECK ? DECK.stages : []).flatMap(st => st.lessons).filter(l => l.sentences && /^sent-(help|counter|table)/.test(l.id));
+  const box = el(`<div class="set-d" style="margin-top:8px;line-height:1.5"></div>`);
+  if (!all.length) { box.textContent = "The place sessions are not in this deck."; return box; }
+  all.forEach(l => { const lines = (l.items || []).filter(i => !i.card).map(i => i.es); const d = el(`<div style="margin-top:4px"><b></b> <span></span></div>`); d.firstElementChild.textContent = `${l.title} (${lines.length}):`; d.lastElementChild.textContent = lines.join(" \u00b7 "); box.appendChild(d); });
+  return box;
 }
 const LOOK_SECTIONS = [
-  { f: "reply-stays", title: "They answer: the reply stays on its own screen", rows: add => {
-    add.note("<b>Changed in v737.</b> You found the last gap: at the end of the run, back in the Test Lab, the reply could still be speaking. Between two screens the next screen's voice cuts it; at the end there is no next screen. After: the voice also stops when a session ends or is left. The rest is as before: the reply is only ever spoken on its own screen, and tapping play twice does not say it twice.");
-    add.node(_btnRow("Three They answer screens, straight in. On the last one, answer and press Continue while the reply is still being said: it should stop as you land back here.", [["Play three replies", () => startReplyPreview()]]));
+  { f: "le-pedir", title: "Table: can I order from you?", seg: _deckSeg("le-pedir"), rows: add => {
+    add.note("Staged since 11/29. Perd\u00f3n, \u00bfpuedo pedir? becomes Perd\u00f3n, \u00bfle puedo pedir? (Excuse me, can I order from you?). The le is chat's own Spanish, not found in print: your ear decides.");
+    add.node(_btnRow("The line by itself: its card, the sentence to build, and the replies.", [["Play the line", () => startBatchPreview("le-pedir")]]));
   } },
-  { f: "learn-resume", title: "A paused session, opened from Learn", rows: add => {
-    add.note("<b>Wording changed in v737, yours:</b> the sheet's title is now Previous session paused, and its line ends on a question mark (Continue where you left it, or start over?). Staged since 11/26: tapping a paused session's row on Learn started it over without a word. After: the sheet asks first.");
-    add.show("Learn, with a sample pause: the sheet.", _learnResumeShow());
+  { f: "prices-hour", title: "Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+    add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
+    add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
+    add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
+  } },
+  { f: "three-to-a-tag", title: "No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
+    add.note("Staged since 11/23. A session played at most three lines of one kind, so a fourth was never reached. After: Help loses Necesito un hospital, por favor (the hospital keeps two lines), and your own dietary lines no longer crowd the Counter's \u00bfTiene? lines. The lists below are read from your deck: flip Before and After and they change.");
+    add.node(_tagLines());
+    add.node(_btnRow("Play one whole, straight in. Nothing is recorded.", [["Help sentences", () => startLessonPreview("sent-help")], ["Counter sentences", () => startLessonPreview("sent-counter")]]));
   } },
 ];
