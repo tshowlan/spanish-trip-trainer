@@ -2080,6 +2080,24 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v738 (2026-12-19): SHIPPED le-pedir, prices-hour, three-to-a-tag
+Tom on v737, of the three entries named last in my list (Table: can I order from you?, Numbers in chapter 2, No more than three lines
+of one kind): "those 3 are good". I read "those 3" as those three, not as the three numbered steps; reply-stays and learn-resume
+therefore stay staged and I asked him about them.
+Live for everyone:
+- **le-pedir:** the Table's line is Perdón, ¿le puedo pedir? / Excuse me, can I order from you?
+- **prices-hour:** the four keypad sessions of the 11/29 re-cut sit between the places (Numbers past ten before Street, Prices 1 before
+  Shop, The hour before Help, Prices 2 before Paying); Paying's own lines carry real prices.
+- **three-to-a-tag:** no more than three lines of one kind in a session; Help is eleven lines, without Necesito un hospital, por favor.
+The three left STAGED and the Test Lab; `_tagLines` went with its entry; `TRIP_BATCHES` is empty (the mechanism stays for batch 6 on).
+`startLessonPreview`, `_deckSeg` and `startBatchPreview` are kept as the tools for the next staged content.
+Checked in the preview, staging off, on the pane's test profile (gluten-free): all three read on (with chips-still and card-pair);
+reply-stays and learn-resume read off; the deck's order is sent-counter, sent-table (three parts), num-past-ten, sent-street,
+num-prices-1, sent-shop, num-hour, sent-help, num-prices-2, sent-paying; the Table line is the le form; Help has 11 lines and not the
+hospital-please line; Learn lists the number sessions; the box shows the two that remain; no console errors; the thirty files joined
+pass; the saved copy identical. His own deck was not read: he has played these under staging since late November.
+Still staged: reply-stays, learn-resume, and the two lab-only switches.
+
 ## v737 (2026-12-19): chips-still and card-pair SHIPPED; reply-stays closes its last gap; the pause sheet in Tom's words
 Tom on v736: "For the pause copy, can we say 'Previous session paused' instead of 'You paused this one' And should. continue where you
 left, or start over. should that have a question mark at the end. / they answer is good between the initial exercises until the end
