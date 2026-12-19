@@ -2080,6 +2080,25 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v737 (2026-12-19): chips-still and card-pair SHIPPED; reply-stays closes its last gap; the pause sheet in Tom's words
+Tom on v736: "For the pause copy, can we say 'Previous session paused' instead of 'You paused this one' And should. continue where you
+left, or start over. should that have a question mark at the end. / they answer is good between the initial exercises until the end
+where it sends back to the test lab and the they response can be still speaking / also number chips, new word card second meaning are
+good to go".
+- **SHIPPED chips-still** (staged since 11/29) **and card-pair** (staged since 11/23): live for everyone; out of STAGED and the box.
+  `startChipsPreview` deleted with its entry.
+- **reply-stays, the last gap (still staged):** between two screens the next screen's own voice cuts the reply; at the end of a
+  session, or on leaving one, nothing did, so the reply went on over the Test Lab (and would over Home). `_hushAtEnd()` stops the voice
+  in `finishLesson`, `finishReview` and `leaveSession`, under the switch.
+- **learn-resume, the sheet's words (still staged):** title "Previous session paused" (was "You paused this one"); the line ends on a
+  question mark: "N of M done. Continue where you left it, or start over?". My answer to his question: yes, the sheet is asking. Chat
+  ruled the old words 11/29; these are Tom's and are on the ledger.
+Checked in the preview with a stand-in voice: on the last They answer screen with the reply speaking, ending the run and leaving it
+each stop the voice once and land on Profile; with reply-stays on Before the voice is not stopped (the fault as he found it). The sheet
+reads the new title and line. Staging off: chips-still and card-pair read on, reply-stays off. The box lists the five that remain. The
+thirty files joined in load order pass. The saved copy identical. NOT heard on his phone.
+Still staged: reply-stays, learn-resume, le-pedir, prices-hour, three-to-a-tag, and the two lab-only ones.
+
 ## v736 (2026-12-19): the Test Lab cleared out; the seven older staged changes each get a way in
 Tom: "can we clean up the test lab, remove whats been decided and make the older staged changes have show me buttons". Nothing live
 changed; no switch was shipped or retired.

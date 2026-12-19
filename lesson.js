@@ -2400,7 +2400,12 @@ function soundBackOnWhisper(q) {
 }
 /* parking an ear session (Tom 9/26): leaving one before it is done saves it; the tile offers it first next new day */
 function parkEarSession() { if (!run || !run.lesson || lessonDone(run.lesson.id)) return; state.parkedEar = { id: run.lesson.id, day: dayKey() }; save(); }
-function leaveSession() { clearFooter(); if (run && run.lab) { run = null; if (typeof showTabbar === "function") showTabbar("profile"); return renderProfile(); } (isStaged("learn-peek") && window._lessonFrom === "learn") ? renderLearn() : renderHome(); }
+/* THE REPLY DOES NOT OUTLIVE ITS SESSION (STAGED reply-stays, Tom 12/19: "good between the initial exercises until the end where it sends
+   back to the test lab and the they response can be still speaking"). Between two screens the next screen's own voice cuts the reply; at
+   the end of a session, or on leaving one, there is no next screen, so the reply went on over whatever came after. Under the switch the
+   voice is stopped when a session ends or is left. */
+function _hushAtEnd() { if (!isStaged("reply-stays")) return; try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (_) {} }
+function leaveSession() { _hushAtEnd(); clearFooter(); if (run && run.lab) { run = null; if (typeof showTabbar === "function") showTabbar("profile"); return renderProfile(); } (isStaged("learn-peek") && window._lessonFrom === "learn") ? renderLearn() : renderHome(); }
 /* THE BATCH PREVIEW (Tom 11/17, Test Lab): one trip-notes batch played by itself, so a batch is reviewed in succession and not hunted for
    in situ. Only what the batch added or changed, in the pack's order: a new card as its card; a new sentence built once, then each of its
    replies heard once; a changed sentence built once (its new note rides the build), then each reply the batch added heard once; a new word as
@@ -2484,12 +2489,6 @@ function startLessonPreview(id) {
   if (!qs.length) { toast("Nothing to play in that session."); return; }
   _labStart(L, qs, "That is the session. Nothing was recorded.");
 }
-// the number chips card (chips-still): one to ten, met as a set
-function startChipsPreview() {
-  const L = _deckLesson("sp0-numbers");
-  if (!L || !(L.items || []).length) { toast("No number card in this deck."); return; }
-  _labStart(L, [{ type: "num_set", items: L.items, arc: true }], "That is the card. Nothing was recorded.");
-}
 // three They answer screens (reply-stays): a sentence you say, then their reply, heard
 function startReplyPreview() {
   const all = (ALL_ITEMS || []).filter(it => it.sentence && !it.card && it.replies && it.replies.length >= 2);
@@ -2538,11 +2537,11 @@ function pausedDue(lesson) {                                              // a p
 /* THE SHEET COMES FIRST (Tom's recording 11/26): the row's launch played, the list came back with the sheet on it, and the session then
    opened with no launch at all. Now a Learn row with a pause opens the sheet straight away, and the launch plays from the button the
    learner picks, as the Practice sheet's options do. */
-function pausedSheet(lesson) {                                            // copy ruled by chat 11/29 (rulings-1129-hour, D1)
+function pausedSheet(lesson) {                                            // copy ruled by chat 11/29 (rulings-1129-hour, D1); the title and the question mark are Tom's, 12/19 ("Previous session paused"; it is asking, so it ends on a question mark)
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const p = state.paused;
   const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet"><div class="sheet-grab"></div>
-    <div class="sheet-title">You paused this one</div><div class="confirm-body">${p.idx} of ${p.n} done. Continue where you left it, or start over.</div>
+    <div class="sheet-title">Previous session paused</div><div class="confirm-body">${p.idx} of ${p.n} done. Continue where you left it, or start over?</div>
     <button class="btn" id="ps-go">Continue</button>
     <button class="btn grey" id="ps-over">Start over</button></div></div>`);
   const close = () => { wrap.classList.remove("show"); setTimeout(() => wrap.remove(), 260); };
@@ -5188,6 +5187,7 @@ function next() {
 
 /* ----- completion ----- */
 function finishLesson() {
+  _hushAtEnd();
   clearFooter();
   if (run.lab) { const said = run.labEnd || "That is the whole batch. Nothing was recorded."; run = null; if (typeof showTabbar === "function") showTabbar("profile"); renderProfile(); toast(said); return; }   // the batch preview ends where it began
   const lesson = run.lesson;
@@ -5239,6 +5239,7 @@ function _sessionEndBookkeeping(sessionRec, factsOverride) {
 
 /* pure-review completion: log the session for Momentum/Recency, but mark no lesson */
 function finishReview() {
+  _hushAtEnd();
   const now = new Date().toISOString();
   state.reviewSetDay = todayStr();                      // today's set is done: the tile moves on (Tom 11/4, STAGED replay)
   const total = run.qs.length, correct = Math.max(0, total - run.wrong);

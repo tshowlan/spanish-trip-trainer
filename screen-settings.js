@@ -582,20 +582,12 @@ function _learnResumeShow() {
     missing: "Before: no sheet. The row starts the session over without a word, and the paused copy stays on Home." };
 }
 const LOOK_SECTIONS = [
-  { f: "card-pair", title: "New word cards: the second meaning", rows: add => {
-    add.note("Staged since 11/23. The wrong meaning on a card was a random word and changed every time (another against Wednesday). After: it is the same one each time and close to the right one (la cuenta against the menu, el hotel against the hospital). Ninety cards have a written one.");
-    add.node(_btnRow("Four new word cards, straight in. Nothing is recorded. Look at the second button on each.", [["Open a card", () => startCardPreview()]]));
-  } },
-  { f: "chips-still", title: "Number chips hold still", rows: add => {
-    add.note("Staged since 11/29. A tapped number on the card pushed the rows under it down by a few pixels. After: nothing moves when you tap a chip. You said on 11/29 it held still on your phone; it has waited for your word since.");
-    add.node(_btnRow("The one to ten card, straight in. Tap several chips and watch the rows under them.", [["Open the number card", () => startChipsPreview()]]));
-  } },
   { f: "reply-stays", title: "They answer: the reply stays on its own screen", rows: add => {
-    add.note("Staged since 11/24. If you moved on while your own line was still being said, their reply played over the next screen. After: the reply is only ever spoken on its own screen, and tapping play twice does not say it twice.");
-    add.node(_btnRow("Three They answer screens, straight in. Answer, then press Continue quickly, while the line is still being said.", [["Play three replies", () => startReplyPreview()]]));
+    add.note("<b>Changed in v737.</b> You found the last gap: at the end of the run, back in the Test Lab, the reply could still be speaking. Between two screens the next screen's voice cuts it; at the end there is no next screen. After: the voice also stops when a session ends or is left. The rest is as before: the reply is only ever spoken on its own screen, and tapping play twice does not say it twice.");
+    add.node(_btnRow("Three They answer screens, straight in. On the last one, answer and press Continue while the reply is still being said: it should stop as you land back here.", [["Play three replies", () => startReplyPreview()]]));
   } },
   { f: "learn-resume", title: "A paused session, opened from Learn", rows: add => {
-    add.note("Staged since 11/26. Tapping a paused session's row on Learn started it over without a word. After: a sheet asks first, Continue where you left off or Start over.");
+    add.note("<b>Wording changed in v737, yours:</b> the sheet's title is now Previous session paused, and its line ends on a question mark (Continue where you left it, or start over?). Staged since 11/26: tapping a paused session's row on Learn started it over without a word. After: the sheet asks first.");
     add.show("Learn, with a sample pause: the sheet.", _learnResumeShow());
   } },
   { f: "le-pedir", title: "Table: can I order from you?", seg: _deckSeg("le-pedir"), rows: add => {
