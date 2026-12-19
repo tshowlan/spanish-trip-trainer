@@ -2080,6 +2080,38 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v736 (2026-12-19): the Test Lab cleared out; the seven older staged changes each get a way in
+Tom: "can we clean up the test lab, remove whats been decided and make the older staged changes have show me buttons". Nothing live
+changed; no switch was shipped or retired.
+**Removed (each a tool for a question since settled; all in git before this build):** the Sound check of 11/27 and the Sound test of
+12/15 (ding-mixed shipped v727); the positions readout (jump work shipped v728 to v729); The first open after a trip, again, and Your
+last trip's length (after-trip shipped v705, his dates set v712); Stats as it stood when your trip began (chat ruled 12/11: Stats never
+fades); Play the session's end (ground options retired 11/6); Make the asks due and Make the sentences due; the trip batches row (its
+two batches now have buttons in the box). `sts_pos_readout` and `sts_stats_asof` are cleared when Profile draws, so neither view can be
+left on with no switch. screen-settings.js went from 826 lines to about 600.
+**Kept:** the What changed box, the Speed log, Trips in your backup, the staging switch (its list now shows only the two lab-only
+switches, mic-check and learn-reset-swipe; the other seven have Before / After in the box), Start over as a fresh learner, the dietary
+pretend, the scenes readout, the made-up progress card.
+**The seven, in the box, each opening straight in as a lab run (nothing recorded; X and the end return to the Test Lab):**
+- card-pair: Open a card (four new word cards). chips-still: Open the number card (the one to ten set card). reply-stays: Play three
+  replies (three They answer screens).
+- learn-resume: Show me opens Learn with a sample pause of the first session and its sheet. The pause is held in memory only and taken
+  back on leaving; the sheet's two buttons are the real ones.
+- le-pedir: Play the line. prices-hour: the four sessions whole (Numbers past ten, Prices 1, The hour, Prices 2) and Paying's price
+  lines. three-to-a-tag: the Counter, Table and Help lines read from the deck, and Help or Counter sentences whole.
+- The last three rewrite the deck, so their Before / After rebuilds it on the spot (`_deckSeg`).
+New in lesson.js: `_labStart`, `_deckLesson`, `startLessonPreview`, `startChipsPreview`, `startReplyPreview`.
+**A bug caught before it shipped:** my first name for the helper, `_labRun`, already exists in srs.js; the page would not have loaded
+lesson.js at all. `node --check` on each file passes that. The preview's console showed it. All thirty files are now also checked
+joined in load order, which catches it.
+Checked in the preview with a test profile made for the pane (its storage had been cleared; gluten-free, 26 days out): the box lists
+the seven; every one of the eleven play buttons opens a lab run of the right kind (present x4; num_set; reply_hear x3; the le line; the
+four number sessions at 21, 15, 12 and 15 beats; Paying's six; Help 23; Counter 36) and leaving returns to Profile; the variety clock
+is put back. three-to-a-tag flipped: Help 11 lines After, 12 Before, with Necesito un hospital, por favor only in Before. prices-hour
+Before takes the four sessions out of the deck and its button says so. le-pedir flips the line both ways. learn-resume: the sheet
+shows After, comes down on Before with the Before line in the bar, returns on After, and on leaving the pause is as it was and nothing
+of the sample is in the saved copy. Nine removed rows gone, seven kept rows present, no console errors. NOT run on his phone.
+
 ## v735 (2026-12-19): SHIPPED tab-quick, tab-pulse (the steady orange), tab-same: the tab bar
 Tom on v734, asked whether Orange, always on is the pick and the bounce and the same-tab tap are good: "i like it". Live for everyone:
 - **tab-quick:** the gold tab and the light move at the tap; the light is carried on a spring (at the new tab at 0.17 s whatever the

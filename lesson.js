@@ -2466,6 +2466,38 @@ function startCardPreview() {
   run = { lesson: Object.assign({}, L, { id: "__lab_look__" }), qs, idx: 0, wrong: 0, restored: 0, answered: false, reasks: {}, pct: 0, review: true, lab: true, labEnd: "That is the four. Nothing was recorded.", missed: new Map(), daylight: fieldDaylight(), soundOff: false };
   renderQuestion();
 }
+/* THE TEST LAB'S STRAIGHT-IN BUTTONS FOR THE OLDER STAGED CHANGES (Tom 12/19: "make the older staged changes have show me buttons").
+   Each opens the exercise a change lives in as a lab run: nothing is recorded, the X and the end go back to the Test Lab. */
+function _labStart(L, qs, end) {
+  run = { lesson: Object.assign({}, L, { id: "__lab_look__" }), qs, idx: 0, wrong: 0, restored: 0, answered: false, reasks: {}, pct: 0, review: true, lab: true, labEnd: end || "That is all of it. Nothing was recorded.", missed: new Map(), daylight: fieldDaylight(), soundOff: false };
+  renderQuestion();
+}
+function _deckLesson(id) {
+  for (const st of (DECK ? DECK.stages : [])) for (const l of st.lessons) if (l.id === id || l.id.startsWith(id + "-")) return l;
+  return null;
+}
+// a whole session, as the deck holds it now, played as a lab run (composing ticks the variety clock: put back, so nothing at all is kept)
+function startLessonPreview(id) {
+  const L = _deckLesson(id);
+  if (!L) { toast("That session is not in the deck right now. Set the change to After first."); return; }
+  const seq = state.sessionSeq; let qs = []; try { qs = composeSession(L); } finally { state.sessionSeq = seq; save(); }
+  if (!qs.length) { toast("Nothing to play in that session."); return; }
+  _labStart(L, qs, "That is the session. Nothing was recorded.");
+}
+// the number chips card (chips-still): one to ten, met as a set
+function startChipsPreview() {
+  const L = _deckLesson("sp0-numbers");
+  if (!L || !(L.items || []).length) { toast("No number card in this deck."); return; }
+  _labStart(L, [{ type: "num_set", items: L.items, arc: true }], "That is the card. Nothing was recorded.");
+}
+// three They answer screens (reply-stays): a sentence you say, then their reply, heard
+function startReplyPreview() {
+  const all = (ALL_ITEMS || []).filter(it => it.sentence && !it.card && it.replies && it.replies.length >= 2);
+  if (!all.length) { toast("No replies in this deck."); return; }
+  const met = all.filter(it => exposuresOf(it) >= 1);
+  const qs = sample(met.length >= 3 ? met : all, Math.min(3, all.length)).map(it => { const r = it.replies[0]; return { type: "reply_hear", item: it, es: r[0], en: r[1], set: { ask: it.es, line: it.es, place: it.place || "", replies: it.replies.map(x => x[0]) }, options: it.replies.map(x => x[1]), arc: true }; });
+  _labStart({ topic: "Review", items: [] }, qs, "That is the three. Nothing was recorded.");
+}
 /* The session sheet: quit + (when the escape fired) the sound-off reset point */
 /* PAUSE AND RESUME (STAGED resume, Tom 11/4): leaving a session parks it; Home's tile offers it back until the day ends. The beats are
    kept with their items as ids and revived from the index, so the session resumes exactly where it stopped, same forms, same order. */

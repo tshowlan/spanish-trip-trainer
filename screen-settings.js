@@ -97,7 +97,7 @@ function renderProfile() {
   stg.querySelector("#lab-staging").addEventListener("change", e => { try { localStorage.setItem("sts_staging", e.target.checked ? "1" : "0"); } catch (_) {} toast(e.target.checked ? "Staging on: unshipped increments are live for you" : "Staging off"); applyLook(); renderProfile(); });
   // each staged feature has its own switch, so two shapes can be compared one at a time
   if (!Object.keys(STAGED).length) stg.querySelector("#lab-staged-list").appendChild(el(`<div class="set-d" style="margin-top:4px">Nothing staged right now.</div>`));
-  Object.keys(STAGED).forEach(f => {
+  Object.keys(STAGED).filter(f => !LOOK_SECTIONS.some(sec => sec.f === f)).forEach(f => {   // the rest have Before / After in the What changed box
     const optIn = STAGED_OPT_IN.includes(f);
     const row = el(`<label class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px"><span>${STAGED[f]}${optIn ? " (compare: off by default)" : ""}</span><input type="checkbox" ${isStaged(f) ? "checked" : ""} ${stagingOn() ? "" : "disabled"}></label>`);
     row.querySelector("input").addEventListener("change", e => { if (optIn) setStagedOn(f, e.target.checked); else setStagedOff(f, !e.target.checked); toast(`${f}: ${e.target.checked ? "on" : "off"}`); applyLook(); });
@@ -105,99 +105,14 @@ function renderProfile() {
   });
   wrap.appendChild(lookFixesBox());   // what changed, each with a place to see it (Tom 12/1)
   wrap.appendChild(speedLogRow());   // the start, the freezes and the slow taps, as this phone measured them (Tom 12/14)
-  wrap.appendChild(soundBenchRow());   // the ding, every way, timed on his phone (Tom 12/15: the Speed log named the ding)
-  wrap.appendChild(posReadoutRow());   // where the phone itself puts each block of a session screen (Tom 12/14)
   wrap.appendChild(backupReadRow());   // the backup read back from the server (kept from trip-backup's ship, v729)
-  wrap.appendChild(returnAgainRow());   // the return screens, again (Tom 12/13)
-  { const tl = tripLengthRow(); if (tl) wrap.appendChild(tl); }   // the last trip's real length (Tom 12/13)
-  wrap.appendChild(statsAsOfRow());   // Stats as it stood on the day the trip began; up here, where Tom looks (12/9: he never found it at the foot of the page)
+  // two Test Lab views that were switched on from rows now removed must not stay on with no way to turn them off
+  try { localStorage.removeItem("sts_pos_readout"); localStorage.removeItem("sts_stats_asof"); } catch (_) {}
+  { const pr = document.getElementById("pos-readout"); if (pr) pr.remove(); }
   wrap.appendChild(stg);
-  // SOUND CHECK (Tom 11/27): on iOS 27, with the silent switch on, the chime plays and the voice does not. Six buttons, each one way of
-  // making a sound, and under them what the phone answered. A measuring tool for Tom's phone: it changes nothing in a session.
-  {
-    const as = navigator.audioSession, ss = window._sndSess, hasV = "speechSynthesis" in window;
-    const sess = () => as ? `${as.type}${as.state ? "/" + as.state : ""}` : "no session";
-    const sc = el(`<div class="lab-row" style="border:1px solid var(--accent-2);border-radius:10px;padding:8px 10px;display:block;margin-top:8px"><div style="font-weight:700">Sound check · ${APP_BUILD}</div>
-      <div class="set-d" style="margin-top:4px">Put the phone on silent. Tap each button, wait for it to finish, and note which ones you hear. Then screenshot this box.</div>
-      <div id="sc-btns" style="margin-top:6px"></div>
-      <div class="set-d" id="sc-log" style="margin-top:6px">Sound session: ${as ? `now ${sess()} · at load ${ss && ss.load || "none"}` : "this browser does not offer it"}</div></div>`);
-    const log = sc.querySelector("#sc-log");
-    const row = n => { const d = el(`<div></div>`); log.appendChild(d); return t => { d.textContent = `${n}: ${t}`; }; };
-    // one spoken line, with what the phone reports about it: whether it started, when it ended, and the sound session at each point
-    const sayIt = (n, before, after) => {
-      const put = row(n), t0 = performance.now(), sec = () => ((performance.now() - t0) / 1000).toFixed(1) + "s", parts = [];
-      const add = t => { parts.push(t); put(parts.join(" · ")); };
-      if (!hasV) return add("this browser has no voice");
-      try { if (before) before(); } catch (e) { add("refused: " + (e && e.message)); }
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance("Una mesa para dos, por favor."), lang = (typeof activePack === "function" ? activePack().tts : "es-ES"), v = voiceFor(lang);
-      u.lang = lang; if (v) u.voice = v; u.rate = 0.9;
-      let done = false; const end = t => { if (done) return; done = true; add(t); if (after) { try { after(); } catch (e) {} } };
-      u.onstart = () => add(`started ${sec()}, ${sess()}`);
-      u.onend = () => end(`ended ${sec()}`);
-      u.onerror = e => end(`error ${e && e.error} at ${sec()}`);
-      add(`asked, ${sess()}`);
-      speechSynthesis.speak(u);
-      setTimeout(() => end("no end reported after 8s"), 8000);
-    };
-    // the clip for button 4: two seconds of a 20Hz tone far below hearing, looped. Rendered here, never in a session (audio.js forbids a keeper there)
-    let under = null;
-    try { _renderClip([[20, 0, 1.9, "sine", 0.001]], 2).then(a => { a.loop = true; under = a; }); } catch (e) {}
-    const tests = [
-      ["1 · The chime", () => { const put = row(1), c = _clips.correct; if (!c) return put("no clip"); c.currentTime = 0; c.play().then(() => put(`played, ${sess()}`)).catch(e => put("refused: " + (e && e.message))); }],
-      ["2 · The voice, as the app says it today", () => sayIt(2)],
-      ["3 · The voice, asking for media sound in this tap", () => sayIt(3, () => { if (as) as.type = "playback"; })],
-      ["4 · The voice, with a silent clip playing under it", () => sayIt(4, () => { if (as) as.type = "playback"; if (under) under.play().catch(() => {}); }, () => { if (under) { under.pause(); under.currentTime = 0; } })],
-      ["5 · The voice, the phone choosing the kind of sound", () => sayIt(5, () => { if (as) as.type = "auto"; }, () => { if (as) as.type = "playback"; })],
-      ["6 · The chime, then the voice", () => { const c = _clips.correct; if (c) { c.currentTime = 0; c.play().catch(() => {}); } setTimeout(() => sayIt(6), 600); }]
-    ];
-    tests.forEach(([label, fn]) => { const b = el(`<button class="btn-quiet" style="display:block;margin:4px 0;text-align:left">${label}</button>`); b.addEventListener("click", fn); sc.querySelector("#sc-btns").appendChild(b); });
-    wrap.appendChild(sc);
-  }
-  // the session's end, played with a fabricated result (Tom 11/5; the v609 ground options retired 11/6, Current won)
-  const cerBtn = el(`<button class="btn-quiet" style="margin:6px 0 10px">Play the session's end (a pretend result: 4 new, 6 stronger, 1 restored)</button>`);
-  cerBtn.addEventListener("click", () => {
-    try { localStorage.removeItem("sts_cer_ground"); } catch (e) {}   // the retired v609 pick, cleared if it is still there
-    const s = state.scoresCache || computeScores();
-    const before = { readiness: Math.max(0, (s.readiness || 0) - 3), momentum: Math.max(0, (s.momentum || 0) - 6), retention: s.retention };
-    renderHome({ ceremony: { before, after: { readiness: s.readiness, momentum: s.momentum, retention: s.retention }, facts: { newN: 4, stronger: 6, restored: 1, soloed: 0 } } });
-  });
-  wrap.appendChild(cerBtn);
-  // THE TRIP BATCHES (Tom 11/17): play one batch by itself, only what it added or changed, nothing recorded
-  if (typeof TRIP_BATCHES !== "undefined" && TRIP_BATCHES.length) {
-    const tb = el(`<div class="lab-row" style="display:block;margin:6px 0 10px"><div class="lab-lbl" style="margin-bottom:6px">Trip batches: play only what a batch added or changed, back to back. Nothing is recorded. A batch still on its switch needs staging on.</div><div style="display:flex;flex-wrap:wrap;gap:6px"></div></div>`);
-    TRIP_BATCHES.forEach(b => {
-      const live = isStaged(b.key), waiting = (b.key in STAGED);
-      const btn = el(`<button class="btn-quiet" style="margin:0${live ? "" : ";opacity:.5"}">${b.label}${waiting ? "" : " (shipped)"}</button>`);
-      btn.addEventListener("click", () => startBatchPreview(b.key));
-      tb.lastElementChild.appendChild(btn);
-    });
-    wrap.appendChild(tb);
-  }
   const fresh = el(`<button class="btn-quiet" style="margin:6px 0 10px">Start over as a fresh learner (keeps your profile)</button>`);
   fresh.addEventListener("click", () => { state.learn = {}; state.lessons = {}; state.chapterDoors = []; save(); rebuildDeck(); toast("Fresh learner: nothing met, nothing done"); renderProfile(); });
   wrap.appendChild(fresh);
-  // the asks, made due (Tom 10/23): the situation-in-review switch only shows when an ask is DUE, and a freshly played ask is not; this
-  // puts every met ask on the review queue so Practice's Recommended serves it now
-  const dueAsks = el(`<button class="btn-quiet" style="margin:0 0 10px">Make the asks due (to see them come back as situations)</button>`);
-  dueAsks.addEventListener("click", () => {
-    const asks = (DECK ? DECK.stages : []).flatMap(st => st.lessons).filter(l => l.asks).flatMap(l => l.items || []);
-    let n = 0;
-    // the DUE date only (Tom 11/6): the old form also rewrote lastSeen, lastCorrect, and the interval, which is what strength reads, so one press
-    // sank every ask to nothing and Retention with it
-    asks.forEach(it => { if (!it.id) return; const st = state.learn[it.id]; if (!st || !st.exposures) return; st.due = daysAgoStr(1); n++; });
-    save(); toast(n ? `${n} asks are due: open Review, Recommended` : "No asks met yet: play The asks first"); renderProfile();
-  });
-  wrap.appendChild(dueAsks);
-  // the place sentences, made due (Tom 10/28): a sentence played today is not due for days; this puts every met Counter/Table sentence on the review queue
-  const dueSent = el(`<button class="btn-quiet" style="margin:0 0 10px">Make the sentences due (to see a place sentence come back in review)</button>`);
-  dueSent.addEventListener("click", () => {
-    const sents = (ALL_ITEMS || []).filter(it => it.sentence && it.id);
-    let n = 0;
-    sents.forEach(it => { const st = state.learn[it.id]; if (!st || !st.exposures) return; st.due = daysAgoStr(1); n++; });   // the DUE date only (Tom 11/6; see the asks button)
-    save(); toast(n ? `${n} sentences are due: open Practice` : "No place sentence met yet: play the Counter or the Table first"); renderProfile();
-  });
-  wrap.appendChild(dueSent);
   // pretend a dietary selection (Tom 10/28): to see the dietary variants without re-onboarding
   const dietRow = el(`<div class="lab-row" style="display:block;margin:0 0 10px"><div class="lab-lbl" style="margin-bottom:6px">Pretend a dietary selection (rebuilds the deck)</div><div style="display:flex;flex-wrap:wrap;gap:6px"></div></div>`);
   // the pretend writes the real profile, so the first press keeps your own selection and "Mine" puts it back (Tom's own gluten-free must survive a look at Celiac)
@@ -552,47 +467,13 @@ function lookFixesBox() {
   draw();
   return box;
 }
-/* STATS AS IT STOOD ON THE DAY THE TRIP BEGAN (Tom 12/9: "in the test lab have a toggle to make my numbers back to when my trip began").
-   A view, not a change: screen-stats.js statsData() counts back from that day while the switch is on. It sits under the What changed box. */
-/* THE FIRST OPEN AFTER A TRIP, AGAIN (Tom 12/13: "add a button in test lab to show the experience again for what happens when i log back
-   in for the first time after the trip"). On a phone that is between trips it is the real thing: the trip's record is marked as not yet
-   shown and Home plays the three screens as it did on the return, so an answer that is sent is kept. With a trip set, or no finished trip,
-   the screens play as a look (the last trip, or a sample) and nothing is sent or saved. */
-function returnAgainRow() {
-  const rec = typeof lastTripRecord === "function" ? lastTripRecord() : null;
-  const real = !!rec && typeof betweenTrips === "function" && betweenTrips() === rec;
-  const say = real ? "Plays the three screens as they came up when you got back: the medal, the question, Where to next? It is the real thing: an answer you send is kept, and Plan a trip plans one."
-    : rec ? "A trip is set, so this plays as a look, on your last trip: the medal, the question, Where to next? Nothing is sent or saved."
-    : "No finished trip on this phone, so it plays on a sample trip: the medal, the question, Where to next? Nothing is sent or saved.";
-  const row = el(`<div class="lab-row" id="return-again-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px">
-    <div style="font-weight:700">The first open after a trip, again</div>
-    <div class="set-d" style="margin-top:4px">${say}</div>
-    <div style="display:flex;gap:6px;margin-top:8px"><button style="${_LOOK_HOT}">Play it</button></div></div>`);
-  row.querySelector("button").addEventListener("click", () => {
-    if (typeof returnFlow !== "function") return;
-    if (real) { rec.shown = 0; save(); navTo("home"); return; }   // Home's own check finds the record unshown and plays the screens
-    navTo("home");
-    setTimeout(() => returnFlow(rec || MEDAL_SAMPLE, { preview: true, from: 0 }), 500);
-  });
-  return row;
-}
-/* THE LAST TRIP'S LENGTH (Tom 12/13: "my trip was from the 11th to the 15th actually"). A trip made before the app asked for a length
-   counts as a week, and a rebuilt record has no length at all, so his read Nov 11 to 17. Minus and plus set the real number of days on the
-   record (rec.days) and save at once; the record's dates, its days-there line and the stopped clock's window all read from it. */
-function tripLengthRow() {
-  const rec = typeof lastTripRecord === "function" ? lastTripRecord() : null;
-  if (!rec || typeof tripRange !== "function") return null;
-  const row = el(`<div class="lab-row" id="trip-length-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px">
-    <div style="font-weight:700">Your last trip's length</div>
-    <div class="set-d" style="margin-top:4px"></div>
-    <div style="display:flex;gap:6px;margin-top:8px;align-items:center"><button style="${_LOOK_BTN};min-width:44px" aria-label="One day shorter">\u2212</button><span style="font:700 14px var(--font-display);min-width:64px;text-align:center"></span><button style="${_LOOK_BTN};min-width:44px" aria-label="One day longer">+</button></div></div>`);
-  const line = row.querySelector(".set-d"), num = row.querySelector("span"), [less, more] = row.querySelectorAll("button");
-  const draw = () => { const n = tripDaysOf(rec); line.textContent = `${destInfo(rec.destination).label} \u00b7 ${tripRange(rec)}. Saved as you press. The trip's record reads from it.`; num.textContent = `${n} day${n === 1 ? "" : "s"}`; };
-  const set = d => { const n = Math.max(1, Math.min(TRIP_DAYS_MAX, tripDaysOf(rec) + d)); if (n === tripDaysOf(rec) && rec.days === n) return; rec.days = n; save(); tripWindowsReset(); draw(); };
-  less.addEventListener("click", () => set(-1)); more.addEventListener("click", () => set(1));
-  draw();
-  return row;
-}
+/* THE TEST LAB, CLEARED OUT (Tom 12/19: "clean up the test lab, remove whats been decided"). Gone, each a tool for a question since
+   settled: Stats as it stood when the trip began (chat ruled 12/11: Stats never fades), the first open after a trip again and the last
+   trip's length (after-trip shipped v705, his dates set v712), the Sound check of 11/27 and the Sound test of 12/15 (ding-mixed shipped
+   v727), the positions readout (the jump work shipped v728 to v729), Play the session's end (its ground options retired 11/6), Make
+   the asks due and Make the sentences due (both features long live), and the trip batches row (its two batches have buttons in the What
+   changed box now). All of it is in git before v736. Kept: the Speed log, the backup readback, staging, a fresh learner, the dietary
+   pretend, the scenes readout, and the made-up progress card. */
 // THE SPEED LOG (Tom 12/14: "Is there anything we can use to monitor load times of the app and anything that could be slowing things?").
 // ui.js SPEED measures; this row reads it out in plain lines. Kept across reloads, cleared by its button.
 function speedLogRow() {
@@ -623,167 +504,6 @@ function speedLogRow() {
   bar.children[1].addEventListener("click", () => { S.stalls = []; S.taps = []; S.lastTaps = []; S.audio = []; S.dings = []; S.calls = {}; S.boots = S.boot ? [S.boot] : []; if (S.keep) S.keep(); toast("Speed log cleared"); renderProfile(); });
   row.appendChild(bar);
   return row;
-}
-// THE SOUND TEST (Tom 12/15, "It's still laggy"; his Speed log: cut the voice 26 times, longest 0.00 s; start the voice 26, 0.00 s; play the
-// ding 10 times, six of them holding the page 0.78 to 0.81 s). So the hold is inside the clip's play(), and only sometimes. Which times, the
-// page cannot tell from the desk: this runs the ding every plausible way on HIS phone and times each. A measuring tool: it plays sounds and
-// writes one list; nothing in a session changes. Part 1 is the app's own clip (alone, during the word, after a cut, at the word's end and
-// 0.3 / 0.7 / 1.5 s after it, then in the phone's two mixing sound modes); part 2 is the same ding through WebAudio, in its own tap.
-function soundBenchRow() {
-  let res = null; try { res = JSON.parse(localStorage.getItem("sts_sound_bench") || "null"); } catch (_) {}
-  const row = el(`<div class="lab-row" style="border:1px solid var(--accent-2);border-radius:10px;padding:10px;display:block;margin-bottom:8px">
-    <div style="font-weight:700">Sound test, for Code</div>
-    <div class="set-d" style="margin-top:4px">Your log says the ding is what freezes the page, but only some of the time. This finds out when. Sound on and not on silent, as when you play. Press Run and leave the phone alone for about a minute: it says Buenos días and plays the ding in fourteen rounds, each a different way. You should hear Buenos días in every round but 2 and 3; round 1 has no ding on purpose. If a round has no word, no ding, or a word cut short, note its number. Then press Run part 2 (three more rounds), and screenshot the list.</div>
-    <div id="sb-now" style="font-weight:700;font-size:18px;margin-top:8px;min-height:24px"></div>
-    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button style="${_LOOK_HOT}">Run the sound test</button><button style="${_LOOK_BTN}">Run part 2</button></div>
-    <div id="sb-out" style="margin-top:8px;font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap"></div></div>`);
-  const now = row.querySelector("#sb-now"), out = row.querySelector("#sb-out"), [b1, b2] = row.querySelectorAll("button");
-  const as = navigator.audioSession, sess = () => as ? `${({ playback: "pb", ambient: "amb", transient: "tr" })[as.type] || as.type}/${({ active: "on", inactive: "off", interrupted: "INT" })[as.state] || as.state || "?"}` : "none";
-  const wait = ms => new Promise(r => setTimeout(r, ms)), s2 = ms => (ms / 1000).toFixed(2);
-  const keep = () => { try { localStorage.setItem("sts_sound_bench", JSON.stringify(res)); } catch (_) {} };
-  const draw = () => {
-    if (!res) { out.textContent = ""; return; }
-    out.textContent = [`${res.build} · ${new Date(res.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })} · seconds. call = inside the play call, froze = longest the page could not run, word = how long the word took, last = the phone's sound mode`]
-      .concat((res.notes || []), (res.rows || []).map(r => `${r.n} ${r.name}\n${r.hold == null ? "no ding" : `call ${s2(r.hold)} ding ${r.ding}`} froze ${s2(r.froze)}${r.word ? ` word ${r.word}` : ""}${r.set != null ? ` set ${s2(r.set)}` : ""}${r.cutMs != null ? ` cut ${s2(r.cutMs)}` : ""}${r.sp ? ` voice ${r.sp}` : ""} ${r.s0}${r.s1 && r.s1 !== r.s0 ? ">" + r.s1 : ""}`)).join("\n");
-  };
-  draw();
-  let hbLast = 0, hbMax = 0, running = false;
-  const sayWord = () => {   // the word, with its start and its end as the phone reports them (nets: a voice that reports neither)
-    const u = new SpeechSynthesisUtterance("Buenos días"), lang = (typeof activePack === "function" ? activePack().tts : "es-ES"), v = voiceFor(lang);
-    u.lang = lang; if (v) u.voice = v; u.rate = 0.9; window._sbU = u;
-    const o = { t0: performance.now(), startAt: 0, endAt: 0, err: "" };
-    o.started = new Promise(r => { u.onstart = () => { o.startAt = performance.now(); r(); }; setTimeout(r, 700); });
-    o.ended = new Promise(r => { const fin = e => { if (!o.endAt) { o.endAt = performance.now(); o.err = e && e.type === "error" ? (e.error || "error") : ""; } r(); }; u.onend = fin; u.onerror = fin; setTimeout(r, 3500); });
-    speechSynthesis.speak(u); return o;
-  };
-  const clipDing = () => new Promise(done => {   // the app's own clip, played exactly as playSound plays it
-    const c = _clips.correct, o = { hold: 0, played: "no clip" }; if (!c) return done(o);
-    let fin = false; const end = v => { if (fin) return; fin = true; c.removeEventListener("ended", onEnd); o.played = v; done(o); };
-    const onEnd = () => { c.currentTime = 0; end("yes"); }; c.addEventListener("ended", onEnd);
-    const t = performance.now(); let p;
-    try { p = c.play(); } catch (e) { o.hold = performance.now() - t; return end("threw"); }
-    o.hold = performance.now() - t;
-    if (p && p.catch) p.catch(() => end("refused"));
-    setTimeout(() => { const late = !c.paused && c.currentTime > 0.05; if (!late) { try { c.pause(); c.currentTime = 0; } catch (_) {} } end(late ? "late" : "no"); }, 1500);
-  });
-  const round = async (n, of, name, o) => {
-    if (!document.body.contains(row)) throw new Error("left");
-    now.textContent = `Round ${n} of ${of}`;
-    const r = { n, name, hold: null, froze: 0, ding: "", word: "", s0: "", s1: "" };
-    if (o.type && as) { const t = performance.now(); try { as.type = o.type; } catch (e) { r.name += " (mode refused)"; } r.set = performance.now() - t; await wait(400); }
-    hbMax = 0; hbLast = performance.now();
-    let w = null;
-    if (o.voice) { w = o.w || sayWord(); await w.started; if (o.at === "in") await wait(400); else { await w.ended; await wait(o.gap || 0); } }
-    if (o.cut) { const t = performance.now(); speechSynthesis.cancel(); r.cutMs = performance.now() - t; }
-    r.s0 = sess(); if (o.voice) { let sp = false; try { sp = speechSynthesis.speaking; } catch (_) {} r.sp = sp ? "on" : "off"; }
-    if (o.ding) { const d = await o.ding(); r.hold = d.hold; r.ding = d.played; r.s1 = sess(); }
-    if (w) { await w.ended; r.word = w.endAt ? s2(w.endAt - (w.startAt || w.t0)) + (w.err ? " " + w.err : "") : w.startAt ? "began, no end" : "NOT SPOKEN"; }
-    await wait(300); r.froze = hbMax;
-    res.rows.push(r); keep(); draw();
-    await wait(1500);
-    return r;
-  };
-  const go = async (part) => {
-    if (running) return; running = true;
-    const hb = setInterval(() => { const t = performance.now(); if (hbLast && t - hbLast - 25 > hbMax) hbMax = t - hbLast - 25; hbLast = t; }, 25);
-    let ctx = null;
-    // THE FIRST WORD IS SAID INSIDE THE TAP (v725). v724 said its first word 1.5 s after the tap, on a page that had not spoken yet: an iPhone
-    // drops that without a word or an event, so every round read "no end" and the ding was only ever timed alone. Said here, in the tap, the
-    // page may speak from then on. If the phone still reports no voice, the test stops and says so instead of timing dings in silence.
-    const first = sayWord();
-    try {
-      if (part === 1) {
-        res = { at: Date.now(), build: APP_BUILD, rows: [], notes: [] }; keep(); draw();
-        const D = clipDing, T = 14;
-        const r1 = await round(1, T, "the word alone", { voice: true, at: "end", w: first });
-        if (r1.word === "NOT SPOKEN") throw new Error("the phone reported no voice. Play one new word card, come back and run it again. If you did hear Buenos d\u00edas, tell Code.");
-        await round(2, T, "the ding alone", { ding: D });
-        await round(3, T, "the ding alone, again", { ding: D });
-        await round(4, T, "ding 0.4 s into the word", { voice: true, at: "in", ding: D });
-        await round(5, T, "voice cut, then ding (the app today)", { voice: true, at: "in", cut: true, ding: D });
-        await round(6, T, "ding as the word ends", { voice: true, at: "end", ding: D });
-        await round(7, T, "ding 0.3 s after the word", { voice: true, at: "end", gap: 300, ding: D });
-        await round(8, T, "ding 0.7 s after the word", { voice: true, at: "end", gap: 700, ding: D });
-        await round(9, T, "ding 1.5 s after the word", { voice: true, at: "end", gap: 1500, ding: D });
-        await round(10, T, "ambient mode: ding into the word", { type: "ambient", voice: true, at: "in", ding: D });
-        await round(11, T, "ambient mode: ding as the word ends", { voice: true, at: "end", ding: D });
-        await round(12, T, "transient mode: ding into the word", { type: "transient", voice: true, at: "in", ding: D });
-        await round(13, T, "transient mode: ding as the word ends", { voice: true, at: "end", ding: D });
-        await round(14, T, "back to today's mode: ding into the word", { type: "playback", voice: true, at: "in", ding: D });
-        now.textContent = "Part 1 done. Now press Run part 2.";
-      } else {
-        if (!res) res = { at: Date.now(), build: APP_BUILD, rows: [], notes: [] };
-        res.rows = (res.rows || []).filter(r => r.n < 15); res.notes = [];
-        const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-        if (!AC || !OAC) { res.notes.push("part 2: this browser has no WebAudio"); keep(); draw(); return; }
-        const t = performance.now(); ctx = new AC(); const made = performance.now() - t;
-        await first.ended;
-        try { await Promise.race([ctx.resume(), wait(800)]); } catch (_) {}
-        const off = new OAC(1, Math.ceil(44100 * 0.4), 44100);
-        for (const [f, st, du] of [[659.25, 0, 0.12], [987.77, 0.09, 0.16]]) {
-          const os = off.createOscillator(), g = off.createGain(); os.frequency.value = f;
-          g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.6, st + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, st + du);
-          os.connect(g).connect(off.destination); os.start(st); os.stop(st + du + 0.03);
-        }
-        const buf = await off.startRendering();
-        res.notes.push(`part 2: WebAudio made in ${s2(made)}, ${ctx.state}`); keep(); draw();
-        const W = () => new Promise(done => {
-          const o = { hold: 0, played: "no" }, src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
-          let fin = false; const end = v => { if (fin) return; fin = true; o.played = v; done(o); };
-          src.onended = () => end("yes");
-          const t = performance.now(); try { src.start(); } catch (e) { o.hold = performance.now() - t; return end("threw"); }
-          o.hold = performance.now() - t; setTimeout(() => end(`no (${ctx.state})`), 1500);
-        });
-        await wait(1200);
-        await round(15, 17, "WebAudio: the ding alone", { ding: W });
-        await round(16, 17, "WebAudio: ding into the word", { voice: true, at: "in", ding: W });
-        await round(17, 17, "WebAudio: ding as the word ends", { voice: true, at: "end", ding: W });
-        now.textContent = "Done. Please screenshot the list.";
-      }
-    } catch (e) { if (document.body.contains(row)) now.textContent = e && e.message === "left" ? "" : "Stopped: " + (e && e.message); }
-    finally {
-      clearInterval(hb); running = false;
-      try { if (typeof _soundMode === "function") _soundMode(); else if (as && as.type !== "playback") as.type = "playback"; } catch (_) {}   // never leave the phone in a test mode: back to the mode the app asks for
-      try { if (ctx) ctx.close(); } catch (_) {}
-    }
-  };
-  b1.addEventListener("click", () => go(1)); b2.addEventListener("click", () => go(2));
-  return row;
-}
-// THE POSITIONS READOUT (Tom 12/14, "Why does this shift keep happening in so many places?"): lesson.js _posReadout. On, every session screen
-// lists where this phone puts each block. He screenshots a card and a built sentence; Code reads the part-points off them.
-function posReadoutRow() {
-  let on = false; try { on = localStorage.getItem("sts_pos_readout") === "1"; } catch (_) {}
-  const row = el(`<div class="lab-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px">
-    <div style="font-weight:700">Positions readout, for Code</div>
-    <div class="set-d" style="margin-top:4px">On: a session screen shows a small dark box of numbers, where your phone puts each block. Please screenshot one new word card and one built sentence with it on, then turn it off. Nothing is saved. Now: <b>${on ? "on" : "off"}</b>.</div>
-    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button style="${_LOOK_BTN}">On, and open a card</button><button style="${_LOOK_BTN}">On, and build a sentence</button><button style="${on ? _LOOK_BTN : _LOOK_HOT}">Off</button></div></div>`);
-  const [bCard, bBuild, bOff] = row.querySelectorAll("button");
-  const set = v => { try { localStorage.setItem("sts_pos_readout", v ? "1" : "0"); } catch (_) {} };
-  bCard.addEventListener("click", () => { set(true); startCardPreview(); });
-  bBuild.addEventListener("click", () => { set(true); startBuildPreview(false); });
-  bOff.addEventListener("click", () => { set(false); const pr = document.getElementById("pos-readout"); if (pr) pr.remove(); toast("Readout off"); renderProfile(); });
-  return row;
-}
-function statsAsOfRow() {
-  const t = typeof statsTripStart === "function" ? statsTripStart() : null;
-  let on = false; try { on = localStorage.getItem("sts_stats_asof") === "1"; } catch (_) {}
-  const day = t ? new Date(t + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null;
-  const row = el(`<div class="lab-row" id="asof-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px">
-    <div style="font-weight:700">Stats, as it stood when your trip began</div>
-    <div class="set-d" style="margin-top:4px">${day ? `Your trip began ${day}. On: Stats draws your numbers as they were that day, before they faded. Nothing is saved and Home is untouched. Now: <b>${on ? "on" : "off"}</b>.` : "No finished trip found for this destination, so there is no day to go back to."}</div>
-    <div style="display:flex;gap:6px;margin-top:8px"><button style="${on ? _LOOK_HOT : _LOOK_BTN}">On, and show me Stats</button><button style="${on ? _LOOK_BTN : _LOOK_HOT}">Off</button></div></div>`);
-  const [bOn, bOff] = row.querySelectorAll("button");
-  bOn.addEventListener("click", () => { if (!t) { toast("No finished trip found for this destination"); return; } try { localStorage.setItem("sts_stats_asof", "1"); } catch (_) {} navTo("progress"); });
-  bOff.addEventListener("click", () => { try { localStorage.setItem("sts_stats_asof", "0"); } catch (_) {} toast("Stats shows today again"); renderProfile(); });
-  return row;
-}
-// a look switch that changes what Stats draws: a flip redraws Stats where it stands and rings the thing again
-function _redrawSeg(f) {
-  return after => _lookSeg(f, () => {
-    if (document.querySelector(".stats-screen")) { const sc = document.scrollingElement, y = sc ? sc.scrollTop : 0; renderStats(); if (sc) sc.scrollTop = y; if (_lookCur) _lookCur.ring(true); }
-    after();
-  });
 }
 /* (The rows for after-trip, pill-whole and time-sheet left the box at v705: Tom's ship word 12/13, "im good with whats in the whats
    changed lets move forward". Their Show me helpers went with them. A Show me for a drawing fault carries no gold outline: lookShow noRing.) */
@@ -822,5 +542,74 @@ function _playRow(text, label, open, here) {   // here: the thing opens from the
   row.querySelector("button").addEventListener("click", () => { if (here) return open(); navTo("home"); setTimeout(open, 450); });
   return row;
 }
+/* THE OLDER STAGED CHANGES, EACH WITH A WAY IN (Tom 12/19). Until now these seven had only a tick in the staging list and had to be hunted
+   for in a real session. A change that rewrites the deck (a line swapped, a session added, a cap) is read when the deck is built, so its
+   Before / After rebuilds the deck on the spot (_deckSeg). */
+function _deckSeg(f) { return after => _lookSeg(f, () => { try { rebuildDeck(); } catch (e) { console.warn("rebuild failed", e); } after(); }); }
+function _btnRow(text, btns) {   // one line, then one button per thing to open; each opens straight in
+  const row = el(`<div class="set-d" style="margin-top:8px"><div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div>`);
+  row.firstElementChild.textContent = text;
+  btns.forEach(([label, open]) => { const b = el(`<button style="${_LOOK_BTN}"></button>`); b.textContent = label; b.addEventListener("click", open); row.lastElementChild.appendChild(b); });
+  return row;
+}
+// three-to-a-tag: what the cap does, read from the deck as it stands (flip Before / After and the list is read again)
+function _tagLines() {
+  const all = (DECK ? DECK.stages : []).flatMap(st => st.lessons).filter(l => l.sentences && /^sent-(help|counter|table)/.test(l.id));
+  const box = el(`<div class="set-d" style="margin-top:8px;line-height:1.5"></div>`);
+  if (!all.length) { box.textContent = "The place sessions are not in this deck."; return box; }
+  all.forEach(l => { const lines = (l.items || []).filter(i => !i.card).map(i => i.es); const d = el(`<div style="margin-top:4px"><b></b> <span></span></div>`); d.firstElementChild.textContent = `${l.title} (${lines.length}):`; d.lastElementChild.textContent = lines.join(" \u00b7 "); box.appendChild(d); });
+  return box;
+}
+// learn-resume: a sample pause of the first session, and its sheet, on Learn. The pause is kept in memory only and taken back on leaving;
+// the sheet's two buttons are the real ones and open the real session.
+let _lrKeep = null;
+function _learnResumeShow() {
+  const L = () => { for (const st of (DECK ? DECK.stages : [])) for (const l of st.lessons) if (l.wordsSession && !l.numbers && (l.items || []).length) return l; return null; };
+  const clear = () => { document.querySelectorAll(".sheet-wrap").forEach(n => n.remove()); if (_lrKeep) { if (state.paused && state.paused._sample) { if (_lrKeep.v) state.paused = _lrKeep.v; else delete state.paused; } _lrKeep = null; } };
+  return { tab: "learn", noRing: true, top: true, find: ".sheet-wrap .sheet",
+    seg: after => _lookSeg("learn-resume", () => { if (_lookCur) _lookCur.ring(true); after(); }),   // a flip takes the sheet down (Before) or puts it back (After)
+    prep: () => {
+      clear(); const l = L(); if (!l || !isStaged("learn-resume")) return;
+      const seq = state.sessionSeq; let qs = []; try { qs = composeSession(l); } finally { state.sessionSeq = seq; }
+      if (qs.length < 3) return;
+      _lrKeep = { v: state.paused || null };
+      state.paused = { _sample: true, day: dayKey(), lessonId: l.id, title: l.title, review: false, idx: 2, n: qs.length, wrong: 0, restored: 0, pct: 0, items: (l.items || []).map(it => it.id).filter(Boolean), qs: _serializeQs(qs) };
+      pausedSheet(l);
+      const sh = document.querySelector(".sheet-wrap"); if (sh) setTimeout(() => sh.classList.add("show"), 60);   // the sheet shows even where frames are not running
+    },
+    done: clear,
+    say: "A sample pause of the first session, 2 done. After: tapping its row on Learn asks this first. The two buttons are real and open the session.",
+    missing: "Before: no sheet. The row starts the session over without a word, and the paused copy stays on Home." };
+}
 const LOOK_SECTIONS = [
+  { f: "card-pair", title: "New word cards: the second meaning", rows: add => {
+    add.note("Staged since 11/23. The wrong meaning on a card was a random word and changed every time (another against Wednesday). After: it is the same one each time and close to the right one (la cuenta against the menu, el hotel against the hospital). Ninety cards have a written one.");
+    add.node(_btnRow("Four new word cards, straight in. Nothing is recorded. Look at the second button on each.", [["Open a card", () => startCardPreview()]]));
+  } },
+  { f: "chips-still", title: "Number chips hold still", rows: add => {
+    add.note("Staged since 11/29. A tapped number on the card pushed the rows under it down by a few pixels. After: nothing moves when you tap a chip. You said on 11/29 it held still on your phone; it has waited for your word since.");
+    add.node(_btnRow("The one to ten card, straight in. Tap several chips and watch the rows under them.", [["Open the number card", () => startChipsPreview()]]));
+  } },
+  { f: "reply-stays", title: "They answer: the reply stays on its own screen", rows: add => {
+    add.note("Staged since 11/24. If you moved on while your own line was still being said, their reply played over the next screen. After: the reply is only ever spoken on its own screen, and tapping play twice does not say it twice.");
+    add.node(_btnRow("Three They answer screens, straight in. Answer, then press Continue quickly, while the line is still being said.", [["Play three replies", () => startReplyPreview()]]));
+  } },
+  { f: "learn-resume", title: "A paused session, opened from Learn", rows: add => {
+    add.note("Staged since 11/26. Tapping a paused session's row on Learn started it over without a word. After: a sheet asks first, Continue where you left off or Start over.");
+    add.show("Learn, with a sample pause: the sheet.", _learnResumeShow());
+  } },
+  { f: "le-pedir", title: "Table: can I order from you?", seg: _deckSeg("le-pedir"), rows: add => {
+    add.note("Staged since 11/29. Perd\u00f3n, \u00bfpuedo pedir? becomes Perd\u00f3n, \u00bfle puedo pedir? (Excuse me, can I order from you?). The le is chat's own Spanish, not found in print: your ear decides.");
+    add.node(_btnRow("The line by itself: its card, the sentence to build, and the replies.", [["Play the line", () => startBatchPreview("le-pedir")]]));
+  } },
+  { f: "prices-hour", title: "Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+    add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
+    add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
+    add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
+  } },
+  { f: "three-to-a-tag", title: "No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
+    add.note("Staged since 11/23. A session played at most three lines of one kind, so a fourth was never reached. After: Help loses Necesito un hospital, por favor (the hospital keeps two lines), and your own dietary lines no longer crowd the Counter's \u00bfTiene? lines. The lists below are read from your deck: flip Before and After and they change.");
+    add.node(_tagLines());
+    add.node(_btnRow("Play one whole, straight in. Nothing is recorded.", [["Help sentences", () => startLessonPreview("sent-help")], ["Counter sentences", () => startLessonPreview("sent-counter")]]));
+  } },
 ];

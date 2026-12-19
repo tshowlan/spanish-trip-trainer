@@ -95,6 +95,9 @@ Momentum, Retention), deliberately anti-Duolingo.
   logic the browser can't exercise, `node --check` + served-file/sandbox extraction (brace-match a
   function, `new Function`, stub globals) still applies.
 - Commits end with: `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
+- **Check the files joined, not only one by one** (2026-12-19): `node --check` on a single file cannot see a name already declared in
+  another (`_labRun` in srs.js and lesson.js would have stopped lesson.js loading). Before a deploy, join the scripts in `index.html`'s
+  load order into one scratch file and `node --check` that.
 - **`docs/native-app-list.md` is the running list for the native app stage** (Tom, 2026-12-16): when a web limit is hit and worked around, add a line there the same day (what, why it waits, where the evidence is).
 - `design/` contains approved UI artifacts (HTML). Any UI element with an artifact there must match it exactly (see docs/tripfluent-design-system.md §5); artifacts override text descriptions of visuals.
 - **`docs/design-constitution.md` is the single canonical design rulebook** — every stamped handoff's
