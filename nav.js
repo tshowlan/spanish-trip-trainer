@@ -45,23 +45,19 @@ function _setBloom(active, anchorX) {
   if (!c.dataset.placed) { pos.style.transition = "none"; pos.style.setProperty("--tx", tx); void pos.offsetWidth; pos.style.transition = ""; c.dataset.placed = "1"; }   // no glide on first paint
   else pos.style.setProperty("--tx", tx);
 }
-/* THE LIGHT ANSWERS THE TAP (STAGED tab-quick, Tom 12/15: "Ours feels slightly delayed when clicking a farther tab"; his ESPN recording,
+/* THE LIGHT ANSWERS THE TAP (tab-quick, SHIPPED v735; Tom 12/15: "Ours feels slightly delayed when clicking a farther tab"; his ESPN recording,
    measured: its bubble starts on the touch and lands in 0.15 to 0.20 s, one tab away or four). Ours did nothing in the bar until the page
    had faded out (180 ms), then travelled 260 ms: about 0.45 s from tap to landed. Under the switch the gold tab and the light move at the
    tap; the light is carried on a spring, there at 0.17 s at any distance, a little past, and settled by 0.48 s, stretching on the way
    and squashing as it lands (styles.css; his second look 12/15: "missing movement ... bounce and settles ... more organic"). The page
    still fades and is drawn as before, 180 ms later.
-   THE LIGHT FLARES AS IT IS CARRIED (STAGED tab-pulse, his ask 12/15: "is there any light pulse of the tab bar that we can adopt?"): one
+   THE LIGHT FLARES AS IT IS CARRIED (tab-pulse, SHIPPED v735 as the steady orange, see _flareKind; his ask 12/15: "is there any light pulse of the tab bar that we can adopt?"): one
    soft bloom from the light's own place, rising as it travels, at its fullest as it lands, gone by half a second. It rides the one light
    (the one-light law): no per-tab decoration. */
-// Which flare the light wears (STAGED tab-pulse; the Test Lab's pick, kept in sts_tab_flare): "steady" = a small orange glow that is
-// always under the active tab and only grows and comes back down when the light arrives (Tom 12/16: "it always has the small orange
-// level we have and then the flicker doesnt bounce up. So it just grows and descends"); "ember" = the flicker; "bloom" = the gold bloom.
+// The light's orange (tab-pulse, shipped v735): the low orange glow is on the light whenever the bar shows; styles.css does the rest.
 function _flareKind() {
   const light = document.querySelector("#tabbar .navlight"); if (!light) return;
-  let kind = "steady"; try { kind = localStorage.getItem("sts_tab_flare") || "steady"; } catch (_) {}
-  const on = isStaged("tab-pulse");
-  light.classList.toggle("ember", on && kind === "ember"); light.classList.toggle("steady", on && kind === "steady");
+  light.classList.toggle("steady", isStaged("tab-pulse"));
 }
 function _navLightNow(tabId) {
   const bar = document.getElementById("tabbar"); if (!bar || !bar.classList.contains("show")) return;
@@ -80,7 +76,7 @@ function _navLightNow(tabId) {
     light.classList.remove("pulse"); void light.offsetWidth; light.classList.add("pulse");   // restart the one flare
   }
 }
-/* THE TAB YOU ARE ON, TAPPED (STAGED tab-same, Tom 12/16: "when you press the tab you are already on, does it have to reload? is that
+/* THE TAB YOU ARE ON, TAPPED (tab-same, SHIPPED v735; Tom 12/16: "when you press the tab you are already on, does it have to reload? is that
    just how a web app works", and, of the flare starting when he picked it in the Test Lab: "the button flickers and stays put. Can we
    have that happen when u press the tab you are on?"). It did reload, and only because navTo fades and redraws on every tap. Under the
    switch a tap on the tab you are on: the light flares where it stands (whichever flare is picked; nothing if tab-pulse is off); if the

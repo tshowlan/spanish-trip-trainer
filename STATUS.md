@@ -2080,6 +2080,24 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v735 (2026-12-19): SHIPPED tab-quick, tab-pulse (the steady orange), tab-same: the tab bar
+Tom on v734, asked whether Orange, always on is the pick and the bounce and the same-tab tap are good: "i like it". Live for everyone:
+- **tab-quick:** the gold tab and the light move at the tap; the light is carried on a spring (at the new tab at 0.17 s whatever the
+  distance, about a tenth past, settled by 0.48 s), the notch stretching with the hop and the glow swelling, both squashing as they land.
+- **tab-pulse, as the steady orange:** the background lantern's orange sits under the active tab at a low level and grows once, then
+  settles back, when the light arrives. The other two flares he compared (the gold bloom, the flicker that gutters) are deleted with
+  their keyframes, the Test Lab pick and its stored key.
+- **tab-same:** a tap on the tab you are on flares the light where it stands, draws nothing again, and returns a scrolled page to its
+  top; a screen opened inside a tab still goes back to the tab's first screen.
+The three entries left STAGED and the Test Lab (the What changed box is empty again). The two look classes stay on `<html>` for
+everyone (`look-tab-quick`, `look-tab-pulse`), as shipped looks do.
+Checked in the preview, staging off, the bar driven with stand-in tab screens (the pane has no profile): all three read on; `<html>`
+carries both classes; at rest the light is `steady`, the orange at 0.3; Home to Profile moves the light and the gold tab at the tap,
+0.48 s on the spring curve, `--hop` 3, `nl-swell` and `nl-notch-go` started; the tab you are on, scrolled 500 down: no draw, no fade,
+the flare, the light not moved, one smooth scroll to the top. The pane's animation clock does not run, so the return to rest was read
+from the stepped check at v733, not here. NOT re-run on the real screens: his phone on v734 is the evidence for those.
+Still staged (older, untouched): chips-still, le-pedir, learn-resume, prices-hour, reply-stays, three-to-a-tag, card-pair, two lab-only.
+
 ## v734 (2026-12-16): STAGED tab-same (a tap on the tab you are on: the flare in place, no reload, back to the top)
 Tom on v733: "i like how whe i turn the toggle for orange always on the button flickers and stays put. Can we have that happen when u
 press the tab you are on? Also when you press the tab you are already on, does it have to reload? is that just how a web app works".

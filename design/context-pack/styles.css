@@ -958,7 +958,7 @@ body.in-runner .footer { background: transparent; border-top: none; }
 .navlight .nl-notch { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0;
   width: 22px; height: 2.5px; border-radius: 2px; background: var(--accent-2);
   box-shadow: 0 0 7px 1px color-mix(in srgb, var(--accent) 55%, transparent); }
-/* STAGED tab-quick: the light leaves at the tap (nav.js _navLightNow) and is CARRIED, not slid (Tom 12/15, second look: "its missing
+/* tab-quick (SHIPPED v735): the light leaves at the tap (nav.js _navLightNow) and is CARRIED, not slid (Tom 12/15, second look: "its missing
    movement, the liquid glass option has bounce and settles. It needs to feel more organic"). A spring, the same length at any distance:
    it reaches the new tab at 0.17 s, runs about a tenth of the hop past it, and comes back to rest by 0.48 s (ESPN's bubble, measured:
    there in 0.15 to 0.20 s, settled by 0.35). On the way the notch stretches along the hop (more for a longer one, --hop) and the glow
@@ -975,31 +975,17 @@ body.in-runner .footer { background: transparent; border-top: none; }
   html.look-tab-quick .navlight.go .nl-notch { animation: nl-notch-go 480ms cubic-bezier(.3,.6,.4,1); }
   html.look-tab-quick .navlight.go .nl-glow { animation: nl-glow-go 480ms cubic-bezier(.3,.6,.4,1); }
 }
-/* STAGED tab-pulse: one bloom from the light's own place as it is carried, fullest as it lands. Always on its own layer (will-change), so
-   the phone never swaps layer drawing for page drawing on it; at rest it is fully clear. */
-.navlight .nl-flare { position: absolute; left: -26px; right: -26px; top: 0; bottom: 0; opacity: 0; pointer-events: none; transform-origin: 50% 100%; will-change: transform, opacity;
-  background: radial-gradient(60% 100% at 50% 104%, color-mix(in srgb, var(--accent) 58%, transparent) 0%, color-mix(in srgb, var(--accent) 22%, transparent) 46%, transparent 78%); }
-@keyframes nl-flare { 0% { opacity: 0; transform: scale(.7); } 40% { opacity: 1; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1.3); } }
-/* THE SECOND FLARE, to compare (Tom 12/15: "a dark orange flicker inside closer to the background lantern that flickers as the light gets
-   to the tab ... like liquid glass does"). The background lantern's own orange (the candle wash, 201 106 43), not the tab's gold; and a
-   flicker, not one bloom: it catches as the light arrives (0.17 s), gutters three times, each fainter, and is out by 0.8 s. Which of the
-   two plays is the Test Lab's pick (localStorage sts_tab_pulse; nav.js puts .ember on the light). */
-@keyframes nl-ember {
-  0% { opacity: 0; transform: scale(.78); } 20% { opacity: 1; transform: scale(1.1); } 29% { opacity: .42; transform: scale(.98); }
-  39% { opacity: .9; transform: scale(1.14); } 49% { opacity: .3; transform: scale(.96); } 61% { opacity: .72; transform: scale(1.08); }
-  73% { opacity: .22; transform: scale(1); } 85% { opacity: .4; transform: scale(1.04); } 100% { opacity: 0; transform: scale(1.02); } }
-/* THE THIRD, Tom 12/16: "it always has the small orange level we have and then the flicker doesnt bounce up. So it just grows and
-   descends." The same orange, always there at a low level under the active tab; when the light arrives it grows once (full at 0.2 s)
-   and comes back down to that level by 0.9 s. No second rise. */
+/* THE LIGHT'S ORANGE (tab-pulse, SHIPPED v735 on Tom's word; of three tried 12/15 to 12/16 he kept this one: "it always has the small
+   orange level we have ... it just grows and descends"). The background lantern's own orange (the candle wash, 201 106 43) sits under the
+   active tab all the time at a low level; when the light arrives, or the tab you are on is tapped, it grows once (full at 0.2 s) and comes
+   back down to that level by 0.9 s, with no second rise. Always on its own layer (will-change), so the phone never swaps layer drawing
+   for page drawing on it. (The gold bloom and the flicker that gutters were the other two; both are gone.) */
+.navlight .nl-flare { position: absolute; left: -26px; right: -26px; top: 0; bottom: 0; opacity: 0; pointer-events: none; transform-origin: 50% 100%; will-change: transform, opacity; }
 @keyframes nl-swell { 0% { opacity: .3; transform: scale(.9); } 22% { opacity: 1; transform: scale(1.12); } 100% { opacity: .3; transform: scale(.9); } }
 html.look-tab-pulse .navlight.steady .nl-flare { left: -20px; right: -20px; opacity: .3; transform: scale(.9);
   background: radial-gradient(54% 94% at 50% 106%, rgba(226,128,52,.9) 0%, rgba(201,106,43,.66) 24%, rgba(168,72,26,.34) 50%, transparent 76%); }
 @media (prefers-reduced-motion: no-preference) {
   html.look-tab-pulse .navlight.steady.pulse .nl-flare { animation: nl-swell 900ms cubic-bezier(.35,.45,.3,1) var(--pulse-wait, 0ms) backwards; }
-  html.look-tab-pulse .navlight.pulse:not(.steady) .nl-flare { animation: nl-flare 520ms cubic-bezier(.3,.6,.3,1) var(--pulse-wait, 0ms) both; }
-  html.look-tab-pulse .navlight.pulse.ember .nl-flare { left: -20px; right: -20px;
-    background: radial-gradient(54% 94% at 50% 106%, rgba(226,128,52,.9) 0%, rgba(201,106,43,.66) 24%, rgba(168,72,26,.34) 50%, transparent 76%);
-    animation: nl-ember 820ms linear var(--pulse-wait, 0ms) both; }
 }
 /* the same light, scaled up: one oversized radial moved by transform (never background-position) */
 .bloom { position: fixed; left: 0; bottom: -620px; width: 1240px; height: 1240px; border-radius: 50%;

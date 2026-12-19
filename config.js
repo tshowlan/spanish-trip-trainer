@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v734";
+const APP_BUILD = "v735";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -43,9 +43,9 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-02, v671): "look-accidents", the look audit's plain accidents: text inside buttons and the trip date field take the app's typeface; Stats' By exercise percentages sit in one column and the speed round's clock does not jitter; two stale lines reworded as Code's drafts (Profile says the Stats tab; the plan screen says handle taxis and the bill)
 // SHIPPED (Tom, 2026-12-02, v671): "press-no-bounce", a pressed answer, matching tile, word tile, number chip, or keypad key comes back up without the small bounce, and the session's gold progress bar grows without shooting past
 // SHIPPED (Tom, 2026-12-15, v732, "i like the 20+"): "due-plus", Home's Review row never counts past twenty: above twenty it reads 20+ due; the words, their dates and what a review picks are unchanged
-  "tab-same": "Tapping the tab you are already on no longer reloads the page: the light flares where it stands, and a page you had scrolled down goes back to its top. A screen opened inside a tab (your trip profile) still goes back to the tab's first screen (your ask 12/16). Off: every tap fades and redraws, as live",
-  "tab-quick": "The tab bar answers the tap, with a bounce: the gold tab and the light move the moment you tap; the light is carried on a spring, reaching the new tab in under a fifth of a second however far it goes, running a little past and settling back, stretching on the way and squashing as it lands (your ESPN recording 12/15, and your second look: it needed movement). Off: as live",
-  "tab-pulse": "The tab bar's light flares as it reaches a new tab. Three versions to compare, picked in the Test Lab: a low orange glow that is always under your tab and grows once then settles back (your ask 12/16); a dark orange flicker that catches and gutters; a single soft gold bloom. Off: no flare, as live",
+// SHIPPED (Tom, 2026-12-19, v735, "i like it"): "tab-same", tapping the tab you are already on does not reload the page: the light flares where it stands and a scrolled page goes back to its top; a screen opened inside a tab still returns to the tab's first screen
+// SHIPPED (Tom, 2026-12-19, v735, "i like it"): "tab-quick", the tab bar answers the tap: the gold tab and the light move at the tap; the light is carried on a spring (there in under a fifth of a second at any distance, a little past, settled), stretching on the way and squashing as it lands
+// SHIPPED (Tom, 2026-12-19, v735, "i like it"): "tab-pulse", the tab bar's light carries a low orange glow, the background lantern's colour, always under your tab; it grows once and settles back as the light arrives (of three tried, Tom kept this one)
 // RETIRED (2026-12-15, v726): "tap-first", never shipped. Built on the wrong cause (cutting the voice costs 0.00 s on his phone); its second cut made every ding wait for the word's end, the one moment the ding always froze the page. Replaced by ding-mixed.
 // SHIPPED (Tom, 2026-12-15, v727): "ding-mixed", the right-answer ding no longer freezes the page: on an iPhone the app asks for the mixing sound mode, the ding plays the moment you answer, over the word, and the word finishes instead of being cut; the ding is now silent when the phone is on silent, like the voice (Tom: "I can live with the ding not playing on silent")
 // SHIPPED (Tom, 2026-12-15, v728, "yep those are all good"): "slide-flat", session screens no longer jump as they arrive: the slide moves the screen by its position, so the phone draws it in its true place from the first frame (the tiles sat 5 pixels high during the slide, a card's buttons 2). Tom on his phone: "nothing is shifting"
@@ -139,7 +139,7 @@ const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-op
 function applyLook() {
   const cl = document.documentElement.classList;
   // a SHIPPED look stays in the map and reads on for everyone (isStaged is true for a key no longer in STAGED): its CSS keeps the class it
-  // was played with, so what ships is exactly what Tom saw (v728: slide-flat, opts-whole, ring-digits; v729: whole-points). A retired look is taken out of the map.
+  // was played with, so what ships is exactly what Tom saw (v728: slide-flat, opts-whole, ring-digits; v729: whole-points; v735: tab-quick, tab-pulse). A retired look is taken out of the map.
   Object.keys(LOOK_CLASSES).forEach(f => cl.toggle(LOOK_CLASSES[f], isStaged(f)));
 }
 applyLook();
