@@ -46,13 +46,20 @@ const _monthDay = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d
    about their goal with the time like Chapter 2 session 10? And if they get farther even better". The page names the goal for the date (the
    Learn tab's FOR THE TRIP line, said in words) and the two chapters, read from the deck this learner will be served. The chapter lines are
    CODE'S DRAFT from Tom's own words; chat's pass is owed. Chapter 3 is not drawn: it is not built, and the intake promises nothing that is not there. */
-const PLAN_CHAPTER_LINES = ["One-word answers that make you functional.", "The phrases you are most likely to use, place by place."];
+/* v745 (Tom 12/20, after seeing v744): one page was "def way too much", so the chapters always get their own page; "Lets also not recreate the
+   descriptions of the chapters. Lets use the descriptions we have in the learn section" (my two lines are gone: the page reads each
+   chapter's title and line from the deck, the ones Learn prints); chapter 3 is drawn from the pack's `flow.upcoming`; the tiles left for
+   two other drawings; the checkmarks came back as one fixed list about the whole app, never the goal (CODE'S DRAFT, to workshop). */
+const PLAN_CHECKS = ["Order food and drinks, and pay", "Ask for what you need in a shop or on the street", "Catch prices and times when you hear them", "Be polite, and sound like yourself"];
+const PLAN_CHECK_DIET = "Order food that is safe for you, and pay";   // takes the first line's place for a learner with a dietary answer
 function planChaptersFor(draft) {   // the chapters as this learner will be served them: the deck is built for the draft, read, and put back. Nothing is saved.
   const keepP = state.profile, keepA = state.active; let out = [];
   try {
     state.profile = { destination: draft.destination, tripDate: draft.date, needs: draft.needs.slice(), allergies: draft.allergies.slice(), lodging: [], transport: [], grammar: draft.grammar || "neutral", level: "new", home: "" };
     state.active = draft.destination; rebuildDeck();
     out = DECK.stages.filter(st => st.pass == null || st.pass <= 1).map(st => ({ title: st.title, blurb: st.blurb || "", n: st.lessons.filter(l => !l.bonus).length }));
+    const pk = (typeof activePack === "function") ? activePack() : null;
+    out.coming = (pk && pk.flow && pk.flow.upcoming) ? pk.flow.upcoming.map(c => ({ title: c.title, blurb: c.blurb || "" })) : [];   // chapters named before they are built
   } catch (e) { console.warn("plan page: the deck for these answers could not be read", e); }
   finally { state.profile = keepP; state.active = keepA; try { rebuildDeck(); } catch (e) { console.warn("plan page: the deck could not be put back", e); } }
   return out;
@@ -141,8 +148,8 @@ function renderOnboarding(opts) {
   const go = s => { trail.push(screen); screen = s; render(); };
   const goBack = () => { if (trail.length) { screen = trail.pop(); render(); } };
   const welcomePick = () => isStaged("intake-welcome") ? labPick("welcome", "c") : "";   // C is the default: the screen Tom sent
-  const planPick = () => isStaged("intake-plan") ? labPick("plan", "a") : "";
-  const toPlan = () => (planPick() === "b" && !returning) ? "how" : "plan";   // drawing B: how the app is built gets its own page before the plan
+  const planPick = () => isStaged("intake-plan") ? "b" : "";   // the one-page drawing left at v745 (Tom: "def way too much")
+  const toPlan = () => (planPick() && !returning) ? "how" : "plan";   // how the app is built gets its own page before the plan
   const afterDiet = () => intakeShort() ? "grammar" : "home";   // intake-short: no home city question
   const nextAfterNeeds = () => draft.needs.includes("allergies") ? "allergens" : afterDiet();
 
@@ -167,15 +174,19 @@ function renderOnboarding(opts) {
          wordmark and the line, centred in the middle of the screen on a quiet slanted wash of the app's blue; one button at the bottom.
          Only opacity moves, and what fades in keeps its layer (will-change), so nothing shifts when a fade ends on iPhone. */
       const pick = welcomePick();
+      /* v745 (Tom: "Do we want to keep this trip italicized? Is welcome to the right font... I just dont want to use 4 fonts on the screen"):
+         "Welcome to" was Plus Jakarta Sans at 500 over Lato lines; it is Lato now, so the screen is the logo and one face. The app loads no
+         italic Lato, so the slant on "this trip" was one the browser made up; the stress is the bold weight, a real file. Both have a picker. */
+      const em = labPick("hello_em", "bold");
       wrap.classList.add("onb-hello-wrap");
       const small = `<p class="oh-small">A few quick questions and you'll get a plan timed to your departure.</p>`;
       const hello = el(`<div class="onb-hello w-${pick}">
         ${pick === "b" ? `<div class="oh-photo oh-in"><img src="./img/es/hero.jpg" alt=""></div>` : ""}
         ${pick === "c" ? `<div class="oh-ground"></div>` : `<div class="oh-stage">${pick === "a" ? `<div class="oh-mark oh-in"><div class="oh-glow"></div>${lighthouse(128)}</div>` : ""}</div>`}
         <div class="oh-words oh-in" style="animation-delay:${pick === "c" ? ".15s" : ".35s"}">
-          <div class="oh-kicker">Welcome to</div>
+          <div class="oh-kicker${labPick("hello_kicker", "lato") === "lato" ? " k-lato" : ""}">Welcome to</div>
           <div class="oh-name">${wordmark(44)}</div>
-          <p class="oh-line"><span>Not a fluency app.</span><span>A get-ready-for-<i>this trip</i> app.</span></p>
+          <p class="oh-line"><span>Not a fluency app.</span><span>A get-ready-for-${em === "italic" ? "<i>this trip</i>" : em === "bold" ? "<b>this trip</b>" : "this trip"} app.</span></p>
           ${pick === "c" ? small : ""}
         </div>
         <div class="oh-foot oh-in" style="animation-delay:.7s">
@@ -276,7 +287,7 @@ function renderOnboarding(opts) {
 
     } else if (screen === "needs") {
       wrap.appendChild(el(`<div class="onb-q">Anything we should tailor for?</div>`));
-      wrap.appendChild(el(`<div class="onb-sub">${isStaged("intake-pick-line") ? "Pick as many as you'd like or none." : "Pick any."} Dietary needs get their own safety phrases. It's our specialty.</div>`));   // Tom's line 12/20
+      wrap.appendChild(el(`<div class="onb-sub">${isStaged("intake-pick-line") ? "Pick as many as you'd like or none." : "Pick any."} ${isStaged("intake-pick-line") ? "Dietary needs get their own lines in the sessions at the table." : "Dietary needs get their own safety phrases."} It's our specialty.</div>`));   // Tom's line 12/20; v745, Tom: "should we say they get their own exercises in sessions at the table or something? Saying they get their own safety phrases almost feels like its in a safety section" (true to the deck: the words join Table words, the lines join the Table sessions or make the row Your table lines)
       const chips = el(`<div class="chips"></div>`);
       needsList().forEach(([key, label]) => {
         const on = draft.needs.includes(key);
@@ -376,21 +387,24 @@ function renderOnboarding(opts) {
       wrap.appendChild(choices);
 
     } else if (screen === "how" || (screen === "plan" && planPick())) {
-      const d = destInfo(draft.destination), pick = planPick();
+      const d = destInfo(draft.destination);
       const days = Math.max(0, daysUntil(draft.date)), weeks = Math.max(1, Math.round(days / 7));
       const chapters = planChaptersFor(draft), goal = planGoal(chapters, days);
       const dietary = ["gluten_free", "celiac", "lactose_free", "vegetarian"].some(k => draft.needs.includes(k)) || draft.allergies.length > 0;
-      const lines = draft.destination === "spain" ? PLAN_CHAPTER_LINES : chapters.map(c => c.blurb);
-      const chapRows = withGoal => `<div class="pl-chaps">${chapters.map((c, i) => `<div class="pl-chap">
-          <div class="pl-k"><span>Chapter ${i + 1} \u00b7 ${c.n} sessions</span>${withGoal && goal.at === i ? `<span class="pl-goal-tag">Your goal</span>` : ""}</div>
-          <div class="pl-t">${c.title}</div>
-          ${lines[i] ? `<div class="pl-d">${lines[i]}</div>` : ""}
-          ${dietary && i === 1 ? `<div class="pl-d pl-diet">Your dietary lines are built in.</div>` : ""}
-        </div>`).join("")}</div>`;
-      if (screen === "how") {   // drawing B, page one: how the app is built
+      const all = chapters.concat(chapters.coming || []);   // the chapters as Learn names them, then the ones named before they are built
+      const checksAt = labPick("checks", "plan");           // where the checkmarks sit: the plan page, the chapters page, or nowhere
+      const checks = () => `<div class="pl-checks"><div class="pl-k">What Tripfluent gets you ready to do</div><ul class="pl-list">${(dietary ? [PLAN_CHECK_DIET].concat(PLAN_CHECKS.slice(1)) : PLAN_CHECKS).map(c => `<li>${icon("check", 15)}<span>${c}</span></li>`).join("")}</ul></div>`;
+      if (screen === "how") {   // how the app is built, a page of its own
+        const draw = labPick("how", "path");   // path: a route with numbered stops. list: big numerals, hairlines. tiles: the v743 boxes Tom did not like, kept to compare
+        const nWord = ["No", "One", "Two", "Three", "Four", "Five"][all.length] || String(all.length);
         wrap.appendChild(el(`<div class="onb-q pl-title">How Tripfluent is built</div>`));
-        wrap.appendChild(el(`<div class="onb-sub">Two chapters, in the order you will need them.</div>`));
-        wrap.appendChild(el(chapRows(false)));
+        wrap.appendChild(el(`<div class="onb-sub">${nWord} chapter${all.length === 1 ? "" : "s"}, in the order you will need them.</div>`));
+        if (draw === "tiles") {
+          wrap.appendChild(el(`<div class="pl-chaps">${all.map((c, i) => `<div class="pl-chap"><div class="pl-k"><span>Chapter ${i + 1}</span></div><div class="pl-t">${c.title}</div>${c.blurb ? `<div class="pl-d">${c.blurb}</div>` : ""}</div>`).join("")}</div>`));
+        } else {
+          wrap.appendChild(el(`<div class="pl-steps pl-${draw}">${all.map((c, i) => `<div class="pl-step"><div class="pl-num">${i + 1}</div><div class="pl-st"><div class="pl-t">${c.title}</div>${c.blurb ? `<div class="pl-d">${c.blurb}</div>` : ""}</div></div>`).join("")}</div>`));
+        }
+        if (checksAt === "how") wrap.appendChild(el(checks()));
         const next = el(`<button class="btn" style="margin-top:22px">Continue</button>`);
         next.addEventListener("click", () => go("plan"));
         wrap.appendChild(next);
@@ -402,7 +416,7 @@ function renderOnboarding(opts) {
           <div class="pl-d">${goal.goalN} session${goal.goalN === 1 ? "" : "s"}, about six minutes each. If you get farther, even better.</div>
           ${days > 0 ? `<div class="pl-pace">${planLine(days)}</div>` : ""}
         </div>`));
-        if (pick === "a") { wrap.appendChild(el(`<div class="pl-k pl-sec">How it is built</div>`)); wrap.appendChild(el(chapRows(true))); }
+        if (checksAt === "plan") wrap.appendChild(el(checks()));
         wrap.appendChild(el(`<p class="onb-dim pl-foot">All in ${d.dialect}. Change any of this later in Profile, under Edit trip profile.</p>`));
         const btn = el(`<button class="btn">Start my first lesson \u2192</button>`);
         btn.addEventListener("click", finish);
@@ -438,7 +452,20 @@ function renderOnboarding(opts) {
       btn.addEventListener("click", finish);
       wrap.appendChild(btn);
     }
+    /* THE BUTTON STAYS PUT (Tom 12/20, STAGED "intake-foot"): "Should the continue button be stuck to the bottom of the screen instead of
+       bouncing around". The screen's own buttons (Continue, Got it, Start, and a Skip under them) move into the bar every exercise uses, at the
+       bottom of the screen, so they sit in one place from screen to screen; the page keeps room under its last line so nothing hides behind it.
+       A screen whose choices move it on has no button and gets no bar. The welcome already has its button at the bottom. */
     app.appendChild(wrap);
+    if (isStaged("intake-foot") && !fullHello && screen !== "welcome") {
+      const btns = Array.from(wrap.children).filter(n => n.matches && n.matches("button.btn, button.btn-quiet"));
+      if (btns.length) {
+        const f = footer(""); f.classList.add("onb-foot");
+        btns.forEach(b => { b.style.marginTop = ""; f.appendChild(b); });
+        wrap.style.paddingBottom = (f.offsetHeight + 20) + "px";
+        if (document.documentElement.scrollHeight > window.innerHeight + 2) { f.classList.add("over"); wrap.style.paddingBottom = (f.offsetHeight + 20) + "px"; }   // only a page that scrolls fades under the bar; a short page shows its ground whole
+      }
+    }
   }
 
   function finish() {
@@ -456,6 +483,7 @@ function renderOnboarding(opts) {
     applyTrip(draft.destination);              // load existing progress for this destination (if any)
     state.profile = newProfile;                // refresh the plan with the new answers
     save(); rebuildDeck();
+    clearFooter();   // the intake's bottom bar (intake-foot) leaves with the intake
     // the level quiz no longer seeds progress (Tom 10/31): everyone starts at zero and marks Known on the Learn tab
     toast(`¡Vamos! ${d.flag} ${Math.max(0, daysUntil(draft.date))} days to go`);
     const first = DECK.stages[0] && DECK.stages[0].lessons[0];

@@ -3093,3 +3093,32 @@ body:has(.onb-hello) .topbar { display: none; }
 .onb-hello.w-c .oh-line { margin: 22px auto 0; }
 .onb-hello.w-c .oh-small { font-size: var(--type-3); margin: 12px auto 0; max-width: 21em; }
 .onb-hello.w-c .oh-foot { margin-top: 0; }
+
+/* ============================== THE INTAKE, v745 (Tom's notes on v744; all STAGED) ============================== */
+/* the welcome: "Welcome to" in the face of the lines under it, so the screen is the logo and one face */
+.onb-hello .oh-kicker.k-lato { font-family: var(--font-display); font-weight: 400; }
+.onb-hello .oh-line b { font-weight: 700; }
+/* the chapters page without tiles. PATH: a route with numbered stops and a line between them. LIST: big numerals and hairlines. */
+.pl-steps { margin: 22px 0 0; }
+.pl-step { position: relative; display: flex; gap: 14px; align-items: flex-start; }
+.pl-step .pl-t { font-family: var(--font-display); font-size: var(--type-4); font-weight: 700; line-height: 1.25; color: var(--text); margin: 0 0 4px; }
+.pl-step .pl-st { flex: 1 1 auto; min-width: 0; }
+.pl-path .pl-step { padding-bottom: 26px; }
+.pl-path .pl-step:last-child { padding-bottom: 0; }
+.pl-path .pl-num { flex: 0 0 30px; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--accent-2); color: var(--accent-2); background: var(--bg); font-family: var(--font-display); font-size: var(--type-3); font-weight: 700; position: relative; z-index: 1; }
+.pl-path .pl-step:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 1.5px; background: color-mix(in srgb, var(--accent-2) 38%, transparent); }
+.pl-path .pl-st { padding-top: 4px; }
+.pl-list .pl-step { padding: 16px 0; border-top: 1px solid var(--border); }
+.pl-list .pl-step:last-child { border-bottom: 1px solid var(--border); }
+.pl-list .pl-num { flex: 0 0 30px; font-family: var(--font-title); font-size: var(--type-6); font-weight: 700; line-height: 1; color: var(--accent-2); }
+/* the checkmarks: one fixed list about the whole app */
+.pl-checks { margin: 22px 0 0; }
+.pl-list-wrap { margin: 0; }
+.pl-checks .pl-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.pl-checks .pl-list li { display: flex; gap: 10px; align-items: flex-start; font-size: var(--type-3); line-height: 1.4; color: var(--text); }
+.pl-checks .pl-list li svg { flex: 0 0 auto; margin-top: 2px; color: var(--green, #3fae6a); }
+/* the button stays put (intake-foot): the exercises' bottom bar, the page fading under it so no band cuts the screen */
+.footer.onb-foot { border-top: none; background: transparent; }
+.footer.onb-foot.over { background: linear-gradient(180deg, transparent 0, var(--bg) 26px); padding-top: 30px; }
+.footer.onb-foot .btn-quiet { margin-top: 10px; }

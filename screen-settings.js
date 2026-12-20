@@ -591,24 +591,27 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("The editor a learner opens later. Leave with Back and nothing changes.", [["Open the trip profile editor", () => renderProfileEdit()]]));
   } },
   { f: "intake-welcome", title: "2. The first screen, as a ceremony", rows: add => {
-    add.note("Full screen, no top bar, the button at the bottom. Today's words, placed. C is the Whoop screen you sent: no picture, the words centred in the middle on a quiet wash of blue. A is the lighthouse and its light. B is a photo of the place (Park G\u00fcell here; a new person has not picked a country yet). Each part fades in; the pane I test in cannot show fades, so the motion is yours to judge.");
-    add.node(_pickRow("Pick a drawing, then open it.", "welcome", [["c", "C \u00b7 Words only"], ["a", "A \u00b7 Lighthouse"], ["b", "B \u00b7 Photo"]], "c"));
+    add.note("You picked C. Changed 12/20 from your notes: \u201cWelcome to\u201d was a second typeface (Plus Jakarta Sans) over lines in Lato; it is Lato now, so the screen is the logo and one typeface. The slant on \u201cthis trip\u201d was made up by the browser, because the app carries no slanted Lato; it is bold now, which is a real cut of the font. Both have a picker so you can compare. A and B are still here.");
+    add.node(_pickRow("The drawing.", "welcome", [["c", "C \u00b7 Words only"], ["a", "A \u00b7 Lighthouse"], ["b", "B \u00b7 Photo"]], "c"));
+    add.node(_pickRow("\u201cWelcome to\u201d.", "hello_kicker", [["lato", "Lato, like the lines"], ["jakarta", "As it was"]], "lato"));
+    add.node(_pickRow("\u201cthis trip\u201d.", "hello_em", [["bold", "Bold"], ["plain", "Plain"], ["italic", "Slanted, as it was"]], "bold"));
     add.node(_btnRow("Straight in. Nothing is saved.", [["Open the welcome", _walkAt("welcome")]]));
   } },
-  { f: "intake-plan", title: "3. The plan page, redrawn", rows: add => {
-    add.note("The goal for the date in words, read from the same sum as the Learn tab's For the trip line, then how the app is built. A is one page. B puts the chapters on a page of their own first. The two chapter lines are my draft from your words; chat's pass is owed. Chapter 3 is left out because it is not built.");
-    add.node(_pickRow("Pick a drawing, then open a case.", "plan", [["a", "A \u00b7 One page"], ["b", "B \u00b7 Two pages"]], "a"));
-    add.node(_btnRow("Each case straight in. Nothing is saved.", [
-      ["Six weeks out", () => renderOnboarding({ walk: true, screen: labPick("plan", "a") === "b" ? "how" : "plan", seed: { destination: "spain", date: _inDays(44) } })],
-      ["Ten days out", () => renderOnboarding({ walk: true, screen: labPick("plan", "a") === "b" ? "how" : "plan", seed: { destination: "spain", date: _inDays(10) } })],
-      ["Twenty days, celiac", () => renderOnboarding({ walk: true, screen: labPick("plan", "a") === "b" ? "how" : "plan", seed: { destination: "spain", date: _inDays(20), needs: ["celiac"] } })]]));
+  { f: "intake-plan", title: "3. The plan, on two pages", rows: add => {
+    add.note("Changed 12/20 from your notes. The one-page drawing is gone. Page one is how the app is built: three chapters, each with the name and the line the Learn tab prints (my two lines are gone). Chapter 3 is on it: its name is the working title from November, its line is my draft from your words. The tiles are replaced by two drawings, Path and List; Tiles is kept only to compare. Page two is your goal. The checkmarks are back as one fixed list about the whole app, not the goal, so it never changes with the date; the words are my draft, to workshop. Pick where they sit.");
+    add.node(_pickRow("The chapters page.", "how", [["path", "Path"], ["list", "List"], ["tiles", "Tiles, as it was"]], "path"));
+    add.node(_pickRow("The checkmarks.", "checks", [["plan", "On the goal page"], ["how", "On the chapters page"], ["off", "Off"]], "plan"));
+    add.node(_btnRow("Each case opens at the chapters page; Continue goes to the goal. Nothing is saved.", [
+      ["Six weeks out", () => renderOnboarding({ walk: true, screen: "how", seed: { destination: "spain", date: _inDays(44) } })],
+      ["Ten days out", () => renderOnboarding({ walk: true, screen: "how", seed: { destination: "spain", date: _inDays(10) } })],
+      ["Twenty days, celiac", () => renderOnboarding({ walk: true, screen: "how", seed: { destination: "spain", date: _inDays(20), needs: ["celiac"] } })]]));
   } },
   { f: "intake-known-demo", title: "4. Already know some Spanish?: the swipe, shown", rows: add => {
     add.note("A session row slides left, Known appears, a tap lands on it, the row slides back, on a loop. Above the line that says it.");
     add.node(_btnRow("Straight in. Nothing is saved.", [["Open that screen", _walkAt("known", { destination: "spain", date: _inDays(30) })]]));
   } },
   { f: "learn-known-peek", title: "5. Learn, first look: the row slides to show Known", rows: add => {
-    add.note("Once, the first time Learn is seen: the next session's row slides left by itself, Known shows, the row slides back. Never for someone who has already marked a session Known. The button replays it for you.");
+    add.note("Once, the first time Learn is seen: a session's row slides left by itself, Known shows, the row slides back. Never for someone who has already marked a session Known. Changed 12/20 from your note: it plays on a row that is on screen (for a new person, First words 1 at the top), and the button below opens Learn at its top and plays it on the first row there, where a new person would see it.");
     add.node(_btnRow("Opens Learn and plays it.", [["Play it on Learn", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
   } },
   { f: "intake-back", title: "6. The intake: a Back button", rows: add => {
@@ -616,12 +619,16 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("Walk it and go back and forth. Nothing is saved.", [["Walk the intake", _walkAt("welcome")]]));
   } },
   { f: "intake-pick-line", title: "7. Dietary screen: your line", rows: add => {
-    add.note("Before: Pick any. After: Pick as many as you'd like or none.");
+    add.note("Before: Pick any. Dietary needs get their own safety phrases. After: Pick as many as you'd like or none. Dietary needs get their own lines in the sessions at the table. The second sentence is from your note; the words are my draft.");
     add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("needs", { destination: "spain", date: _inDays(30) })]]));
   } },
   { f: "intake-forms-room", title: "8. Adjective forms: room under the question", rows: add => {
     add.note("Before: 4 points between the question and the first choice. After: 20, the same as a question with a grey line under it.");
     add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })]]));
+  } },
+  { f: "intake-foot", title: "9. The intake: the button stays at the bottom", rows: add => {
+    add.note("Before: Continue sat under the last choice, so it moved up and down from screen to screen. After: it sits at the bottom of the screen on every screen, like the button in an exercise. A long list scrolls under it.");
+    add.node(_btnRow("Walk it and watch the button. Nothing is saved.", [["Walk the intake", _walkAt("welcome")]]));
   } },
   { f: "prices-hour", title: "Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");

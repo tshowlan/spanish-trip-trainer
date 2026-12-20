@@ -481,3 +481,7 @@ luminous law.)
 - 2026-12-20 — (Tom) The intake asks; the app teaches in place, the first time a thing is seen. No tour: "i dont like tutorials that make you bounce around the app."
 - 2026-12-20 — (Tom) Known is taught three times: on its intake screen (with a drawing of the swipe), by the row sliding on the first Learn look, and by a reminder after a session got all right. Known is free.
 - 2026-12-20 — (Tom) Mexico stays offered at the intake: he builds Mexico before shipping.
+- 2026-12-20 — (Tom) The intake does not ship until its screens are settled: "lets wait on shipping the intake until we settle this, we dont have to worry about other users. its just me."
+- 2026-12-20 — (Tom) The plan is two pages: how the app is built, then the goal. One page was "def way too much". The chapters page uses the names and lines the Learn tab prints, never a second set, and names chapter 3 before it is built.
+- 2026-12-20 — (Tom) An intake screen's button sits at the bottom of the screen, in one place from screen to screen.
+- 2026-12-20 — (Tom) The intake's checkmarks say what the whole app gets you ready to do, not what the goal reaches; the words are being workshopped.

@@ -408,11 +408,21 @@ function _knownPeek(wrap) {
     if (state.knownPeek) return;
     if (Object.values(state.lessons || {}).some(r => r && r.known)) { state.knownPeek = todayStr(); save(); return; }
   }
-  const row = wrap.querySelector(".lesson.next:not(.known)") || wrap.querySelector(".lesson:not(.known)");
-  if (!row || !row.querySelector(".lesson-known")) return;
-  if (!again) { state.knownPeek = todayStr(); save(); }
+  /* v745 (Tom 12/20): "shouldnt that be shown for like first words part 2 or even 1. Its more where someone will look when they first enter.
+     Also when I click the example it takes me to the bottom of the learn page and I need to scroll up". The row that slides is one ON SCREEN:
+     the next session's row when it is in view (for a new person that is First words 1, at the top), otherwise the first row in view. The page
+     is never scrolled to reach one. The Test Lab's replay opens Learn at its top, so it plays where a new person would see it. */
+  if (again) { window._learnScroll = null; window.scrollTo(0, 0); const sc = document.scrollingElement; if (sc) sc.scrollTop = 0; }
+  if (!wrap.querySelector(".lesson:not(.known) .lesson-known")) return;
   setTimeout(() => {
-    if (!document.body.contains(row) || row.classList.contains("swiping")) return;
+    if (!document.body.contains(wrap)) return;
+    if (again) window.scrollTo(0, 0);
+    const bar = document.getElementById("tabbar"), floor = (bar && bar.getBoundingClientRect().top > 0) ? bar.getBoundingClientRect().top : window.innerHeight;
+    const seen = r => { const b = r.getBoundingClientRect(); return b.height > 0 && b.top >= 60 && b.bottom <= floor; };
+    const rows = Array.from(wrap.querySelectorAll(".lesson:not(.known)")).filter(r => r.querySelector(".lesson-known") && seen(r));
+    const row = rows.find(r => r.classList.contains("next")) || rows[0];
+    if (!row || row.classList.contains("swiping")) return;
+    if (!again) { state.knownPeek = todayStr(); save(); }   // spent only when it was actually played
     row.classList.add("peek", "swiped"); row.style.transform = "translateX(-96px)";
     setTimeout(() => {
       if (!document.body.contains(row) || row.classList.contains("swiping")) return;
