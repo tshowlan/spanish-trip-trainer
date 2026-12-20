@@ -3004,3 +3004,81 @@ html.look-ring-digits .at-ring-c .at-num { font-variant-numeric: normal; }
 .hero-tile.hero-pick .pick-go-strip:disabled { cursor: default; }
 .hero-tile.hero-pick .pick-go-strip:disabled svg { opacity: .3; }
 .hero-tile.hero-pick:has(.pick-go-strip:active:not(:disabled)) { transform: translateY(3px); border-bottom-width: 1px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }   /* the key goes down, as the normal tile's does */
+
+/* ============================== THE INTAKE, 12/20 (all STAGED; each block is read only when its switch puts its markup on the page) ============================== */
+/* the top row: Back on the left (intake-back), the Test Lab's Leave link on the right */
+.onb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin: 0 0 10px; }
+.onb-top .onb-leave { width: auto; margin-left: auto; padding: 6px 0; font-size: var(--type-2); }
+.onb-back { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; padding: 6px 8px 6px 0; margin-left: -2px; color: var(--text-dim);
+  font-family: var(--font-display); font-size: var(--type-3); font-weight: 600; cursor: pointer; }
+.onb-back svg { display: block; }
+
+/* THE WELCOME, A CEREMONY (intake-welcome): the whole screen, no top bar, the button at the bottom */
+body:has(.onb-hello) .topbar { display: none; }
+.onb.onb-hello-wrap { padding: 0; }
+.onb-hello { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; box-sizing: border-box;
+  padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px); overflow: hidden; }
+.onb-hello .oh-stage { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 200px; }
+.onb-hello .oh-mark { position: relative; display: inline-block; }
+.onb-hello .oh-mark .lighthouse { position: relative; }
+/* the lantern's light: the chapter door's recipe (a radial layer behind the mark, never a filter), larger */
+.onb-hello .oh-glow { position: absolute; inset: -110px -150px; pointer-events: none;
+  background: radial-gradient(closest-side at 50% 38%, rgba(216,183,19,0.34) 0%, rgba(216,183,19,0.20) 32%, rgba(216,183,19,0.10) 58%, rgba(216,183,19,0.03) 80%, rgba(216,183,19,0) 100%); }
+.onb-hello .oh-words { position: relative; }
+.onb-hello .oh-kicker { font-family: var(--font-title); font-size: var(--type-5); font-weight: 500; color: var(--text-dim); margin: 0 0 8px; }
+.onb-hello .oh-name .wordmark { height: 44px; width: auto; max-width: 100%; }   /* width auto: the mark is as wide as its letters, so it sits where the words sit */
+.onb-hello.w-a .oh-words { text-align: center; }
+.onb-hello.w-a .oh-name .wordmark { margin: 0 auto; }
+.onb-hello.w-a .oh-line { margin-left: auto; margin-right: auto; }
+.onb-hello.w-a .oh-small { text-align: center; }
+.onb-hello .oh-line { font-size: var(--type-4); line-height: 1.4; color: var(--text); margin: 18px 0 0; max-width: 20em; }
+.onb-hello .oh-line span { display: block; }   /* a sentence to a line: the hyphens in get-ready-for never break it */
+.onb-hello .oh-foot { position: relative; margin-top: 36px; }
+.onb-hello .oh-small { font-size: var(--type-2); line-height: 1.45; color: var(--text-dim); margin: 0 0 14px; }
+.onb-hello .oh-leave { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: 16px; width: auto; font-size: var(--type-2); z-index: 2; }
+/* B: the photo fills the top of the screen and fades into the ground */
+.onb-hello.w-b .oh-photo { position: absolute; left: 0; right: 0; top: 0; height: 62vh; height: 62dvh; pointer-events: none; }
+.onb-hello.w-b .oh-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, rgba(0,0,0,.55) 74%, rgba(0,0,0,.18) 90%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 0%, #000 52%, rgba(0,0,0,.55) 74%, rgba(0,0,0,.18) 90%, transparent 100%); }
+.onb-hello.w-b .oh-stage { min-height: 46vh; min-height: 46dvh; }
+.onb-hello.w-b .oh-leave { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+/* each part fades in, in turn. Only opacity moves, and the layer is kept after the fade (will-change) so nothing shifts when it ends on iPhone */
+.onb-hello .oh-in { will-change: opacity; animation: oh-in 900ms ease both; }
+@keyframes oh-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .onb-hello .oh-in { animation: none; } }
+
+/* ALREADY KNOW SOME SPANISH?: the swipe, shown (intake-known-demo) */
+.kn-demo { margin: 16px 0 18px; }
+.kn-demo .kn-cap { font-family: var(--font-display); font-size: var(--type-1); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); margin: 0 0 8px; }
+.kn-demo .kn-clip { overflow: hidden; border-radius: var(--radius); padding: 2px 0; }
+.kn-demo .kn-row { pointer-events: none; background: var(--bg-card); border: 1px solid var(--border); will-change: transform; animation: kn-slide 4.4s cubic-bezier(.4,0,.2,1) infinite; }
+.kn-demo .kn-row .lmain { flex: 1 1 auto; min-width: 0; }
+.kn-demo .kn-row .lesson-known { opacity: 1; display: flex; align-items: center; justify-content: center; }
+.kn-demo .kn-tap { position: absolute; left: calc(100% + 6px + 45px - 19px); top: calc(50% - 19px); width: 38px; height: 38px; border-radius: 50%;
+  border: 2px solid #fff; background: rgba(255,255,255,.28); opacity: 0; will-change: transform, opacity; animation: kn-tap 4.4s ease-out infinite; }
+@keyframes kn-slide { 0%, 16% { transform: translateX(0); } 30%, 76% { transform: translateX(-96px); } 90%, 100% { transform: translateX(0); } }
+@keyframes kn-tap { 0%, 44% { opacity: 0; transform: scale(.55); } 50% { opacity: 1; transform: scale(.9); } 62% { opacity: 0; transform: scale(1.5); } 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .kn-demo .kn-row { animation: none; transform: translateX(-96px); } .kn-demo .kn-tap { animation: none; } }
+
+/* LEARN, FIRST LOOK (learn-known-peek): the row's own slide, a little slower */
+.lesson.peek:not(.swiping) { transition: transform 420ms cubic-bezier(.2,.7,.3,1); }
+
+/* THE PLAN PAGE, REDRAWN (intake-plan) */
+.pl-head { margin: 4px 0 20px; }
+.pl-flag { font-size: 34px; line-height: 1; margin: 0 0 10px; }
+.pl-title { font-family: var(--font-title); font-size: var(--type-6); font-weight: 700; line-height: 1.15; color: var(--text); }
+.onb-q.pl-title { margin: 6px 0 6px; }
+.pl-k { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--font-display); font-size: var(--type-1); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.pl-goal { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 16px 14px; }
+.pl-goal .pl-k { color: var(--accent-2); }
+.pl-goal-w { font-family: var(--font-title); font-size: var(--type-5); font-weight: 700; line-height: 1.2; color: var(--text); margin: 8px 0 6px; }
+.pl-d { font-size: var(--type-3); line-height: 1.45; color: var(--text-dim); }
+.pl-pace { font-size: var(--type-3); line-height: 1.45; color: var(--text); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.pl-sec { margin: 24px 0 10px; }
+.pl-chaps { display: flex; flex-direction: column; gap: 10px; }
+.pl-chap { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.pl-chap .pl-t { font-family: var(--font-display); font-size: var(--type-4); font-weight: 700; line-height: 1.25; color: var(--text); margin: 6px 0 4px; }
+.pl-goal-tag { font-size: var(--type-1); letter-spacing: .06em; color: var(--accent-2); border: 1px solid color-mix(in srgb, var(--accent-2) 55%, transparent); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.pl-diet { color: var(--accent-2); margin-top: 4px; }
+.pl-foot { margin: 18px 0 16px; }

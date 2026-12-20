@@ -478,3 +478,6 @@ luminous law.)
 - 2026-12-19 — (Tom, correcting Code) le-pedir, prices-hour and three-to-a-tag were NOT approved: the line above this one recording their ship is void, and they are staged again. reply-stays and learn-resume ship. A ship word that could mean more than one set of switches is asked about before anything is shipped.
 - 2026-12-19 — (Tom) le-pedir ships: Perdón, ¿le puedo pedir? passes his ear ("Can I order from you is good to go").
 - 2026-12-20 — (Tom) The intake is cut to the questions that do something: the kind of trip, lodging, transport, home city and the chat-with-locals choice are no longer asked (staged `intake-short`, v742; none changed a session, measured 12/19). The first screens, how-to-use, where Known is taught and free-or-paid are open: Tom and Code discuss first, then chat.
+- 2026-12-20 — (Tom) The intake asks; the app teaches in place, the first time a thing is seen. No tour: "i dont like tutorials that make you bounce around the app."
+- 2026-12-20 — (Tom) Known is taught three times: on its intake screen (with a drawing of the swipe), by the row sliding on the first Learn look, and by a reminder after a session got all right. Known is free.
+- 2026-12-20 — (Tom) Mexico stays offered at the intake: he builds Mexico before shipping.

@@ -395,6 +395,31 @@ function renderLearn() {
   wrap.appendChild(scroll);
   if (window._learnScroll != null && isStaged("learn-peek")) { const y = window._learnScroll; window._learnScroll = null; requestAnimationFrame(() => window.scrollTo(0, y)); }   // back to the same spot (Tom 9/22)
   app.appendChild(wrap);
+  if (_learnView === "journey") _knownPeek(wrap);
+}
+/* THE KNOWN PEEK (Tom 12/20, STAGED "learn-known-peek"): "b can be a quick slide left of the session bar on first learn look". The first time
+   the Learn tab is seen, the next session's row slides left by itself, Known shows behind it for a moment, and the row slides back: the
+   swipe is shown where it lives, once. A learner who has already marked a session Known never sees it (they found it). No words are added.
+   The Test Lab replays it (window._knownPeekAgain). The slide is the swipe's own transform, a little slower. */
+function _knownPeek(wrap) {
+  if (!isStaged("learn-known-peek") || !isStaged("learn-known")) return;
+  const again = !!window._knownPeekAgain; window._knownPeekAgain = false;
+  if (!again) {
+    if (state.knownPeek) return;
+    if (Object.values(state.lessons || {}).some(r => r && r.known)) { state.knownPeek = todayStr(); save(); return; }
+  }
+  const row = wrap.querySelector(".lesson.next:not(.known)") || wrap.querySelector(".lesson:not(.known)");
+  if (!row || !row.querySelector(".lesson-known")) return;
+  if (!again) { state.knownPeek = todayStr(); save(); }
+  setTimeout(() => {
+    if (!document.body.contains(row) || row.classList.contains("swiping")) return;
+    row.classList.add("peek", "swiped"); row.style.transform = "translateX(-96px)";
+    setTimeout(() => {
+      if (!document.body.contains(row) || row.classList.contains("swiping")) return;
+      row.classList.remove("swiped"); row.style.transform = "";
+      setTimeout(() => row.classList.remove("peek"), 520);
+    }, 1600);
+  }, 700);
 }
 // phrases fading in a category (seen but below the review threshold)
 function _catFading(cat) {

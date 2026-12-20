@@ -37,6 +37,34 @@ const NEED_LABELS_TRIP = { gluten_free: "Gluten-free, not celiac", lactose_free:
    What stays does something: where and when, the dietary answers, the allergies, the adjective forms (the bathroom door, the allergy note,
    Soy vegetariano / vegetariana), the Known line. Saved answers are never erased: the fields simply stop being asked. */
 const intakeShort = () => typeof isStaged === "function" && isStaged("intake-short");
+// A drawing picked in the Test Lab (Tom 12/20: the welcome and the plan page are each drawn more than one way, for his pick on his phone).
+// A learner never has a pick stored, so the default drawing is what a staged switch shows until one is chosen.
+const labPick = (k, d) => { try { return localStorage.getItem("sts_pick_" + k) || d; } catch (e) { return d; } };
+const _monthDay = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "long", day: "numeric" }); };
+/* THE PLAN PAGE, REDRAWN (Tom 12/20, STAGED "intake-plan", two drawings): "I like how we are telling people what they'll be able to do and
+   what it takes. But I think we can more specifically state what the structure of the app is and the purpose", and "do we need to tell them
+   about their goal with the time like Chapter 2 session 10? And if they get farther even better". The page names the goal for the date (the
+   Learn tab's FOR THE TRIP line, said in words) and the two chapters, read from the deck this learner will be served. The chapter lines are
+   CODE'S DRAFT from Tom's own words; chat's pass is owed. Chapter 3 is not drawn: it is not built, and the intake promises nothing that is not there. */
+const PLAN_CHAPTER_LINES = ["One-word answers that make you functional.", "The phrases you are most likely to use, place by place."];
+function planChaptersFor(draft) {   // the chapters as this learner will be served them: the deck is built for the draft, read, and put back. Nothing is saved.
+  const keepP = state.profile, keepA = state.active; let out = [];
+  try {
+    state.profile = { destination: draft.destination, tripDate: draft.date, needs: draft.needs.slice(), allergies: draft.allergies.slice(), lodging: [], transport: [], grammar: draft.grammar || "neutral", level: "new", home: "" };
+    state.active = draft.destination; rebuildDeck();
+    out = DECK.stages.filter(st => st.pass == null || st.pass <= 1).map(st => ({ title: st.title, blurb: st.blurb || "", n: st.lessons.filter(l => !l.bonus).length }));
+  } catch (e) { console.warn("plan page: the deck for these answers could not be read", e); }
+  finally { state.profile = keepP; state.active = keepA; try { rebuildDeck(); } catch (e) { console.warn("plan page: the deck could not be put back", e); } }
+  return out;
+}
+function planGoal(chapters, days) {   // the same sum as the Learn tab's FOR THE TRIP line: one session a day from the later of today and six weeks out, capped at the two chapters
+  const total = chapters.reduce((t, c) => t + c.n, 0), first = chapters[0] ? chapters[0].n : 0;
+  const goalN = Math.max(1, Math.min(total, Math.min(Math.max(1, days), 42)));
+  const whole = goalN >= total;
+  const at = whole ? chapters.length - 1 : goalN <= first ? 0 : 1;
+  const words = whole ? (chapters.length > 1 ? "Chapter 1 and Chapter 2" : "Chapter 1") : goalN === first ? "All of Chapter 1" : at === 0 ? `Chapter 1, session ${goalN}` : `Chapter 2, session ${goalN - first}`;
+  return { goalN, total, whole, at, words };
+}
 const needsList = () => NEEDS_ALL.filter(n => ((n[0] !== "celiac" && n[0] !== "lactose_free") || _celiacOn()) && !(n[0] === "chat" && intakeShort())).map(n => [n[0], (_celiacOn() && NEED_LABELS_TRIP[n[0]]) || n[1]]);
 const allergenLabel = a => (_celiacOn() && a.key === "dairy") ? "Milk allergy" : a.en[0].toUpperCase() + a.en.slice(1);
 function dietExclusive(needs, allergies, key, isAllergy) {   // call after `key` was switched ON
@@ -100,6 +128,7 @@ function renderOnboarding(opts) {
   // as a new user sees it (Tom 12/19, working on the intake): nothing carried in from this phone's own answers, nothing saved at the end.
   const app = $("#app");
   const draft = { destination: null, date: "", tripType: null, lodging: [], transport: [], needs: [], allergies: [], home: "", grammar: null, pIdx: 0, pScore: 0, level: null };
+  if (opts.seed) Object.assign(draft, opts.seed);   // the Test Lab opens one screen straight in with answers already given
   // §2.1: level and dietary/allergies are ACCOUNT-scoped — a returning user making a new trip
   // carries them forward and only answers the trip-scoped questions (type, lodging, transport).
   const prior = opts.walk ? null : priorAccountAnswers();
@@ -108,7 +137,12 @@ function renderOnboarding(opts) {
   if (returning) { draft.level = prior.level; draft.allergies = prior.allergies.slice(); draft.needs = prior.needs.slice(); draft.home = prior.home || ""; draft.grammar = prior.grammar || null; }
   let screen = opts.screen || "welcome";
 
-  const go = s => { screen = s; render(); };
+  const trail = [];   // the screens passed, for Back (STAGED "intake-back")
+  const go = s => { trail.push(screen); screen = s; render(); };
+  const goBack = () => { if (trail.length) { screen = trail.pop(); render(); } };
+  const welcomePick = () => isStaged("intake-welcome") ? labPick("welcome", "a") : "";
+  const planPick = () => isStaged("intake-plan") ? labPick("plan", "a") : "";
+  const toPlan = () => (planPick() === "b" && !returning) ? "how" : "plan";   // drawing B: how the app is built gets its own page before the plan
   const afterDiet = () => intakeShort() ? "grammar" : "home";   // intake-short: no home city question
   const nextAfterNeeds = () => draft.needs.includes("allergies") ? "allergens" : afterDiet();
 
@@ -117,9 +151,41 @@ function renderOnboarding(opts) {
     hideTabbar();
     app.innerHTML = "";
     const wrap = el(`<div class="onb"></div>`);
-    if (opts.walk) { const out = el(`<button class="linkbtn" style="display:block;margin:0 0 10px auto">Leave the walk (nothing is saved)</button>`); out.addEventListener("click", () => leaveWalk()); wrap.appendChild(out); }
+    const fullHello = screen === "welcome" && !!welcomePick();
+    const top = el(`<div class="onb-top"></div>`);
+    if (isStaged("intake-back") && trail.length && screen !== "welcome") {   // Back (Tom 12/20: "should we include a back button?"): every screen after the welcome; answers already given are kept
+      const bk = el(`<button class="onb-back" aria-label="Back">${icon("caret-left", 16)}<span>Back</span></button>`); bk.addEventListener("click", goBack); top.appendChild(bk);
+    }
+    if (opts.walk) { const out = el(`<button class="linkbtn onb-leave">Leave the walk (nothing is saved)</button>`); out.addEventListener("click", () => leaveWalk()); top.appendChild(out); }
+    if (top.children.length && !fullHello) wrap.appendChild(top);
 
-    if (screen === "welcome") {
+    if (fullHello) {
+      /* THE WELCOME, A CEREMONY (Tom 12/20, STAGED "intake-welcome", two drawings): "I want the first screen to be more ceremonious. Welcome to
+         Tripfluent, more full screen experience. Like the whoop intro". The whole screen, no top bar; the words low, the button at the bottom.
+         A: the lighthouse and its lantern's light. B: a photo of the place, fading into the ground. The words are today's, placed, not rewritten.
+         Only opacity moves, and what fades in keeps its layer (will-change), so nothing shifts when a fade ends on iPhone. */
+      const pick = welcomePick();
+      wrap.classList.add("onb-hello-wrap");
+      const hello = el(`<div class="onb-hello w-${pick}">
+        ${pick === "b" ? `<div class="oh-photo oh-in"><img src="./img/es/hero.jpg" alt=""></div>` : ""}
+        <div class="oh-stage">${pick === "a" ? `<div class="oh-mark oh-in"><div class="oh-glow"></div>${lighthouse(128)}</div>` : ""}</div>
+        <div class="oh-words oh-in" style="animation-delay:.35s">
+          <div class="oh-kicker">Welcome to</div>
+          <div class="oh-name">${wordmark(44)}</div>
+          <p class="oh-line"><span>Not a fluency app.</span><span>A get-ready-for-<i>this trip</i> app.</span></p>
+        </div>
+        <div class="oh-foot oh-in" style="animation-delay:.7s">
+          <p class="oh-small">A few quick questions and you'll get a plan timed to your departure.</p>
+          <button class="btn">Plan my trip</button>
+          <button class="linkbtn" style="margin-top:10px">Have an account? Sign in</button>
+        </div>
+      </div>`);
+      if (opts.walk) { const out = el(`<button class="linkbtn onb-leave oh-leave">Leave the walk</button>`); out.addEventListener("click", () => leaveWalk()); hello.appendChild(out); }
+      hello.querySelector(".btn").addEventListener("click", () => go("where"));
+      hello.querySelector(".oh-foot .linkbtn").addEventListener("click", () => { if (opts.walk) { toast("On a real first open this goes to sign in."); return; } renderAuth("login", () => renderOnboarding()); });
+      wrap.appendChild(hello);
+
+    } else if (screen === "welcome") {
       wrap.appendChild(el(`
         <div class="onb-card">
           <div class="hero-mark" style="margin-bottom:16px">${wordmark(36)}${lighthouse(48)}</div>
@@ -154,7 +220,7 @@ function renderOnboarding(opts) {
         wrap.appendChild(tripDaysStepper(() => draft.days || TRIP_DAYS_DEFAULT, v => { draft.days = v; }));
       }
       const next = el(`<button class="btn" id="onext" style="margin-top:18px" ${draft.destination && draft.date ? "" : "disabled"}>Continue</button>`);
-      next.addEventListener("click", () => { if (draft.destination && draft.date) go(intakeShort() ? (returning ? "plan" : "needs") : "triptype"); });   // intake-short: the kind of trip, lodging and transport are not asked
+      next.addEventListener("click", () => { if (draft.destination && draft.date) go(intakeShort() ? (returning ? toPlan() : "needs") : "triptype"); });   // intake-short: the kind of trip, lodging and transport are not asked
       wrap.appendChild(next);
       function refreshNext() { const b = $("#onext"); if (b) b.disabled = !(draft.destination && draft.date); }
 
@@ -206,7 +272,7 @@ function renderOnboarding(opts) {
 
     } else if (screen === "needs") {
       wrap.appendChild(el(`<div class="onb-q">Anything we should tailor for?</div>`));
-      wrap.appendChild(el(`<div class="onb-sub">Pick any. Dietary needs get their own safety phrases. It's our specialty.</div>`));
+      wrap.appendChild(el(`<div class="onb-sub">${isStaged("intake-pick-line") ? "Pick as many as you'd like or none." : "Pick any."} Dietary needs get their own safety phrases. It's our specialty.</div>`));   // Tom's line 12/20
       const chips = el(`<div class="chips"></div>`);
       needsList().forEach(([key, label]) => {
         const on = draft.needs.includes(key);
@@ -258,7 +324,7 @@ function renderOnboarding(opts) {
     } else if (screen === "grammar") {
       // THE INTAKE GRAMMAR FIELD (ruling 2026-09-06): framed as grammar, not identity
       wrap.appendChild(el(`<div class="onb-q">Spanish adjectives change with the speaker. Which forms should we teach you?</div>`));
-      const chips = el(`<div class="chips chips-col"></div>`);
+      const chips = el(`<div class="chips chips-col"${isStaged("intake-forms-room") ? ` style="margin-top:20px"` : ""}></div>`);   // room under the question (Tom 12/20): 4 became 20, what a question with a grey line under it has
       GRAMMAR_OPTIONS.forEach(g => {
         const chip = el(`<button class="chip ${draft.grammar === g.key ? "on" : ""}"><span class="chip-l">${g.label}</span></button>`);
         chip.addEventListener("click", () => { draft.grammar = g.key; render(); });
@@ -272,9 +338,21 @@ function renderOnboarding(opts) {
     } else if (screen === "known") {
       // THE KNOWN SCREEN (chat 11/1, STAGED "intake-known"): one screen in the level quiz's place; the Learn tab is the list, marking there is the one way
       wrap.appendChild(el(`<div class="onb-q">Already know some Spanish?</div>`));
+      if (isStaged("intake-known-demo")) {
+        // THE SWIPE, SHOWN (Tom 12/20, STAGED "intake-known-demo"): "a visual of the session bar being swiped and clicked". A session row as
+        // the Learn tab draws it slides left, Known appears behind it, a tap lands on it, the row slides back. It loops; nothing in it can be pressed.
+        const first = (typeof DECK !== "undefined" && DECK && DECK.stages[0] && DECK.stages[0].lessons[0]) || null;
+        const cnt = first ? (first.items || []).filter(it => !it.card).length : 7;
+        wrap.appendChild(el(`<div class="kn-demo" aria-hidden="true"><div class="kn-cap">On the Learn tab</div><div class="kn-clip"><div class="lesson kn-row">
+          <span class="caret-new">${icon("caret-right", 13)}</span>
+          <div class="lmain"><div class="lname-row"><span class="lname">${first ? first.title : "First words"}</span></div><div class="lmeta">${cnt} ${first && first.wordsSession ? "words" : "phrases"}</div></div>
+          <span class="chev">${icon("caret-right", 15)}</span>
+          <span class="lesson-known">Known</span><span class="kn-tap"></span>
+        </div></div></div>`));
+      }
       wrap.appendChild(el(`<div class="onb-sub" style="margin-top:10px">Swipe any session on the Learn tab and mark it Known. It will not be taught or reviewed. Remove Known brings it back.</div>`));
       const next = el(`<button class="btn" style="margin-top:18px">Got it</button>`);
-      next.addEventListener("click", () => { if (opts.preview) { showTabbar("profile"); renderProfile(); return; } draft.level = draft.level || "new"; go("plan"); });
+      next.addEventListener("click", () => { if (opts.preview) { showTabbar("profile"); renderProfile(); return; } draft.level = draft.level || "new"; go(toPlan()); });
       wrap.appendChild(next);
     } else if (screen === "placement") {
       const q = PLACEMENT[draft.pIdx];
@@ -292,6 +370,40 @@ function renderOnboarding(opts) {
         choices.appendChild(c);
       });
       wrap.appendChild(choices);
+
+    } else if (screen === "how" || (screen === "plan" && planPick())) {
+      const d = destInfo(draft.destination), pick = planPick();
+      const days = Math.max(0, daysUntil(draft.date)), weeks = Math.max(1, Math.round(days / 7));
+      const chapters = planChaptersFor(draft), goal = planGoal(chapters, days);
+      const dietary = ["gluten_free", "celiac", "lactose_free", "vegetarian"].some(k => draft.needs.includes(k)) || draft.allergies.length > 0;
+      const lines = draft.destination === "spain" ? PLAN_CHAPTER_LINES : chapters.map(c => c.blurb);
+      const chapRows = withGoal => `<div class="pl-chaps">${chapters.map((c, i) => `<div class="pl-chap">
+          <div class="pl-k"><span>Chapter ${i + 1} \u00b7 ${c.n} sessions</span>${withGoal && goal.at === i ? `<span class="pl-goal-tag">Your goal</span>` : ""}</div>
+          <div class="pl-t">${c.title}</div>
+          ${lines[i] ? `<div class="pl-d">${lines[i]}</div>` : ""}
+          ${dietary && i === 1 ? `<div class="pl-d pl-diet">Your dietary lines are built in.</div>` : ""}
+        </div>`).join("")}</div>`;
+      if (screen === "how") {   // drawing B, page one: how the app is built
+        wrap.appendChild(el(`<div class="onb-q pl-title">How Tripfluent is built</div>`));
+        wrap.appendChild(el(`<div class="onb-sub">Two chapters, in the order you will need them.</div>`));
+        wrap.appendChild(el(chapRows(false)));
+        const next = el(`<button class="btn" style="margin-top:22px">Continue</button>`);
+        next.addEventListener("click", () => go("plan"));
+        wrap.appendChild(next);
+      } else {
+        wrap.appendChild(el(`<div class="pl-head"><div class="pl-flag">${d.flag}</div><div class="pl-title">${days <= 0 ? "Your trip is here" : days < 14 ? `${days} day${days === 1 ? "" : "s"} until ${d.label}` : `${weeks} weeks until ${d.label}`}</div></div>`));
+        wrap.appendChild(el(`<div class="pl-goal">
+          <div class="pl-k">${days > 0 ? `Your goal by ${_monthDay(draft.date)}` : "Your goal"}</div>
+          <div class="pl-goal-w">${goal.words}</div>
+          <div class="pl-d">${goal.goalN} session${goal.goalN === 1 ? "" : "s"}, about six minutes each. If you get farther, even better.</div>
+          ${days > 0 ? `<div class="pl-pace">${planLine(days)}</div>` : ""}
+        </div>`));
+        if (pick === "a") { wrap.appendChild(el(`<div class="pl-k pl-sec">How it is built</div>`)); wrap.appendChild(el(chapRows(true))); }
+        wrap.appendChild(el(`<p class="onb-dim pl-foot">All in ${d.dialect}. Change any of this later in Profile, under Edit trip profile.</p>`));
+        const btn = el(`<button class="btn">Start my first lesson \u2192</button>`);
+        btn.addEventListener("click", finish);
+        wrap.appendChild(btn);
+      }
 
     } else if (screen === "plan") {
       const d = destInfo(draft.destination);
