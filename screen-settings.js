@@ -106,7 +106,6 @@ function renderProfile() {
   wrap.appendChild(lookFixesBox());   // what changed, each with a place to see it (Tom 12/1)
   wrap.appendChild(speedLogRow());   // the start, the freezes and the slow taps, as this phone measured them (Tom 12/14)
   wrap.appendChild(backupReadRow());   // the backup read back from the server (kept from trip-backup's ship, v729)
-  wrap.appendChild(intakeWalkRow());   // the new user intake, walked without touching this phone's progress (Tom 12/19)
   // two Test Lab views that were switched on from rows now removed must not stay on with no way to turn them off
   try { localStorage.removeItem("sts_pos_readout"); localStorage.removeItem("sts_stats_asof"); } catch (_) {}
   { const pr = document.getElementById("pos-readout"); if (pr) pr.remove(); }
@@ -352,15 +351,20 @@ function renderProfileEdit() {
   if (tripLenOn()) section(TRIP_LEN_WORDS.label).appendChild(tripDaysStepper(() => d.tripDays, v => { d.tripDays = v; }));   // STAGED "trip-length"
   const bind = k => ({ get value() { return d[k]; }, set value(v) { d[k] = v; } });   // single-selects live IN the draft, so re-renders keep them
   const tt = bind("tripType");
-  chipRow(section("Kind of trip"), TRIP_TYPES.map(t => ({ key: t[0], label: t[1] })), tt, true);
-  chipRow(section("Where you're staying", "Unlocks the host and check-out phrases you'll actually need."), LODGING_OPTIONS, d.lodging);
-  chipRow(section("Getting around"), TRANSPORT_OPTIONS, d.transport);
+  const short = typeof intakeShort === "function" && intakeShort();   // intake-short (Tom 12/20): the questions that change nothing are not asked here either; what was saved stays saved
+  if (!short) {
+    chipRow(section("Kind of trip"), TRIP_TYPES.map(t => ({ key: t[0], label: t[1] })), tt, true);
+    chipRow(section("Where you're staying", "Unlocks the host and check-out phrases you'll actually need."), LODGING_OPTIONS, d.lodging);
+    chipRow(section("Getting around"), TRANSPORT_OPTIONS, d.transport);
+  }
   chipRow(section("Anything to tailor for?"), needsList().map(n => ({ key: n[0], label: n[1] })), d.needs, false, k => dietExclusive(d.needs, d.allergies, k, false));
   if (d.needs.includes("allergies")) chipRow(section("Which allergies?", "Your allergy lesson and the scenes' allergy beat follow this."), allergenList().map(a => ({ key: a.key, label: allergenLabel(a) })), d.allergies, false, k => dietExclusive(d.needs, d.allergies, k, true));
-  const homeSec = section("Where you're from", "Fills \"Soy de ___\" the way you'd say it to a stranger.");
-  const home = el(`<input class="text-input" type="text" autocomplete="off" placeholder="New York" value="${d.home}">`);
-  home.addEventListener("input", () => { d.home = home.value; });
-  homeSec.appendChild(home);
+  if (!short) {
+    const homeSec = section("Where you're from", "Fills \"Soy de ___\" the way you'd say it to a stranger.");
+    const home = el(`<input class="text-input" type="text" autocomplete="off" placeholder="New York" value="${d.home}">`);
+    home.addEventListener("input", () => { d.home = home.value; });
+    homeSec.appendChild(home);
+  }
   const gr = bind("grammar");
   chipRow(section("Spanish adjectives change with the speaker. Which forms should we teach you?", "This only affects how a few phrases are worded. Neutral forms are understood everywhere."), GRAMMAR_OPTIONS, gr, true);
   const saveBtn = el(`<button class="btn" style="margin-top:22px">Save</button>`);
@@ -512,6 +516,8 @@ function speedLogRow() {
    backup, beside what this phone holds. Ground truth, not a toast. Kept in the Test Lab after the ship (backupReadRow), as the check. */
 // THE NEW USER INTAKE, WALKED (Tom 12/19: "I want to pivot to working on the new user intake"). He cannot see the intake without wiping
 // the app, so this plays every screen as a first open would, with none of his own answers carried in, and saves nothing at the end.
+// (v742: the row left the Lab while intake-short is staged; that entry in the What changed box carries the Walk button. The row returns if the
+// intake work goes on after the ship.)
 function intakeWalkRow() {
   const row = el(`<div class="lab-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px"><div style="font-weight:700">The new user intake</div><div class="set-d" style="margin-top:4px">Every screen a new person sees, from the welcome to the plan. None of your own answers are carried in and nothing is saved: your progress and your trip are untouched.</div><div style="display:flex;gap:6px;margin-top:8px"><button style="${_LOOK_HOT}">Walk the intake</button></div></div>`);
   row.querySelector("button").addEventListener("click", () => renderOnboarding({ walk: true }));
@@ -569,6 +575,11 @@ function _tagLines() {
   return box;
 }
 const LOOK_SECTIONS = [
+  { f: "intake-short", title: "The intake, cut to the questions that do something", rows: add => {
+    add.note("Staged 12/20. Before: eleven screens. After: seven at most, six with no allergy. Gone: the kind of trip, where you are staying, how you will get around, where you are from, and the \u201cWant to chat with locals\u201d choice. None of them changed a session. Kept: where and when, dietary, allergies, the adjective forms, the Known line, the plan. Choosing Food allergies and naming none is no longer kept. The plan screen says Profile, not Settings. The same four questions leave the trip profile editor; what you answered before stays saved.");
+    add.node(_btnRow("Every screen as a new person sees it. None of your answers are carried in and nothing is saved.", [["Walk the intake", () => renderOnboarding({ walk: true })]]));
+    add.node(_btnRow("The editor a learner opens later. Leave with Back and nothing changes.", [["Open the trip profile editor", () => renderProfileEdit()]]));
+  } },
   { f: "prices-hour", title: "Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));

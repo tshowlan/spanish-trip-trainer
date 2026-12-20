@@ -31,7 +31,13 @@ const allergenList = () => ALLERGENS.filter(a => a.key !== "gluten" || !(typeof 
 // Milk allergy / Lactose intolerant. Choosing one of a pair clears the other.
 const _celiacOn = () => typeof isStaged === "function" && isStaged("trip-celiac");
 const NEED_LABELS_TRIP = { gluten_free: "Gluten-free, not celiac", lactose_free: "Lactose intolerant" };
-const needsList = () => NEEDS_ALL.filter(n => (n[0] !== "celiac" && n[0] !== "lactose_free") || _celiacOn()).map(n => [n[0], (_celiacOn() && NEED_LABELS_TRIP[n[0]]) || n[1]]);
+/* THE INTAKE, CUT TO WHAT DOES SOMETHING (Tom 12/20, STAGED "intake-short"): measured 12/19, four questions changed nothing in Spain's
+   sessions: the kind of trip, where you stay, how you get around (their sessions sat in the old chapters, off since v623) and where you are
+   from (no live line uses it); the "chat with locals" chip only added a line to the plan screen. They leave the intake and the Profile editor.
+   What stays does something: where and when, the dietary answers, the allergies, the adjective forms (the bathroom door, the allergy note,
+   Soy vegetariano / vegetariana), the Known line. Saved answers are never erased: the fields simply stop being asked. */
+const intakeShort = () => typeof isStaged === "function" && isStaged("intake-short");
+const needsList = () => NEEDS_ALL.filter(n => ((n[0] !== "celiac" && n[0] !== "lactose_free") || _celiacOn()) && !(n[0] === "chat" && intakeShort())).map(n => [n[0], (_celiacOn() && NEED_LABELS_TRIP[n[0]]) || n[1]]);
 const allergenLabel = a => (_celiacOn() && a.key === "dairy") ? "Milk allergy" : a.en[0].toUpperCase() + a.en.slice(1);
 function dietExclusive(needs, allergies, key, isAllergy) {   // call after `key` was switched ON
   if (!_celiacOn()) return;
@@ -103,7 +109,8 @@ function renderOnboarding(opts) {
   let screen = opts.screen || "welcome";
 
   const go = s => { screen = s; render(); };
-  const nextAfterNeeds = () => draft.needs.includes("allergies") ? "allergens" : "home";
+  const afterDiet = () => intakeShort() ? "grammar" : "home";   // intake-short: no home city question
+  const nextAfterNeeds = () => draft.needs.includes("allergies") ? "allergens" : afterDiet();
 
   function render() {
     clearFooter();
@@ -147,7 +154,7 @@ function renderOnboarding(opts) {
         wrap.appendChild(tripDaysStepper(() => draft.days || TRIP_DAYS_DEFAULT, v => { draft.days = v; }));
       }
       const next = el(`<button class="btn" id="onext" style="margin-top:18px" ${draft.destination && draft.date ? "" : "disabled"}>Continue</button>`);
-      next.addEventListener("click", () => { if (draft.destination && draft.date) go("triptype"); });
+      next.addEventListener("click", () => { if (draft.destination && draft.date) go(intakeShort() ? (returning ? "plan" : "needs") : "triptype"); });   // intake-short: the kind of trip, lodging and transport are not asked
       wrap.appendChild(next);
       function refreshNext() { const b = $("#onext"); if (b) b.disabled = !(draft.destination && draft.date); }
 
@@ -228,7 +235,11 @@ function renderOnboarding(opts) {
       });
       wrap.appendChild(chips);
       const next = el(`<button class="btn" style="margin-top:18px">Continue</button>`);
-      next.addEventListener("click", () => go("home"));
+      next.addEventListener("click", () => {
+        // intake-short: "Food allergies" with no allergy named does nothing, so it is not kept (the plan screen then makes no promise about it)
+        if (intakeShort() && !draft.allergies.length) { const i = draft.needs.indexOf("allergies"); if (i >= 0) draft.needs.splice(i, 1); }
+        go(afterDiet());
+      });
       wrap.appendChild(next);
 
     } else if (screen === "home") {
@@ -291,7 +302,7 @@ function renderOnboarding(opts) {
       const outcomes = [];
       if (dietary) outcomes.push("order food that's safe for your diet");
       outcomes.push("order food and drinks like a regular", "handle taxis and the bill", "navigate markets and directions");   // Code's draft, live v671 (chat's voice pass owed): the hotel desk has no session (ruled 11/21)
-      if (draft.needs.includes("chat")) outcomes.push("chat with locals and bartenders");
+      if (draft.needs.includes("chat") && !intakeShort()) outcomes.push("chat with locals and bartenders");
       outcomes.push("recover when a conversation goes sideways");
       const sessions = cram ? Math.max(6, days) : 24;
       // §5.3 returning-user seam: acknowledge the record and the faded state together, once.
@@ -305,7 +316,7 @@ function renderOnboarding(opts) {
           <h2>${days <= 0 ? "Your trip is here!" : cram ? `${days} days until ${d.label}, cram mode on` : `${weeks} weeks until ${d.label}`}</h2>
           ${isStaged("the-plan") && days > 0 ? `<p class="plan-line">${planLine(days)}</p><p>By departure you'll be able to:</p>` : `<p>Here's your trip-ready path: <b>~${sessions} sessions</b>, about <b>6 minutes a day</b>. By departure you'll be able to:</p>`}
           <ul class="plan-list">${outcomes.map(o => `<li>${o}</li>`).join("")}</ul>
-          <p class="onb-dim">All in ${d.dialect}. Change anything later in Settings.</p>
+          <p class="onb-dim">All in ${d.dialect}. Change anything later in ${intakeShort() ? "Profile" : "Settings"}.</p>
         </div>`));
       const btn = el(`<button class="btn">Start my first lesson →</button>`);
       btn.addEventListener("click", finish);
