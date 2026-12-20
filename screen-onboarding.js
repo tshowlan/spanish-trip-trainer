@@ -90,13 +90,15 @@ function _currentLangStrength() {
 }
 
 function renderOnboarding(opts) {
-  opts = opts || {};   // { screen, preview }: the Test Lab shows one screen and returns to Profile
+  opts = opts || {};   // { screen, preview }: the Test Lab shows one screen and returns to Profile. { walk }: the Test Lab walks the whole intake
+  // as a new user sees it (Tom 12/19, working on the intake): nothing carried in from this phone's own answers, nothing saved at the end.
   const app = $("#app");
   const draft = { destination: null, date: "", tripType: null, lodging: [], transport: [], needs: [], allergies: [], home: "", grammar: null, pIdx: 0, pScore: 0, level: null };
   // §2.1: level and dietary/allergies are ACCOUNT-scoped — a returning user making a new trip
   // carries them forward and only answers the trip-scoped questions (type, lodging, transport).
-  const prior = priorAccountAnswers();
+  const prior = opts.walk ? null : priorAccountAnswers();
   const returning = !!prior;
+  const leaveWalk = said => { showTabbar("profile"); renderProfile(); if (said) toast(said); };
   if (returning) { draft.level = prior.level; draft.allergies = prior.allergies.slice(); draft.needs = prior.needs.slice(); draft.home = prior.home || ""; draft.grammar = prior.grammar || null; }
   let screen = opts.screen || "welcome";
 
@@ -108,6 +110,7 @@ function renderOnboarding(opts) {
     hideTabbar();
     app.innerHTML = "";
     const wrap = el(`<div class="onb"></div>`);
+    if (opts.walk) { const out = el(`<button class="linkbtn" style="display:block;margin:0 0 10px auto">Leave the walk (nothing is saved)</button>`); out.addEventListener("click", () => leaveWalk()); wrap.appendChild(out); }
 
     if (screen === "welcome") {
       wrap.appendChild(el(`
@@ -121,7 +124,7 @@ function renderOnboarding(opts) {
       // the reinstall door (Tom, 2026-07-25): login used to live only in Settings, BEHIND
       // the intake — a returning user had to redo onboarding just to reach the restore
       const signin = el(`<button class="linkbtn" style="margin-top:12px">Have an account? Sign in</button>`);
-      signin.addEventListener("click", () => renderAuth("login", () => renderOnboarding()));
+      signin.addEventListener("click", () => { if (opts.walk) { toast("On a real first open this goes to sign in."); return; } renderAuth("login", () => renderOnboarding()); });
       wrap.appendChild(signin);
 
     } else if (screen === "where") {
@@ -312,6 +315,7 @@ function renderOnboarding(opts) {
   }
 
   function finish() {
+    if (opts.walk) return leaveWalk("That is the intake. Nothing was saved. A real one opens the first session next.");
     const d = destInfo(draft.destination);
     const newProfile = {
       destination: draft.destination, tripDate: draft.date, tripDays: (typeof tripLenOn === "function" && tripLenOn()) ? (draft.days || TRIP_DAYS_DEFAULT) : undefined,

@@ -2080,6 +2080,38 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v741 (2026-12-19): the new user intake: a walk-through in the Test Lab, and what each answer does today (measured)
+Tom: "Right now though I want to pivot to working on the new user intake". (On the first-play question: "Yea B is what I'm thinking
+but def want to discuss with chat"; noted on the ledger; three-to-a-tag stays staged.)
+- **Built: "Walk the intake"** (Test Lab row, `intakeWalkRow`; `renderOnboarding({ walk: true })`). Every screen as a first open shows
+  it, none of this phone's own answers carried in, a Leave link on each screen, and at the end nothing is saved: back to Profile with a
+  line saying so. The sign-in link only says where it would go. No change to the real intake.
+- **The intake today, eleven screens:** welcome · where and when (Mexico or Spain, the date, the trip's length) · what kind of trip
+  (six) · where you are staying (two) · how you will get around (four) · anything to tailor for (six) · which allergies (seven, only if
+  Food allergies was picked) · where you are from · which adjective forms (three) · already know some Spanish? · the plan.
+- **What each answer changes in Spain's live sessions, MEASURED** in the preview (staging off; the deck rebuilt with one answer changed
+  at a time and compared line by line with a plain profile of 25 sessions):
+  - Trip type, all three tried (foodie, business, family): 0 sessions, 0 lines. It also multiplies the old category weights, but
+    readiness is weighed by place since v623, so nothing reads those either.
+  - Where you are staying (hotel, Airbnb): 0 sessions, 0 lines. Its screen says an Airbnb "unlocks host and check-out phrases": the
+    session that did (s4-airbnb) is in the old chapters, off since v623.
+  - How you will get around (metro, train, ferry): 0 sessions, 0 lines. Its screen says "Each mode adds the phrases for tickets, stops,
+    and reading the signs": those four sessions are in the old chapters too.
+  - Want to chat with locals: 0 sessions, 0 lines; it adds one promise on the plan screen ("chat with locals and bartenders").
+  - Where are you from: no line in the deck uses it ("It fills Soy de ___ later").
+  - Adjective forms: nothing for most people; with vegetarian it is Soy vegetariano / vegetariana / (neutral) No como carne ni pescado;
+    with celiac Soy celíaco / celíaca. No change for an allergy (Tengo alergia a ... in every form).
+  - Dietary: gluten-free +9 lines and a session; celiac +12 and a session; lactose intolerant +6; vegetarian +7 and a session; a named
+    allergy (nuts) +6 and a session. Food allergies with no allergen picked: nothing, though the plan screen still promises "order
+    food that's safe for your diet".
+  - Destination, date and length: real (the pack, the countdown, the plan's pace, the trip's phases).
+  - So of nine questions, four change nothing, one changes something for a few, and two screens promise content that is not there.
+- **Also seen:** Mexico is offered beside Spain (Mexico is catch-up only); the plan screen's list of what you will be able to do is
+  Code's draft with chat's pass still owed, and names taxis and markets; it says "Change anything later in Settings" (there is no
+  Settings, it is Profile); the last button reads "Start my first lesson" with an arrow.
+Checked in the preview: the walk passes all eleven screens with a Leave link on each, ends on Profile with its line, starts no
+session, and the saved copy is identical; the thirty files joined pass; no console errors. NOT walked on his phone.
+
 ## v740 (2026-12-19): le-pedir SHIPPED
 Tom: "Can I order from you is good to go." One switch, named by its own title: shipped. The Table's line for asking a server is
 Perdón, ¿le puedo pedir? / Excuse me, can I order from you? for everyone. Its entry left STAGED, the box and `TRIP_BATCHES`.

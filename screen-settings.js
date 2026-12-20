@@ -106,6 +106,7 @@ function renderProfile() {
   wrap.appendChild(lookFixesBox());   // what changed, each with a place to see it (Tom 12/1)
   wrap.appendChild(speedLogRow());   // the start, the freezes and the slow taps, as this phone measured them (Tom 12/14)
   wrap.appendChild(backupReadRow());   // the backup read back from the server (kept from trip-backup's ship, v729)
+  wrap.appendChild(intakeWalkRow());   // the new user intake, walked without touching this phone's progress (Tom 12/19)
   // two Test Lab views that were switched on from rows now removed must not stay on with no way to turn them off
   try { localStorage.removeItem("sts_pos_readout"); localStorage.removeItem("sts_stats_asof"); } catch (_) {}
   { const pr = document.getElementById("pos-readout"); if (pr) pr.remove(); }
@@ -509,6 +510,13 @@ function speedLogRow() {
    changed lets move forward". Their Show me helpers went with them. A Show me for a drawing fault carries no gold outline: lookShow noRing.) */
 /* Trips in the backup (trip-backup, SHIPPED v729). Nothing to look at on a screen, so the row reads the server back: what it holds after a
    backup, beside what this phone holds. Ground truth, not a toast. Kept in the Test Lab after the ship (backupReadRow), as the check. */
+// THE NEW USER INTAKE, WALKED (Tom 12/19: "I want to pivot to working on the new user intake"). He cannot see the intake without wiping
+// the app, so this plays every screen as a first open would, with none of his own answers carried in, and saves nothing at the end.
+function intakeWalkRow() {
+  const row = el(`<div class="lab-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px"><div style="font-weight:700">The new user intake</div><div class="set-d" style="margin-top:4px">Every screen a new person sees, from the welcome to the plan. None of your own answers are carried in and nothing is saved: your progress and your trip are untouched.</div><div style="display:flex;gap:6px;margin-top:8px"><button style="${_LOOK_HOT}">Walk the intake</button></div></div>`);
+  row.querySelector("button").addEventListener("click", () => renderOnboarding({ walk: true }));
+  return row;
+}
 function backupReadRow() {
   const row = el(`<div class="lab-row" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px"><div style="font-weight:700">Trips in your backup</div><div class="set-d" style="margin-top:4px">Your finished trips, their medals and your after-trip answers are kept in your backup. This backs up now and reads back what the server holds.</div></div>`);
   row.appendChild(_backupRow());
