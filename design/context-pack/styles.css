@@ -3082,3 +3082,14 @@ body:has(.onb-hello) .topbar { display: none; }
 .pl-goal-tag { font-size: var(--type-1); letter-spacing: .06em; color: var(--accent-2); border: 1px solid color-mix(in srgb, var(--accent-2) 55%, transparent); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 .pl-diet { color: var(--accent-2); margin-top: 4px; }
 .pl-foot { margin: 18px 0 16px; }
+
+/* C (v744): the Whoop screen Tom sent. No picture: the words in the middle of the screen, centred, on a quiet slanted wash of the app's blue */
+.onb-hello.w-c { text-align: center; }
+.onb-hello.w-c .oh-ground { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--primary) 46%, transparent) 0%, color-mix(in srgb, var(--secondary) 13%, transparent) 36%, transparent 68%); }
+.onb-hello.w-c .oh-words { margin: auto 0; padding-bottom: 6vh; }   /* a little above the middle, where the eye rests */
+.onb-hello.w-c .oh-kicker { font-size: var(--type-4); margin-bottom: 12px; }
+.onb-hello.w-c .oh-name .wordmark { height: 54px; margin: 0 auto; }
+.onb-hello.w-c .oh-line { margin: 22px auto 0; }
+.onb-hello.w-c .oh-small { font-size: var(--type-3); margin: 12px auto 0; max-width: 21em; }
+.onb-hello.w-c .oh-foot { margin-top: 0; }

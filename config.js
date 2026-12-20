@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v743";
+const APP_BUILD = "v744";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -59,7 +59,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-19, v737, "number chips, new word card second meaning are good to go"): "chips-still", a tapped number or day on an intro card no longer pushes the rows under it down, and the card does not move while a finger is on a chip
 // SHIPPED (Tom, 2026-12-19, v740, "Can I order from you is good to go"): "le-pedir", the Table's line for asking a server is Perd\u00f3n, \u00bfle puedo pedir? / Excuse me, can I order from you? (chat's le, not found in print; Tom's ear passed it)
 // SHIPPED (Tom, 2026-12-19, v739): "learn-resume", a paused session opened from Learn asks first: Previous session paused, N of M done, Continue where you left it, or start over? (the title and the question mark are Tom's words); the launch plays from the button picked
-  "intake-welcome": "The first screen as a ceremony (Tom 12/20: more ceremonious, Welcome to Tripfluent, full screen, like the Whoop intro): the whole screen with no top bar, the words low, the button at the bottom. Two drawings, picked in the Test Lab: A the lighthouse and its light, B a photo of the place. Today's words, placed.",
+  "intake-welcome": "The first screen as a ceremony (Tom 12/20: more ceremonious, Welcome to Tripfluent, full screen, like the Whoop intro): the whole screen with no top bar, the words low, the button at the bottom. Three drawings, picked in the Test Lab: C the Whoop screen he sent (no picture, the words centred, a quiet wash of blue; the default), A the lighthouse and its light, B a photo of the place. Today's words, placed.",
   "intake-plan": "The plan page redrawn (Tom 12/20): the goal for the date said in words (Chapter 2, session 10; if you get farther, even better) and how the app is built, chapter by chapter, read from the learner's own deck. Two drawings: A one page, B the chapters on a page of their own first. The chapter lines are Code's draft from Tom's words; chat's pass owed.",
   "intake-known-demo": "Already know some Spanish?: a session row is shown being swiped and Known tapped (Tom 12/20), above the line that says it.",
   "learn-known-peek": "Learn tab, first look: the next session's row slides left by itself to show Known, then slides back. Once; never for someone who has already marked a session Known (Tom 12/20).",

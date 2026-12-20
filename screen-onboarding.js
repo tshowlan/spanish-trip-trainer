@@ -140,7 +140,7 @@ function renderOnboarding(opts) {
   const trail = [];   // the screens passed, for Back (STAGED "intake-back")
   const go = s => { trail.push(screen); screen = s; render(); };
   const goBack = () => { if (trail.length) { screen = trail.pop(); render(); } };
-  const welcomePick = () => isStaged("intake-welcome") ? labPick("welcome", "a") : "";
+  const welcomePick = () => isStaged("intake-welcome") ? labPick("welcome", "c") : "";   // C is the default: the screen Tom sent
   const planPick = () => isStaged("intake-plan") ? labPick("plan", "a") : "";
   const toPlan = () => (planPick() === "b" && !returning) ? "how" : "plan";   // drawing B: how the app is built gets its own page before the plan
   const afterDiet = () => intakeShort() ? "grammar" : "home";   // intake-short: no home city question
@@ -151,7 +151,7 @@ function renderOnboarding(opts) {
     hideTabbar();
     app.innerHTML = "";
     const wrap = el(`<div class="onb"></div>`);
-    const fullHello = screen === "welcome" && !!welcomePick();
+    const fullHello = screen === "welcome" && /^[abc]$/.test(welcomePick());
     const top = el(`<div class="onb-top"></div>`);
     if (isStaged("intake-back") && trail.length && screen !== "welcome") {   // Back (Tom 12/20: "should we include a back button?"): every screen after the welcome; answers already given are kept
       const bk = el(`<button class="onb-back" aria-label="Back">${icon("caret-left", 16)}<span>Back</span></button>`); bk.addEventListener("click", goBack); top.appendChild(bk);
@@ -163,19 +163,23 @@ function renderOnboarding(opts) {
       /* THE WELCOME, A CEREMONY (Tom 12/20, STAGED "intake-welcome", two drawings): "I want the first screen to be more ceremonious. Welcome to
          Tripfluent, more full screen experience. Like the whoop intro". The whole screen, no top bar; the words low, the button at the bottom.
          A: the lighthouse and its lantern's light. B: a photo of the place, fading into the ground. The words are today's, placed, not rewritten.
+         C (v744, the default): the Whoop screen itself, which Tom sent after seeing A and B described: no picture at all. "Welcome to", the
+         wordmark and the line, centred in the middle of the screen on a quiet slanted wash of the app's blue; one button at the bottom.
          Only opacity moves, and what fades in keeps its layer (will-change), so nothing shifts when a fade ends on iPhone. */
       const pick = welcomePick();
       wrap.classList.add("onb-hello-wrap");
+      const small = `<p class="oh-small">A few quick questions and you'll get a plan timed to your departure.</p>`;
       const hello = el(`<div class="onb-hello w-${pick}">
         ${pick === "b" ? `<div class="oh-photo oh-in"><img src="./img/es/hero.jpg" alt=""></div>` : ""}
-        <div class="oh-stage">${pick === "a" ? `<div class="oh-mark oh-in"><div class="oh-glow"></div>${lighthouse(128)}</div>` : ""}</div>
-        <div class="oh-words oh-in" style="animation-delay:.35s">
+        ${pick === "c" ? `<div class="oh-ground"></div>` : `<div class="oh-stage">${pick === "a" ? `<div class="oh-mark oh-in"><div class="oh-glow"></div>${lighthouse(128)}</div>` : ""}</div>`}
+        <div class="oh-words oh-in" style="animation-delay:${pick === "c" ? ".15s" : ".35s"}">
           <div class="oh-kicker">Welcome to</div>
           <div class="oh-name">${wordmark(44)}</div>
           <p class="oh-line"><span>Not a fluency app.</span><span>A get-ready-for-<i>this trip</i> app.</span></p>
+          ${pick === "c" ? small : ""}
         </div>
         <div class="oh-foot oh-in" style="animation-delay:.7s">
-          <p class="oh-small">A few quick questions and you'll get a plan timed to your departure.</p>
+          ${pick === "c" ? "" : small}
           <button class="btn">Plan my trip</button>
           <button class="linkbtn" style="margin-top:10px">Have an account? Sign in</button>
         </div>

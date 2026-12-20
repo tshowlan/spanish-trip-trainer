@@ -591,8 +591,8 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("The editor a learner opens later. Leave with Back and nothing changes.", [["Open the trip profile editor", () => renderProfileEdit()]]));
   } },
   { f: "intake-welcome", title: "2. The first screen, as a ceremony", rows: add => {
-    add.note("Full screen, no top bar, the button at the bottom. Today's words, placed. A is the lighthouse and its light. B is a photo of the place (Park G\u00fcell here; a new person has not picked a country yet). Each part fades in; the pane I test in cannot show fades, so the motion is yours to judge.");
-    add.node(_pickRow("Pick a drawing, then open it.", "welcome", [["a", "A \u00b7 Lighthouse"], ["b", "B \u00b7 Photo"]], "a"));
+    add.note("Full screen, no top bar, the button at the bottom. Today's words, placed. C is the Whoop screen you sent: no picture, the words centred in the middle on a quiet wash of blue. A is the lighthouse and its light. B is a photo of the place (Park G\u00fcell here; a new person has not picked a country yet). Each part fades in; the pane I test in cannot show fades, so the motion is yours to judge.");
+    add.node(_pickRow("Pick a drawing, then open it.", "welcome", [["c", "C \u00b7 Words only"], ["a", "A \u00b7 Lighthouse"], ["b", "B \u00b7 Photo"]], "c"));
     add.node(_btnRow("Straight in. Nothing is saved.", [["Open the welcome", _walkAt("welcome")]]));
   } },
   { f: "intake-plan", title: "3. The plan page, redrawn", rows: add => {
