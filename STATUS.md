@@ -2080,6 +2080,26 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v747 (2026-12-21): the Test Lab's bar rides along with the intake walk; the box cleared of what was decided (still all staged)
+Tom: "can we add the feature we had earlier where i can change the view option while in the environment? like how i could press
+before/after and hide the test lab. it would be helpful for some of these options. Also can we clean up the test lab and remove what
+was decided already".
+- **The bar, in the walk** (screen-settings.js `labWalkBar`, called at the end of the intake's `render()` in walk mode): the Show me bar
+  of 12/1 only knew tab screens. The walk now draws the same bar on every screen with only the switches that touch that screen
+  (`_WALK_ON` by screen, `_WALK_C` the controls). A flip draws the screen again in place with the answers kept. Hide folds it to the
+  Test Lab chip and it stays folded from screen to screen; a screen with nothing to flip (the welcome) shows only the chip. Back to the
+  Test Lab leaves the walk. The walk's own "Leave the walk" links are gone, so a walked screen is drawn as a real one; Back on a screen
+  opened straight in returns to the Test Lab.
+- **Switches with more than two faces** (`_optSeg`): the country is Tiles / Rows / Flags in one row (Tiles = the switch off), the goal
+  page Open / Tile. The separate picker rows (`_pickRow`) are gone.
+- **The box cleared**: `intake-welcome`, `intake-plan`, `intake-back`, `intake-forms-room` are folded into `intake-short` (one switch, "the
+  new intake: what is settled"). NOT shipped: his word is that the intake ships whole. The box is renumbered 1 to 11 in the order the
+  walk meets things; the bar uses the same numbers.
+- Checked in the preview at 393x852 (no motion can be seen there; not on his phone): the box lists 1 to 11; on the where screen the bar
+  flips the line, Tiles / Rows / Flags and the bottom button in place with Spain still picked; Hide holds across Continue; the chip
+  brings it back; Back keeps the answers; Back to the Test Lab and Start both clear the bar; the goal page flips Open / Tile; entry 1's
+  Before shows the old intake; staging off reads every intake switch false. Joined check (30 files) passed.
+
 ## v746 (2026-12-21): the intake, Tom's second round of notes (all staged; nothing ships until he settles it)
 - **Settled by Tom, pickers and losing drawings removed:** welcome C with "Welcome to" in Lato and "this trip" plain; the line reads "A get-ready-for-this-trip app." (his question on the dashes: a group of words describing the word after it is hyphened all the way through; the gap existed only because the slant set "this trip" apart). The lighthouse and photo welcomes, the list and tiles chapter drawings and their styles are deleted. Chapters page = the path with the checkmarks under it ("It makes sense to show the structure of how your taught and info on what the content is included").
 - **Checkmarks:** gained "Read the signs around you" and a quiet last line "And more along the way." (CODE'S DRAFT; his note: "to be fair we do include much more like how to read signs").

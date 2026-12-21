@@ -3006,9 +3006,8 @@ html.look-ring-digits .at-ring-c .at-num { font-variant-numeric: normal; }
 .hero-tile.hero-pick:has(.pick-go-strip:active:not(:disabled)) { transform: translateY(3px); border-bottom-width: 1px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }   /* the key goes down, as the normal tile's does */
 
 /* ============================== THE INTAKE, 12/20 (all STAGED; each block is read only when its switch puts its markup on the page) ============================== */
-/* the top row: Back on the left (intake-back), the Test Lab's Leave link on the right */
+/* the top row: Back on the left */
 .onb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin: 0 0 10px; }
-.onb-top .onb-leave { width: auto; margin-left: auto; padding: 6px 0; font-size: var(--type-2); }
 .onb-back { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; padding: 6px 8px 6px 0; margin-left: -2px; color: var(--text-dim);
   font-family: var(--font-display); font-size: var(--type-3); font-weight: 600; cursor: pointer; }
 .onb-back svg { display: block; }
@@ -3025,7 +3024,6 @@ body:has(.onb-hello) .topbar { display: none; }
 .onb-hello .oh-line span { display: block; }   /* a sentence to a line: the hyphens in get-ready-for never break it */
 .onb-hello .oh-foot { position: relative; margin-top: 36px; }
 .onb-hello .oh-small { font-size: var(--type-2); line-height: 1.45; color: var(--text-dim); margin: 0 0 14px; }
-.onb-hello .oh-leave { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: 16px; width: auto; font-size: var(--type-2); z-index: 2; }
 /* each part fades in, in turn. Only opacity moves, and the layer is kept after the fade (will-change) so nothing shifts when it ends on iPhone */
 .onb-hello .oh-in { will-change: opacity; animation: oh-in 900ms ease both; }
 @keyframes oh-in { from { opacity: 0; } to { opacity: 1; } }

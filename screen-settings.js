@@ -574,77 +574,113 @@ function _tagLines() {
   all.forEach(l => { const lines = (l.items || []).filter(i => !i.card).map(i => i.es); const d = el(`<div style="margin-top:4px"><b></b> <span></span></div>`); d.firstElementChild.textContent = `${l.title} (${lines.length}):`; d.lastElementChild.textContent = lines.join(" \u00b7 "); box.appendChild(d); });
   return box;
 }
-// a drawing picker (Tom 12/20): one button per drawing of a staged change; the pick is kept on this phone only and read by labPick()
-function _pickRow(text, key, options, dflt) {
-  const row = el(`<div class="set-d" style="margin-top:8px"><div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div>`);
-  row.firstElementChild.textContent = text;
-  const draw = () => { const cur = labPick(key, dflt); row.lastElementChild.innerHTML = ""; options.forEach(([v, label]) => { const b = el(`<button style="${cur === v ? _LOOK_HOT : _LOOK_BTN}"></button>`); b.textContent = label; b.addEventListener("click", () => { try { localStorage.setItem("sts_pick_" + key, v); } catch (e) { console.warn("pick not kept", e); } draw(); }); row.lastElementChild.appendChild(b); }); };
-  draw();
-  return row;
-}
 const _walkAt = (screen, seed) => () => renderOnboarding({ walk: true, screen, seed });
 const _inDays = n => { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+/* THE WALK'S OWN BAR (Tom 12/21: "can we add the feature we had earlier where i can change the view option while in the environment? like
+   how i could press before/after and hide the test lab. it would be helpful for some of these options"). The Show me bar of 12/1 only knew
+   the tab screens; the intake is none of them. So the walk draws the same bar itself, on every screen, holding only the switches that touch
+   that screen. A flip draws the screen again in place, answers kept. Hide folds it into the Test Lab chip and it stays folded from screen
+   to screen until the chip is tapped. A screen with nothing to flip shows only the chip. */
+// a switch with more than two faces (the drawings of one change), as one row of buttons
+function _optSeg(get, set, options) {
+  return after => {
+    const cur = get(), seg = el(`<span style="display:inline-flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end"></span>`);
+    options.forEach(([v, label]) => { const b = el(`<button style="${cur === v ? _LOOK_HOT : _LOOK_BTN}"></button>`); b.textContent = label; b.addEventListener("click", () => { set(v); after(); }); seg.appendChild(b); });
+    return seg;
+  };
+}
+const _keepPick = (k, v) => { try { localStorage.setItem("sts_pick_" + k, v); } catch (e) { console.warn("pick not kept", e); } };
+const _whereSeg = _optSeg(() => isStaged("intake-where-look") ? labPick("where", "rows") : "tiles",
+  v => { if (v === "tiles") return _lookSet("intake-where-look", false); _keepPick("where", v); _lookSet("intake-where-look", true); },
+  [["tiles", "Tiles"], ["rows", "Rows"], ["flags", "Flags"]]);
+const _goalSeg = _optSeg(() => labPick("goal", "open"), v => _keepPick("goal", v), [["open", "Open"], ["tile", "Tile"]]);
+const _WALK_C = {
+  line:  { n: "2. The line under the question", f: "intake-where-line" },
+  look:  { n: "3. The country", seg: _whereSeg },
+  diet:  { n: "4. The line under the question", f: "intake-pick-line" },
+  chips: { n: "5. Small lines on two choices", f: "intake-chip-lines" },
+  demo:  { n: "6. The swipe, shown", f: "intake-known-demo" },
+  goal:  { n: "7. The goal page", seg: _goalSeg },
+  foot:  { n: "8. Button at the bottom", f: "intake-foot" },
+};
+const _WALK_ON = { where: ["line", "look", "foot"], needs: ["diet", "chips", "foot"], allergens: ["foot"], grammar: ["foot"], known: ["demo", "foot"], how: ["foot"], plan: ["goal", "foot"] };
+let _walkHid = false;   // Hide holds from screen to screen
+function labWalkBarOff() { _walkHid = false; _lookBack(); }
+function labWalkBar(screen, rerender, leave) {
+  _lookBack();
+  const list = (_WALK_ON[screen] || []).map(k => _WALK_C[k]);
+  const bar = el(`<div id="look-bar" style="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 104px);z-index:400;background:#14182e;border:1px solid var(--accent);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-family:var(--font-text);font-size:13px;line-height:1.4;color:#f6f4ea"></div>`);
+  if (!list.length) bar.appendChild(el(`<div>Nothing to flip on this screen.</div>`));
+  list.forEach((c, i) => {
+    const r = el(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:${i ? 8 : 0}px"><span></span></div>`);
+    r.firstElementChild.textContent = c.n;
+    r.appendChild(c.seg ? c.seg(rerender) : _lookSeg(c.f, rerender));
+    bar.appendChild(r);
+  });
+  const row = el(`<div style="display:flex;gap:6px;margin-top:10px"><button style="${_LOOK_BTN};margin-left:auto">Hide</button><button style="${_LOOK_BTN}">Back to the Test Lab</button></div>`);
+  const fold = () => {
+    bar.style.display = "none";
+    const chip = el(`<button id="look-chip" style="position:fixed;right:10px;top:calc(env(safe-area-inset-top, 0px) + 8px);z-index:400;font:600 12px var(--font-display);padding:7px 11px;border-radius:99px;border:1px solid var(--accent);background:#14182e;color:#f6f4ea;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.45)">Test Lab</button>`);
+    chip.addEventListener("click", () => { _walkHid = false; chip.remove(); bar.style.display = ""; });
+    document.body.appendChild(chip);
+  };
+  row.children[0].addEventListener("click", () => { _walkHid = true; fold(); });
+  row.children[1].addEventListener("click", () => { leave(); setTimeout(() => { const b = document.getElementById("look-box"); if (b) { b.scrollIntoView({ block: "start" }); window.scrollBy(0, -72); } }, 120); });
+  bar.appendChild(row);
+  document.body.appendChild(bar);
+  if (_walkHid || !list.length) fold();   // nothing to flip: only the chip, so the screen is seen whole
+}
+/* THE BOX, CLEARED OF WHAT WAS DECIDED (Tom 12/21: "clean up the test lab and remove what was decided already"). The settled intake parts
+   (the welcome, the Back button, the room under the adjective forms, the plan on two pages as a path with checkmarks) are folded into
+   intake-short, one switch, staged until he ships the whole intake ("lets wait on shipping the intake until we settle this"). What is left
+   is numbered in the order the walk meets it; the walk's bar uses the same numbers. */
 const LOOK_SECTIONS = [
-  { f: "intake-short", title: "1. The intake, cut to the questions that do something", rows: add => {
-    add.note("Staged 12/20. Before: eleven screens. After: seven at most, six with no allergy. Gone: the kind of trip, where you are staying, how you will get around, where you are from, and the \u201cWant to chat with locals\u201d choice. None of them changed a session. Kept: where and when, dietary, allergies, the adjective forms, the Known line, the plan. Choosing Food allergies and naming none is no longer kept. The plan screen says Profile, not Settings. The same four questions leave the trip profile editor; what you answered before stays saved.");
-    add.node(_btnRow("Every screen as a new person sees it. None of your answers are carried in and nothing is saved.", [["Walk the intake", () => renderOnboarding({ walk: true })]]));
+  { f: "intake-short", title: "1. The new intake: what is settled", rows: add => {
+    add.note("Kept together under one switch until you ship the whole intake. Settled: the shorter set of questions, the welcome (\u201cA get-ready-for-this-trip app.\u201d), the Back button, the room under the adjective forms question, and the plan on two pages with the chapters as a path and the checkmarks under it. Before shows the old intake whole. The checkmark words are still my draft.");
+    add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })]]));
     add.node(_btnRow("The editor a learner opens later. Leave with Back and nothing changes.", [["Open the trip profile editor", () => renderProfileEdit()]]));
   } },
-  { f: "intake-welcome", title: "2. The first screen, as a ceremony", rows: add => {
-    add.note("Settled 12/21: drawing C, \u201cWelcome to\u201d in Lato, \u201cthis trip\u201d plain. The line now reads \u201cA get-ready-for-this-trip app.\u201d with a hyphen before \u201ctrip\u201d: words joined to describe the word after them are hyphened all the way through. The lighthouse and photo drawings and the pickers are gone.");
-    add.node(_btnRow("Straight in. Nothing is saved.", [["Open the welcome", _walkAt("welcome")]]));
-  } },
-  { f: "intake-plan", title: "3. The plan, on two pages", rows: add => {
-    add.note("Settled 12/21: the path, with the checkmarks under it on the chapters page. New: the checkmarks gained \u201cRead the signs around you\u201d and a quiet last line, \u201cAnd more along the way.\u201d (my draft). The goal page is redrawn with no tile: the goal in big words, two figures between thin lines, the pace line, then \u201cIf you get farther, even better.\u201d The tile is kept only to compare.");
-    add.node(_pickRow("The goal page.", "goal", [["open", "Open, no tile"], ["tile", "Tile, as it was"]], "open"));
-    add.node(_btnRow("Each case opens at the chapters page; Continue goes to the goal. Nothing is saved.", [
-      ["Six weeks out", () => renderOnboarding({ walk: true, screen: "how", seed: { destination: "spain", date: _inDays(44) } })],
-      ["Ten days out", () => renderOnboarding({ walk: true, screen: "how", seed: { destination: "spain", date: _inDays(10) } })],
-      ["Twenty days, celiac", () => renderOnboarding({ walk: true, screen: "how", seed: { destination: "spain", date: _inDays(20), needs: ["celiac"] } })]]));
-  } },
-  { f: "intake-known-demo", title: "4. Already know some Spanish?: the swipe, shown", rows: add => {
-    add.note("A session row slides left, Known appears, a tap lands on it, the row slides back, on a loop. Above the line that says it.");
-    add.node(_btnRow("Straight in. Nothing is saved.", [["Open that screen", _walkAt("known", { destination: "spain", date: _inDays(30) })]]));
-  } },
-  { f: "learn-known-peek", title: "5. Learn, first look: the row slides to show Known", rows: add => {
-    add.note("Once, the first time Learn is seen: a session's row slides left by itself, Known shows, the row slides back. Never for someone who has already marked a session Known. Changed 12/21: it was choosing the row tagged Next when that row was on screen, which for you is Numbers Part 1. It now plays on the first row on screen, so from the button below that is the top row of Learn. A row you have marked Known is passed over.");
-    add.node(_btnRow("Opens Learn and plays it.", [["Play it on Learn", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
-  } },
-  { f: "intake-back", title: "6. The intake: a Back button", rows: add => {
-    add.note("Top left on every screen after the welcome. Going back keeps what you answered.");
-    add.node(_btnRow("Walk it and go back and forth. Nothing is saved.", [["Walk the intake", _walkAt("welcome")]]));
-  } },
-  { f: "intake-pick-line", title: "7. Dietary screen: your line", rows: add => {
-    add.note("Before: Pick any. Dietary needs get their own safety phrases. After: Pick as many as you'd like or none. Dietary needs get their own lines in the sessions at the table. The second sentence is from your note; the words are my draft.");
-    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("needs", { destination: "spain", date: _inDays(30) })]]));
-  } },
-  { f: "intake-forms-room", title: "8. Adjective forms: room under the question", rows: add => {
-    add.note("Before: 4 points between the question and the first choice. After: 20, the same as a question with a grey line under it.");
-    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })]]));
-  } },
-  { f: "intake-foot", title: "9. The intake: the button stays at the bottom", rows: add => {
-    add.note("Before: Continue sat under the last choice, so it moved up and down from screen to screen. After: it sits at the bottom of the screen on every screen, like the button in an exercise. A long list scrolls under it.");
-    add.node(_btnRow("Walk it and watch the button. Nothing is saved.", [["Walk the intake", _walkAt("welcome")]]));
-  } },
-  { f: "intake-where-line", title: "10. Where are you headed: it sets your language", rows: add => {
+  { f: "intake-where-line", title: "2. Where are you headed: it sets your language", rows: add => {
     add.note("Before: This sets your regional Spanish and starts the countdown. After: This sets your language and starts the countdown.");
     add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("where")]]));
   } },
-  { f: "intake-where-look", title: "11. Where are you headed: the country, without tiles", rows: add => {
-    add.note("Two drawings. Rows: an open list with a thin line between, and a ring at the right that fills when picked. Flags: round flags in a row with the name under each; the one picked gets a gold ring and its Spanish is said in a line beneath. Off shows the tiles.");
-    add.node(_pickRow("Pick a drawing, then open it.", "where", [["rows", "Rows"], ["flags", "Flags"]], "rows"));
-    add.node(_btnRow("Straight in. Nothing is saved.", [["Open that screen", _walkAt("where")]]));
+  { f: "intake-where-look", title: "3. Where are you headed: the country", seg: _whereSeg, rows: add => {
+    add.note("Tiles is how it was. Rows: an open list with a thin line between, and a ring at the right that fills when picked. Flags: round flags in a row; the one picked gets a gold ring and its Spanish is named beneath.");
+    add.node(_btnRow("Straight in. The bar on that screen switches between the three.", [["Open that screen", _walkAt("where")]]));
   } },
-  { f: "intake-chip-lines", title: "12. Dietary screen: a small line on two choices", rows: add => {
+  { f: "intake-pick-line", title: "4. Dietary screen: the line under the question", rows: add => {
+    add.note("Before: Pick any. Dietary needs get their own safety phrases. After: Pick as many as you'd like or none. Dietary needs get their own lines in the sessions at the table. The second sentence is from your note; the words are my draft.");
+    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("needs", { destination: "spain", date: _inDays(30) })]]));
+  } },
+  { f: "intake-chip-lines", title: "5. Dietary screen: a small line on two choices", rows: add => {
     add.note("Celiac: Includes the gluten-free words. Food allergies: You'll pick which ones on the next screen. Both are my draft.");
     add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("needs", { destination: "spain", date: _inDays(30) })]]));
   } },
-  { f: "prices-hour", title: "Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+  { f: "intake-known-demo", title: "6. Already know some Spanish?: the swipe, shown", rows: add => {
+    add.note("A session row slides left, Known appears, a tap lands on it, the row slides back, on a loop. Above the line that says it.");
+    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("known", { destination: "spain", date: _inDays(30) })]]));
+  } },
+  { mock: true, title: "7. The goal page", seg: _goalSeg, rows: add => {
+    add.note("Open: the goal in big words, two figures between thin lines, the pace line, then \u201cIf you get farther, even better.\u201d Tile: as it was.");
+    add.node(_btnRow("Each opens at the goal page. The bar on that screen switches between the two.", [
+      ["Six weeks out", _walkAt("plan", { destination: "spain", date: _inDays(44) })],
+      ["Ten days out", _walkAt("plan", { destination: "spain", date: _inDays(10) })],
+      ["Twenty days, celiac", _walkAt("plan", { destination: "spain", date: _inDays(20), needs: ["celiac"] })]]));
+  } },
+  { f: "intake-foot", title: "8. The intake: the button stays at the bottom", rows: add => {
+    add.note("Before: Continue sat under the last choice, so it moved up and down from screen to screen. After: it sits at the bottom of the screen on every screen, like the button in an exercise. A long list scrolls under it. The bar has this switch on every screen of the walk.");
+    add.node(_btnRow("Walk it and watch the button.", [["Walk the intake", _walkAt("welcome")]]));
+  } },
+  { f: "learn-known-peek", title: "9. Learn, first look: the row slides to show Known", rows: add => {
+    add.note("Once, the first time Learn is seen: the first session row on screen slides left by itself, Known shows, the row slides back. Never for someone who has already marked a session Known, and a row you marked Known is passed over.");
+    add.node(_btnRow("Opens Learn and plays it.", [["Play it on Learn", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
+  } },
+  { f: "prices-hour", title: "10. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
-  { f: "three-to-a-tag", title: "No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
+  { f: "three-to-a-tag", title: "11. No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
     add.note("Staged since 11/23. A session played at most three lines of one kind, so a fourth was never reached. After: Help loses Necesito un hospital, por favor (the hospital keeps two lines), and your own dietary lines no longer crowd the Counter's \u00bfTiene? lines. The lists below are read from your deck: flip Before and After and they change.");
     add.node(_tagLines());
     add.node(_btnRow("Play one whole, straight in. Nothing is recorded.", [["Help sentences", () => startLessonPreview("sent-help")], ["Counter sentences", () => startLessonPreview("sent-counter")]]));

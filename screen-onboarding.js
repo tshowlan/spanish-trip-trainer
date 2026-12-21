@@ -145,15 +145,15 @@ function renderOnboarding(opts) {
   // carries them forward and only answers the trip-scoped questions (type, lodging, transport).
   const prior = opts.walk ? null : priorAccountAnswers();
   const returning = !!prior;
-  const leaveWalk = said => { showTabbar("profile"); renderProfile(); if (said) toast(said); };
+  const leaveWalk = said => { if (typeof labWalkBarOff === "function") labWalkBarOff(); showTabbar("profile"); renderProfile(); if (said) toast(said); };
   if (returning) { draft.level = prior.level; draft.allergies = prior.allergies.slice(); draft.needs = prior.needs.slice(); draft.home = prior.home || ""; draft.grammar = prior.grammar || null; }
   let screen = opts.screen || "welcome";
 
   const trail = [];   // the screens passed, for Back (STAGED "intake-back")
   const go = s => { trail.push(screen); screen = s; render(); };
-  const goBack = () => { if (trail.length) { screen = trail.pop(); render(); } };
-  const welcomePick = () => isStaged("intake-welcome") ? "c" : "";   // C picked (Tom 12/20: "Intake first screen, I like C"); the lighthouse and photo drawings left at v746
-  const planPick = () => isStaged("intake-plan") ? "b" : "";   // the one-page drawing left at v745 (Tom: "def way too much")
+  const goBack = () => { if (trail.length) { screen = trail.pop(); render(); } else if (opts.walk) leaveWalk(); };   // a screen opened straight in from the Test Lab goes back to it
+  const welcomePick = () => intakeShort() ? "c" : "";   // C picked (Tom 12/20: "Intake first screen, I like C"); the lighthouse and photo drawings left at v746
+  const planPick = () => intakeShort() ? "b" : "";   // the one-page drawing left at v745 (Tom: "def way too much")
   const toPlan = () => (planPick() && !returning) ? "how" : "plan";   // how the app is built gets its own page before the plan
   const afterDiet = () => intakeShort() ? "grammar" : "home";   // intake-short: no home city question
   const nextAfterNeeds = () => draft.needs.includes("allergies") ? "allergens" : afterDiet();
@@ -165,10 +165,10 @@ function renderOnboarding(opts) {
     const wrap = el(`<div class="onb"></div>`);
     const fullHello = screen === "welcome" && !!welcomePick();
     const top = el(`<div class="onb-top"></div>`);
-    if (isStaged("intake-back") && trail.length && screen !== "welcome") {   // Back (Tom 12/20: "should we include a back button?"): every screen after the welcome; answers already given are kept
+    if (intakeShort() && (trail.length || opts.walk) && screen !== "welcome") {   // Back (Tom 12/20: "should we include a back button?"): every screen after the welcome; answers already given are kept
       const bk = el(`<button class="onb-back" aria-label="Back">${icon("caret-left", 16)}<span>Back</span></button>`); bk.addEventListener("click", goBack); top.appendChild(bk);
     }
-    if (opts.walk) { const out = el(`<button class="linkbtn onb-leave">Leave the walk (nothing is saved)</button>`); out.addEventListener("click", () => leaveWalk()); top.appendChild(out); }
+    // (the walk's Leave link left at v747: the Test Lab's bar over the walk carries Back to the Test Lab, so the screen is drawn as a real one)
     if (top.children.length && !fullHello) wrap.appendChild(top);
 
     if (fullHello) {
@@ -195,7 +195,6 @@ function renderOnboarding(opts) {
           <button class="linkbtn" style="margin-top:10px">Have an account? Sign in</button>
         </div>
       </div>`);
-      if (opts.walk) { const out = el(`<button class="linkbtn onb-leave oh-leave">Leave the walk</button>`); out.addEventListener("click", () => leaveWalk()); hello.appendChild(out); }
       hello.querySelector(".btn").addEventListener("click", () => go("where"));
       hello.querySelector(".oh-foot .linkbtn").addEventListener("click", () => { if (opts.walk) { toast("On a real first open this goes to sign in."); return; } renderAuth("login", () => renderOnboarding()); });
       wrap.appendChild(hello);
@@ -364,7 +363,7 @@ function renderOnboarding(opts) {
     } else if (screen === "grammar") {
       // THE INTAKE GRAMMAR FIELD (ruling 2026-09-06): framed as grammar, not identity
       wrap.appendChild(el(`<div class="onb-q">Spanish adjectives change with the speaker. Which forms should we teach you?</div>`));
-      const chips = el(`<div class="chips chips-col"${isStaged("intake-forms-room") ? ` style="margin-top:20px"` : ""}></div>`);   // room under the question (Tom 12/20): 4 became 20, what a question with a grey line under it has
+      const chips = el(`<div class="chips chips-col"${intakeShort() ? ` style="margin-top:20px"` : ""}></div>`);   // room under the question (Tom 12/20): 4 became 20, what a question with a grey line under it has
       GRAMMAR_OPTIONS.forEach(g => {
         const chip = el(`<button class="chip ${draft.grammar === g.key ? "on" : ""}"><span class="chip-l">${g.label}</span></button>`);
         chip.addEventListener("click", () => { draft.grammar = g.key; render(); });
@@ -495,6 +494,8 @@ function renderOnboarding(opts) {
         if (document.documentElement.scrollHeight > window.innerHeight + 2) { f.classList.add("over"); wrap.style.paddingBottom = (f.offsetHeight + 20) + "px"; }   // only a page that scrolls fades under the bar; a short page shows its ground whole
       }
     }
+    // the Test Lab's bar over the walk (Tom 12/21): the switches that touch this screen, flipped in place; a flip draws this screen again
+    if (opts.walk && typeof labWalkBar === "function") labWalkBar(screen, render, () => leaveWalk());
   }
 
   function finish() {

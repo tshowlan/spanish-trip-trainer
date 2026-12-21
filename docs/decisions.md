@@ -488,3 +488,4 @@ luminous law.)
 - 2026-12-21 — (Tom) The welcome: drawing C, "Welcome to" in Lato, "this trip" plain; the line is "A get-ready-for-this-trip app."
 - 2026-12-21 — (Tom) The chapters page is the path, with the checkmarks under it: structure and what the content includes belong together.
 - 2026-12-21 — (Tom) The intake's first question says it sets your language: more languages are planned.
+- 2026-12-21 — (Tom) A drawing or switch he is judging can be flipped on the screen itself: the intake walk carries the Test Lab's bar (the switches for that screen, Hide, Back to the Test Lab). Settled parts leave the What changed box as their own lines and sit under one switch until the whole ships.
