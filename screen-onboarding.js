@@ -8,6 +8,33 @@ const destInfo = k => DESTINATIONS.find(d => d.key === k) || DESTINATIONS[0];
 /* FLAGS, DRAWN (Tom 12/21: "to not make it AI slop we shouldnt use emojis lets look at other options", "We may need to redo flags throughout
    the app"). An emoji flag is the phone's own drawing, glossy and different on every system. These are flat, cut round, in the flag's own
    colours. Spain without its arms; Mexico with a plain mark where the eagle sits, so it is not read as Italy. Used by the intake only, so far. */
+// A flag beside a name, anywhere outside the intake (STAGED "flags-drawn", Tom 12/21: "Yea lets swap the emoji flags elsewhere"): the drawn
+// flag at the size of the words, or the emoji while the switch is off.
+function flagMark(key, size) {
+  const d = destInfo(key);
+  return (typeof isStaged === "function" && isStaged("flags-drawn")) ? destFlagSvg(d.key, size || 16).replace('class="flag-art"', 'class="flag-art flag-in"') : d.flag;
+}
+/* SHARED WITH THE TRIP PROFILE EDITOR (Tom 12/21: "Lets adjust the trip profile to adopt the same style as we just made for the intake"):
+   the trip date on its line, and the dietary choices as two groups of small round choices. One drawing, two screens. */
+function tripDateLine(get, set, min) {   // the phone's own date picker is the input, laid unseen over the row: a tap anywhere opens it
+  const said = iso => { const dd = new Date(iso + "T00:00:00"); return isNaN(dd) ? "" : dd.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }); };
+  const v0 = get() || "";
+  const row = el(`<div class="wh-w"><span class="wh-wl">Trip date</span><span class="wh-wr"><span class="wh-wv${v0 ? "" : " none"}">${v0 ? said(v0) : "Choose a date"}</span>${icon("caret-right", 14)}</span></div>`);
+  const date = el(`<input class="wh-date-in" type="date" aria-label="Trip date"${min ? ` min="${min}"` : ""} value="${v0}">`);
+  date.addEventListener("click", () => { try { if (date.showPicker) date.showPicker(); } catch (e) { /* the tap itself opens it where showPicker is refused */ } });
+  date.addEventListener("change", () => { set(date.value); const v = row.querySelector(".wh-wv"); v.textContent = date.value ? said(date.value) : "Choose a date"; v.classList.toggle("none", !date.value); });
+  row.appendChild(date);
+  return row;
+}
+function dietBubbleGroups(needs, allergies, rerender) {   // both arrays are changed in place; Food allergies is kept in step with whether an allergy is named
+  const pill = (label, on, tap) => { const p = el(`<button class="al-pill${on ? " on" : ""}"></button>`); p.textContent = label; p.addEventListener("click", () => { tap(); const has = allergies.length > 0, i = needs.indexOf("allergies"); if (has && i < 0) needs.push("allergies"); if (!has && i >= 0) needs.splice(i, 1); rerender(); }); return p; };
+  const g1 = el(`<div class="dn-group"><div class="pl-k">Dietary needs</div><div class="al-pills"></div></div>`);
+  needsList().filter(([key]) => key !== "allergies").forEach(([key, label]) => g1.lastElementChild.appendChild(pill(label, needs.includes(key), () => { const i = needs.indexOf(key); if (i >= 0) needs.splice(i, 1); else { needs.push(key); dietExclusive(needs, allergies, key, false); } })));
+  g1.appendChild(el(`<div class="need-note dn-note">${needs.includes("celiac") ? "Celiac includes the gluten-free words." : "\u00a0"}</div>`));   // the line's room is always kept, so nothing below moves when it shows
+  const g2 = el(`<div class="dn-group"><div class="pl-k">Allergies</div><div class="al-pills"></div></div>`);
+  allergenList().forEach(a => g2.lastElementChild.appendChild(pill(allergenLabel(a), allergies.includes(a.key), () => { const i = allergies.indexOf(a.key); if (i >= 0) allergies.splice(i, 1); else { allergies.push(a.key); dietExclusive(needs, allergies, a.key, true); } })));
+  return [g1, g2];
+}
 function destFlagSvg(key, size) {
   const body = key === "mexico"
     ? `<rect width="64" height="64" fill="#f4f1e8"/><rect width="21.4" height="64" fill="#006847"/><rect x="42.6" width="21.4" height="64" fill="#ce1126"/><circle cx="32" cy="30.5" r="4.6" fill="#8c6a3f"/><path d="M25.5 35a6.5 6.5 0 0 0 13 0" fill="none" stroke="#006847" stroke-width="2" stroke-linecap="round"/>`
@@ -40,7 +67,7 @@ const allergenList = () => ALLERGENS.filter(a => a.key !== "gluten" || !(typeof 
 // Milk allergy / Lactose intolerant. Choosing one of a pair clears the other.
 const _celiacOn = () => typeof isStaged === "function" && isStaged("trip-celiac");
 const NEED_LABELS_TRIP = { gluten_free: "Gluten-free, not celiac", lactose_free: "Lactose intolerant" };
-const NEED_SMALL = { celiac: "Includes the gluten-free words." };   // CODE'S DRAFT (intake-chip-lines). True to the deck: a celiac learner is served every gluten line (engine.js glutenAnswer) plus the celiac ones
+// (NEED_SMALL left at v750: the small line lives in dietBubbleGroups now)   // CODE'S DRAFT (intake-chip-lines). True to the deck: a celiac learner is served every gluten line (engine.js glutenAnswer) plus the celiac ones
 /* THE INTAKE, CUT TO WHAT DOES SOMETHING (Tom 12/20, STAGED "intake-short"): measured 12/19, four questions changed nothing in Spain's
    sessions: the kind of trip, where you stay, how you get around (their sessions sat in the old chapters, off since v623) and where you are
    from (no live line uses it); the "chat with locals" chip only added a line to the plan screen. They leave the intake and the Profile editor.
@@ -193,20 +220,21 @@ function renderOnboarding(opts) {
          question, "Should get-ready-for-this trip app have a dash between this and trip too?": yes. Words joined to describe the noun after them
          are hyphened all the way through; the gap was there only because the slant set "this trip" apart, and plain it reads as a slip. */
       wrap.classList.add("onb-hello-wrap");
+      const ohDur = ({ a: 780, b: 1170, c: 1560 })[labPick("hello", "b")] || 1170;   // how long the words take to settle (Tom 12/21: "should be slower maybe 50% or lets do multiple toggles"): as it was, half again, twice
       const hello = el(`<div class="onb-hello w-c">
         <div class="oh-ground"></div>
-        ${isStaged("intake-hello-in") ? `<div class="oh-words oh-slide">
+        ${isStaged("intake-hello-in") ? `<div class="oh-words oh-slide" style="--oh-dur:${ohDur}ms">
           <div class="oh-kicker oh-fl">Welcome to</div>
           <div class="oh-name oh-fr">${wordmark(44)}</div>
           <p class="oh-line"><span class="oh-fl">Not a fluency app.</span><span class="oh-fr">A get-ready-for-this-trip app.</span></p>
-          <p class="oh-small oh-in" style="animation-delay:.15s">A few quick questions and you'll get a plan timed to your departure.</p>
+          <p class="oh-small oh-in" style="animation-delay:.15s;animation-duration:${ohDur}ms">A few quick questions and you'll get a plan timed to your departure.</p>
         </div>` : `<div class="oh-words oh-in" style="animation-delay:.15s">
           <div class="oh-kicker">Welcome to</div>
           <div class="oh-name">${wordmark(44)}</div>
           <p class="oh-line"><span>Not a fluency app.</span><span>A get-ready-for-this-trip app.</span></p>
           <p class="oh-small">A few quick questions and you'll get a plan timed to your departure.</p>
         </div>`}
-        <div class="oh-foot oh-in" style="animation-delay:${isStaged("intake-hello-in") ? ".6s" : ".7s"}">
+        <div class="oh-foot oh-in" style="animation-delay:${isStaged("intake-hello-in") ? Math.round(ohDur * .75) + "ms" : ".7s"}">
           <button class="btn">Plan my trip</button>
           <button class="linkbtn" style="margin-top:10px">Have an account? Sign in</button>
         </div>
@@ -260,19 +288,14 @@ function renderOnboarding(opts) {
          just remove the bar outline"; then "Line for the trip date"; the row drawing left at v749). The label, then the date in words on the
          ground with a hairline under it. The phone's own date picker is the same input, laid unseen over the row, so a tap anywhere opens it.
          THE LENGTH IN THE MIDDLE (STAGED "intake-len-mid"): "Can I see trip length - days + be centered". */
-      const date = el(`<input class="text-input" type="date" min="${todayStr()}" value="${draft.date}">`);
       const lenOn = typeof tripLenOn === "function" && tripLenOn();
       if (intakeShort()) {
-        const said = iso => { const dd = new Date(iso + "T00:00:00"); return isNaN(dd) ? "" : dd.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }); };
         const when = el(`<div class="wh-when wh-line"></div>`);
-        const r1 = el(`<div class="wh-w"><span class="wh-wl">Trip date</span><span class="wh-wr"><span class="wh-wv${draft.date ? "" : " none"}">${draft.date ? said(draft.date) : "Choose a date"}</span>${icon("caret-right", 14)}</span></div>`);
-        date.className = "wh-date-in"; date.setAttribute("aria-label", "Trip date");
-        date.addEventListener("click", () => { try { if (date.showPicker) date.showPicker(); } catch (e) { /* the tap itself opens it where showPicker is refused */ } });
-        date.addEventListener("change", () => { draft.date = date.value; const v = r1.querySelector(".wh-wv"); v.textContent = draft.date ? said(draft.date) : "Choose a date"; v.classList.toggle("none", !draft.date); refreshNext(); });
-        r1.appendChild(date); when.appendChild(r1);
-        if (lenOn) { const r2 = el(`<div class="wh-w${isStaged("intake-len-mid") ? " wh-mid" : ""}"><span class="wh-wl">${TRIP_LEN_WORDS.label}</span></div>`); r2.appendChild(tripDaysStepper(() => draft.days || TRIP_DAYS_DEFAULT, v => { draft.days = v; })); when.appendChild(r2); }
+        when.appendChild(tripDateLine(() => draft.date, v => { draft.date = v; refreshNext(); }, todayStr()));
+        if (lenOn) { const r2 = el(`<div class="wh-w wh-mid"><span class="wh-wl">${TRIP_LEN_WORDS.label}</span></div>`); r2.appendChild(tripDaysStepper(() => draft.days || TRIP_DAYS_DEFAULT, v => { draft.days = v; })); when.appendChild(r2); }   // in the middle (Tom 12/21: "Trip length lets keep in the middle")
         wrap.appendChild(when);
       } else {
+      const date = el(`<input class="text-input" type="date" min="${todayStr()}" value="${draft.date}">`);
       wrap.appendChild(el(`<div class="set-t" style="margin:18px 0 6px">Trip date</div>`));
       date.addEventListener("change", () => { draft.date = date.value; refreshNext(); });
       wrap.appendChild(date);
@@ -335,43 +358,24 @@ function renderOnboarding(opts) {
     } else if (screen === "needs") {
       wrap.appendChild(el(`<div class="onb-q">Anything we should tailor for?</div>`));
       wrap.appendChild(el(`<div class="onb-sub">${intakeShort() ? "Pick as many as you'd like or none. Dietary needs get their own lines in the sessions at the table." : "Pick any. Dietary needs get their own safety phrases."} It's our specialty.</div>`));   // Tom 12/21: "lets go with the option that pick as many as you'd like"
-      /* ONE SIZE, AND THE ALLERGIES HERE (Tom 12/21): "i dont like how celiac and food allegies are bigger tiles than the others. We should make
-         those 2 the same smaller size"; "Why arent we putting all the allergies on one page again?". The small line no longer sits inside a
-         choice: it shows under it once that choice is picked. With "intake-allergy-here" the allergens themselves open under Food allergies, as
-         small round choices, and the screen that asked them is passed over. */
-      /* EVERY CHOICE AT ONCE (Tom 12/21, STAGED "intake-diet-bubbles"): "lets figure out a way to show all the selections on the page at one time.
-         Should they all be bubbles". Two groups of small round choices, nothing hidden: the dietary needs, then the allergies. Food allergies
-         is no longer a choice of its own: naming an allergy is the choice (the saved answer is the same). Celiac's small line still shows
-         when it is picked ("I like how the small line of celiac includes gluten free words pops up when selected"). */
-      const bubbles = intakeShort() && isStaged("intake-diet-bubbles");
-      if (bubbles) {
-        const pill = (label, on, tap) => { const p = el(`<button class="al-pill${on ? " on" : ""}"></button>`); p.textContent = label; p.addEventListener("click", () => { tap(); const has = draft.allergies.length > 0, i = draft.needs.indexOf("allergies"); if (has && i < 0) draft.needs.push("allergies"); if (!has && i >= 0) draft.needs.splice(i, 1); render(); }); return p; };
-        const g1 = el(`<div class="dn-group"><div class="pl-k">Dietary needs</div><div class="al-pills"></div></div>`);
-        needsList().filter(([key]) => key !== "allergies").forEach(([key, label]) => g1.lastElementChild.appendChild(pill(label, draft.needs.includes(key), () => { const i = draft.needs.indexOf(key); if (i >= 0) draft.needs.splice(i, 1); else { draft.needs.push(key); dietExclusive(draft.needs, draft.allergies, key, false); } })));
-        g1.appendChild(el(`<div class="need-note dn-note">${draft.needs.includes("celiac") ? "Celiac includes the gluten-free words." : "\u00a0"}</div>`));   // the line's room is always kept, so nothing below moves when it shows
-        const g2 = el(`<div class="dn-group"><div class="pl-k">Allergies</div><div class="al-pills"></div></div>`);
-        allergenList().forEach(a => g2.lastElementChild.appendChild(pill(allergenLabel(a), draft.allergies.includes(a.key), () => { const i = draft.allergies.indexOf(a.key); if (i >= 0) draft.allergies.splice(i, 1); else { draft.allergies.push(a.key); dietExclusive(draft.needs, draft.allergies, a.key, true); } })));
-        wrap.appendChild(g1); wrap.appendChild(g2);
-      }
+      /* EVERY CHOICE AT ONCE (Tom 12/21: "lets figure out a way to show all the selections on the page at one time. Should they all be bubbles",
+         then "I like the bubbles for the allergies page"). Two groups of small round choices, nothing hidden: the dietary needs, then the
+         allergies. Food allergies is no longer a choice of its own: naming an allergy is the choice (the saved answer is the same). Celiac's
+         small line shows when it is picked. The tiles with the allergies opening under one of them left at v750; the old tiles below are
+         only what the intake shows while intake-short is off. */
+      if (intakeShort()) dietBubbleGroups(draft.needs, draft.allergies, render).forEach(g => wrap.appendChild(g));
+      else {
       const chips = el(`<div class="chips"></div>`);
-      (bubbles ? [] : needsList()).forEach(([key, label]) => {
+      needsList().forEach(([key, label]) => {
         const on = draft.needs.includes(key);
         const chip = el(`<button class="chip ${on ? "on" : ""}"><span class="chip-l">${label}</span></button>`);
         chip.addEventListener("click", () => {
-          const i = draft.needs.indexOf(key); if (i >= 0) { draft.needs.splice(i, 1); if (key === "allergies" && allergyHere()) draft.allergies = []; } else { draft.needs.push(key); dietExclusive(draft.needs, draft.allergies, key, false); } render();
+          const i = draft.needs.indexOf(key); if (i >= 0) draft.needs.splice(i, 1); else { draft.needs.push(key); dietExclusive(draft.needs, draft.allergies, key, false); } render();
         });
         chips.appendChild(chip);
-        if (on && key === "allergies" && allergyHere()) {
-          const box = el(`<div class="al-here"><div class="need-note">Which ones?</div><div class="al-pills"></div></div>`);
-          allergenList().forEach(a => {
-            const p = el(`<button class="al-pill${draft.allergies.includes(a.key) ? " on" : ""}"></button>`); p.textContent = allergenLabel(a);
-            p.addEventListener("click", () => { const i = draft.allergies.indexOf(a.key); if (i >= 0) draft.allergies.splice(i, 1); else { draft.allergies.push(a.key); dietExclusive(draft.needs, draft.allergies, a.key, true); } render(); });
-            box.lastElementChild.appendChild(p);
-          });
-          chips.appendChild(box);
-        } else if (on && intakeShort() && NEED_SMALL[key]) chips.appendChild(el(`<div class="need-note">${NEED_SMALL[key]}</div>`));
       });
-      if (!bubbles) wrap.appendChild(chips);
+      wrap.appendChild(chips);
+      }
       const next = el(`<button class="btn" style="margin-top:18px">Continue</button>`);
       next.addEventListener("click", () => {
         if (intakeShort() && !draft.needs.includes("allergies")) draft.allergies = [];   // Food allergies unpicked after going Back: the allergies named under it go with it
@@ -431,7 +435,7 @@ function renderOnboarding(opts) {
     } else if (screen === "known") {
       // THE KNOWN SCREEN (chat 11/1, STAGED "intake-known"): one screen in the level quiz's place; the Learn tab is the list, marking there is the one way
       wrap.appendChild(el(`<div class="onb-q">Already know some Spanish?</div>`));
-      if (isStaged("intake-known-demo")) {
+      if (intakeShort()) {   // settled (Tom 12/21: "The swipe shown on the known screen is good and is the copy")
         // THE SWIPE, SHOWN (Tom 12/20, STAGED "intake-known-demo"): "a visual of the session bar being swiped and clicked". A session row as
         // the Learn tab draws it slides left, Known appears behind it, a tap lands on it, the row slides back. It loops; nothing in it can be pressed.
         const first = (typeof DECK !== "undefined" && DECK && DECK.stages[0] && DECK.stages[0].lessons[0]) || null;
@@ -493,11 +497,11 @@ function renderOnboarding(opts) {
         const gw = isStaged("intake-goal-words");   // even better sits under the goal (Tom 12/21: "I like even better under the goal")
         const goalWords = (gw && goal.whole && chapters.length > 1) ? `All of Chapter ${chapters.length}` : goal.words;
         let stretch = "";
-        if (isStaged("intake-stretch") && days > 0 && !goal.whole) {
+        if (days > 0 && !goal.whole) {   // settled (Tom 12/21: "I like the 2 a day note after if you get farther even better when its under a month")
           const s2 = planGoal(chapters, days * 2);
           if (s2.goalN > goal.goalN) stretch = s2.whole ? ` Two a day gets you through all of Chapter ${chapters.length}.` : /^All of /.test(s2.words) ? " Two a day gets you through all of Chapter 1." : ` Two a day reaches ${s2.words}.`;
         }
-        const better = `<div class="pl-open-e top">If you get farther, even better.${stretch}</div>`;
+        const better = goal.whole ? "" : `<div class="pl-open-e top">If you get farther, even better.${stretch}</div>`;   // not said to someone whose goal is already everything (Tom 12/21: "If someone has time to finish all the content then we shouldnt say if you get farther even better")
         wrap.appendChild(el(`<div class="pl-open">
           <div class="pl-k">${days > 0 ? `Your goal by ${_monthDay(draft.date)}` : "Your goal"}</div>
           <div class="pl-open-w">${goalWords}</div>
@@ -576,7 +580,7 @@ function renderOnboarding(opts) {
     if (typeof renderTopbar === "function") renderTopbar();   // the flame comes back with the app
     clearFooter();   // the intake's bottom bar (intake-foot) leaves with the intake
     // the level quiz no longer seeds progress (Tom 10/31): everyone starts at zero and marks Known on the Learn tab
-    toast(`¡Vamos! ${d.flag} ${Math.max(0, daysUntil(draft.date))} days to go`);
+    toast(intakeShort() ? `¡Vamos! ${Math.max(0, daysUntil(draft.date))} days to go` : `¡Vamos! ${d.flag} ${Math.max(0, daysUntil(draft.date))} days to go`);   // no emoji flag once the intake's flags are drawn
     const first = DECK.stages[0] && DECK.stages[0].lessons[0];
     const fresh = Object.keys(state.lessons).length === 0;
     (first && fresh) ? startLesson(first) : renderHome();   // new trip → straight into L1; returning → map

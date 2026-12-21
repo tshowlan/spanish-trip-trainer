@@ -236,7 +236,7 @@ function renderTrips() {
     const active = d.key === state.active;
     const days = s.tripDate ? Math.max(0, daysUntil(s.tripDate)) : null;
     const row = el(`<div class="set-row" style="cursor:pointer;${active ? "border-color:var(--green)" : ""}">
-      <div><div class="set-t">${d.flag} ${d.label} ${active ? '<span class="you">active</span>' : ""}</div>
+      <div><div class="set-t">${flagMark(d.key)} ${d.label} ${active ? '<span class="you">active</span>' : ""}</div>
       <div class="set-d">${s.done} lesson${s.done === 1 ? "" : "s"} done${days !== null ? ` · ${days}d to go` : ""}</div></div>
       <span class="chev">${active ? "✓" : icon('caret-right',20)}</span></div>`);
     if (!active) row.addEventListener("click", () => switchDestination(d.key));

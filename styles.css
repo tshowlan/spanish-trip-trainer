@@ -3136,8 +3136,6 @@ body:has(.onb-hello) .topbar { display: none; }
 .wh-line .wh-w #trip-days { align-self: flex-start; }
 /* the dietary screen: a quiet line under a picked choice, and the allergens as small round choices under Food allergies */
 .need-note { font-size: var(--type-2); line-height: 1.4; color: var(--text-dim); margin: -4px 2px 2px; }
-.al-here { margin: 0 0 4px; }
-.al-here .need-note { margin: -4px 2px 0; }
 .al-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .al-pill { font-family: var(--font-display); font-size: var(--type-3); font-weight: 600; line-height: 1; padding: 12px 15px; border-radius: 99px; border: 1.5px solid var(--border); background: none; color: var(--text); cursor: pointer; }
 .al-pill.on { border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
@@ -3145,13 +3143,23 @@ body:has(.onb-hello) .topbar { display: none; }
 .pl-open-e.top { margin: 8px 0 0; }
 
 /* ============================== THE INTAKE, v749 (Tom's fourth round, 12/21; STAGED) ============================== */
-.onb-hello .oh-slide .oh-fl, .onb-hello .oh-slide .oh-fr { animation-delay: .15s; }
+.onb-hello .oh-slide .oh-fl, .onb-hello .oh-slide .oh-fr { animation-delay: .15s; animation-duration: var(--oh-dur, 780ms); }   /* the speed is a pick since v750 */
 /* the trip length in the middle (intake-len-mid) */
-.wh-line .wh-w.wh-mid #trip-days { align-self: center; }
+.wh-line .wh-w.wh-mid #trip-days { align-self: center; }   /* settled v750 */
 /* the dietary screen as two groups of small round choices (intake-diet-bubbles) */
 .dn-group { margin: 22px 0 0; }
 .dn-group .al-pills { margin-top: 12px; }
 .dn-group .dn-note { margin: 10px 2px 0; min-height: 1.4em; }
 /* the goal page's last line, in the quiet grey of the even better line */
 .pl-foot.pl-quiet { color: var(--text-dim); }
+
+/* ============================== v750 (Tom's fifth round, 12/21; STAGED) ============================== */
+/* a drawn flag beside a name, at the size of the words (flags-drawn) */
+.flag-art.flag-in { display: inline-block; vertical-align: -0.16em; margin-right: 0.1em; }
+/* the trip profile editor in the intake's style (profile-edit-look) */
+.profile-edit.pe-look { padding-top: 24px; }   /* Back sits where the intake's Back sits (66 from the top at 393 wide) */
+.pe-dest { display: flex; align-items: center; gap: 14px; margin: 18px 0 0; }
+.pe-dest-n { font-family: var(--font-display); font-size: var(--type-4); font-weight: 700; color: var(--text); line-height: 1.2; }
+.pe-dest-s { font-size: var(--type-2); color: var(--text-dim); margin-top: 3px; }
+.pe-forms-s { font-size: var(--type-2); line-height: 1.4; color: var(--text-dim); margin: 6px 0 0; }
 

@@ -68,7 +68,7 @@ function renderProfile() {
   remRow.addEventListener("click", renderReminders);
   wrap.appendChild(remRow);
   const d2 = destInfo(state.profile && state.profile.destination);
-  const tripsRow = el(`<div class="set-row" style="cursor:pointer"><div><div class="set-t">Your trips</div><div class="set-d">Active: ${d2.flag} ${d2.label} · switch destinations</div></div>
+  const tripsRow = el(`<div class="set-row" style="cursor:pointer"><div><div class="set-t">Your trips</div><div class="set-d">Active: ${flagMark(d2.key, 13)} ${d2.label} · switch destinations</div></div>
     <span class="chev">${icon('caret-right',20)}</span></div>`);
   tripsRow.addEventListener("click", renderTrips);
   wrap.appendChild(tripsRow);
@@ -319,15 +319,21 @@ function labRestore() {
    and lets any one change in place - never re-runs the questionnaire. Saving rebuilds the
    deck (gated lessons appear/disappear, the allergy lesson follows the allergies). */
 function renderProfileEdit() {
-  const app = $("#app"); clearFooter(); showTabbar("profile");
+  /* THE EDITOR IN THE INTAKE'S STYLE (Tom 12/21, STAGED "profile-edit-look"): "Lets adjust the trip profile to adopt the same style as we just
+     made for the intake". The same drawings, not copies: the drawn flag, the date on its line and the length in the middle (tripDateLine),
+     the dietary choices and allergies as small round choices (dietBubbleGroups), Back at the top left and Save in the bar at the bottom of
+     the screen as the intake's Continue is. The tab bar steps aside while the editor is open, as it does for the intake. */
+  const look = isStaged("profile-edit-look") && typeof intakeShort === "function" && intakeShort();
+  const app = $("#app"); clearFooter(); if (look) hideTabbar(); else showTabbar("profile");
   document.body.classList.remove("in-runner");
   app.innerHTML = "";
   const p = Object.assign({ needs: [], allergies: [], lodging: [], transport: [] }, state.profile || {});
   const d = _peDraft ? (function (x) { _peDraft = null; return x; })(_peDraft) : { tripDate: p.tripDate || "", tripDays: tripDaysOf(p), tripType: p.tripType || null, lodging: (p.lodging || []).slice(), transport: (p.transport || []).slice(),
     needs: (p.needs || []).slice(), allergies: (p.allergies || []).slice(), home: p.home || "", grammar: p.grammar || "neutral" };
-  const wrap = el(`<div class="screen profile-edit"></div>`);
-  wrap.appendChild(el(`<h2>Your trip profile</h2>`));
-  wrap.appendChild(el(`<p class="onb-dim">Change anything here. Your lessons follow your answers.</p>`));
+  const wrap = el(`<div class="screen profile-edit${look ? " pe-look" : ""}"></div>`);
+  if (look) { const top = el(`<div class="onb-top"><button class="onb-back" aria-label="Back">${icon("caret-left", 16)}<span>Back</span></button></div>`); top.firstElementChild.addEventListener("click", () => { clearFooter(); renderProfile(); }); wrap.appendChild(top); }
+  wrap.appendChild(el(look ? `<div class="onb-q">Your trip profile</div>` : `<h2>Your trip profile</h2>`));
+  wrap.appendChild(el(look ? `<div class="onb-sub">Change anything here. Your lessons follow your answers.</div>` : `<p class="onb-dim">Change anything here. Your lessons follow your answers.</p>`));
   const di = destInfo(p.destination);
   const section = (title, sub) => { const sec = el(`<div class="pe-section"><div class="pe-t">${title}</div>${sub ? `<div class="pe-s">${sub}</div>` : ""}</div>`); wrap.appendChild(sec); return sec; };
   const chipRow = (sec, opts, arr, single, onOn) => {   // onOn(key): after a chip is switched on (the dietary pairs are exclusive, chat 11/19)
@@ -343,12 +349,20 @@ function renderProfileEdit() {
     });
     sec.appendChild(chips);
   };
-  const destSec = section("Destination", `${di ? di.flag + " " + di.label : "Not set"} · switch destinations under Your trips`);
+  if (look) {
+    wrap.appendChild(el(`<div class="pe-dest">${di ? destFlagSvg(di.key, 44) : ""}<div><div class="pe-dest-n">${di ? di.label : "Not set"}</div><div class="pe-dest-s">Switch destinations under Your trips</div></div></div>`));
+    const when = el(`<div class="wh-when wh-line"></div>`);
+    when.appendChild(tripDateLine(() => d.tripDate, v => { d.tripDate = v; }));
+    if (tripLenOn()) { const r2 = el(`<div class="wh-w wh-mid"><span class="wh-wl">${TRIP_LEN_WORDS.label}</span></div>`); r2.appendChild(tripDaysStepper(() => d.tripDays, v => { d.tripDays = v; })); when.appendChild(r2); }
+    wrap.appendChild(when);
+  } else {
+  const destSec = section("Destination", `${di ? flagMark(di.key, 13) + " " + di.label : "Not set"} · switch destinations under Your trips`);
   const dateSec = section("Trip date");
   const date = el(`<input class="text-input" type="date" value="${d.tripDate}">`);
   date.addEventListener("change", () => { d.tripDate = date.value; });
   dateSec.appendChild(date);
   if (tripLenOn()) section(TRIP_LEN_WORDS.label).appendChild(tripDaysStepper(() => d.tripDays, v => { d.tripDays = v; }));   // STAGED "trip-length"
+  }
   const bind = k => ({ get value() { return d[k]; }, set value(v) { d[k] = v; } });   // single-selects live IN the draft, so re-renders keep them
   const tt = bind("tripType");
   const short = typeof intakeShort === "function" && intakeShort();   // intake-short (Tom 12/20): the questions that change nothing are not asked here either; what was saved stays saved
@@ -357,8 +371,9 @@ function renderProfileEdit() {
     chipRow(section("Where you're staying", "Unlocks the host and check-out phrases you'll actually need."), LODGING_OPTIONS, d.lodging);
     chipRow(section("Getting around"), TRANSPORT_OPTIONS, d.transport);
   }
-  chipRow(section("Anything to tailor for?"), needsList().map(n => ({ key: n[0], label: n[1] })), d.needs, false, k => dietExclusive(d.needs, d.allergies, k, false));
-  if (d.needs.includes("allergies")) chipRow(section("Which allergies?", "Your allergy lesson and the scenes' allergy beat follow this."), allergenList().map(a => ({ key: a.key, label: allergenLabel(a) })), d.allergies, false, k => dietExclusive(d.needs, d.allergies, k, true));
+  if (look) dietBubbleGroups(d.needs, d.allergies, () => renderProfileEditFrom(d)).forEach(grp => wrap.appendChild(grp));
+  else chipRow(section("Anything to tailor for?"), needsList().map(n => ({ key: n[0], label: n[1] })), d.needs, false, k => dietExclusive(d.needs, d.allergies, k, false));
+  if (!look && d.needs.includes("allergies")) chipRow(section("Which allergies?", "Your allergy lesson and the scenes' allergy beat follow this."), allergenList().map(a => ({ key: a.key, label: allergenLabel(a) })), d.allergies, false, k => dietExclusive(d.needs, d.allergies, k, true));
   if (!short) {
     const homeSec = section("Where you're from", "Fills \"Soy de ___\" the way you'd say it to a stranger.");
     const home = el(`<input class="text-input" type="text" autocomplete="off" placeholder="New York" value="${d.home}">`);
@@ -366,7 +381,8 @@ function renderProfileEdit() {
     homeSec.appendChild(home);
   }
   const gr = bind("grammar");
-  chipRow(section("Spanish adjectives change with the speaker. Which forms should we teach you?", "This only affects how a few phrases are worded. Neutral forms are understood everywhere."), GRAMMAR_OPTIONS, gr, true);
+  if (look) { const gs = el(`<div class="dn-group pe-forms"><div class="pl-k">Adjective forms</div><div class="pe-forms-s">Spanish adjectives change with the speaker. This only affects how a few phrases are worded.</div><div class="al-pills"></div></div>`); GRAMMAR_OPTIONS.forEach(o => { const b = el(`<button class="al-pill${d.grammar === o.key ? " on" : ""}"></button>`); b.textContent = o.label; b.addEventListener("click", () => { d.grammar = o.key; renderProfileEditFrom(d); }); gs.lastElementChild.appendChild(b); }); wrap.appendChild(gs); }
+  else chipRow(section("Spanish adjectives change with the speaker. Which forms should we teach you?", "This only affects how a few phrases are worded. Neutral forms are understood everywhere."), GRAMMAR_OPTIONS, gr, true);
   const saveBtn = el(`<button class="btn" style="margin-top:22px">Save</button>`);
   saveBtn.addEventListener("click", () => {
     if (!d.needs.includes("allergies")) d.allergies = [];
@@ -377,16 +393,25 @@ function renderProfileEdit() {
       needs: d.needs, allergies: d.allergies, home: d.home.trim(), grammar: d.grammar }, dateChanged ? { dateSetAt: todayStr() } : {});   // the plan starts at the later of the date set and 42 days out (chat 11/7)
     save(); rebuildDeck(); save();
     toast("Profile saved. Your lessons follow it.");
-    renderProfile();
+    clearFooter(); renderProfile();
   });
+  if (!look) {
   wrap.appendChild(saveBtn);
   const back = el(`<button class="btn-quiet" style="margin-top:10px">Back</button>`);
   back.addEventListener("click", renderProfile);
   wrap.appendChild(back);
+  }
   app.appendChild(wrap);
+  if (look) {   // Save in the bar at the bottom, the page fading under it only when it scrolls (as the intake's Continue)
+    const keepY = renderProfileEdit._y || 0; renderProfileEdit._y = 0;
+    const f = footer(""); f.classList.add("onb-foot"); saveBtn.style.marginTop = ""; f.appendChild(saveBtn);
+    wrap.style.paddingBottom = (f.offsetHeight + 20) + "px";
+    if (document.documentElement.scrollHeight > window.innerHeight + 2) { f.classList.add("over"); wrap.style.paddingBottom = (f.offsetHeight + 20) + "px"; }
+    window.scrollTo(0, keepY); return;
+  }
   window.scrollTo(0, 0);
   // re-render in place keeps the draft (chip toggles rebuild the screen from the same draft)
-  function renderProfileEditFrom(draft) { _peDraft = draft; renderProfileEdit._from = draft; renderProfileEdit(); }
+  function renderProfileEditFrom(draft) { _peDraft = draft; renderProfileEdit._from = draft; renderProfileEdit._y = window.scrollY; renderProfileEdit(); }   // a tapped choice redraws the page where it was, never back at the top
 }
 let _peDraft = null;
 
@@ -598,16 +623,15 @@ const _tripSeg = (after, ctx) => {
   _TRIP_IN.forEach(([n, label]) => { const b = el(`<button style="${cur === n ? _LOOK_HOT : _LOOK_BTN}"></button>`); b.textContent = label; b.addEventListener("click", () => { if (ctx && ctx.setDate) ctx.setDate(_inDays(n)); }); seg.appendChild(b); });
   return seg;
 };
+// how long the welcome's words take to settle (Tom 12/21: "should be slower maybe 50% or lets do multiple toggles"); picking one plays it again
+const _helloSeg = _optSeg(() => labPick("hello", "b"), v => _keepPick("hello", v), [["a", "0.8 s"], ["b", "1.2 s"], ["c", "1.6 s"]]);
 const _WALK_C = {
-  hello:   { n: "2. The words slide in", f: "intake-hello-in" },
-  mid:     { n: "3. Trip length in the middle", f: "intake-len-mid" },
-  bubbles: { n: "4. Every choice as a bubble", f: "intake-diet-bubbles" },
-  demo:    { n: "5. The swipe, shown", f: "intake-known-demo" },
-  words:   { n: "6. Your words", f: "intake-goal-words" },
-  stretch: { n: "7. Two a day (under a month)", f: "intake-stretch" },
-  trip:    { n: "The trip is in", seg: _tripSeg, wrap: true },
+  hello: { n: "2. The words slide in", f: "intake-hello-in" },
+  speed: { n: "How slowly", seg: _helloSeg },
+  words: { n: "3. Your words", f: "intake-goal-words" },
+  trip:  { n: "The trip is in", seg: _tripSeg, wrap: true },
 };
-const _WALK_ON = { welcome: ["hello"], where: ["mid"], needs: ["bubbles"], known: ["demo"], plan: ["words", "stretch", "trip"] };
+const _WALK_ON = { welcome: ["hello", "speed"], plan: ["words", "trip"] };
 const _WALK_TOP = { welcome: true };   // the welcome's words and button sit low: its bar rides at the top
 let _walkHid = false;   // Hide holds from screen to screen
 function labWalkBarOff() { _walkHid = false; _lookBack(); }
@@ -637,45 +661,39 @@ function labWalkBar(screen, rerender, leave, ctx) {
   if (_walkHid || !list.length) fold();   // nothing to flip: only the chip, so the screen is seen whole
 }
 /* THE BOX, CLEARED OF WHAT WAS DECIDED (Tom 12/21: "clean up the test lab and remove what was decided already"). Settled parts are folded
-   into intake-short, one switch, staged until he ships the whole intake ("lets wait on shipping the intake until we settle this"). v749 folded
-   in his fourth round's words: drawn flags, the date on a line, the dietary line, the allergies on the same screen, Celiac's small line,
-   the Known undo sentence, even better under the goal. What is left is numbered in the order the walk meets it; the bar uses the same numbers. */
+   into intake-short, one switch, staged until he ships the whole intake ("lets wait on shipping the intake until we settle this"). v750 folded
+   in his fifth round's words: the bubbles, the trip length in the middle, the swipe on the Known screen and its copy, the two a day note,
+   the chapters page. What is left is numbered in the order the walk meets it; the bar uses the same numbers. */
 const LOOK_SECTIONS = [
   { f: "intake-short", title: "1. The new intake: what is settled", rows: add => {
-    add.note("Kept together under one switch until you ship the whole intake. Everything you have called good is in here: the shorter questions, the welcome, Back, the chapters as a path with four checkmarks, the open goal page, drawn flags in the middle, the trip date on a line, the dietary line and Celiac's small line, the Known undo sentence, the button at the bottom, no flame, the Learn slide. Before shows the old intake whole.");
-    add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })], ["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
-    add.node(_btnRow("The editor a learner opens later. Leave with Back and nothing changes.", [["Open the trip profile editor", () => renderProfileEdit()]]));
+    add.note("Kept together under one switch until you ship the whole intake. Everything you have called good is in here, now with the bubbles on the dietary screen, the trip length in the middle, the swipe on the Known screen, the chapters page, and the two a day note. New this round: someone whose goal is already all of Chapter 2 is no longer told \u201cIf you get farther, even better.\u201d Before shows the old intake whole.");
+    add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
   } },
   { f: "intake-hello-in", title: "2. The welcome: the words slide in", rows: add => {
-    add.note("Changed 12/21: every chunk now starts at the same moment, each from the side opposite the one above it. Tap After again to replay it. I cannot see motion at my desk, so this one is yours to judge.");
+    add.note("Three speeds on the bar: 0.8 seconds as it was, 1.2 (half again slower, the default now), and 1.6. Picking one plays it again. I cannot see motion at my desk, so this one is yours to judge.");
     add.node(_btnRow("Straight in.", [["Open the welcome", _walkAt("welcome")]]));
   } },
-  { f: "intake-len-mid", title: "3. Trip length, in the middle", rows: add => {
-    add.note("Before: the minus, the days and the plus sit at the left under their label. After: in the middle of the screen, under the flags.");
-    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("where")]]));
-  } },
-  { f: "intake-diet-bubbles", title: "4. Dietary screen: every choice at once, as bubbles", rows: add => {
-    add.note("Before: the five choices as tiles, the allergies opening under Food allergies. After: two groups of small round choices with nothing hidden, the dietary needs and then the allergies. Food allergies is no longer a choice of its own: naming an allergy is the choice. Celiac's small line still shows when it is picked.");
-    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("needs", { destination: "spain", date: _inDays(30) })], ["With Celiac and nuts picked", _walkAt("needs", { destination: "spain", date: _inDays(30), needs: ["celiac", "allergies"], allergies: ["nuts"] })]]));
-  } },
-  { f: "intake-known-demo", title: "5. Already know some Spanish?: the swipe, shown", rows: add => {
-    add.note("A session row slides left, Known appears, a tap lands on it, the row slides back, on a loop. Above the line that says it.");
-    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("known", { destination: "spain", date: _inDays(30) })]]));
-  } },
-  { f: "intake-goal-words", title: "6. The goal page: your words", rows: add => {
-    add.note("All of Chapter 2. 6 minutes, one session a day, at every distance now (five days a week is gone). Stay on plan and you'll impress yourself with how well you can navigate through Spain. The Castilian sentence is gone and the last line is in the quiet grey. The bar on that page has a row of trip distances, from 3 days to a year, to compare.");
+  { f: "intake-goal-words", title: "3. The goal page: your words", rows: add => {
+    add.note("All of Chapter 2. 6 minutes, one session a day. Stay on plan and you'll impress yourself with how well you can navigate through Spain. The bar on that page has the row of trip distances, from 3 days to a year. What a trip six months or a year out should be told is with chat.");
     add.node(_btnRow("Each opens at the goal page.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])));
   } },
-  { f: "intake-stretch", title: "7. The goal page: what two a day would reach", rows: add => {
-    add.note("This only shows when the two chapters do not fit the days left, so under about a month out. That is why the switch looked dead on a far date. At 10 days it reads: If you get farther, even better. Two a day reaches Chapter 2, session 4. Owed before this ships: chat's word on the sum, and a measure of the review two a day brings.");
-    add.node(_btnRow("Straight in, on dates where it shows.", [["3 days", _walkAt("plan", { destination: "spain", date: _inDays(3) })], ["10 days", _walkAt("plan", { destination: "spain", date: _inDays(10) })], ["20 days", _walkAt("plan", { destination: "spain", date: _inDays(20) })]]));
+  { f: "profile-edit-look", title: "4. The trip profile editor, in the intake's style", rows: add => {
+    add.note("Before: tiles and a boxed date. After: the drawn flag, the trip date on a line, the trip length in the middle, the dietary needs and allergies as bubbles, the adjective forms as bubbles, Back at the top and Save at the bottom of the screen. Leave with Back and nothing changes; Save saves for real.");
+    add.node(_btnRow("Opens the editor on your own answers.", [["Open the trip profile editor", () => renderProfileEdit()]]));
   } },
-  { f: "prices-hour", title: "8. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+  { f: "flags-drawn", title: "5. Drawn flags in the rest of the app", rows: add => {
+    add.note("Before: emoji flags. After: the small drawn flag beside the country's name on the trips list, the Your trips row on Profile, the finished-trip rows on Stats, and the trip-complete line. Each sample below is drawn by the same code as the real row.");
+    const samp = el(`<div class="set-d" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:var(--type-3);color:var(--text)"></div>`);
+    ["spain", "mexico"].forEach(k => { const di = destInfo(k); samp.appendChild(el(`<div>${flagMark(k)} ${di.label}</div>`)); });
+    add.node(samp);
+    add.node(_btnRow("The real screens.", [["Your trips", () => renderTrips()], ["Stats", () => navTo("progress")]]));
+  } },
+  { f: "prices-hour", title: "6. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
-  { f: "three-to-a-tag", title: "9. No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
+  { f: "three-to-a-tag", title: "7. No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
     add.note("Staged since 11/23. A session played at most three lines of one kind, so a fourth was never reached. After: Help loses Necesito un hospital, por favor (the hospital keeps two lines), and your own dietary lines no longer crowd the Counter's \u00bfTiene? lines. The lists below are read from your deck: flip Before and After and they change.");
     add.node(_tagLines());
     add.node(_btnRow("Play one whole, straight in. Nothing is recorded.", [["Help sentences", () => startLessonPreview("sent-help")], ["Counter sentences", () => startLessonPreview("sent-counter")]]));

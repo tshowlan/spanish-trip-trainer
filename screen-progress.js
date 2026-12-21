@@ -58,7 +58,7 @@ function renderProgressLegacy() {
     wrap.appendChild(el(`<div class="q-head">Trips</div>`));
     arch.slice().reverse().forEach(t => {
       const di = destInfo(t.destination), band = readinessBand(t.readinessAtDeparture);
-      wrap.appendChild(el(`<div class="archive-row"><div class="arch-dest">${di.flag} ${di.label}</div><div class="arch-meta">${t.tripDate}</div><div class="arch-score ${band.cls}">${t.readinessAtDeparture}%</div></div>`));
+      wrap.appendChild(el(`<div class="archive-row"><div class="arch-dest">${flagMark(di.key)} ${di.label}</div><div class="arch-meta">${t.tripDate}</div><div class="arch-score ${band.cls}">${t.readinessAtDeparture}%</div></div>`));
     });
   }
 

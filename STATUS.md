@@ -2080,6 +2080,29 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v750 (2026-12-21): the intake, Tom's fifth round; the trip profile editor and the app's flags follow it (all staged)
+- **Settled by Tom and folded into `intake-short`** (switches retired): "I like the bubbles for the allergies page" (`intake-diet-bubbles`;
+  the tiles with allergies opening under one are deleted); "Trip length lets keep in the middle" (`intake-len-mid`); "The swipe shown on
+  the known screen is good and is the copy" (`intake-known-demo`); "I like the 2 a day note... when its under a month" (`intake-stretch`);
+  "How tripfluent is built screen is good too" (the four checkmark lines are his now, no longer draft).
+- **Changed on his word:** "If someone has time to finish all the content then we shouldnt say if you get farther even better": the line
+  is not drawn when the goal is already all of Chapter 2.
+- **`intake-hello-in`:** three speeds on the bar (0.8 s as it was, 1.2 s the default, 1.6 s), by a `--oh-dur` variable; the small line
+  and the button follow. Unseen by me (the pane runs no animation clock).
+- **NEW `profile-edit-look`** ("Lets adjust the trip profile to adopt the same style as we just made for the intake"): the editor draws
+  the drawn flag, the date on its line, the length in the middle, the dietary needs, allergies and adjective forms as small round choices,
+  Back at the top left, Save in the bar at the bottom; the tab bar steps aside. The intake and the editor share ONE drawing of the date
+  line and the dietary groups (`tripDateLine`, `dietBubbleGroups` in screen-onboarding.js). A tapped choice redraws where the page was.
+- **NEW `flags-drawn`** ("Yea lets swap the emoji flags elsewhere"): `flagMark(key)` draws the small round flag beside the name on the
+  trip-complete line, the trips list, Profile's Your trips row, the editor's old drawing, and the finished-trip rows on Stats / Progress.
+  When this ships, CLAUDE.md's "country flags" emoji exception goes.
+- The Test Lab box is 1 to 7.
+- Checked in the preview at 393x852 (no motion seen; not on his phone): the editor reads the profile, holds its scroll on a tap (150
+  stayed 150), Back saved nothing, Save saved needs, allergies and date and cleared the bar (test profile then restored); the old editor
+  with the switch off; the three welcome speeds as computed durations; the goal page at 10, 20, 35 and 183 days (no even better line at
+  35 and 183); the trips list's drawn flag at 16 px; a full walk; staging off reads every switch false and flagMark gives the emoji.
+  Joined check (30 files) passed.
+
 ## v749 (2026-12-21): the intake, Tom's fourth round (all staged; nothing ships until he settles it)
 - **Settled by Tom and folded into `intake-short`** (switches and picks retired, losing drawings deleted): "Lets do drawn flags" (the
   letters and emoji fills gone); "Line for the trip date" (`intake-date-look`; the row drawing gone); the dietary line, "lets go with the

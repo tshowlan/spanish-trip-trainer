@@ -454,7 +454,7 @@ function maybeStatusMoment() {
     const r = state.pendingTripSummary; state.pendingTripSummary = null; save();
     const di = destInfo(r.destination), band = readinessBand(r.readinessAtDeparture);
     return statusOverlay({
-      kicker: `${di.flag} ${di.label} · trip complete`,
+      kicker: `${flagMark(di.key)} ${di.label} · trip complete`,
       title: `${r.readinessAtDeparture}%`, titleClass: band.cls,
       body: `${band.label}: ${r.sessionsCompleted} session${r.sessionsCompleted === 1 ? "" : "s"}, ${r.phrasesLearned} phrases carried into the trip. Logged on your profile.`,
       cta: "Continue"

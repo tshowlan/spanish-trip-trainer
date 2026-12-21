@@ -430,7 +430,7 @@ function _statsTiles(wrap, d, preview) {
     wrap.appendChild(_stHead("Trips"));
     d.trips.slice().reverse().forEach(t => {
       const di = destInfo(t.destination), band = readinessBand(t.readinessAtDeparture);
-      wrap.appendChild(el(`<div class="archive-row"><div class="arch-dest">${di.flag} ${di.label}</div><div class="arch-meta">${t.tripDate}</div><div class="arch-score ${band.cls}">${t.readinessAtDeparture}%</div></div>`));
+      wrap.appendChild(el(`<div class="archive-row"><div class="arch-dest">${flagMark(di.key)} ${di.label}</div><div class="arch-meta">${t.tripDate}</div><div class="arch-score ${band.cls}">${t.readinessAtDeparture}%</div></div>`));
     });
   }
   if (d.zero) wrap.appendChild(el(`<div class="st-fills">${STATS_LINES.zero}</div>`));
