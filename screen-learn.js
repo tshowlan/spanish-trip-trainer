@@ -402,7 +402,7 @@ function renderLearn() {
    swipe is shown where it lives, once. A learner who has already marked a session Known never sees it (they found it). No words are added.
    The Test Lab replays it (window._knownPeekAgain). The slide is the swipe's own transform, a little slower. */
 function _knownPeek(wrap) {
-  if (!isStaged("learn-known-peek") || !isStaged("learn-known")) return;
+  if (!isStaged("intake-short") || !isStaged("learn-known")) return;   // the peek rides the settled intake since v748 (Tom 12/21: "yes the learn known slide plays on the top row")
   const again = !!window._knownPeekAgain; window._knownPeekAgain = false;
   if (!again) {
     if (state.knownPeek) return;

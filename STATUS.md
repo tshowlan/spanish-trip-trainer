@@ -2080,6 +2080,32 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v748 (2026-12-21): the intake, Tom's third round (all staged; nothing ships until he settles it)
+- **Settled by Tom and folded into `intake-short`** (their own switches retired): "sets your language and starts the countdown is right"
+  (`intake-where-line`); "The button on the bottom is good to go" (`intake-foot`); "yes the learn known slide plays on the top row"
+  (`learn-known-peek`); "For the country I like the flags" and centred (`intake-where-look`; the rows drawing and its CSS deleted); "I like
+  the open style on the goal page" (the tile deleted). The checkmarks are four (the signs line left; "And more along the way." carries it).
+  No flame in the top bar during the intake (it only showed for someone who already has a profile, which is every walk of his).
+- **New, each its own switch:** `intake-hello-in` (the welcome's words slide in a little, left then right; moved by `left`, never a
+  transform, opacity keeps its layer; UNSEEN by me, the pane runs no animation clock). `intake-date-look` (the trip date without the box:
+  Line or Row; the phone's own picker is the same input laid unseen over the row). `intake-allergy-here` (the allergens open under Food
+  allergies as small round choices; the allergens screen is passed over). `intake-chip-lines` re-cut (choices one size; the small line
+  shows under a picked choice). `intake-goal-words` (All of Chapter 2; "6 minutes, one session a day" or "five days a week"; "Stay on plan
+  and you'll impress yourself with how well you can navigate through Spain."; his "Five weeks out." lead left off because the title says it).
+  `intake-stretch` (pace option 2: "Two a day reaches Chapter 2, session 4." joined to the even better line, only when the two chapters do
+  not fit). Picks with no switch: what fills the flag circle (Drawn / Letters / Emoji; `destFlagSvg`), where "even better" sits.
+- **A hole closed under intake-short:** unpicking Food allergies after going Back no longer leaves the allergies named under it saved.
+- The Test Lab box is renumbered 1 to 13; the walk's bar carries this round's switches and rides at the top on the welcome.
+- **Not built, on purpose:** the Known sentence ("Lets discuss"; my wording is in the reply). Flags elsewhere in the app are still emoji
+  (Home's trip-complete kicker, the trips list, Profile's rows, Stats' and Progress' archive rows): his call whether to redo them.
+- **Owed before `intake-stretch` ships:** chat's word on the sum; a measure of the review two a day brings.
+- Checked in the preview at 393x852 and 393x759 (no motion seen; not on his phone): the where screen in all three flag fills and all
+  three date drawings with Spain and the date kept across flips; the dietary choices all 58 tall with Celiac's line and the seven allergy
+  choices under Food allergies, no scroll, answers kept over Continue and Back, cleared when unpicked; the goal page for 44, 35, 20 (celiac),
+  10 and 3 days; the chapters page with four checkmarks clearing the button by 32 points at 759; the welcome's resting layout identical
+  with the slide on and off; a full walk to the end clears the bar and brings the flame back; staging off reads every switch false.
+  Joined check (30 files) passed.
+
 ## v747 (2026-12-21): the Test Lab's bar rides along with the intake walk; the box cleared of what was decided (still all staged)
 Tom: "can we add the feature we had earlier where i can change the view option while in the environment? like how i could press
 before/after and hide the test lab. it would be helpful for some of these options. Also can we clean up the test lab and remove what

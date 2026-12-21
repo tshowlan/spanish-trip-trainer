@@ -3048,14 +3048,11 @@ body:has(.onb-hello) .topbar { display: none; }
 /* THE PLAN PAGE, REDRAWN (intake-plan) */
 .pl-head { margin: 4px 0 20px; }
 .pl-flag { font-size: 34px; line-height: 1; margin: 0 0 10px; }
+.pl-flag .flag-art { display: block; }
 .pl-title { font-family: var(--font-title); font-size: var(--type-6); font-weight: 700; line-height: 1.15; color: var(--text); }
 .onb-q.pl-title { margin: 6px 0 6px; }
 .pl-k { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--font-display); font-size: var(--type-1); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
-.pl-goal { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 16px 14px; }
-.pl-goal .pl-k { color: var(--accent-2); }
-.pl-goal-w { font-family: var(--font-title); font-size: var(--type-5); font-weight: 700; line-height: 1.2; color: var(--text); margin: 8px 0 6px; }
 .pl-d { font-size: var(--type-3); line-height: 1.45; color: var(--text-dim); }
-.pl-pace { font-size: var(--type-3); line-height: 1.45; color: var(--text); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 .pl-foot { margin: 18px 0 16px; }
 
 /* C (v744): the Whoop screen Tom sent. No picture: the words in the middle of the screen, centred, on a quiet slanted wash of the app's blue */
@@ -3076,14 +3073,14 @@ body:has(.onb-hello) .topbar { display: none; }
 .pl-step { position: relative; display: flex; gap: 14px; align-items: flex-start; }
 .pl-step .pl-t { font-family: var(--font-display); font-size: var(--type-4); font-weight: 700; line-height: 1.25; color: var(--text); margin: 0 0 4px; }
 .pl-step .pl-st { flex: 1 1 auto; min-width: 0; }
-.pl-path .pl-step { padding-bottom: 26px; }
+.pl-path .pl-step { padding-bottom: 20px; }   /* 26 until v748: the four checkmarks and the closing line must clear the bottom button on a phone */
 .pl-path .pl-step:last-child { padding-bottom: 0; }
 .pl-path .pl-num { flex: 0 0 30px; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   border: 1.5px solid var(--accent-2); color: var(--accent-2); background: var(--bg); font-family: var(--font-display); font-size: var(--type-3); font-weight: 700; position: relative; z-index: 1; }
 .pl-path .pl-step:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 1.5px; background: color-mix(in srgb, var(--accent-2) 38%, transparent); }
 .pl-path .pl-st { padding-top: 4px; }
 /* the checkmarks: one fixed list about the whole app */
-.pl-checks { margin: 22px 0 0; }
+.pl-checks { margin: 18px 0 0; }
 .pl-checks .pl-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .pl-checks .pl-list li { display: flex; gap: 10px; align-items: flex-start; font-size: var(--type-3); line-height: 1.4; color: var(--text); }
 .pl-checks .pl-list li svg { flex: 0 0 auto; margin-top: 2px; color: var(--green, #3fae6a); }
@@ -3106,19 +3103,47 @@ body:has(.onb-hello) .topbar { display: none; }
 .pl-open-p { font-size: var(--type-3); line-height: 1.45; color: var(--text); margin: 16px 0 0; }
 .pl-open-e { font-size: var(--type-3); line-height: 1.45; color: var(--text-dim); margin: 6px 0 0; }
 /* where are you headed, without tiles. ROWS: an open list. FLAGS: round flags in a row. */
-.wh-rows { margin: 14px 0 0; border-top: 1px solid var(--border); }
-.wh-row { display: flex; align-items: center; gap: 14px; width: 100%; background: none; border: none; border-bottom: 1px solid var(--border); padding: 16px 2px; text-align: left; color: var(--text); font-family: var(--font-display); cursor: pointer; }
-.wh-row .wh-f { font-size: 28px; line-height: 1; flex: 0 0 auto; }
-.wh-row .wh-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.wh-row .wh-n { font-size: var(--type-4); font-weight: 700; line-height: 1.2; }
-.wh-row .wh-d { font-size: var(--type-2); color: var(--text-dim); line-height: 1.3; }
-.wh-row .wh-mark { flex: 0 0 22px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--bg); }
-.wh-row.on .wh-mark { border-color: var(--accent-2); background: var(--accent-2); }
-.wh-flags { display: flex; gap: 22px; margin: 20px 0 0; }
+.wh-flags { display: flex; justify-content: center; gap: 34px; margin: 22px 0 0; }
 .wh-flag { display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: none; padding: 0; color: var(--text-dim); font-family: var(--font-display); cursor: pointer; }
 .wh-flag .wh-ring { width: 76px; height: 76px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; }
 .wh-flag .wh-f { font-size: 38px; line-height: 1; }
 .wh-flag .wh-n { font-size: var(--type-3); font-weight: 600; }
 .wh-flag.on { color: var(--text); }
 .wh-flag.on .wh-ring { border-color: var(--accent-2); }
-.wh-said { font-size: var(--type-2); color: var(--text-dim); margin: 14px 0 0; min-height: 1.3em; }
+.wh-said { font-size: var(--type-2); color: var(--text-dim); margin: 14px 0 0; min-height: 1.3em; text-align: center; }
+
+/* ============================== THE INTAKE, v748 (Tom's third round, 12/21; STAGED) ============================== */
+/* the welcome, the words sliding in a little (intake-hello-in). Moved by `left`, never a transform, so nothing is handed from a layer to the
+   page when a slide ends (the iPhone jump rule); what fades keeps its layer for good (will-change), as the plain fade does. */
+.onb-hello .oh-slide .oh-fl, .onb-hello .oh-slide .oh-fr { position: relative; will-change: opacity; animation: 780ms cubic-bezier(.2,.7,.2,1) both; }
+.onb-hello .oh-slide .oh-fl { animation-name: oh-from-l; }
+.onb-hello .oh-slide .oh-fr { animation-name: oh-from-r; }
+@keyframes oh-from-l { from { opacity: 0; left: -18px; } to { opacity: 1; left: 0; } }
+@keyframes oh-from-r { from { opacity: 0; left: 18px; } to { opacity: 1; left: 0; } }
+@media (prefers-reduced-motion: reduce) { .onb-hello .oh-slide .oh-fl, .onb-hello .oh-slide .oh-fr { animation: none; } }
+/* flags drawn, cut round; or the country's two letters */
+.flag-art { border-radius: 50%; display: block; }
+.wh-flag .wh-code { font-family: var(--font-title); font-size: var(--type-5); font-weight: 700; letter-spacing: .04em; color: inherit; }
+/* the trip date without the box (intake-date-look). The phone's own picker is the input, unseen, over the whole row. */
+.wh-when { margin: 22px 0 0; }
+.wh-w { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; min-height: 62px; padding: 8px 2px; border-bottom: 1px solid var(--border); }
+.wh-wl { font-family: var(--font-display); font-size: var(--type-3); font-weight: 600; color: var(--text); }
+.wh-wr { display: flex; align-items: center; gap: 8px; color: var(--text-dim); min-width: 0; }
+.wh-wv { font-family: var(--font-display); font-size: var(--type-4); font-weight: 700; color: var(--text); }
+.wh-wv.none { color: var(--accent-2); font-weight: 600; }
+.wh-date-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; padding: 0; border: 0; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.wh-row.wh-when { border-top: 1px solid var(--border); }
+.wh-line .wh-w { flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; padding: 12px 2px 14px; }
+.wh-line .wh-wl { font-size: var(--type-2); color: var(--text-dim); }
+.wh-line .wh-wr { justify-content: space-between; }
+.wh-line .wh-w #trip-days { align-self: flex-start; }
+/* the dietary screen: a quiet line under a picked choice, and the allergens as small round choices under Food allergies */
+.need-note { font-size: var(--type-2); line-height: 1.4; color: var(--text-dim); margin: -4px 2px 2px; }
+.al-here { margin: 0 0 4px; }
+.al-here .need-note { margin: -4px 2px 0; }
+.al-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.al-pill { font-family: var(--font-display); font-size: var(--type-3); font-weight: 600; line-height: 1; padding: 12px 15px; border-radius: 99px; border: 1.5px solid var(--border); background: none; color: var(--text); cursor: pointer; }
+.al-pill.on { border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+/* the goal page: "even better" straight under the goal */
+.pl-open-e.top { margin: 8px 0 0; }
+

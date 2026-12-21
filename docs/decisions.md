@@ -489,3 +489,6 @@ luminous law.)
 - 2026-12-21 — (Tom) The chapters page is the path, with the checkmarks under it: structure and what the content includes belong together.
 - 2026-12-21 — (Tom) The intake's first question says it sets your language: more languages are planned.
 - 2026-12-21 — (Tom) A drawing or switch he is judging can be flipped on the screen itself: the intake walk carries the Test Lab's bar (the switches for that screen, Hide, Back to the Test Lab). Settled parts leave the What changed box as their own lines and sit under one switch until the whole ships.
+- 2026-12-21 — (Tom) Intake, settled: the country is round flags in the middle; the button sits at the bottom; the goal page is open, no tile; four checkmarks, not five; no flame in the top bar during the intake.
+- 2026-12-21 — (Tom) No emoji flags in the intake ("to not make it AI slop"); the rest of the app's flags may be redone the same way. Which drawing fills the circle is his pick, pending.
+- 2026-12-21 — (Tom) Pace: option 2. The goal stays what one session a day reaches; a quiet line says what two a day would reach when the content does not fit the days. Chat's word on the sum is still owed.
