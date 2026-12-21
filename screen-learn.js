@@ -420,7 +420,7 @@ function _knownPeek(wrap) {
     const bar = document.getElementById("tabbar"), floor = (bar && bar.getBoundingClientRect().top > 0) ? bar.getBoundingClientRect().top : window.innerHeight;
     const seen = r => { const b = r.getBoundingClientRect(); return b.height > 0 && b.top >= 60 && b.bottom <= floor; };
     const rows = Array.from(wrap.querySelectorAll(".lesson:not(.known)")).filter(r => r.querySelector(".lesson-known") && seen(r));
-    const row = rows.find(r => r.classList.contains("next")) || rows[0];
+    const row = rows[0];   // v746 (Tom 12/21: "First look on learn is showing still on numbers part 1 for me"): v745 preferred the row tagged Next when it was on screen, which for him is Numbers Part 1. It is the first row on screen now, whoever is looking (a row marked Known is passed over: its button says Remove Known)
     if (!row || row.classList.contains("swiping")) return;
     if (!again) { state.knownPeek = todayStr(); save(); }   // spent only when it was actually played
     row.classList.add("peek", "swiped"); row.style.transform = "translateX(-96px)";

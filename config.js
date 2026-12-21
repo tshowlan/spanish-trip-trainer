@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v745";
+const APP_BUILD = "v746";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -66,6 +66,9 @@ const STAGED = {
   "intake-back": "The intake: a Back button on every screen after the welcome; answers already given are kept (Tom 12/20).",
   "intake-pick-line": "The intake's dietary screen says Pick as many as you'd like or none (Tom's line, 12/20) where it said Pick any.",
   "intake-forms-room": "The intake's adjective forms screen: room between the question and the three choices (4 became 20; Tom 12/20).",
+  "intake-where-line": "The intake's first question says the answer sets your language (Tom 12/21: more languages are planned), where it said your regional Spanish.",
+  "intake-where-look": "The intake's country choice is drawn without tiles (an open list, or round flags; Tom 12/21).",
+  "intake-chip-lines": "The intake's dietary screen: a small line on Celiac (it includes the gluten-free words) and on Food allergies (you pick which on the next screen) (Tom 12/21).",
   "intake-foot": "The intake's Continue button sits in a bar at the bottom of the screen on every screen, where it moved with the page's length (Tom 12/20).",
   "intake-short": "The intake, cut to the questions that do something (Tom 12/20, measured 12/19): the kind of trip, where you are staying, how you will get around, where you are from and the chat-with-locals choice are no longer asked, at the first open or in the trip profile editor. None changed a session. Food allergies with none named is not kept. The plan screen says Profile, not Settings. Saved answers are never erased.",
   "prices-hour": "Numbers in chapter 2, re-cut 11/29 on your play (chat): four sessions, one between two places. Numbers past ten (the tens and eleven to fifteen, plain, before Street sentences); Prices you'll hear \u00b7 Part 1 (how a price is built: y, con, euros; before Shop sentences); The hour (before Help sentences); Prices you'll hear \u00b7 Part 2 (the harder prices; before Paying sentences). No new word is first met inside a price. A price or a time is said once and tapped in, with a corner key: a comma for the cents, a colon for the hour. Paying's two totals speak real prices; Numbers \u00b7 2 has a new line. Three wrong taps on one spot and the app fills that one in, dim, on every keypad including chapter 1's. No \u00bfA qu\u00e9 hora ___? line ships; y media is a tracked word",

@@ -485,3 +485,6 @@ luminous law.)
 - 2026-12-20 — (Tom) The plan is two pages: how the app is built, then the goal. One page was "def way too much". The chapters page uses the names and lines the Learn tab prints, never a second set, and names chapter 3 before it is built.
 - 2026-12-20 — (Tom) An intake screen's button sits at the bottom of the screen, in one place from screen to screen.
 - 2026-12-20 — (Tom) The intake's checkmarks say what the whole app gets you ready to do, not what the goal reaches; the words are being workshopped.
+- 2026-12-21 — (Tom) The welcome: drawing C, "Welcome to" in Lato, "this trip" plain; the line is "A get-ready-for-this-trip app."
+- 2026-12-21 — (Tom) The chapters page is the path, with the checkmarks under it: structure and what the content includes belong together.
+- 2026-12-21 — (Tom) The intake's first question says it sets your language: more languages are planned.

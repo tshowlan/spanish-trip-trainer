@@ -591,16 +591,12 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("The editor a learner opens later. Leave with Back and nothing changes.", [["Open the trip profile editor", () => renderProfileEdit()]]));
   } },
   { f: "intake-welcome", title: "2. The first screen, as a ceremony", rows: add => {
-    add.note("You picked C. Changed 12/20 from your notes: \u201cWelcome to\u201d was a second typeface (Plus Jakarta Sans) over lines in Lato; it is Lato now, so the screen is the logo and one typeface. The slant on \u201cthis trip\u201d was made up by the browser, because the app carries no slanted Lato; it is bold now, which is a real cut of the font. Both have a picker so you can compare. A and B are still here.");
-    add.node(_pickRow("The drawing.", "welcome", [["c", "C \u00b7 Words only"], ["a", "A \u00b7 Lighthouse"], ["b", "B \u00b7 Photo"]], "c"));
-    add.node(_pickRow("\u201cWelcome to\u201d.", "hello_kicker", [["lato", "Lato, like the lines"], ["jakarta", "As it was"]], "lato"));
-    add.node(_pickRow("\u201cthis trip\u201d.", "hello_em", [["bold", "Bold"], ["plain", "Plain"], ["italic", "Slanted, as it was"]], "bold"));
+    add.note("Settled 12/21: drawing C, \u201cWelcome to\u201d in Lato, \u201cthis trip\u201d plain. The line now reads \u201cA get-ready-for-this-trip app.\u201d with a hyphen before \u201ctrip\u201d: words joined to describe the word after them are hyphened all the way through. The lighthouse and photo drawings and the pickers are gone.");
     add.node(_btnRow("Straight in. Nothing is saved.", [["Open the welcome", _walkAt("welcome")]]));
   } },
   { f: "intake-plan", title: "3. The plan, on two pages", rows: add => {
-    add.note("Changed 12/20 from your notes. The one-page drawing is gone. Page one is how the app is built: three chapters, each with the name and the line the Learn tab prints (my two lines are gone). Chapter 3 is on it: its name is the working title from November, its line is my draft from your words. The tiles are replaced by two drawings, Path and List; Tiles is kept only to compare. Page two is your goal. The checkmarks are back as one fixed list about the whole app, not the goal, so it never changes with the date; the words are my draft, to workshop. Pick where they sit.");
-    add.node(_pickRow("The chapters page.", "how", [["path", "Path"], ["list", "List"], ["tiles", "Tiles, as it was"]], "path"));
-    add.node(_pickRow("The checkmarks.", "checks", [["plan", "On the goal page"], ["how", "On the chapters page"], ["off", "Off"]], "plan"));
+    add.note("Settled 12/21: the path, with the checkmarks under it on the chapters page. New: the checkmarks gained \u201cRead the signs around you\u201d and a quiet last line, \u201cAnd more along the way.\u201d (my draft). The goal page is redrawn with no tile: the goal in big words, two figures between thin lines, the pace line, then \u201cIf you get farther, even better.\u201d The tile is kept only to compare.");
+    add.node(_pickRow("The goal page.", "goal", [["open", "Open, no tile"], ["tile", "Tile, as it was"]], "open"));
     add.node(_btnRow("Each case opens at the chapters page; Continue goes to the goal. Nothing is saved.", [
       ["Six weeks out", () => renderOnboarding({ walk: true, screen: "how", seed: { destination: "spain", date: _inDays(44) } })],
       ["Ten days out", () => renderOnboarding({ walk: true, screen: "how", seed: { destination: "spain", date: _inDays(10) } })],
@@ -611,7 +607,7 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("Straight in. Nothing is saved.", [["Open that screen", _walkAt("known", { destination: "spain", date: _inDays(30) })]]));
   } },
   { f: "learn-known-peek", title: "5. Learn, first look: the row slides to show Known", rows: add => {
-    add.note("Once, the first time Learn is seen: a session's row slides left by itself, Known shows, the row slides back. Never for someone who has already marked a session Known. Changed 12/20 from your note: it plays on a row that is on screen (for a new person, First words 1 at the top), and the button below opens Learn at its top and plays it on the first row there, where a new person would see it.");
+    add.note("Once, the first time Learn is seen: a session's row slides left by itself, Known shows, the row slides back. Never for someone who has already marked a session Known. Changed 12/21: it was choosing the row tagged Next when that row was on screen, which for you is Numbers Part 1. It now plays on the first row on screen, so from the button below that is the top row of Learn. A row you have marked Known is passed over.");
     add.node(_btnRow("Opens Learn and plays it.", [["Play it on Learn", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
   } },
   { f: "intake-back", title: "6. The intake: a Back button", rows: add => {
@@ -629,6 +625,19 @@ const LOOK_SECTIONS = [
   { f: "intake-foot", title: "9. The intake: the button stays at the bottom", rows: add => {
     add.note("Before: Continue sat under the last choice, so it moved up and down from screen to screen. After: it sits at the bottom of the screen on every screen, like the button in an exercise. A long list scrolls under it.");
     add.node(_btnRow("Walk it and watch the button. Nothing is saved.", [["Walk the intake", _walkAt("welcome")]]));
+  } },
+  { f: "intake-where-line", title: "10. Where are you headed: it sets your language", rows: add => {
+    add.note("Before: This sets your regional Spanish and starts the countdown. After: This sets your language and starts the countdown.");
+    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("where")]]));
+  } },
+  { f: "intake-where-look", title: "11. Where are you headed: the country, without tiles", rows: add => {
+    add.note("Two drawings. Rows: an open list with a thin line between, and a ring at the right that fills when picked. Flags: round flags in a row with the name under each; the one picked gets a gold ring and its Spanish is said in a line beneath. Off shows the tiles.");
+    add.node(_pickRow("Pick a drawing, then open it.", "where", [["rows", "Rows"], ["flags", "Flags"]], "rows"));
+    add.node(_btnRow("Straight in. Nothing is saved.", [["Open that screen", _walkAt("where")]]));
+  } },
+  { f: "intake-chip-lines", title: "12. Dietary screen: a small line on two choices", rows: add => {
+    add.note("Celiac: Includes the gluten-free words. Food allergies: You'll pick which ones on the next screen. Both are my draft.");
+    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("needs", { destination: "spain", date: _inDays(30) })]]));
   } },
   { f: "prices-hour", title: "Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");

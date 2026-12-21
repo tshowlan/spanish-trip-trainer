@@ -3018,31 +3018,14 @@ body:has(.onb-hello) .topbar { display: none; }
 .onb.onb-hello-wrap { padding: 0; }
 .onb-hello { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; box-sizing: border-box;
   padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px); overflow: hidden; }
-.onb-hello .oh-stage { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 200px; }
-.onb-hello .oh-mark { position: relative; display: inline-block; }
-.onb-hello .oh-mark .lighthouse { position: relative; }
-/* the lantern's light: the chapter door's recipe (a radial layer behind the mark, never a filter), larger */
-.onb-hello .oh-glow { position: absolute; inset: -110px -150px; pointer-events: none;
-  background: radial-gradient(closest-side at 50% 38%, rgba(216,183,19,0.34) 0%, rgba(216,183,19,0.20) 32%, rgba(216,183,19,0.10) 58%, rgba(216,183,19,0.03) 80%, rgba(216,183,19,0) 100%); }
 .onb-hello .oh-words { position: relative; }
-.onb-hello .oh-kicker { font-family: var(--font-title); font-size: var(--type-5); font-weight: 500; color: var(--text-dim); margin: 0 0 8px; }
+.onb-hello .oh-kicker { font-family: var(--font-display); font-size: var(--type-5); font-weight: 400; color: var(--text-dim); margin: 0 0 8px; }   /* Lato, the face of the lines under it (Tom 12/21) */
 .onb-hello .oh-name .wordmark { height: 44px; width: auto; max-width: 100%; }   /* width auto: the mark is as wide as its letters, so it sits where the words sit */
-.onb-hello.w-a .oh-words { text-align: center; }
-.onb-hello.w-a .oh-name .wordmark { margin: 0 auto; }
-.onb-hello.w-a .oh-line { margin-left: auto; margin-right: auto; }
-.onb-hello.w-a .oh-small { text-align: center; }
 .onb-hello .oh-line { font-size: var(--type-4); line-height: 1.4; color: var(--text); margin: 18px 0 0; max-width: 20em; }
 .onb-hello .oh-line span { display: block; }   /* a sentence to a line: the hyphens in get-ready-for never break it */
 .onb-hello .oh-foot { position: relative; margin-top: 36px; }
 .onb-hello .oh-small { font-size: var(--type-2); line-height: 1.45; color: var(--text-dim); margin: 0 0 14px; }
 .onb-hello .oh-leave { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: 16px; width: auto; font-size: var(--type-2); z-index: 2; }
-/* B: the photo fills the top of the screen and fades into the ground */
-.onb-hello.w-b .oh-photo { position: absolute; left: 0; right: 0; top: 0; height: 62vh; height: 62dvh; pointer-events: none; }
-.onb-hello.w-b .oh-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, rgba(0,0,0,.55) 74%, rgba(0,0,0,.18) 90%, transparent 100%);
-          mask-image: linear-gradient(180deg, #000 0%, #000 52%, rgba(0,0,0,.55) 74%, rgba(0,0,0,.18) 90%, transparent 100%); }
-.onb-hello.w-b .oh-stage { min-height: 46vh; min-height: 46dvh; }
-.onb-hello.w-b .oh-leave { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
 /* each part fades in, in turn. Only opacity moves, and the layer is kept after the fade (will-change) so nothing shifts when it ends on iPhone */
 .onb-hello .oh-in { will-change: opacity; animation: oh-in 900ms ease both; }
 @keyframes oh-in { from { opacity: 0; } to { opacity: 1; } }
@@ -3075,12 +3058,6 @@ body:has(.onb-hello) .topbar { display: none; }
 .pl-goal-w { font-family: var(--font-title); font-size: var(--type-5); font-weight: 700; line-height: 1.2; color: var(--text); margin: 8px 0 6px; }
 .pl-d { font-size: var(--type-3); line-height: 1.45; color: var(--text-dim); }
 .pl-pace { font-size: var(--type-3); line-height: 1.45; color: var(--text); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
-.pl-sec { margin: 24px 0 10px; }
-.pl-chaps { display: flex; flex-direction: column; gap: 10px; }
-.pl-chap { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
-.pl-chap .pl-t { font-family: var(--font-display); font-size: var(--type-4); font-weight: 700; line-height: 1.25; color: var(--text); margin: 6px 0 4px; }
-.pl-goal-tag { font-size: var(--type-1); letter-spacing: .06em; color: var(--accent-2); border: 1px solid color-mix(in srgb, var(--accent-2) 55%, transparent); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
-.pl-diet { color: var(--accent-2); margin-top: 4px; }
 .pl-foot { margin: 18px 0 16px; }
 
 /* C (v744): the Whoop screen Tom sent. No picture: the words in the middle of the screen, centred, on a quiet slanted wash of the app's blue */
@@ -3096,8 +3073,6 @@ body:has(.onb-hello) .topbar { display: none; }
 
 /* ============================== THE INTAKE, v745 (Tom's notes on v744; all STAGED) ============================== */
 /* the welcome: "Welcome to" in the face of the lines under it, so the screen is the logo and one face */
-.onb-hello .oh-kicker.k-lato { font-family: var(--font-display); font-weight: 400; }
-.onb-hello .oh-line b { font-weight: 700; }
 /* the chapters page without tiles. PATH: a route with numbered stops and a line between them. LIST: big numerals and hairlines. */
 .pl-steps { margin: 22px 0 0; }
 .pl-step { position: relative; display: flex; gap: 14px; align-items: flex-start; }
@@ -3109,12 +3084,8 @@ body:has(.onb-hello) .topbar { display: none; }
   border: 1.5px solid var(--accent-2); color: var(--accent-2); background: var(--bg); font-family: var(--font-display); font-size: var(--type-3); font-weight: 700; position: relative; z-index: 1; }
 .pl-path .pl-step:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 1.5px; background: color-mix(in srgb, var(--accent-2) 38%, transparent); }
 .pl-path .pl-st { padding-top: 4px; }
-.pl-list .pl-step { padding: 16px 0; border-top: 1px solid var(--border); }
-.pl-list .pl-step:last-child { border-bottom: 1px solid var(--border); }
-.pl-list .pl-num { flex: 0 0 30px; font-family: var(--font-title); font-size: var(--type-6); font-weight: 700; line-height: 1; color: var(--accent-2); }
 /* the checkmarks: one fixed list about the whole app */
 .pl-checks { margin: 22px 0 0; }
-.pl-list-wrap { margin: 0; }
 .pl-checks .pl-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
 .pl-checks .pl-list li { display: flex; gap: 10px; align-items: flex-start; font-size: var(--type-3); line-height: 1.4; color: var(--text); }
 .pl-checks .pl-list li svg { flex: 0 0 auto; margin-top: 2px; color: var(--green, #3fae6a); }
@@ -3122,3 +3093,34 @@ body:has(.onb-hello) .topbar { display: none; }
 .footer.onb-foot { border-top: none; background: transparent; }
 .footer.onb-foot.over { background: linear-gradient(180deg, transparent 0, var(--bg) 26px); padding-top: 30px; }
 .footer.onb-foot .btn-quiet { margin-top: 10px; }
+
+/* ============================== THE INTAKE, v746 (Tom's notes on v745; all STAGED) ============================== */
+.pl-checks .pl-more { font-size: var(--type-2); color: var(--text-dim); margin: 10px 0 0 25px; }
+/* the goal, open on the ground: no tile */
+.pl-open { margin: 12px 0 0; }
+.pl-open .pl-k { color: var(--accent-2); }
+.pl-open-w { font-family: var(--font-title); font-size: var(--type-6); font-weight: 700; line-height: 1.15; color: var(--text); margin: 8px 0 0; }
+.pl-figs { display: flex; margin: 20px 0 0; padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.pl-fig { flex: 1 1 0; display: flex; flex-direction: column; gap: 4px; }
+.pl-fig + .pl-fig { border-left: 1px solid var(--border); padding-left: 18px; }
+.pl-fn { font-family: var(--font-title); font-size: var(--type-6); font-weight: 700; line-height: 1; color: var(--text); }
+.pl-fl { font-size: var(--type-2); color: var(--text-dim); }
+.pl-open-p { font-size: var(--type-3); line-height: 1.45; color: var(--text); margin: 16px 0 0; }
+.pl-open-e { font-size: var(--type-3); line-height: 1.45; color: var(--text-dim); margin: 6px 0 0; }
+/* where are you headed, without tiles. ROWS: an open list. FLAGS: round flags in a row. */
+.wh-rows { margin: 14px 0 0; border-top: 1px solid var(--border); }
+.wh-row { display: flex; align-items: center; gap: 14px; width: 100%; background: none; border: none; border-bottom: 1px solid var(--border); padding: 16px 2px; text-align: left; color: var(--text); font-family: var(--font-display); cursor: pointer; }
+.wh-row .wh-f { font-size: 28px; line-height: 1; flex: 0 0 auto; }
+.wh-row .wh-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.wh-row .wh-n { font-size: var(--type-4); font-weight: 700; line-height: 1.2; }
+.wh-row .wh-d { font-size: var(--type-2); color: var(--text-dim); line-height: 1.3; }
+.wh-row .wh-mark { flex: 0 0 22px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--bg); }
+.wh-row.on .wh-mark { border-color: var(--accent-2); background: var(--accent-2); }
+.wh-flags { display: flex; gap: 22px; margin: 20px 0 0; }
+.wh-flag { display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: none; padding: 0; color: var(--text-dim); font-family: var(--font-display); cursor: pointer; }
+.wh-flag .wh-ring { width: 76px; height: 76px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; }
+.wh-flag .wh-f { font-size: 38px; line-height: 1; }
+.wh-flag .wh-n { font-size: var(--type-3); font-weight: 600; }
+.wh-flag.on { color: var(--text); }
+.wh-flag.on .wh-ring { border-color: var(--accent-2); }
+.wh-said { font-size: var(--type-2); color: var(--text-dim); margin: 14px 0 0; min-height: 1.3em; }
