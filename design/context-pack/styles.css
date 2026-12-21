@@ -3106,7 +3106,6 @@ body:has(.onb-hello) .topbar { display: none; }
 .wh-flags { display: flex; justify-content: center; gap: 34px; margin: 22px 0 0; }
 .wh-flag { display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: none; padding: 0; color: var(--text-dim); font-family: var(--font-display); cursor: pointer; }
 .wh-flag .wh-ring { width: 76px; height: 76px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; }
-.wh-flag .wh-f { font-size: 38px; line-height: 1; }
 .wh-flag .wh-n { font-size: var(--type-3); font-weight: 600; }
 .wh-flag.on { color: var(--text); }
 .wh-flag.on .wh-ring { border-color: var(--accent-2); }
@@ -3118,12 +3117,11 @@ body:has(.onb-hello) .topbar { display: none; }
 .onb-hello .oh-slide .oh-fl, .onb-hello .oh-slide .oh-fr { position: relative; will-change: opacity; animation: 780ms cubic-bezier(.2,.7,.2,1) both; }
 .onb-hello .oh-slide .oh-fl { animation-name: oh-from-l; }
 .onb-hello .oh-slide .oh-fr { animation-name: oh-from-r; }
-@keyframes oh-from-l { from { opacity: 0; left: -18px; } to { opacity: 1; left: 0; } }
+@keyframes oh-from-l { from { opacity: 0; left: -18px; } to { opacity: 1; left: 0; } }   /* v749: every chunk starts together (Tom: "should be all at the same time") */
 @keyframes oh-from-r { from { opacity: 0; left: 18px; } to { opacity: 1; left: 0; } }
 @media (prefers-reduced-motion: reduce) { .onb-hello .oh-slide .oh-fl, .onb-hello .oh-slide .oh-fr { animation: none; } }
 /* flags drawn, cut round; or the country's two letters */
 .flag-art { border-radius: 50%; display: block; }
-.wh-flag .wh-code { font-family: var(--font-title); font-size: var(--type-5); font-weight: 700; letter-spacing: .04em; color: inherit; }
 /* the trip date without the box (intake-date-look). The phone's own picker is the input, unseen, over the whole row. */
 .wh-when { margin: 22px 0 0; }
 .wh-w { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; min-height: 62px; padding: 8px 2px; border-bottom: 1px solid var(--border); }
@@ -3132,7 +3130,6 @@ body:has(.onb-hello) .topbar { display: none; }
 .wh-wv { font-family: var(--font-display); font-size: var(--type-4); font-weight: 700; color: var(--text); }
 .wh-wv.none { color: var(--accent-2); font-weight: 600; }
 .wh-date-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; padding: 0; border: 0; -webkit-appearance: none; appearance: none; cursor: pointer; }
-.wh-row.wh-when { border-top: 1px solid var(--border); }
 .wh-line .wh-w { flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; padding: 12px 2px 14px; }
 .wh-line .wh-wl { font-size: var(--type-2); color: var(--text-dim); }
 .wh-line .wh-wr { justify-content: space-between; }
@@ -3146,4 +3143,15 @@ body:has(.onb-hello) .topbar { display: none; }
 .al-pill.on { border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
 /* the goal page: "even better" straight under the goal */
 .pl-open-e.top { margin: 8px 0 0; }
+
+/* ============================== THE INTAKE, v749 (Tom's fourth round, 12/21; STAGED) ============================== */
+.onb-hello .oh-slide .oh-fl, .onb-hello .oh-slide .oh-fr { animation-delay: .15s; }
+/* the trip length in the middle (intake-len-mid) */
+.wh-line .wh-w.wh-mid #trip-days { align-self: center; }
+/* the dietary screen as two groups of small round choices (intake-diet-bubbles) */
+.dn-group { margin: 22px 0 0; }
+.dn-group .al-pills { margin-top: 12px; }
+.dn-group .dn-note { margin: 10px 2px 0; min-height: 1.4em; }
+/* the goal page's last line, in the quiet grey of the even better line */
+.pl-foot.pl-quiet { color: var(--text-dim); }
 

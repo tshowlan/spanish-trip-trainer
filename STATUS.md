@@ -2080,6 +2080,30 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v749 (2026-12-21): the intake, Tom's fourth round (all staged; nothing ships until he settles it)
+- **Settled by Tom and folded into `intake-short`** (switches and picks retired, losing drawings deleted): "Lets do drawn flags" (the
+  letters and emoji fills gone); "Line for the trip date" (`intake-date-look`; the row drawing gone); the dietary line, "lets go with the
+  option that pick as many as youd like" (`intake-pick-line`); "I like how the small line of celiac includes gluten free words pops up when
+  selected" (`intake-chip-lines`); the allergies on the dietary screen (`intake-allergy-here`); "Im aligned to your known sentence
+  suggestion" (the Known screen now ends "To undo it, swipe the session again and tap Remove Known."); "I like even better under the goal".
+  On the goal page the "All in Castilian Spanish." sentence is gone and the last line is in the quiet grey.
+- **Changed:** `intake-hello-in`: every chunk starts together ("should be all at the same time"). `intake-goal-words`: the second figure
+  reads "6 minutes, one session a day" at every distance (his "Probably not" to five days a week).
+- **New switches:** `intake-len-mid` (the trip length stepper in the middle). `intake-diet-bubbles` (every dietary choice at once as small
+  round choices in two groups, Dietary needs and Allergies; Food allergies is no longer a choice of its own, the saved answer is the same;
+  Celiac's line keeps its room so nothing moves when it shows).
+- **The bar on the goal page** has a row of trip distances (3 days to 1 year) that move the walk's own date; nothing is saved.
+- **Why the two-a-day switch looked dead to him:** it only shows when the two chapters do not fit the days left (under about a month);
+  the bar's label and the box's note now say so, and the box's buttons open on dates where it shows.
+- **Open, for chat (on the ledger):** what a trip six or twelve months out is told. Today: "26 weeks until Spain", All of Chapter 2,
+  29 sessions, 6 minutes one session a day.
+- **Not asked, not done:** flags elsewhere in the app are still emoji (asked him).
+- Checked in the preview at 393x852 (no motion seen; not on his phone): box lists 1 to 9; the welcome's four chunks share one start;
+  drawn flags; the stepper centred (103 to 291 of 393); the bubbles screen with no scroll, the Celiac / Gluten-free pair exclusive,
+  answers kept over Continue and Back and read the same by the tiles drawing; the Known sentence; the goal page at all seven distances;
+  the last line the same grey as the even better line; a full walk clears the bar and restores the flame; staging off reads every switch
+  false and shows the old screen. Joined check (30 files) passed.
+
 ## v748 (2026-12-21): the intake, Tom's third round (all staged; nothing ships until he settles it)
 - **Settled by Tom and folded into `intake-short`** (their own switches retired): "sets your language and starts the countdown is right"
   (`intake-where-line`); "The button on the bottom is good to go" (`intake-foot`); "yes the learn known slide plays on the top row"

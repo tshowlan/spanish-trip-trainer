@@ -8,7 +8,6 @@ const destInfo = k => DESTINATIONS.find(d => d.key === k) || DESTINATIONS[0];
 /* FLAGS, DRAWN (Tom 12/21: "to not make it AI slop we shouldnt use emojis lets look at other options", "We may need to redo flags throughout
    the app"). An emoji flag is the phone's own drawing, glossy and different on every system. These are flat, cut round, in the flag's own
    colours. Spain without its arms; Mexico with a plain mark where the eagle sits, so it is not read as Italy. Used by the intake only, so far. */
-const DEST_CODE = { spain: "ES", mexico: "MX" };
 function destFlagSvg(key, size) {
   const body = key === "mexico"
     ? `<rect width="64" height="64" fill="#f4f1e8"/><rect width="21.4" height="64" fill="#006847"/><rect x="42.6" width="21.4" height="64" fill="#ce1126"/><circle cx="32" cy="30.5" r="4.6" fill="#8c6a3f"/><path d="M25.5 35a6.5 6.5 0 0 0 13 0" fill="none" stroke="#006847" stroke-width="2" stroke-linecap="round"/>`
@@ -41,7 +40,7 @@ const allergenList = () => ALLERGENS.filter(a => a.key !== "gluten" || !(typeof 
 // Milk allergy / Lactose intolerant. Choosing one of a pair clears the other.
 const _celiacOn = () => typeof isStaged === "function" && isStaged("trip-celiac");
 const NEED_LABELS_TRIP = { gluten_free: "Gluten-free, not celiac", lactose_free: "Lactose intolerant" };
-const NEED_SMALL = { celiac: "Includes the gluten-free words.", allergies: "You'll pick which ones on the next screen." };   // CODE'S DRAFT (intake-chip-lines). True to the deck: a celiac learner is served every gluten line (engine.js glutenAnswer) plus the celiac ones
+const NEED_SMALL = { celiac: "Includes the gluten-free words." };   // CODE'S DRAFT (intake-chip-lines). True to the deck: a celiac learner is served every gluten line (engine.js glutenAnswer) plus the celiac ones
 /* THE INTAKE, CUT TO WHAT DOES SOMETHING (Tom 12/20, STAGED "intake-short"): measured 12/19, four questions changed nothing in Spain's
    sessions: the kind of trip, where you stay, how you get around (their sessions sat in the old chapters, off since v623) and where you are
    from (no live line uses it); the "chat with locals" chip only added a line to the plan screen. They leave the intake and the Profile editor.
@@ -166,7 +165,7 @@ function renderOnboarding(opts) {
   const planPick = () => intakeShort() ? "b" : "";   // the one-page drawing left at v745 (Tom: "def way too much")
   const toPlan = () => (planPick() && !returning) ? "how" : "plan";   // how the app is built gets its own page before the plan
   const afterDiet = () => intakeShort() ? "grammar" : "home";   // intake-short: no home city question
-  const allergyHere = () => intakeShort() && isStaged("intake-allergy-here");   // which allergies is asked on the dietary screen itself
+  const allergyHere = () => intakeShort();   // which allergies is asked on the dietary screen itself
   const nextAfterNeeds = () => (draft.needs.includes("allergies") && !allergyHere()) ? "allergens" : afterDiet();
 
   function render() {
@@ -197,17 +196,17 @@ function renderOnboarding(opts) {
       const hello = el(`<div class="onb-hello w-c">
         <div class="oh-ground"></div>
         ${isStaged("intake-hello-in") ? `<div class="oh-words oh-slide">
-          <div class="oh-kicker oh-fl" style="animation-delay:.15s">Welcome to</div>
-          <div class="oh-name oh-fr" style="animation-delay:.33s">${wordmark(44)}</div>
-          <p class="oh-line"><span class="oh-fl" style="animation-delay:.6s">Not a fluency app.</span><span class="oh-fr" style="animation-delay:.78s">A get-ready-for-this-trip app.</span></p>
-          <p class="oh-small oh-in" style="animation-delay:1.1s">A few quick questions and you'll get a plan timed to your departure.</p>
+          <div class="oh-kicker oh-fl">Welcome to</div>
+          <div class="oh-name oh-fr">${wordmark(44)}</div>
+          <p class="oh-line"><span class="oh-fl">Not a fluency app.</span><span class="oh-fr">A get-ready-for-this-trip app.</span></p>
+          <p class="oh-small oh-in" style="animation-delay:.15s">A few quick questions and you'll get a plan timed to your departure.</p>
         </div>` : `<div class="oh-words oh-in" style="animation-delay:.15s">
           <div class="oh-kicker">Welcome to</div>
           <div class="oh-name">${wordmark(44)}</div>
           <p class="oh-line"><span>Not a fluency app.</span><span>A get-ready-for-this-trip app.</span></p>
           <p class="oh-small">A few quick questions and you'll get a plan timed to your departure.</p>
         </div>`}
-        <div class="oh-foot oh-in" style="animation-delay:${isStaged("intake-hello-in") ? "1.4s" : ".7s"}">
+        <div class="oh-foot oh-in" style="animation-delay:${isStaged("intake-hello-in") ? ".6s" : ".7s"}">
           <button class="btn">Plan my trip</button>
           <button class="linkbtn" style="margin-top:10px">Have an account? Sign in</button>
         </div>
@@ -238,11 +237,9 @@ function renderOnboarding(opts) {
          like there should be more than 2 when they are on the left"). The rows drawing and the tiles left at v748. What fills the circle is still
          open: a drawn flag (the default), the country's two letters, or the emoji as it was. */
       if (intakeShort()) {
-        const art = labPick("flagart", "drawn");
         const rowF = el(`<div class="wh-flags"></div>`);
-        DESTINATIONS.forEach(d => {
-          const fill = art === "emoji" ? `<span class="wh-f">${d.flag}</span>` : art === "letters" ? `<span class="wh-code">${DEST_CODE[d.key] || d.label.slice(0, 2).toUpperCase()}</span>` : destFlagSvg(d.key, 62);
-          const b = el(`<button class="wh-flag${draft.destination === d.key ? " on" : ""}"><span class="wh-ring">${fill}</span><span class="wh-n">${d.label}</span></button>`);
+        DESTINATIONS.forEach(d => {   // drawn flags (Tom 12/21: "Lets do drawn flags"); the letters and the emoji left at v749
+          const b = el(`<button class="wh-flag${draft.destination === d.key ? " on" : ""}"><span class="wh-ring">${destFlagSvg(d.key, 62)}</span><span class="wh-n">${d.label}</span></button>`);
           b.addEventListener("click", () => { draft.destination = d.key; render(); });
           rowF.appendChild(b);
         });
@@ -259,22 +256,21 @@ function renderOnboarding(opts) {
       });
       wrap.appendChild(chips);
       }
-      /* THE TRIP DATE, WITHOUT THE BOX (Tom 12/21, STAGED "intake-date-look"): "It seems basic and then the data is very far to the left with a lot
-         of space on the right. Maybe we just remove the bar outline". Two drawings. LINE: the label, then the date in words on the ground with
-         a hairline under it. ROW: the label at the left and the date at the right, and the trip's length as the row beneath. In both the
-         phone's own date picker is the same input, laid unseen over the row, so a tap anywhere on it opens the picker. */
-      const dateLook = isStaged("intake-date-look") ? labPick("date", "line") : "";
+      /* THE TRIP DATE, ON A LINE (Tom 12/21: "It seems basic and then the data is very far to the left with a lot of space on the right. Maybe we
+         just remove the bar outline"; then "Line for the trip date"; the row drawing left at v749). The label, then the date in words on the
+         ground with a hairline under it. The phone's own date picker is the same input, laid unseen over the row, so a tap anywhere opens it.
+         THE LENGTH IN THE MIDDLE (STAGED "intake-len-mid"): "Can I see trip length - days + be centered". */
       const date = el(`<input class="text-input" type="date" min="${todayStr()}" value="${draft.date}">`);
       const lenOn = typeof tripLenOn === "function" && tripLenOn();
-      if (dateLook) {
-        const said = iso => { const dd = new Date(iso + "T00:00:00"); return isNaN(dd) ? "" : dd.toLocaleDateString("en-US", dateLook === "row" ? { month: "short", day: "numeric", year: "numeric" } : { weekday: "long", month: "long", day: "numeric", year: "numeric" }); };
-        const when = el(`<div class="wh-when wh-${dateLook}"></div>`);
+      if (intakeShort()) {
+        const said = iso => { const dd = new Date(iso + "T00:00:00"); return isNaN(dd) ? "" : dd.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }); };
+        const when = el(`<div class="wh-when wh-line"></div>`);
         const r1 = el(`<div class="wh-w"><span class="wh-wl">Trip date</span><span class="wh-wr"><span class="wh-wv${draft.date ? "" : " none"}">${draft.date ? said(draft.date) : "Choose a date"}</span>${icon("caret-right", 14)}</span></div>`);
         date.className = "wh-date-in"; date.setAttribute("aria-label", "Trip date");
         date.addEventListener("click", () => { try { if (date.showPicker) date.showPicker(); } catch (e) { /* the tap itself opens it where showPicker is refused */ } });
         date.addEventListener("change", () => { draft.date = date.value; const v = r1.querySelector(".wh-wv"); v.textContent = draft.date ? said(draft.date) : "Choose a date"; v.classList.toggle("none", !draft.date); refreshNext(); });
         r1.appendChild(date); when.appendChild(r1);
-        if (lenOn) { const r2 = el(`<div class="wh-w"><span class="wh-wl">${TRIP_LEN_WORDS.label}</span></div>`); r2.appendChild(tripDaysStepper(() => draft.days || TRIP_DAYS_DEFAULT, v => { draft.days = v; })); when.appendChild(r2); }
+        if (lenOn) { const r2 = el(`<div class="wh-w${isStaged("intake-len-mid") ? " wh-mid" : ""}"><span class="wh-wl">${TRIP_LEN_WORDS.label}</span></div>`); r2.appendChild(tripDaysStepper(() => draft.days || TRIP_DAYS_DEFAULT, v => { draft.days = v; })); when.appendChild(r2); }
         wrap.appendChild(when);
       } else {
       wrap.appendChild(el(`<div class="set-t" style="margin:18px 0 6px">Trip date</div>`));
@@ -338,13 +334,27 @@ function renderOnboarding(opts) {
 
     } else if (screen === "needs") {
       wrap.appendChild(el(`<div class="onb-q">Anything we should tailor for?</div>`));
-      wrap.appendChild(el(`<div class="onb-sub">${isStaged("intake-pick-line") ? "Pick as many as you'd like or none." : "Pick any."} ${isStaged("intake-pick-line") ? "Dietary needs get their own lines in the sessions at the table." : "Dietary needs get their own safety phrases."} It's our specialty.</div>`));   // Tom's line 12/20; v745, Tom: "should we say they get their own exercises in sessions at the table or something? Saying they get their own safety phrases almost feels like its in a safety section" (true to the deck: the words join Table words, the lines join the Table sessions or make the row Your table lines)
+      wrap.appendChild(el(`<div class="onb-sub">${intakeShort() ? "Pick as many as you'd like or none. Dietary needs get their own lines in the sessions at the table." : "Pick any. Dietary needs get their own safety phrases."} It's our specialty.</div>`));   // Tom 12/21: "lets go with the option that pick as many as you'd like"
       /* ONE SIZE, AND THE ALLERGIES HERE (Tom 12/21): "i dont like how celiac and food allegies are bigger tiles than the others. We should make
          those 2 the same smaller size"; "Why arent we putting all the allergies on one page again?". The small line no longer sits inside a
          choice: it shows under it once that choice is picked. With "intake-allergy-here" the allergens themselves open under Food allergies, as
          small round choices, and the screen that asked them is passed over. */
+      /* EVERY CHOICE AT ONCE (Tom 12/21, STAGED "intake-diet-bubbles"): "lets figure out a way to show all the selections on the page at one time.
+         Should they all be bubbles". Two groups of small round choices, nothing hidden: the dietary needs, then the allergies. Food allergies
+         is no longer a choice of its own: naming an allergy is the choice (the saved answer is the same). Celiac's small line still shows
+         when it is picked ("I like how the small line of celiac includes gluten free words pops up when selected"). */
+      const bubbles = intakeShort() && isStaged("intake-diet-bubbles");
+      if (bubbles) {
+        const pill = (label, on, tap) => { const p = el(`<button class="al-pill${on ? " on" : ""}"></button>`); p.textContent = label; p.addEventListener("click", () => { tap(); const has = draft.allergies.length > 0, i = draft.needs.indexOf("allergies"); if (has && i < 0) draft.needs.push("allergies"); if (!has && i >= 0) draft.needs.splice(i, 1); render(); }); return p; };
+        const g1 = el(`<div class="dn-group"><div class="pl-k">Dietary needs</div><div class="al-pills"></div></div>`);
+        needsList().filter(([key]) => key !== "allergies").forEach(([key, label]) => g1.lastElementChild.appendChild(pill(label, draft.needs.includes(key), () => { const i = draft.needs.indexOf(key); if (i >= 0) draft.needs.splice(i, 1); else { draft.needs.push(key); dietExclusive(draft.needs, draft.allergies, key, false); } })));
+        g1.appendChild(el(`<div class="need-note dn-note">${draft.needs.includes("celiac") ? "Celiac includes the gluten-free words." : "\u00a0"}</div>`));   // the line's room is always kept, so nothing below moves when it shows
+        const g2 = el(`<div class="dn-group"><div class="pl-k">Allergies</div><div class="al-pills"></div></div>`);
+        allergenList().forEach(a => g2.lastElementChild.appendChild(pill(allergenLabel(a), draft.allergies.includes(a.key), () => { const i = draft.allergies.indexOf(a.key); if (i >= 0) draft.allergies.splice(i, 1); else { draft.allergies.push(a.key); dietExclusive(draft.needs, draft.allergies, a.key, true); } })));
+        wrap.appendChild(g1); wrap.appendChild(g2);
+      }
       const chips = el(`<div class="chips"></div>`);
-      needsList().forEach(([key, label]) => {
+      (bubbles ? [] : needsList()).forEach(([key, label]) => {
         const on = draft.needs.includes(key);
         const chip = el(`<button class="chip ${on ? "on" : ""}"><span class="chip-l">${label}</span></button>`);
         chip.addEventListener("click", () => {
@@ -359,9 +369,9 @@ function renderOnboarding(opts) {
             box.lastElementChild.appendChild(p);
           });
           chips.appendChild(box);
-        } else if (on && isStaged("intake-chip-lines") && NEED_SMALL[key]) chips.appendChild(el(`<div class="need-note">${NEED_SMALL[key]}</div>`));
+        } else if (on && intakeShort() && NEED_SMALL[key]) chips.appendChild(el(`<div class="need-note">${NEED_SMALL[key]}</div>`));
       });
-      wrap.appendChild(chips);
+      if (!bubbles) wrap.appendChild(chips);
       const next = el(`<button class="btn" style="margin-top:18px">Continue</button>`);
       next.addEventListener("click", () => {
         if (intakeShort() && !draft.needs.includes("allergies")) draft.allergies = [];   // Food allergies unpicked after going Back: the allergies named under it go with it
@@ -433,7 +443,7 @@ function renderOnboarding(opts) {
           <span class="lesson-known">Known</span><span class="kn-tap"></span>
         </div></div></div>`));
       }
-      wrap.appendChild(el(`<div class="onb-sub" style="margin-top:10px">Swipe any session on the Learn tab and mark it Known. It will not be taught or reviewed. Remove Known brings it back.</div>`));
+      wrap.appendChild(el(`<div class="onb-sub" style="margin-top:10px">Swipe any session on the Learn tab and mark it Known. It will not be taught or reviewed. ${intakeShort() ? "To undo it, swipe the session again and tap Remove Known." : "Remove Known brings it back."}</div>`));   // Tom 12/21: "Im aligned to your known sentence suggestion"
       const next = el(`<button class="btn" style="margin-top:18px">Got it</button>`);
       next.addEventListener("click", () => { if (opts.preview) { showTabbar("profile"); renderProfile(); return; } draft.level = draft.level || "new"; go(toPlan()); });
       wrap.appendChild(next);
@@ -470,8 +480,7 @@ function renderOnboarding(opts) {
         next.addEventListener("click", () => go("plan"));
         wrap.appendChild(next);
       } else {
-        const art = labPick("flagart", "drawn");
-        wrap.appendChild(el(`<div class="pl-head">${art === "letters" ? "" : `<div class="pl-flag">${art === "emoji" ? d.flag : destFlagSvg(d.key, 38)}</div>`}<div class="pl-title">${days <= 0 ? "Your trip is here" : days < 14 ? `${days} day${days === 1 ? "" : "s"} until ${d.label}` : `${weeks} weeks until ${d.label}`}</div></div>`));
+        wrap.appendChild(el(`<div class="pl-head"><div class="pl-flag">${destFlagSvg(d.key, 38)}</div><div class="pl-title">${days <= 0 ? "Your trip is here" : days < 14 ? `${days} day${days === 1 ? "" : "s"} until ${d.label}` : `${weeks} weeks until ${d.label}`}</div></div>`));
         /* THE GOAL, OPEN ON THE GROUND (Tom 12/21: "I like the open style on the goal page"; the tile left at v748).
            HIS WORDS (STAGED "intake-goal-words"): "Saying chapters 1 and 2 seems duplicative" (All of Chapter 2); "we should say 6 minutes for one
            session a day, not 6 minutes each. Because the purpose of this screen is to say what u can accomplish in the time and how you do it"
@@ -481,24 +490,22 @@ function renderOnboarding(opts) {
            EVEN BETTER (a pick): "move the if you get farther, even better below the goal header or at least lets add that as a toggle".
            THE STRETCH (STAGED "intake-stretch", pace option 2): when the two chapters do not fit the days left, the same quiet line says what
            two a day would reach. Never the goal. The sum is chat's; the review that two a day brings is not yet measured. */
-        const gw = isStaged("intake-goal-words"), top = labPick("better", "top") === "top";
+        const gw = isStaged("intake-goal-words");   // even better sits under the goal (Tom 12/21: "I like even better under the goal")
         const goalWords = (gw && goal.whole && chapters.length > 1) ? `All of Chapter ${chapters.length}` : goal.words;
-        const perWeek = days >= 42 ? Math.min(7, Math.ceil(goal.goalN / 6)) : days >= 23 ? Math.min(7, Math.ceil(goal.goalN / Math.max(1, Math.round(days / 7)))) : 7;
         let stretch = "";
         if (isStaged("intake-stretch") && days > 0 && !goal.whole) {
           const s2 = planGoal(chapters, days * 2);
           if (s2.goalN > goal.goalN) stretch = s2.whole ? ` Two a day gets you through all of Chapter ${chapters.length}.` : /^All of /.test(s2.words) ? " Two a day gets you through all of Chapter 1." : ` Two a day reaches ${s2.words}.`;
         }
-        const better = `<div class="pl-open-e${top ? " top" : ""}">If you get farther, even better.${stretch}</div>`;
+        const better = `<div class="pl-open-e top">If you get farther, even better.${stretch}</div>`;
         wrap.appendChild(el(`<div class="pl-open">
           <div class="pl-k">${days > 0 ? `Your goal by ${_monthDay(draft.date)}` : "Your goal"}</div>
           <div class="pl-open-w">${goalWords}</div>
-          ${top ? better : ""}
-          <div class="pl-figs"><div class="pl-fig"><span class="pl-fn">${goal.goalN}</span><span class="pl-fl">session${goal.goalN === 1 ? "" : "s"}</span></div><div class="pl-fig"><span class="pl-fn">6</span><span class="pl-fl">${gw ? (perWeek >= 7 ? "minutes, one session a day" : `minutes, ${_numWord(perWeek)} days a week`) : "minutes each"}</span></div></div>
+          ${better}
+          <div class="pl-figs"><div class="pl-fig"><span class="pl-fn">${goal.goalN}</span><span class="pl-fl">session${goal.goalN === 1 ? "" : "s"}</span></div><div class="pl-fig"><span class="pl-fn">6</span><span class="pl-fl">${gw ? "minutes, one session a day" : "minutes each"}</span></div></div>
           ${days > 0 ? `<div class="pl-open-p">${gw ? `Stay on plan and you'll impress yourself with how well you can navigate through ${d.label}.` : planLine(days)}</div>` : ""}
-          ${top ? "" : better}
         </div>`));
-        wrap.appendChild(el(`<p class="onb-dim pl-foot">All in ${d.dialect}. Change any of this later in Profile, under Edit trip profile.</p>`));
+        wrap.appendChild(el(`<p class="onb-dim pl-foot pl-quiet">Change any of this later in Profile, under Edit trip profile.</p>`));   // Tom 12/21: "lets remove the all in Castilian Spanish sentence and can we make the rest of that blurb in the whisper grey color"
         const btn = el(`<button class="btn">Start my first lesson \u2192</button>`);
         btn.addEventListener("click", finish);
         wrap.appendChild(btn);
@@ -548,7 +555,7 @@ function renderOnboarding(opts) {
       }
     }
     // the Test Lab's bar over the walk (Tom 12/21): the switches that touch this screen, flipped in place; a flip draws this screen again
-    if (opts.walk && typeof labWalkBar === "function") labWalkBar(screen, render, () => leaveWalk());
+    if (opts.walk && typeof labWalkBar === "function") labWalkBar(screen, render, () => leaveWalk(), { days: () => draft.date ? daysUntil(draft.date) : null, setDate: iso => { draft.date = iso; render(); } });
   }
 
   function finish() {

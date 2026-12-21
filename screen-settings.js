@@ -590,35 +590,37 @@ function _optSeg(get, set, options) {
   };
 }
 const _keepPick = (k, v) => { try { localStorage.setItem("sts_pick_" + k, v); } catch (e) { console.warn("pick not kept", e); } };
-const _flagSeg = _optSeg(() => labPick("flagart", "drawn"), v => _keepPick("flagart", v), [["drawn", "Drawn"], ["letters", "Letters"], ["emoji", "Emoji"]]);
-const _dateSeg = _optSeg(() => isStaged("intake-date-look") ? labPick("date", "line") : "box", v => { if (v === "box") return _lookSet("intake-date-look", false); _keepPick("date", v); _lookSet("intake-date-look", true); }, [["box", "Box"], ["line", "Line"], ["row", "Row"]]);
-const _betterSeg = _optSeg(() => labPick("better", "top"), v => _keepPick("better", v), [["top", "Under the goal"], ["end", "At the end"]]);
+// THE TRIP'S DISTANCE, ON THE GOAL PAGE'S BAR (Tom 12/21: "add the different trip length options to the goals test lab bubble so I can compare").
+// It moves the walk's own trip date and draws the page again; nothing is saved. A year out is there because he asked what a far trip is told.
+const _TRIP_IN = [[3, "3 days"], [10, "10 days"], [20, "20 days"], [35, "5 weeks"], [44, "6 weeks"], [183, "6 months"], [365, "1 year"]];
+const _tripSeg = (after, ctx) => {
+  const cur = ctx && ctx.days ? ctx.days() : null, seg = el(`<span style="display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%"></span>`);
+  _TRIP_IN.forEach(([n, label]) => { const b = el(`<button style="${cur === n ? _LOOK_HOT : _LOOK_BTN}"></button>`); b.textContent = label; b.addEventListener("click", () => { if (ctx && ctx.setDate) ctx.setDate(_inDays(n)); }); seg.appendChild(b); });
+  return seg;
+};
 const _WALK_C = {
   hello:   { n: "2. The words slide in", f: "intake-hello-in" },
-  flag:    { n: "3. The flags", seg: _flagSeg },
-  date:    { n: "4. The trip date", seg: _dateSeg },
-  diet:    { n: "5. The line under the question", f: "intake-pick-line" },
-  here:    { n: "6. Allergies on this screen", f: "intake-allergy-here" },
-  chips:   { n: "7. Small line under a pick", f: "intake-chip-lines" },
-  demo:    { n: "8. The swipe, shown", f: "intake-known-demo" },
-  words:   { n: "9. Your words", f: "intake-goal-words" },
-  better:  { n: "10. Even better", seg: _betterSeg },
-  stretch: { n: "11. Two a day", f: "intake-stretch" },
+  mid:     { n: "3. Trip length in the middle", f: "intake-len-mid" },
+  bubbles: { n: "4. Every choice as a bubble", f: "intake-diet-bubbles" },
+  demo:    { n: "5. The swipe, shown", f: "intake-known-demo" },
+  words:   { n: "6. Your words", f: "intake-goal-words" },
+  stretch: { n: "7. Two a day (under a month)", f: "intake-stretch" },
+  trip:    { n: "The trip is in", seg: _tripSeg, wrap: true },
 };
-const _WALK_ON = { welcome: ["hello"], where: ["flag", "date"], needs: ["diet", "here", "chips"], known: ["demo"], plan: ["words", "better", "stretch"] };
+const _WALK_ON = { welcome: ["hello"], where: ["mid"], needs: ["bubbles"], known: ["demo"], plan: ["words", "stretch", "trip"] };
 const _WALK_TOP = { welcome: true };   // the welcome's words and button sit low: its bar rides at the top
 let _walkHid = false;   // Hide holds from screen to screen
 function labWalkBarOff() { _walkHid = false; _lookBack(); }
-function labWalkBar(screen, rerender, leave) {
+function labWalkBar(screen, rerender, leave, ctx) {
   _lookBack();
   const list = (_WALK_ON[screen] || []).map(k => _WALK_C[k]);
   const bar = el(`<div id="look-bar" style="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 104px);z-index:400;background:#14182e;border:1px solid var(--accent);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-family:var(--font-text);font-size:13px;line-height:1.4;color:#f6f4ea"></div>`);
   if (_WALK_TOP[screen]) { bar.style.bottom = "auto"; bar.style.top = "calc(env(safe-area-inset-top, 0px) + 12px)"; }
   if (!list.length) bar.appendChild(el(`<div>Nothing to flip on this screen.</div>`));
   list.forEach((c, i) => {
-    const r = el(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:${i ? 8 : 0}px"><span></span></div>`);
+    const r = el(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:${i ? 8 : 0}px${c.wrap ? ";flex-wrap:wrap" : ""}"><span></span></div>`);
     r.firstElementChild.textContent = c.n;
-    r.appendChild(c.seg ? c.seg(rerender) : _lookSeg(c.f, rerender));
+    r.appendChild(c.seg ? c.seg(rerender, ctx) : _lookSeg(c.f, rerender));
     bar.appendChild(r);
   });
   const row = el(`<div style="display:flex;gap:6px;margin-top:10px"><button style="${_LOOK_BTN};margin-left:auto">Hide</button><button style="${_LOOK_BTN}">Back to the Test Lab</button></div>`);
@@ -635,64 +637,45 @@ function labWalkBar(screen, rerender, leave) {
   if (_walkHid || !list.length) fold();   // nothing to flip: only the chip, so the screen is seen whole
 }
 /* THE BOX, CLEARED OF WHAT WAS DECIDED (Tom 12/21: "clean up the test lab and remove what was decided already"). Settled parts are folded
-   into intake-short, one switch, staged until he ships the whole intake ("lets wait on shipping the intake until we settle this"). v748 folded
-   in his third round's words: the language line, the flags in the middle, the bottom button, the open goal page, four checkmarks, no flame,
-   and the Learn slide. What is left is numbered in the order the walk meets it; the walk's bar uses the same numbers. */
+   into intake-short, one switch, staged until he ships the whole intake ("lets wait on shipping the intake until we settle this"). v749 folded
+   in his fourth round's words: drawn flags, the date on a line, the dietary line, the allergies on the same screen, Celiac's small line,
+   the Known undo sentence, even better under the goal. What is left is numbered in the order the walk meets it; the bar uses the same numbers. */
 const LOOK_SECTIONS = [
   { f: "intake-short", title: "1. The new intake: what is settled", rows: add => {
-    add.note("Kept together under one switch until you ship the whole intake. Settled: the shorter set of questions, the welcome, the Back button, the room under the adjective forms question, the chapters as a path with four checkmarks, the goal page with no tile, the country as round flags in the middle, \u201cThis sets your language and starts the countdown.\u201d, the button at the bottom, no flame in the top bar, and Learn's first row sliding once to show Known. Before shows the old intake whole.");
+    add.note("Kept together under one switch until you ship the whole intake. Everything you have called good is in here: the shorter questions, the welcome, Back, the chapters as a path with four checkmarks, the open goal page, drawn flags in the middle, the trip date on a line, the dietary line and Celiac's small line, the Known undo sentence, the button at the bottom, no flame, the Learn slide. Before shows the old intake whole.");
     add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })], ["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
     add.node(_btnRow("The editor a learner opens later. Leave with Back and nothing changes.", [["Open the trip profile editor", () => renderProfileEdit()]]));
   } },
   { f: "intake-hello-in", title: "2. The welcome: the words slide in", rows: add => {
-    add.note("Each chunk starts a little to one side and appears as it settles: Welcome to from the left, the name from the right, then the two lines, left and right. About a thumb's width of travel. Tap After again to replay it. I cannot see motion at my desk, so this one is yours to judge.");
+    add.note("Changed 12/21: every chunk now starts at the same moment, each from the side opposite the one above it. Tap After again to replay it. I cannot see motion at my desk, so this one is yours to judge.");
     add.node(_btnRow("Straight in.", [["Open the welcome", _walkAt("welcome")]]));
   } },
-  { mock: true, title: "3. The country: what fills the circle", seg: _flagSeg, rows: add => {
-    add.note("Drawn: a flat flag in the country's own colours, cut round. Letters: ES and MX. Emoji: as it was. The goal page's flag follows the same pick.");
-    add.node(_btnRow("Straight in. The bar switches between the three.", [["Open that screen", _walkAt("where")]]));
-  } },
-  { f: "intake-date-look", title: "4. The trip date, without the box", seg: _dateSeg, rows: add => {
-    add.note("Box is how it was. Line: the label, then the date in words with a thin line under it. Row: the label at the left, the date at the right, and the trip length as the row beneath. A tap anywhere on it opens the phone's date picker.");
+  { f: "intake-len-mid", title: "3. Trip length, in the middle", rows: add => {
+    add.note("Before: the minus, the days and the plus sit at the left under their label. After: in the middle of the screen, under the flags.");
     add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("where")]]));
   } },
-  { f: "intake-pick-line", title: "5. Dietary screen: the line under the question", rows: add => {
-    add.note("Before: Pick any. Dietary needs get their own safety phrases. After: Pick as many as you'd like or none. Dietary needs get their own lines in the sessions at the table. The second sentence is from your note; the words are my draft.");
-    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("needs", { destination: "spain", date: _inDays(30) })]]));
+  { f: "intake-diet-bubbles", title: "4. Dietary screen: every choice at once, as bubbles", rows: add => {
+    add.note("Before: the five choices as tiles, the allergies opening under Food allergies. After: two groups of small round choices with nothing hidden, the dietary needs and then the allergies. Food allergies is no longer a choice of its own: naming an allergy is the choice. Celiac's small line still shows when it is picked.");
+    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("needs", { destination: "spain", date: _inDays(30) })], ["With Celiac and nuts picked", _walkAt("needs", { destination: "spain", date: _inDays(30), needs: ["celiac", "allergies"], allergies: ["nuts"] })]]));
   } },
-  { f: "intake-allergy-here", title: "6. Dietary screen: the allergies on the same screen", rows: add => {
-    add.note("Before: picking Food allergies leads to a screen of its own. After: the allergies open right under Food allergies as small round choices, and that screen is passed over. Tap Food allergies to see them.");
-    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("needs", { destination: "spain", date: _inDays(30) })], ["With Food allergies picked", _walkAt("needs", { destination: "spain", date: _inDays(30), needs: ["allergies"] })]]));
-  } },
-  { f: "intake-chip-lines", title: "7. Dietary screen: a small line under a pick", rows: add => {
-    add.note("The choices are all one size again. Pick Celiac and a quiet line shows under it: Includes the gluten-free words. With number 6 set to Before, Food allergies shows: You'll pick which ones on the next screen. Both are my draft.");
-    add.node(_btnRow("Straight in.", [["With Celiac picked", _walkAt("needs", { destination: "spain", date: _inDays(30), needs: ["celiac"] })]]));
-  } },
-  { f: "intake-known-demo", title: "8. Already know some Spanish?: the swipe, shown", rows: add => {
+  { f: "intake-known-demo", title: "5. Already know some Spanish?: the swipe, shown", rows: add => {
     add.note("A session row slides left, Known appears, a tap lands on it, the row slides back, on a loop. Above the line that says it.");
     add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("known", { destination: "spain", date: _inDays(30) })]]));
   } },
-  { f: "intake-goal-words", title: "9. The goal page: your words", rows: add => {
-    add.note("All of Chapter 2, where it said Chapter 1 and Chapter 2. The second figure says the pace: 6 minutes, one session a day (or five days a week when the trip is far enough off). The line under the figures: Stay on plan and you'll impress yourself with how well you can navigate through Spain. I left off \u201cFive weeks out.\u201d because the page's title says it two lines above.");
-    add.node(_btnRow("Each opens at the goal page.", [
-      ["Six weeks out", _walkAt("plan", { destination: "spain", date: _inDays(44) })],
-      ["Ten days out", _walkAt("plan", { destination: "spain", date: _inDays(10) })],
-      ["Twenty days, celiac", _walkAt("plan", { destination: "spain", date: _inDays(20), needs: ["celiac"] })]]));
+  { f: "intake-goal-words", title: "6. The goal page: your words", rows: add => {
+    add.note("All of Chapter 2. 6 minutes, one session a day, at every distance now (five days a week is gone). Stay on plan and you'll impress yourself with how well you can navigate through Spain. The Castilian sentence is gone and the last line is in the quiet grey. The bar on that page has a row of trip distances, from 3 days to a year, to compare.");
+    add.node(_btnRow("Each opens at the goal page.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])));
   } },
-  { mock: true, title: "10. The goal page: where \u201ceven better\u201d sits", seg: _betterSeg, rows: add => {
-    add.note("Under the goal, or at the end as it was.");
-    add.node(_btnRow("Straight in.", [["Ten days out", _walkAt("plan", { destination: "spain", date: _inDays(10) })]]));
+  { f: "intake-stretch", title: "7. The goal page: what two a day would reach", rows: add => {
+    add.note("This only shows when the two chapters do not fit the days left, so under about a month out. That is why the switch looked dead on a far date. At 10 days it reads: If you get farther, even better. Two a day reaches Chapter 2, session 4. Owed before this ships: chat's word on the sum, and a measure of the review two a day brings.");
+    add.node(_btnRow("Straight in, on dates where it shows.", [["3 days", _walkAt("plan", { destination: "spain", date: _inDays(3) })], ["10 days", _walkAt("plan", { destination: "spain", date: _inDays(10) })], ["20 days", _walkAt("plan", { destination: "spain", date: _inDays(20) })]]));
   } },
-  { f: "intake-stretch", title: "11. The goal page: what two a day would reach", rows: add => {
-    add.note("Only when the two chapters do not fit the days left. It joins the even better line: If you get farther, even better. Two a day reaches Chapter 2, session 4. The goal itself does not move. Owed before this ships: chat's word on the sum, and a measure of the review two a day brings.");
-    add.node(_btnRow("Straight in.", [["Ten days out", _walkAt("plan", { destination: "spain", date: _inDays(10) })], ["Twenty days, celiac", _walkAt("plan", { destination: "spain", date: _inDays(20), needs: ["celiac"] })]]));
-  } },
-  { f: "prices-hour", title: "12. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+  { f: "prices-hour", title: "8. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
-  { f: "three-to-a-tag", title: "13. No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
+  { f: "three-to-a-tag", title: "9. No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
     add.note("Staged since 11/23. A session played at most three lines of one kind, so a fourth was never reached. After: Help loses Necesito un hospital, por favor (the hospital keeps two lines), and your own dietary lines no longer crowd the Counter's \u00bfTiene? lines. The lists below are read from your deck: flip Before and After and they change.");
     add.node(_tagLines());
     add.node(_btnRow("Play one whole, straight in. Nothing is recorded.", [["Help sentences", () => startLessonPreview("sent-help")], ["Counter sentences", () => startLessonPreview("sent-counter")]]));

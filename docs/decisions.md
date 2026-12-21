@@ -492,3 +492,5 @@ luminous law.)
 - 2026-12-21 — (Tom) Intake, settled: the country is round flags in the middle; the button sits at the bottom; the goal page is open, no tile; four checkmarks, not five; no flame in the top bar during the intake.
 - 2026-12-21 — (Tom) No emoji flags in the intake ("to not make it AI slop"); the rest of the app's flags may be redone the same way. Which drawing fills the circle is his pick, pending.
 - 2026-12-21 — (Tom) Pace: option 2. The goal stays what one session a day reaches; a quiet line says what two a day would reach when the content does not fit the days. Chat's word on the sum is still owed.
+- 2026-12-21 — (Tom) Intake, settled: drawn flags; the trip date on an open line; the dietary line "Pick as many as you'd like or none..."; Celiac's small line shows when picked; the Known screen ends "To undo it, swipe the session again and tap Remove Known."; even better sits under the goal; the goal page drops the "All in Castilian Spanish" sentence.
+- 2026-12-21 — (Tom) The goal page does not say "five days a week" for a far trip ("Probably not"). What a trip six or twelve months out is told goes to chat.
