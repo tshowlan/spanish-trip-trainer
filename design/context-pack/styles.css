@@ -3163,3 +3163,16 @@ body:has(.onb-hello) .topbar { display: none; }
 .pe-dest-s { font-size: var(--type-2); color: var(--text-dim); margin-top: 3px; }
 .pe-forms-s { font-size: var(--type-2); line-height: 1.4; color: var(--text-dim); margin: 6px 0 0; }
 
+/* ============================== v751 (Tom's sixth round, 12/21; STAGED) ============================== */
+/* the welcome's slide on a layer that is never given back (see screen-onboarding.js): smooth between screen dots, and no hand-over at its end */
+.onb-hello .oh-slide.oh-tf .oh-fl, .onb-hello .oh-slide.oh-tf .oh-fr { will-change: transform, opacity; }
+.onb-hello .oh-slide.oh-tf .oh-fl { animation-name: oh-tf-l; }
+.onb-hello .oh-slide.oh-tf .oh-fr { animation-name: oh-tf-r; }
+@keyframes oh-tf-l { from { opacity: 0; transform: translate3d(-18px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes oh-tf-r { from { opacity: 0; transform: translate3d(18px, 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+.onb-hello .oh-slide.oh-tf .oh-line span { display: block; }
+/* the adjective forms as small round choices */
+.gr-pills { margin-top: 20px; }
+/* a bigger drawn flag beside a trip's name */
+.flag-art.flag-in.flag-big { vertical-align: -0.28em; margin-right: 0.25em; }
+

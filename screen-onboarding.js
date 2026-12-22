@@ -95,9 +95,15 @@ const PLAN_CHECKS_MORE = "And more along the way.";
 const PLAN_CHECK_DIET = "Order food that is safe for you, and pay";   // takes the first line's place for a learner with a dietary answer
 function planChaptersFor(draft) {   // the chapters as this learner will be served them: the deck is built for the draft, read, and put back. Nothing is saved.
   const keepP = state.profile, keepA = state.active; let out = [];
+  // A PACK NOT YET IN CHAPTERS READS SPAIN'S (Tom 12/21: "When I select Mexico the how Tripfluent is built screen somehow falls back to the old
+  // chapter format with survival kit. It will follow the Spain form. We dont have to build Mexico to match, lets just make it say so on the
+  // intake"). Mexico's pack still has the old stages, so the intake's two plan pages are read from Spain's deck for it. OWED BEFORE THE INTAKE
+  // SHIPS TO ANYONE CHOOSING MEXICO: the pack itself in chapters, or these pages promise sessions it does not have.
+  const hasFlow = k => typeof CONTENT !== "undefined" && CONTENT[k] && CONTENT[k].flow && CONTENT[k].flow.chapters;
+  const dest = hasFlow(draft.destination) ? draft.destination : "spain";
   try {
-    state.profile = { destination: draft.destination, tripDate: draft.date, needs: draft.needs.slice(), allergies: draft.allergies.slice(), lodging: [], transport: [], grammar: draft.grammar || "neutral", level: "new", home: "" };
-    state.active = draft.destination; rebuildDeck();
+    state.profile = { destination: dest, tripDate: draft.date, needs: draft.needs.slice(), allergies: draft.allergies.slice(), lodging: [], transport: [], grammar: draft.grammar || "neutral", level: "new", home: "" };
+    state.active = dest; rebuildDeck();
     out = DECK.stages.filter(st => st.pass == null || st.pass <= 1).map(st => ({ title: st.title, blurb: st.blurb || "", n: st.lessons.filter(l => !l.bonus).length }));
     const pk = (typeof activePack === "function") ? activePack() : null;
     out.coming = (pk && pk.flow && pk.flow.upcoming) ? pk.flow.upcoming.map(c => ({ title: c.title, blurb: c.blurb || "" })) : [];   // chapters named before they are built
@@ -220,10 +226,16 @@ function renderOnboarding(opts) {
          question, "Should get-ready-for-this trip app have a dash between this and trip too?": yes. Words joined to describe the noun after them
          are hyphened all the way through; the gap was there only because the slant set "this trip" apart, and plain it reads as a slip. */
       wrap.classList.add("onb-hello-wrap");
-      const ohDur = ({ a: 780, b: 1170, c: 1560 })[labPick("hello", "b")] || 1170;   // how long the words take to settle (Tom 12/21: "should be slower maybe 50% or lets do multiple toggles"): as it was, half again, twice
+      /* v751 (Tom 12/21: "The slide in is def at least 1.6 secs though I think the animation looks a bit choppy/jittery at the end"). Speeds are
+         1.6, 2.0, 2.4. The jitter, as I read it (unseen, unmeasured): the words were moved by `left`, which the phone can only place on whole
+         screen dots, so in the slow last part of the slide they stepped dot by dot. Now they ride a layer (transform), which moves between
+         dots, and they KEEP that layer for good (will-change, and the last frame holds its transform), so nothing is handed from layer to
+         page when the slide ends. The `left` version stays as a pick to compare. */
+      const ohDur = ({ "16": 1600, "20": 2000, "24": 2400 })[labPick("hellodur", "16")] || 1600;
+      const ohTf = labPick("hellomove", "t") === "t";
       const hello = el(`<div class="onb-hello w-c">
         <div class="oh-ground"></div>
-        ${isStaged("intake-hello-in") ? `<div class="oh-words oh-slide" style="--oh-dur:${ohDur}ms">
+        ${isStaged("intake-hello-in") ? `<div class="oh-words oh-slide${ohTf ? " oh-tf" : ""}" style="--oh-dur:${ohDur}ms">
           <div class="oh-kicker oh-fl">Welcome to</div>
           <div class="oh-name oh-fr">${wordmark(44)}</div>
           <p class="oh-line"><span class="oh-fl">Not a fluency app.</span><span class="oh-fr">A get-ready-for-this-trip app.</span></p>
@@ -421,6 +433,11 @@ function renderOnboarding(opts) {
     } else if (screen === "grammar") {
       // THE INTAKE GRAMMAR FIELD (ruling 2026-09-06): framed as grammar, not identity
       wrap.appendChild(el(`<div class="onb-q">Spanish adjectives change with the speaker. Which forms should we teach you?</div>`));
+      if (intakeShort() && isStaged("intake-forms-bubbles")) {   // Tom 12/21: "can I also see other options for the adjective screen instead of tile selections, like the bubbles we have in trip profile"
+        const pills = el(`<div class="al-pills gr-pills"></div>`);
+        GRAMMAR_OPTIONS.forEach(g => { const p = el(`<button class="al-pill${draft.grammar === g.key ? " on" : ""}"></button>`); p.textContent = g.label; p.addEventListener("click", () => { draft.grammar = g.key; render(); }); pills.appendChild(p); });
+        wrap.appendChild(pills);
+      } else {
       const chips = el(`<div class="chips chips-col"${intakeShort() ? ` style="margin-top:20px"` : ""}></div>`);   // room under the question (Tom 12/20): 4 became 20, what a question with a grey line under it has
       GRAMMAR_OPTIONS.forEach(g => {
         const chip = el(`<button class="chip ${draft.grammar === g.key ? "on" : ""}"><span class="chip-l">${g.label}</span></button>`);
@@ -428,6 +445,7 @@ function renderOnboarding(opts) {
         chips.appendChild(chip);
       });
       wrap.appendChild(chips);
+      }
       wrap.appendChild(el(`<div class="onb-sub" style="margin-top:12px">This only affects how a few phrases are worded. Neutral forms are understood everywhere.</div>`));
       const next = el(`<button class="btn" style="margin-top:18px" ${draft.grammar ? "" : "disabled"}>Continue</button>`);
       next.addEventListener("click", () => go(isStaged("intake-known") ? "known" : "placement"));   // the level quiz retires for the Known screen (chat 11/1, STAGED intake-known)
@@ -494,7 +512,7 @@ function renderOnboarding(opts) {
            EVEN BETTER (a pick): "move the if you get farther, even better below the goal header or at least lets add that as a toggle".
            THE STRETCH (STAGED "intake-stretch", pace option 2): when the two chapters do not fit the days left, the same quiet line says what
            two a day would reach. Never the goal. The sum is chat's; the review that two a day brings is not yet measured. */
-        const gw = isStaged("intake-goal-words");   // even better sits under the goal (Tom 12/21: "I like even better under the goal")
+        const gw = intakeShort();   // settled (Tom 12/21: "The goals words we changed so far are good")   // even better sits under the goal (Tom 12/21: "I like even better under the goal")
         const goalWords = (gw && goal.whole && chapters.length > 1) ? `All of Chapter ${chapters.length}` : goal.words;
         let stretch = "";
         if (days > 0 && !goal.whole) {   // settled (Tom 12/21: "I like the 2 a day note after if you get farther even better when its under a month")

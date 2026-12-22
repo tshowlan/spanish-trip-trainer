@@ -496,3 +496,4 @@ luminous law.)
 - 2026-12-21 — (Tom) The goal page does not say "five days a week" for a far trip ("Probably not"). What a trip six or twelve months out is told goes to chat.
 - 2026-12-21 — (Tom) Intake, settled: the dietary choices and allergies as bubbles; the trip length in the middle; the swipe shown on the Known screen with its copy; the two a day note under a month; the chapters page with its four checkmark lines. "If you get farther, even better" is not said when the goal is already all the content.
 - 2026-12-21 — (Tom) The trip profile editor adopts the intake's style, and the emoji flags elsewhere in the app are swapped for the drawn ones. Both staged.
+- 2026-12-21 — (Tom) Mexico will follow Spain's form; until its pack is rebuilt, the intake shows Spain's chapters and goal for it. The goal page's words are settled, apart from what waits on chat (the far trip, the two a day sum).

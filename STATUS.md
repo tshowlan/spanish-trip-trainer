@@ -2080,6 +2080,26 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v751 (2026-12-21): the intake, Tom's sixth round; a handoff for chat (all staged)
+- **Settled and folded into `intake-short`:** "The goals words we changed so far are good" (`intake-goal-words` retired).
+- **Mexico on the intake** ("When I select Mexico the how Tripfluent is built screen somehow falls back to the old chapter format with
+  survival kit. It will follow the Spain form. We dont have to build Mexico to match, lets just make it say so on the intake"): a pack
+  with no `flow.chapters` has its two plan pages read from Spain's deck (`planChaptersFor`). OWED before the intake ships to anyone
+  choosing Mexico: the pack itself in chapters.
+- **`intake-hello-in`:** speeds are 1.6 (default), 2.0, 2.4 s ("def at least 1.6 secs"). His "choppy/jittery at the end": my reading,
+  UNSEEN and UNMEASURED, is that `left` can only place the words on whole screen dots, so the slow end of the slide stepped. The words now
+  move by transform on a layer they keep for good (will-change, and the last frame holds its transform), so there is no hand-over at the
+  end. "As it was" stays on the bar to compare. Unproven until his phone.
+- **NEW `intake-forms-bubbles`:** the adjective forms as small round choices ("like the bubbles we have in trip profile").
+- **`flags-drawn`:** the trips list's flag is 24 (was 16). Corrected a wrong claim of mine: Stats draws NO flag rows (the medals took
+  their place when after-trip shipped), so the live sites are the trips list, Profile's Your trips row and the editor.
+- **`docs/handoff-chat-1221-intake.md`**: seven asks for chat, copied to the Desktop as tripfluent-intake-handoff.md.
+- The Test Lab box is 1 to 7 (2 welcome, 3 adjective bubbles, 4 editor, 5 flags, 6 prices-hour, 7 three-to-a-tag).
+- Checked in the preview at 393x852 on a made test profile (no motion seen; not on his phone): Mexico's chapters page and goal page read
+  Spain's three chapters and the app's own deck was put back after; the adjective bubbles pick one and enable Continue; the welcome's
+  computed animation name, duration and will-change for each pick, and its resting positions unchanged; the trips flag at 24 with its
+  middle within 1.3 of the text's; a full walk choosing Mexico; staging off reads every switch false. Joined check (30 files) passed.
+
 ## v750 (2026-12-21): the intake, Tom's fifth round; the trip profile editor and the app's flags follow it (all staged)
 - **Settled by Tom and folded into `intake-short`** (switches retired): "I like the bubbles for the allergies page" (`intake-diet-bubbles`;
   the tiles with allergies opening under one are deleted); "Trip length lets keep in the middle" (`intake-len-mid`); "The swipe shown on

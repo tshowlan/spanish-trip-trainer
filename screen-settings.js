@@ -623,15 +623,17 @@ const _tripSeg = (after, ctx) => {
   _TRIP_IN.forEach(([n, label]) => { const b = el(`<button style="${cur === n ? _LOOK_HOT : _LOOK_BTN}"></button>`); b.textContent = label; b.addEventListener("click", () => { if (ctx && ctx.setDate) ctx.setDate(_inDays(n)); }); seg.appendChild(b); });
   return seg;
 };
-// how long the welcome's words take to settle (Tom 12/21: "should be slower maybe 50% or lets do multiple toggles"); picking one plays it again
-const _helloSeg = _optSeg(() => labPick("hello", "b"), v => _keepPick("hello", v), [["a", "0.8 s"], ["b", "1.2 s"], ["c", "1.6 s"]]);
+// the welcome's slide (Tom 12/21: "def at least 1.6 secs", "choppy/jittery at the end"): how slowly, and how it is moved. A pick plays it again.
+const _helloSeg = _optSeg(() => labPick("hellodur", "16"), v => _keepPick("hellodur", v), [["16", "1.6 s"], ["20", "2.0 s"], ["24", "2.4 s"]]);
+const _moveSeg = _optSeg(() => labPick("hellomove", "t"), v => _keepPick("hellomove", v), [["t", "Smooth"], ["l", "As it was"]]);
 const _WALK_C = {
   hello: { n: "2. The words slide in", f: "intake-hello-in" },
   speed: { n: "How slowly", seg: _helloSeg },
-  words: { n: "3. Your words", f: "intake-goal-words" },
+  move:  { n: "How it moves", seg: _moveSeg },
+  forms: { n: "3. The forms as bubbles", f: "intake-forms-bubbles" },
   trip:  { n: "The trip is in", seg: _tripSeg, wrap: true },
 };
-const _WALK_ON = { welcome: ["hello", "speed"], plan: ["words", "trip"] };
+const _WALK_ON = { welcome: ["hello", "speed", "move"], grammar: ["forms"], plan: ["trip"] };
 const _WALK_TOP = { welcome: true };   // the welcome's words and button sit low: its bar rides at the top
 let _walkHid = false;   // Hide holds from screen to screen
 function labWalkBarOff() { _walkHid = false; _lookBack(); }
@@ -661,32 +663,32 @@ function labWalkBar(screen, rerender, leave, ctx) {
   if (_walkHid || !list.length) fold();   // nothing to flip: only the chip, so the screen is seen whole
 }
 /* THE BOX, CLEARED OF WHAT WAS DECIDED (Tom 12/21: "clean up the test lab and remove what was decided already"). Settled parts are folded
-   into intake-short, one switch, staged until he ships the whole intake ("lets wait on shipping the intake until we settle this"). v750 folded
-   in his fifth round's words: the bubbles, the trip length in the middle, the swipe on the Known screen and its copy, the two a day note,
-   the chapters page. What is left is numbered in the order the walk meets it; the bar uses the same numbers. */
+   into intake-short, one switch, staged until he ships the whole intake ("lets wait on shipping the intake until we settle this"). v751 folded
+   in the goal page's words ("The goals words we changed so far are good"). What is left is numbered; the walk's bar uses the same numbers. */
 const LOOK_SECTIONS = [
   { f: "intake-short", title: "1. The new intake: what is settled", rows: add => {
-    add.note("Kept together under one switch until you ship the whole intake. Everything you have called good is in here, now with the bubbles on the dietary screen, the trip length in the middle, the swipe on the Known screen, the chapters page, and the two a day note. New this round: someone whose goal is already all of Chapter 2 is no longer told \u201cIf you get farther, even better.\u201d Before shows the old intake whole.");
-    add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
+    add.note("Kept together under one switch until you ship the whole intake. Everything you have called good is in here, now with the goal page's words. New this round: choosing Mexico shows the same chapters page and goal page as Spain, since Mexico will follow Spain's form. Before shows the old intake whole.");
+    add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["Mexico's chapters page", _walkAt("how", { destination: "mexico", date: _inDays(30) })], ["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
+    add.node(_btnRow("The goal page at a distance. The bar on that page switches between them.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])));
   } },
   { f: "intake-hello-in", title: "2. The welcome: the words slide in", rows: add => {
-    add.note("Three speeds on the bar: 0.8 seconds as it was, 1.2 (half again slower, the default now), and 1.6. Picking one plays it again. I cannot see motion at my desk, so this one is yours to judge.");
+    add.note("Slower: 1.6 seconds now, with 2.0 and 2.4 on the bar. And a try at the jitter: Smooth moves the words on a layer, which can glide between screen dots; As it was moves them the old way, which can only step dot by dot, and that is my best reading of what you saw at the end. I cannot see motion at my desk, so this is unproven until your phone says.");
     add.node(_btnRow("Straight in.", [["Open the welcome", _walkAt("welcome")]]));
   } },
-  { f: "intake-goal-words", title: "3. The goal page: your words", rows: add => {
-    add.note("All of Chapter 2. 6 minutes, one session a day. Stay on plan and you'll impress yourself with how well you can navigate through Spain. The bar on that page has the row of trip distances, from 3 days to a year. What a trip six months or a year out should be told is with chat.");
-    add.node(_btnRow("Each opens at the goal page.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])));
+  { f: "intake-forms-bubbles", title: "3. Adjective forms, as bubbles", rows: add => {
+    add.note("Before: three tiles. After: the same three choices as small round choices, like the trip profile editor's.");
+    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })]]));
   } },
   { f: "profile-edit-look", title: "4. The trip profile editor, in the intake's style", rows: add => {
     add.note("Before: tiles and a boxed date. After: the drawn flag, the trip date on a line, the trip length in the middle, the dietary needs and allergies as bubbles, the adjective forms as bubbles, Back at the top and Save at the bottom of the screen. Leave with Back and nothing changes; Save saves for real.");
     add.node(_btnRow("Opens the editor on your own answers.", [["Open the trip profile editor", () => renderProfileEdit()]]));
   } },
   { f: "flags-drawn", title: "5. Drawn flags in the rest of the app", rows: add => {
-    add.note("Before: emoji flags. After: the small drawn flag beside the country's name on the trips list, the Your trips row on Profile, the finished-trip rows on Stats, and the trip-complete line. Each sample below is drawn by the same code as the real row.");
-    const samp = el(`<div class="set-d" style="margin-top:8px;display:flex;flex-direction:column;gap:6px;font-size:var(--type-3);color:var(--text)"></div>`);
-    ["spain", "mexico"].forEach(k => { const di = destInfo(k); samp.appendChild(el(`<div>${flagMark(k)} ${di.label}</div>`)); });
+    add.note("Where they are: the Your trips list (bigger now), the Your trips row on Profile, and the trip profile editor. I told you Stats had them and that was wrong: Stats shows your medals where the flag rows used to be, so there is no flag on Stats to see.");
+    const samp = el(`<div class="set-d" style="margin-top:8px;display:flex;flex-direction:column;gap:8px;font-size:17px;font-weight:700;color:var(--text)"></div>`);
+    ["spain", "mexico"].forEach(k => { const di = destInfo(k); samp.appendChild(el(`<div>${flagMark(k, 24).replace("flag-in", "flag-in flag-big")} ${di.label}</div>`)); });
     add.node(samp);
-    add.node(_btnRow("The real screens.", [["Your trips", () => renderTrips()], ["Stats", () => navTo("progress")]]));
+    add.node(_btnRow("The real screen.", [["Your trips", () => renderTrips()]]));
   } },
   { f: "prices-hour", title: "6. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
