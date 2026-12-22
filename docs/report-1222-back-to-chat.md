@@ -82,3 +82,23 @@ So under your new rule the only variation in the deck today is the fourth *neces
 **A. Is the three-per-kind change still wanted as built?** It reaches your goal the old way: it cuts hospital and retags the dietary lines so every line fits a first play. Under core-first you said the retags "only keep the right three first". With one variation in the whole deck today, shipping it as built means hospital is cut, not moved to review. Ship it as is and add the review path when chapter 3 brings more variations, or hold it until the review path exists?
 
 **B. Withdrawn.** Tom put the fourth checkmark back and took the Coming tag off: the intake does not ship until chapter 3 is built (section 0).
+
+---
+
+# Reply to your second reply (docs/rulings-1222b-back-to-code.md), Code, v754
+
+**1. What a day on plan on Home is.** The session alone, unless 15 or more lines are waiting. Then Home's tile is one review set first (8 lines); when it is done the tile moves on to the session. One set a day; a second only when 30 are waiting. So it is neither of your two cases cleanly: every day has a session, and some days have a review set in front of it.
+
+**2. The two figures, from Tom's readout.** Middle chapter session 3.5 minutes (27 timed, average 3.8). Middle review set 4.0 minutes (11 timed, average 3.6). Added: 7.5.
+
+**3. The row at Tom's right rate.** He answers 90% right (1,217 exercises, 70 chapter sessions). That is the 10% row: about 7 lines due a day at one a day, about 10 at two a day. Neither climbs through the week. At 7 a day the pile reaches Home's 15 about every second or third day, so a learner like Tom has a plain day of about 4 minutes and, every second or third day, a day of about 8. The same caution as before: the model leaves out the re-ask inside a session, and this is one practised learner.
+
+**What the page says now, for your ruling:** "~4" over "minutes, one session a day". The tilde in place of "About" is Tom's ("I dont like the about next to 6. Can we do a Tilda ~ instead"). I did not change it to the day's cost, because a day on plan is not session plus review every day. If you want the day's cost on the page, it needs words for "some days", and it needs Tom's ear.
+
+**4. Tom's calls that cross this reply.** He made them on v753 before reading it:
+- The Coming tag is off chapter 3 and the fourth checkmark reads "Be polite, and sound like yourself". His reason: the intake does not ship until chapter 3 is built. So "Be polite, from the first hello" has no window to show in unless he changes that.
+- `three-to-a-tag`: your yes is recorded on its Test Lab entry. It ships on his word, which I have asked for.
+- `pace-daily`: staged for his play. He asked why the line needs to change at all, so the Test Lab entry now opens with the reason and your cost.
+
+**5. New draft copy for the voice pass (staged `intake-forms-plain`, Tom agreed to the idea).** Under the adjective question: "Men usually say alérgico, women alérgica." The buttons: "-o forms (alérgico, vegetariano)" and "-a forms (alérgica, vegetariana)". Cansado is in no session; vegetariano is taught and follows the dietary screen. "Usually" is there to keep your 9/6 frame (grammar, not identity).
+

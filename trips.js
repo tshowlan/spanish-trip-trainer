@@ -235,18 +235,14 @@ function renderTrips() {
     const s = tripSummary(d.key);
     const active = d.key === state.active;
     const days = s.tripDate ? Math.max(0, daysUntil(s.tripDate)) : null;
-    /* THE FLAG ON A TRIP'S ROW, three ways (Tom 12/22, under "flags-drawn"): "I want the flags in the trip profile to be closer in size to the
-       intake. can I see an option where they arent in the bar/tile selection and another where they take up the full size of the bar/tile on
-       the left". IN: small, beside the name (v751). OUT: a round flag at the intake's size, standing outside the tile. FULL: the flag fills
-       the tile's left end, top to bottom. */
-    const drawn = typeof isStaged === "function" && isStaged("flags-drawn"), how = drawn ? labPick("tripflag", "out") : "in";
-    const tile = el(`<div class="set-row${how === "full" ? " trip-full" : ""}" style="cursor:pointer;${active ? "border-color:var(--green)" : ""}">
-      ${how === "full" ? `<span class="trip-pane">${destFlagSvg(d.key, 64).replace('class="flag-art"', 'class="flag-fill" preserveAspectRatio="xMidYMid slice"')}</span>` : ""}
-      <div class="trip-words"><div class="set-t">${how === "in" ? flagMark(d.key, 24).replace("flag-in", "flag-in flag-big") + " " : ""}${d.label} ${active ? '<span class="you">active</span>' : ""}</div>
+    /* THE FLAG ON A TRIP'S ROW (under "flags-drawn"): it fills the tile's left end, top to bottom (Tom 12/22: "I like the filling option for
+       the flags"). Two other drawings were compared and deleted: small beside the name, and a round flag outside the tile. */
+    const drawn = typeof isStaged === "function" && isStaged("flags-drawn");
+    const row = el(`<div class="set-row${drawn ? " trip-full" : ""}" style="cursor:pointer;${active ? "border-color:var(--green)" : ""}">
+      ${drawn ? `<span class="trip-pane">${destFlagSvg(d.key, 64).replace('class="flag-art"', 'class="flag-fill" preserveAspectRatio="xMidYMid slice"')}</span>` : ""}
+      <div class="trip-words"><div class="set-t">${drawn ? "" : flagMark(d.key, 24) + " "}${d.label} ${active ? '<span class="you">active</span>' : ""}</div>
       <div class="set-d">${s.done} lesson${s.done === 1 ? "" : "s"} done${days !== null ? ` · ${days}d to go` : ""}</div></div>
       <span class="chev">${active ? "✓" : icon('caret-right',20)}</span></div>`);
-    const row = how === "out" ? el(`<div class="trip-line">${destFlagSvg(d.key, 52)}</div>`) : tile;
-    if (how === "out") row.appendChild(tile);
     if (!active) row.addEventListener("click", () => switchDestination(d.key));
     wrap.appendChild(row);
   });

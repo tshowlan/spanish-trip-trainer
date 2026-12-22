@@ -29,7 +29,7 @@ function tripDateLine(get, set, min) {   // the phone's own date picker is the i
 function dietBubbleGroups(needs, allergies, rerender) {   // both arrays are changed in place; Food allergies is kept in step with whether an allergy is named
   const pill = (label, on, tap) => { const p = el(`<button class="al-pill${on ? " on" : ""}"></button>`); p.textContent = label; p.addEventListener("click", () => { tap(); const has = allergies.length > 0, i = needs.indexOf("allergies"); if (has && i < 0) needs.push("allergies"); if (!has && i >= 0) needs.splice(i, 1); rerender(); }); return p; };
   const g1 = el(`<div class="dn-group"><div class="pl-k">Dietary needs</div><div class="al-pills"></div></div>`);
-  needsList().filter(([key]) => key !== "allergies").forEach(([key, label]) => g1.lastElementChild.appendChild(pill(label, needs.includes(key), () => { const i = needs.indexOf(key); if (i >= 0) needs.splice(i, 1); else { needs.push(key); dietExclusive(needs, allergies, key, false); } })));
+  needsList().filter(([key]) => key !== "allergies" && key !== "chat").forEach(([key, label]) => g1.lastElementChild.appendChild(pill(label, needs.includes(key), () => { const i = needs.indexOf(key); if (i >= 0) needs.splice(i, 1); else { needs.push(key); dietExclusive(needs, allergies, key, false); } })));
   g1.appendChild(el(`<div class="need-note dn-note">${needs.includes("celiac") ? "Celiac already covers gluten-free." : "\u00a0"}</div>`));   // the line's room is always kept, so nothing below moves when it shows
   const g2 = el(`<div class="dn-group"><div class="pl-k">Allergies</div><div class="al-pills"></div></div>`);
   allergenList().forEach(a => g2.lastElementChild.appendChild(pill(allergenLabel(a), allergies.includes(a.key), () => { const i = allergies.indexOf(a.key); if (i >= 0) allergies.splice(i, 1); else { allergies.push(a.key); dietExclusive(needs, allergies, a.key, true); } })));
@@ -56,6 +56,18 @@ const GRAMMAR_OPTIONS = [
   { key: "a",       label: "-a forms (alérgica, cansada)" },
   { key: "neutral", label: "Neutral where possible (tengo alergia)" }
 ];
+/* SAID PLAINLY (Tom 12/22, STAGED "intake-forms-plain"): "do we think people will understand that this is for gendered language without us
+   saying it? Are there other words more obvious to use then Cansado? Alergico makes sense considering the previous screen". Code's
+   suggestion, which he agreed to ("Yes im aligned with the suggestion for the adjective screen on gendered naming"): one line under the
+   question that says who says which, and vegetariano for cansado (cansado is in no session; vegetariano is taught and follows the dietary
+   screen). The 9/6 ruling framed this as grammar, not identity: "usually" keeps it a fact about the language. Words are Code's draft (ledger). */
+const formsPlain = () => typeof isStaged === "function" && isStaged("intake-forms-plain");
+const FORMS_PLAIN_LINE = "Men usually say al\u00e9rgico, women al\u00e9rgica.";
+const grammarOptions = () => formsPlain() ? [
+  { key: "o",       label: "-o forms (al\u00e9rgico, vegetariano)" },
+  { key: "a",       label: "-a forms (al\u00e9rgica, vegetariana)" },
+  { key: "neutral", label: "Neutral where possible (tengo alergia)" }
+] : GRAMMAR_OPTIONS;
 // Celiac is its own answer beside Gluten-free (chat 11/17, STAGED "trip-celiac"): two different truths, two different lines. The app never puts
 // "I'm celiac" in the mouth of someone who is not, or leaves it out for someone who is. Celiac gets everything gluten-free gets, and its own.
 const NEEDS_ALL = [
@@ -465,9 +477,10 @@ function renderOnboarding(opts) {
     } else if (screen === "grammar") {
       // THE INTAKE GRAMMAR FIELD (ruling 2026-09-06): framed as grammar, not identity
       wrap.appendChild(el(`<div class="onb-q">Spanish adjectives change with the speaker. Which forms should we teach you?</div>`));
-      if (intakeShort()) {   // bubbles, settled (Tom 12/22: "I like the bigger option for the bubble size")
-        const pills = el(`<div class="al-pills gr-pills gr-${labPick("formsize", "b") === "c" ? "c" : "b"}"></div>`);   // the button was labelled Bigger (b); Biggest (c) stays on the bar until he confirms which he meant
-        GRAMMAR_OPTIONS.forEach(g => { const p = el(`<button class="al-pill${draft.grammar === g.key ? " on" : ""}"></button>`); p.textContent = g.label; p.addEventListener("click", () => { draft.grammar = g.key; render(); }); pills.appendChild(p); });
+      if (intakeShort()) {   // bubbles, settled, at the size named Bigger (Tom 12/22: "I like the bigger option not biggest for the adjective pills")
+        if (formsPlain()) wrap.appendChild(el(`<div class="onb-sub">${FORMS_PLAIN_LINE}</div>`));
+        const pills = el(`<div class="al-pills gr-pills gr-b"></div>`);
+        grammarOptions().forEach(g => { const p = el(`<button class="al-pill${draft.grammar === g.key ? " on" : ""}"></button>`); p.textContent = g.label; p.addEventListener("click", () => { draft.grammar = g.key; render(); }); pills.appendChild(p); });
         wrap.appendChild(pills);
       } else {
       const chips = el(`<div class="chips chips-col"${intakeShort() ? ` style="margin-top:20px"` : ""}></div>`);   // room under the question (Tom 12/20): 4 became 20, what a question with a grey line under it has

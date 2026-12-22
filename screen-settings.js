@@ -320,11 +320,12 @@ function labRestore() {
    and lets any one change in place - never re-runs the questionnaire. Saving rebuilds the
    deck (gated lessons appear/disappear, the allergy lesson follows the allergies). */
 function renderProfileEdit() {
-  /* THE EDITOR IN THE INTAKE'S STYLE (Tom 12/21, STAGED "profile-edit-look"): "Lets adjust the trip profile to adopt the same style as we just
+  /* THE EDITOR IN THE INTAKE'S STYLE (Tom 12/21; SHIPPED v754, 12/22). The `look ? :` forks below are dead on their old side since then.
+     Was STAGED "profile-edit-look": "Lets adjust the trip profile to adopt the same style as we just
      made for the intake". The same drawings, not copies: the drawn flag, the date on its line and the length in the middle (tripDateLine),
      the dietary choices and allergies as small round choices (dietBubbleGroups), Back at the top left and Save in the bar at the bottom of
      the screen as the intake's Continue is. The tab bar steps aside while the editor is open, as it does for the intake. */
-  const look = isStaged("profile-edit-look") && typeof intakeShort === "function" && intakeShort();
+  const look = true;   // SHIPPED v754 (Tom 12/22: "Yes trip editor is good to ship"); the old drawing below is kept until the intake ships, then deleted with it
   const app = $("#app"); clearFooter(); if (look) hideTabbar(); else showTabbar("profile");
   document.body.classList.remove("in-runner");
   app.innerHTML = "";
@@ -366,7 +367,7 @@ function renderProfileEdit() {
   }
   const bind = k => ({ get value() { return d[k]; }, set value(v) { d[k] = v; } });   // single-selects live IN the draft, so re-renders keep them
   const tt = bind("tripType");
-  const short = typeof intakeShort === "function" && intakeShort();   // intake-short (Tom 12/20): the questions that change nothing are not asked here either; what was saved stays saved
+  const short = look || (typeof intakeShort === "function" && intakeShort());   // the questions that change nothing are not asked here (Tom 12/20); shipped with the editor as he saw it, v754. What was saved stays saved
   if (!short) {
     chipRow(section("Kind of trip"), TRIP_TYPES.map(t => ({ key: t[0], label: t[1] })), tt, true);
     chipRow(section("Where you're staying", "Unlocks the host and check-out phrases you'll actually need."), LODGING_OPTIONS, d.lodging);
@@ -382,7 +383,7 @@ function renderProfileEdit() {
     homeSec.appendChild(home);
   }
   const gr = bind("grammar");
-  if (look) { const gs = el(`<div class="dn-group pe-forms"><div class="pl-k">Adjective forms</div><div class="pe-forms-s">Spanish adjectives change with the speaker. This only affects how a few phrases are worded.</div><div class="al-pills"></div></div>`); GRAMMAR_OPTIONS.forEach(o => { const b = el(`<button class="al-pill${d.grammar === o.key ? " on" : ""}"></button>`); b.textContent = o.label; b.addEventListener("click", () => { d.grammar = o.key; renderProfileEditFrom(d); }); gs.lastElementChild.appendChild(b); }); wrap.appendChild(gs); }
+  if (look) { const gs = el(`<div class="dn-group pe-forms"><div class="pl-k">Adjective forms</div><div class="pe-forms-s">${formsPlain() ? FORMS_PLAIN_LINE : "Spanish adjectives change with the speaker."} This only affects how a few phrases are worded.</div><div class="al-pills"></div></div>`); grammarOptions().forEach(o => { const b = el(`<button class="al-pill${d.grammar === o.key ? " on" : ""}"></button>`); b.textContent = o.label; b.addEventListener("click", () => { d.grammar = o.key; renderProfileEditFrom(d); }); gs.lastElementChild.appendChild(b); }); wrap.appendChild(gs); }
   else chipRow(section("Spanish adjectives change with the speaker. Which forms should we teach you?", "This only affects how a few phrases are worded. Neutral forms are understood everywhere."), GRAMMAR_OPTIONS, gr, true);
   const saveBtn = el(`<button class="btn" style="margin-top:22px">Save</button>`);
   saveBtn.addEventListener("click", () => {
@@ -395,9 +396,9 @@ function renderProfileEdit() {
     // THE TOAST SAYS WHAT HAPPENED (Tom 12/22: "Can we change it to just say Profile Saved. Unless the lessons actually changed. Then we say
     // Profile Saved. Lessons Updated"): the deck is read before and after the rebuild, session by session and line by line.
     const deckSig = () => (DECK ? DECK.stages : []).flatMap(st => st.lessons).map(l => l.id + ":" + (l.items || []).map(i => i.es).join("|")).join("\n");
-    const was = look ? deckSig() : "";
+    const was = deckSig();
     save(); rebuildDeck(); save();
-    toast(!look ? "Profile saved. Your lessons follow it." : deckSig() !== was ? "Profile saved. Lessons updated." : "Profile saved");
+    toast(deckSig() !== was ? "Profile saved. Lessons updated." : "Profile saved");
     clearFooter(); renderProfile();
   });
   if (!look) {
@@ -645,16 +646,14 @@ const _tripSeg = (after, ctx) => {
   return seg;
 };
 // picks with no switch of their own (Tom 12/22): the size of the adjective pills, the goal page's line, the flag on a trip's row
-const _sizeSeg = _optSeg(() => labPick("formsize", "b") === "c" ? "c" : "b", v => _keepPick("formsize", v), [["b", "Bigger"], ["c", "Biggest"]]);   // Small left; the goal line's picker left with his pick (Places)
-const _tripFlagSeg = _optSeg(() => isStaged("flags-drawn") ? labPick("tripflag", "out") : "off", v => { if (v === "off") return _lookSet("flags-drawn", false); _keepPick("tripflag", v); _lookSet("flags-drawn", true); }, [["off", "Emoji"], ["in", "Small"], ["out", "Outside"], ["full", "Filling"]]);
 const _segRow = (text, seg, after) => { const r = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><span></span></div>`); r.firstElementChild.textContent = text; const put = () => { if (r.children[1]) r.children[1].remove(); r.appendChild(seg(() => { put(); if (after) after(); })); }; put(); return r; };
 const _WALK_C = {
-  size:  { n: "2. The bubbles' size", seg: _sizeSeg },
+  plain: { n: "2. Said plainly", f: "intake-forms-plain" },
   trip:  { n: "The trip is in", seg: _tripSeg, wrap: true },
-  pace:  { n: "5. BY TODAY at one a day", f: "pace-daily" },
+  pace:  { n: "4. BY TODAY at one a day", f: "pace-daily" },
   plan:  { n: "", seg: (after, ctx) => { const s = el(`<span style="flex:1 1 100%;color:#b9bdd6"></span>`); s.textContent = ctx && ctx.note ? ctx.note() : ""; return s; }, wrap: true },
 };
-const _WALK_ON = { grammar: ["size"], plan: ["trip"], bytoday: ["pace", "plan"] };
+const _WALK_ON = { grammar: ["plain"], plan: ["trip"], bytoday: ["pace", "plan"] };
 /* BY TODAY ON A MADE-UP PLAN (Tom 12/22): Learn drawn by learnMockPlan, with the walk's bar over it. A flip draws it again in place. */
 function labByToday() {
   let m = null;
@@ -698,37 +697,34 @@ function labWalkBar(screen, rerender, leave, ctx) {
    in the welcome's slide ("lets go with 1.6 and smooth looks great") and applied chat's 12/22 rulings inside it. */
 const LOOK_SECTIONS = [
   { f: "intake-short", title: "1. The new intake: what is settled", rows: add => {
-    add.note("Kept together under one switch until you ship the whole intake. Settled this round, on your word: the adjective forms as bubbles, the goal page's line (Stay on plan and you'll impress yourself at the caf\u00e9, the restaurant, the shop, and more.), \u201cAll of Chapters 1 and 2\u201d, the far-trip line about finishing in four weeks, no Coming tag on chapter 3, and four checkmarks again. The minutes read ~4, not ~6: your record's middle session is 3.5 minutes and its average 3.8.");
+    add.note("Kept together under one switch until you ship the whole intake. Settled on your word: the adjective forms as bubbles at the size named Bigger, the goal page's line (Stay on plan and you'll impress yourself at the caf\u00e9, the restaurant, the shop, and more.), \u201cAll of Chapters 1 and 2\u201d, the far-trip line about finishing in four weeks, no Coming tag on chapter 3, and four checkmarks again. The minutes read ~4, not ~6: your record's middle session is 3.5 minutes and its average 3.8.");
     add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })], ["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
     add.node(_btnRow("The goal page at a distance. The bar on that page switches between them.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])));
   } },
-  { mock: true, title: "2. Adjective forms: which size did you mean", seg: _sizeSeg, rows: add => {
-    add.note("You said you like the bigger option. The buttons were Small, Bigger and Biggest, so I took the one named Bigger. If you meant the largest, tap Biggest and tell me.");
-    add.node(_btnRow("Straight in. The bar switches between the two.", [["Open that screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })]]));
+  { f: "intake-forms-plain", title: "2. The adjective screen, said plainly", rows: add => {
+    add.note("You asked whether people will know this is about masculine and feminine endings, and agreed with my suggestion. After: one line under the question, Men usually say al\u00e9rgico, women al\u00e9rgica., and vegetariano in place of cansado on the two buttons (cansado is in no session; vegetariano is taught and follows the dietary screen). The trip profile editor's line changes the same way. The words are my draft; chat has them for the voice pass.");
+    add.node(_btnRow("Straight in. The bar flips Before and After.", [["Open that screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })], ["The trip profile editor", () => renderProfileEdit()]]));
   } },
-  { f: "profile-edit-look", title: "3. The trip profile editor, in the intake's style", rows: add => {
-    add.note("You said it looks good. New since then: the message after Save reads Profile saved, and Profile saved. Lessons updated. only when the save really changed a session's lines (a dietary need, an allergy, the adjective forms). A new date or trip length changes the plan, not the lessons. Leave with Back and nothing changes; Save saves for real.");
-    add.node(_btnRow("Opens the editor on your own answers.", [["Open the trip profile editor", () => renderProfileEdit()]]));
+  { f: "flags-drawn", title: "3. Drawn flags in place of emoji flags", rows: add => {
+    add.note("You picked Filling for Your trips: the flag fills the tile's left end. The other two drawings are deleted. The same switch draws the flag on the trip-complete line and Profile's rows. Before is the emoji flag, as it is live. Not shipped: you have said which you like, not to ship it.");
+    add.node(_btnRow("The real screen.", [["Your trips", () => renderTrips()]]));
   } },
-  { f: "flags-drawn", title: "4. Drawn flags: the flag on Your trips", seg: _tripFlagSeg, rows: add => {
-    add.note("Still waiting on your pick. Small: beside the name, as it was. Outside: a round flag near the intake's size, standing outside the tile. Filling: the flag fills the tile's left end from top to bottom. Emoji is how it is live. If you meant the trip profile editor and not this list, say so.");
-    add.node(_btnRow("The real screen. Come back here to switch.", [["Your trips", () => renderTrips()]]));
+  { f: "pace-daily", title: "4. Learn: BY TODAY moves one session a day", rows: add => {
+    add.note("WHY CHANGE IT: the goal page tells a new person \u201cone session a day\u201d. But for a trip more than a month off, BY TODAY on Learn moves slower than that, about five sessions a week, because it spreads the goal evenly over all the days left. So someone doing exactly what the goal page said sits ahead of the line, and the line and the page disagree. After: the line moves one a day, the same as the page. Chat's second reason: at six weeks the line then finishes about twelve days before the flight, so the last sessions get reviewed before you go; under the even spread the last session lands the day before the flight and is never reviewed. Inside a month nothing changes.");
+    add.note("THE COST, for you to feel: someone six weeks out who plays five a week used to sit on the line and is now shown behind it (session 20 against a line at 28 on day 28), though they still finish in time. Chat: if that reads as a scold, say so and the even spread comes back.");
+    add.node(_btnRow("A picture of Learn for a made-up learner: trip four weeks off, plan began 14 days ago, 11 sessions played. Nothing is saved and it cannot be pressed. The bar flips Before and After.", [["See BY TODAY on a made-up plan", () => labByToday()]]));
   } },
-  { f: "pace-daily", title: "5. Learn: BY TODAY moves one session a day", rows: add => {
-    add.note("Your own trip is over, so your Learn tab has no BY TODAY line to look at. The button draws Learn for a made-up learner: the trip is four weeks off, the plan began 14 days ago, 11 sessions are played. Before: the line spreads the goal over the six weeks and sits a session or two behind where you are. After: one a day, so it sits under session 14, three ahead of you. The bar on that screen flips between them and says which session the line is under.");
-    add.node(_btnRow("A picture of Learn. Nothing is saved and it cannot be pressed.", [["See BY TODAY on a made-up plan", () => labByToday()]]));
-  } },
-  { f: "known-reminder", title: "6. After a first perfect session: a screen about Known", rows: add => {
-    add.note("Your idea, built: the line under the session's rows is gone. In its place a screen of its own, drawn like the intake's Known screen with the swipe shown, between the last exercise and the session's end. Once ever: after your first chapter session with every answer right, while chapter 1 still has sessions not played, and never for someone who has already marked a session Known. Never after a review.");
+  { f: "known-reminder", title: "5. After a first perfect session: a screen about Known", rows: add => {
+    add.note("Your idea, built: a screen of its own, drawn like the intake's Known screen with the swipe shown, between the last exercise and the session's end. Once ever: after your first chapter session with every answer right, while chapter 1 still has sessions not played, and never for someone who has already marked a session Known. Never after a review.");
     add.node(_btnRow("Plays that screen, then a session's end with made-up rows. Nothing is recorded.", [["Play it", () => { const sc = state.scoresCache || computeScores(); const same = { readiness: sc.readiness, momentum: sc.momentum, retention: sc.retention }; knownTipScreen(() => renderHome({ ceremony: { before: same, after: same, facts: { newN: 7, stronger: 0, restored: 0, soloed: 0 } } })); }]]));
   } },
-  { f: "prices-hour", title: "7. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+  { f: "prices-hour", title: "6. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
-  { f: "three-to-a-tag", title: "8. No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
-    add.note("Staged since 11/23. A session played at most three lines of one kind, so a fourth was never reached. After: Help loses Necesito un hospital, por favor (the hospital keeps two lines), and your own dietary lines no longer crowd the Counter's \u00bfTiene? lines. The lists below are read from your deck: flip Before and After and they change.");
+  { f: "three-to-a-tag", title: "7. No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
+    add.note("Chat ruled on 12/22: ship this as built; the hospital line stays cut on its own merits (the hospital keeps two lines). It waits only for your word. Staged since 11/23. A session played at most three lines of one kind, so a fourth was never reached. After: Help loses Necesito un hospital, por favor (the hospital keeps two lines), and your own dietary lines no longer crowd the Counter's \u00bfTiene? lines. The lists below are read from your deck: flip Before and After and they change.");
     add.node(_tagLines());
     add.node(_btnRow("Play one whole, straight in. Nothing is recorded.", [["Help sentences", () => startLessonPreview("sent-help")], ["Counter sentences", () => startLessonPreview("sent-counter")]]));
   } },

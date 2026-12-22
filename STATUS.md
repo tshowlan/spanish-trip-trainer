@@ -2080,6 +2080,32 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v754 (2026-12-22): the trip profile editor SHIPPED; chat's second reply; Tom's ninth round (the rest staged)
+2026-12-22 — Chat: v752's report answered (docs/rulings-1222b-back-to-code.md): `pace-daily` passed; the two-a-day note stays, no guard
+until the row at Tom's right rate; core-first machinery deferred to the first batch with a fourth line under a frame; `three-to-a-tag`
+ships as built, hospital stays cut; fourth checkmark back as "Be polite, from the first hello". Back from Code (end of
+docs/report-1222-back-to-chat.md): a day on plan on Home is the session alone unless 15 lines wait, then one review set first.
+- **SHIPPED on Tom's word ("Yes trip editor is good to ship"): `profile-edit-look`.** `look = true` in `renderProfileEdit`; the editor
+  no longer depends on `intake-short`; the questions that change nothing (kind of trip, lodging, getting around, home) are not asked
+  there (what was saved stays saved, checked); the "chat" need is never a dietary bubble; the message after Save is "Profile saved",
+  or "Profile saved. Lessons updated." when the deck's lines changed. The `look ? :` forks' old sides are dead code, to delete when
+  the intake ships.
+- **Settled, folded:** adjective pills at Bigger ("not biggest"); the flag on Your trips FILLS the tile's left end (the other two
+  drawings and both pickers deleted). `flags-drawn` itself stays staged: a pick, not a ship word.
+- **STAGED `intake-forms-plain` (Tom agreed to Code's suggestion):** under the adjective question "Men usually say alérgico, women
+  alérgica."; vegetariano for cansado on the buttons (`grammarOptions()`, `FORMS_PLAIN_LINE`); the editor's line follows.
+- **`pace-daily`:** Tom: "I cant find the reason why we need to change the by today line. Can u bump that up". Its Test Lab entry now
+  opens with the reason and chat's cost (a five-a-week learner is shown behind).
+- **Not applied from chat's reply, because Tom's v753 calls cross it:** the Coming tag (off) and "Be polite, from the first hello"
+  (the intake waits for chapter 3, so the full line stands). The goal page's minutes stay "~4, one session a day": a day on plan is
+  not session plus review every day; chat to rule the words.
+- **Checked in the preview (393x852, made test profile):** with staging OFF after a fresh load the editor wears the new look, no
+  change saves "Profile saved", a new trip length "Profile saved", a dietary pill "Profile saved. Lessons updated."; saved chat /
+  home / lodging answers survive a save; staging on: box 1 to 7, adjective screen Before / After on its bar, pills 50 tall, no
+  sideways overflow, Your trips flag pane 72x72 in a 74 tile; staging off reads every switch false, trips keep the emoji; joined
+  check passed. An earlier "Lessons updated" on no change was the test's own doing (staging flipped without a reload), rerun clean.
+- **Open:** Tom's ship word on `three-to-a-tag` and `flags-drawn`; his play of 2, 4, 5.
+
 ## v753 (2026-12-22): Tom's eighth round on the intake; BY TODAY on a made-up plan; the Known reminder as a screen (all staged)
 - **Settled by Tom, folded into `intake-short`:** the adjective forms as bubbles (`intake-forms-bubbles` retired; size Bigger, with
   Biggest left on the bar until he confirms which he meant); the goal page's line "Stay on plan and you'll impress yourself at the

@@ -508,3 +508,9 @@ luminous law.)
 - 2026-12-22 — The goal page's minutes are measured, not written: ~4 (Tom's record: middle session 3.5 minutes, average 3.8). A tilde, not the word about (Tom).
 - 2026-12-22 — (Tom) The reminder about Known after a first perfect session is a screen of its own before the session's end, never a line on the ceremony.
 - 2026-12-22 — (Tom) After a profile save the message says the lessons were updated only when they were.
+- 2026-12-22 — BY TODAY moves one session a day from the plan's start; a Known session costs no day. It reaches FOR THE TRIP early, and that slack is review time. (Chat; staged `pace-daily`, Tom's play owed: if it reads as a scold the even spread returns.)
+- 2026-12-22 — Core first is the rule, and its review path is built with the first batch that holds a fourth line under a frame. Until then every frame stays at three lines a session. "Necesito un hospital, por favor." stays cut (11/23).
+- 2026-12-22 — Chat offered "Be polite, from the first hello" as the fourth checkmark until chapter 3 ships. Not applied: Tom's call the same day is that the intake waits for chapter 3, so the line is "Be polite, and sound like yourself" and there is no Coming tag.
+- 2026-12-22 — (Chat) The goal page states what a day on plan costs, not what a session costs. Open: a day on plan on Home is the session alone unless 15 lines wait; the page reads "~4 minutes, one session a day" until chat rules words for the review days.
+- 2026-12-22 — (Tom) SHIPPED v754: the trip profile editor in the intake's style. It does not ask the questions that change nothing.
+- 2026-12-22 — (Tom) Adjective pills at the size named Bigger. On Your trips the drawn flag fills the tile's left end.
