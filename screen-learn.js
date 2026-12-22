@@ -254,7 +254,9 @@ function _planMarks() {
   if (!lessons.length) return null;
   const knownN = lessons.filter(l => state.lessons[l.id] && state.lessons[l.id].known).length;   // a Known session costs no plan day: the goal extends by their number, capped at the whole (chat 11/16)
   const goalN = Math.min(typeof planSessions === "function" ? planSessions() : 23, lessons.length, daysTotal + knownN);   // the goal is the deck's chapters 1 and 2 (chat 11/20e), capped by the days
-  const paceN = Math.min(goalN, Math.floor(goalN / daysTotal * elapsed));
+  // BY TODAY MOVES AT THE PACE THE GOAL PAGE STATES (chat 12/22 §1, STAGED "pace-daily", amends 11/7 R1): one session a day from the plan's
+  // start (a Known session costs no day), where it spread the goal over the days to the trip (29 over 42 days is 4.8 a week).
+  const paceN = isStaged("pace-daily") ? Math.min(goalN, elapsed + knownN) : Math.min(goalN, Math.floor(goalN / daysTotal * elapsed));
   return { goalId: lessons[goalN - 1].id, paceId: paceN >= 1 && paceN < goalN ? lessons[paceN - 1].id : null, goalN, paceN, daysTotal, elapsed, start };
 }
 function _planMark(trip) {

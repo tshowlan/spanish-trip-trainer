@@ -497,3 +497,9 @@ luminous law.)
 - 2026-12-21 — (Tom) Intake, settled: the dietary choices and allergies as bubbles; the trip length in the middle; the swipe shown on the Known screen with its copy; the two a day note under a month; the chapters page with its four checkmark lines. "If you get farther, even better" is not said when the goal is already all the content.
 - 2026-12-21 — (Tom) The trip profile editor adopts the intake's style, and the emoji flags elsewhere in the app are swapped for the drawn ones. Both staged.
 - 2026-12-21 — (Tom) Mexico will follow Spain's form; until its pack is rebuilt, the intake shows Spain's chapters and goal for it. The goal page's words are settled, apart from what waits on chat (the far trip, the two a day sum).
+- 2026-12-22 — A trip far out starts now at a session a day; review holds it until the trip. The pace is one session a day at every distance (amends 11/7 R1 and the 11/20 pace line). BY TODAY still shows only inside the last six weeks.
+- 2026-12-22 — The two-a-day note's sum is min(S, 2N) and names the session by title.
+- 2026-12-22 — Chapter 3 is "The sentences that make it yours"; until it is built the intake marks it Coming and does not show its checkmark.
+- 2026-12-22 — First play is the core: every card, every fixed line, up to three lines a frame, and all of a learner's dietary lines. Variations are met in review. A session is done when its core is played.
+- 2026-12-22 — The Catalan question is not asked until the layer is built (11/16 stands).
+- 2026-12-22 — (Tom) The welcome's words slide in over 1.6 seconds, on the smooth path.

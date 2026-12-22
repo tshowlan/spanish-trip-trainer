@@ -5198,7 +5198,16 @@ function finishLesson() {
   // a sounds session has no words for the ledger (nothing new, stronger, restored or soloed): its own two rows,
   // what arrived (the sounds) and what you did (said them, or found the odd ones on the listening path). Tom 10/8, option A.
   const facts = lesson.sounds ? { newN: 0, stronger: 0, restored: 0, soloed: 0, sounds: (lesson.items || []).length, said: run.saidN || 0, odd: run.oddN || 0 } : null;
-  _sessionEndBookkeeping({ at: now, lessonId: lesson.id, category: cat, phrases: total, correct }, facts);
+  /* KNOWN'S THIRD TEACHING (chat 12/22 §5, STAGED "known-reminder"): once ever, after the first chapter session with every answer right,
+     and only while chapter 1 still has sessions not played. Never after a review (finishReview never comes here). Also never for someone
+     who has already marked a session Known (Code's addition, the same rule as Learn's slide: they have found it). */
+  let hint = false;
+  if (isStaged("known-reminder") && !state.knownHint && run.wrong === 0 && !lesson.sounds && !lesson.bonus) {
+    const all = (DECK ? DECK.stages : []).flatMap(st => st.lessons), ch1 = (DECK && DECK.stages[0] ? DECK.stages[0].lessons : []).filter(x => !x.bonus);
+    const anyKnown = all.some(x => state.lessons[x.id] && state.lessons[x.id].known);
+    if (!anyKnown && ch1.some(x => !state.lessons[x.id])) { hint = true; state.knownHint = now; }
+  }
+  _sessionEndBookkeeping({ at: now, lessonId: lesson.id, category: cat, phrases: total, correct }, hint ? Object.assign({}, facts || {}, { knownHint: true }) : facts);
 }
 
 /* §6b session end (2026-07-21): shared bookkeeping for every completed flow, then straight

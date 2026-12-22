@@ -2080,6 +2080,40 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v752 (2026-12-22): chat's intake rulings applied (docs/rulings-1222-intake.md) and Tom's seventh round (all staged)
+2026-12-22 — Chat: the intake's seven asks ruled: far-out trips start now at a session a day; the two-a-day sum confirmed, named by
+session title; chapter 3's name and line, marked Coming until built; the voice pass; the perfect-session reminder; Catalan held until
+its layer; first play is the core. Back from Code: docs/report-1222-back-to-chat.md.
+- **Settled by Tom, folded into `intake-short`:** "For the words slide in lets go with 1.6 and smooth looks great" (`intake-hello-in`
+  retired; the speeds, the `left` version and the plain fade deleted).
+- **Chat's rulings inside `intake-short`:** the welcome's small line; the dietary line's second sentence; "Celiac already covers
+  gluten-free."; the shorter Known line; "in the order you'll need them"; "Order around your dietary needs, and pay"; chapter 3's line
+  with a Coming tag, and THREE checkmarks until chapter 3 is built (Tom had settled four: asked chat back); "All of Chapters 1 and 2"
+  (reverses Tom's "All of Chapter 2": his ear decides); "about 6 minutes" (six UNCONFIRMED: the Test Lab's new readout reads his record);
+  the two a day note names the session by its Learn title (`planChaptersFor().titles`); the far-trip line when the days left exceed the
+  goal's sessions by more than 14 ("At one a day you finish in about four weeks...").
+- **NEW staged `pace-daily`** (chat §1): Learn's BY TODAY moves one a day (`_planMarks`), where it spread the goal over the plan's days.
+- **NEW staged `known-reminder`** (chat §5): the session's end shows one Good to know line, once ever (`state.knownHint`), after the
+  first chapter session with every answer right while chapter 1 has sessions not played; never after a review. Code's added rule:
+  never for someone who has already marked a session Known.
+- **Tom's asks, as picks on the bar:** the goal page's line under the figures, four wordings (`goalline`: his now, chat's "get by",
+  the places, "land in Spain Tripfluent"); the adjective pills in three sizes (`formsize`); the flag on Your trips three ways under
+  `flags-drawn` (`tripflag`: small beside the name, outside the tile at 52, filling the tile's left end). I read "the flags in the trip
+  profile" as the Your trips list and said so; the editor's flag is untouched.
+- **Not built, discussed:** whether the adjective screen should say it is about gendered endings, and better example words than
+  cansado (vegetariano is in the deck; cansado is not checked).
+- **Measured for chat** (docs/report-1222-back-to-chat.md): BY TODAY's sum today; review due per day in week 2 at one and two a day
+  (the app's own composer and scheduler under a faked clock, 10 / 20 / 30% wrong: pace doubles the pile, misses drive it; a perfect
+  learner has under one set a day due because three right answers in a first session space a word 17 days out); the frames over three
+  lines (one for everyone: Help's necesito); review never serves an unmet line, and Coverage counts an unmet line in a finished
+  session at the session's baseline. `three-to-a-tag` stays staged: chat's "ship" is "back to chat before ship", and Tom's word is owed.
+- The Test Lab box is 1 to 9; a readout under it gives his measured session minutes and right-answer share.
+- Checked in the preview at 393x852 on a made test profile (no motion seen; not on his phone): every changed line of copy read back
+  from the screen; the goal page at 3, 10, 20, 35, 44, 183 and 365 days; the four goal lines; the pill sizes; both trip flag drawings;
+  the reminder's seven cases (shown once after a perfect chapter session; not after a review, a miss, a second perfect one, with the
+  switch off, or with a Known session) and its place under the rows; BY TODAY before and after on five made plans; a full walk;
+  staging off reads every switch false and the trips list keeps its emoji. Joined check (30 files) passed.
+
 ## v751 (2026-12-21): the intake, Tom's sixth round; a handoff for chat (all staged)
 - **Settled and folded into `intake-short`:** "The goals words we changed so far are good" (`intake-goal-words` retired).
 - **Mexico on the intake** ("When I select Mexico the how Tripfluent is built screen somehow falls back to the old chapter format with

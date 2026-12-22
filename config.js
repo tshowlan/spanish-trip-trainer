@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v751";
+const APP_BUILD = "v752";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -60,7 +60,8 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-19, v740, "Can I order from you is good to go"): "le-pedir", the Table's line for asking a server is Perd\u00f3n, \u00bfle puedo pedir? / Excuse me, can I order from you? (chat's le, not found in print; Tom's ear passed it)
 // SHIPPED (Tom, 2026-12-19, v739): "learn-resume", a paused session opened from Learn asks first: Previous session paused, N of M done, Continue where you left it, or start over? (the title and the question mark are Tom's words); the launch plays from the button picked
   "intake-forms-bubbles": "The intake's adjective forms as small round choices, where they were tiles (Tom 12/21: like the bubbles we have in trip profile).",
-  "intake-hello-in": "The welcome: the words slide in a little and appear, all at the same time, each line from the side opposite the one above (Tom 12/21); 1.6 seconds or slower, and moved on a layer so the last part of the slide is smooth.",
+  "pace-daily": "Learn's BY TODAY line moves one session a day, the pace the goal page states (chat 12/22, amends 11/7 R1), where it spread the goal over the days left.",
+  "known-reminder": "The session's end, once ever, after the first chapter session with every answer right while chapter 1 has sessions not played: one Good to know line that points at Known (chat 12/22 \u00a75).",
   "profile-edit-look": "The trip profile editor in the intake's style (Tom 12/21): the drawn flag, the trip date on a line, the trip length in the middle, the dietary choices and allergies as small round choices, Back at the top and Save at the bottom of the screen.",
   "flags-drawn": "Drawn round flags in place of the emoji flags everywhere else in the app (Tom 12/21: Yea lets swap the emoji flags elsewhere): the trip-complete line, the trips list, Profile's rows, the finished-trip rows on Stats.",
   "intake-short": "The new intake, the settled parts under one switch until the whole intake ships (Tom 12/21): the questions cut to the ones that do something, the welcome as a full screen, a Back button, room under the adjective forms question, the plan on two pages (the chapters as a path with four checkmarks, then the goal with no tile; even better and what two a day would reach under the goal, only when the chapters do not fit the days), the country as drawn round flags in the middle, the line that says it sets your language, the trip date on an open line with the trip length in the middle, every dietary choice at once as small round choices with a line under a picked Celiac, the swipe shown on the Known screen with its undo sentence, the button at the bottom of every screen, no flame in the top bar, and on Learn the first row sliding once to show Known.",

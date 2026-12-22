@@ -30,7 +30,7 @@ function dietBubbleGroups(needs, allergies, rerender) {   // both arrays are cha
   const pill = (label, on, tap) => { const p = el(`<button class="al-pill${on ? " on" : ""}"></button>`); p.textContent = label; p.addEventListener("click", () => { tap(); const has = allergies.length > 0, i = needs.indexOf("allergies"); if (has && i < 0) needs.push("allergies"); if (!has && i >= 0) needs.splice(i, 1); rerender(); }); return p; };
   const g1 = el(`<div class="dn-group"><div class="pl-k">Dietary needs</div><div class="al-pills"></div></div>`);
   needsList().filter(([key]) => key !== "allergies").forEach(([key, label]) => g1.lastElementChild.appendChild(pill(label, needs.includes(key), () => { const i = needs.indexOf(key); if (i >= 0) needs.splice(i, 1); else { needs.push(key); dietExclusive(needs, allergies, key, false); } })));
-  g1.appendChild(el(`<div class="need-note dn-note">${needs.includes("celiac") ? "Celiac includes the gluten-free words." : "\u00a0"}</div>`));   // the line's room is always kept, so nothing below moves when it shows
+  g1.appendChild(el(`<div class="need-note dn-note">${needs.includes("celiac") ? "Celiac already covers gluten-free." : "\u00a0"}</div>`));   // the line's room is always kept, so nothing below moves when it shows
   const g2 = el(`<div class="dn-group"><div class="pl-k">Allergies</div><div class="al-pills"></div></div>`);
   allergenList().forEach(a => g2.lastElementChild.appendChild(pill(allergenLabel(a), allergies.includes(a.key), () => { const i = allergies.indexOf(a.key); if (i >= 0) allergies.splice(i, 1); else { allergies.push(a.key); dietExclusive(needs, allergies, a.key, true); } })));
   return [g1, g2];
@@ -92,7 +92,7 @@ const _monthDay = iso => { const d = new Date(iso + "T00:00:00"); return isNaN(d
    their own and a quiet last line says there is more. All CODE'S DRAFT. */
 const PLAN_CHECKS = ["Order food and drinks, and pay", "Ask for what you need in a shop or on the street", "Catch prices and times when you hear them", "Be polite, and sound like yourself"];   // four (Tom 12/21: "5 checkmark bullets is too long... We can remove the line about signs, that can just be for more along the way")
 const PLAN_CHECKS_MORE = "And more along the way.";
-const PLAN_CHECK_DIET = "Order food that is safe for you, and pay";   // takes the first line's place for a learner with a dietary answer
+const PLAN_CHECK_DIET = "Order around your dietary needs, and pay";   // chat 12/22: the app teaches the asking; it cannot promise the food. Was "Order food that is safe for you, and pay"   // takes the first line's place for a learner with a dietary answer
 function planChaptersFor(draft) {   // the chapters as this learner will be served them: the deck is built for the draft, read, and put back. Nothing is saved.
   const keepP = state.profile, keepA = state.active; let out = [];
   // A PACK NOT YET IN CHAPTERS READS SPAIN'S (Tom 12/21: "When I select Mexico the how Tripfluent is built screen somehow falls back to the old
@@ -104,9 +104,11 @@ function planChaptersFor(draft) {   // the chapters as this learner will be serv
   try {
     state.profile = { destination: dest, tripDate: draft.date, needs: draft.needs.slice(), allergies: draft.allergies.slice(), lodging: [], transport: [], grammar: draft.grammar || "neutral", level: "new", home: "" };
     state.active = dest; rebuildDeck();
-    out = DECK.stages.filter(st => st.pass == null || st.pass <= 1).map(st => ({ title: st.title, blurb: st.blurb || "", n: st.lessons.filter(l => !l.bonus).length }));
+    const chs = DECK.stages.filter(st => st.pass == null || st.pass <= 1);
+    out = chs.map(st => ({ title: st.title, blurb: st.blurb || "", n: st.lessons.filter(l => !l.bonus).length }));
+    out.titles = chs.flatMap(st => st.lessons.filter(l => !l.bonus).map(l => l.title));   // each session's name as Learn's row shows it, in order (chat 12/22 §2: the two a day note names the session, never a number)
     const pk = (typeof activePack === "function") ? activePack() : null;
-    out.coming = (pk && pk.flow && pk.flow.upcoming) ? pk.flow.upcoming.map(c => ({ title: c.title, blurb: c.blurb || "" })) : [];   // chapters named before they are built
+    out.coming = (pk && pk.flow && pk.flow.upcoming) ? pk.flow.upcoming.map(c => ({ title: c.title, blurb: c.blurb || "", coming: true })) : [];   // chapters named before they are built
   } catch (e) { console.warn("plan page: the deck for these answers could not be read", e); }
   finally { state.profile = keepP; state.active = keepA; try { rebuildDeck(); } catch (e) { console.warn("plan page: the deck could not be put back", e); } }
   return out;
@@ -231,22 +233,16 @@ function renderOnboarding(opts) {
          screen dots, so in the slow last part of the slide they stepped dot by dot. Now they ride a layer (transform), which moves between
          dots, and they KEEP that layer for good (will-change, and the last frame holds its transform), so nothing is handed from layer to
          page when the slide ends. The `left` version stays as a pick to compare. */
-      const ohDur = ({ "16": 1600, "20": 2000, "24": 2400 })[labPick("hellodur", "16")] || 1600;
-      const ohTf = labPick("hellomove", "t") === "t";
+      const ohDur = 1600;   // settled (Tom 12/22: "For the words slide in lets go with 1.6 and smooth looks great"); the speeds, the `left` version and the plain fade left at v752
       const hello = el(`<div class="onb-hello w-c">
         <div class="oh-ground"></div>
-        ${isStaged("intake-hello-in") ? `<div class="oh-words oh-slide${ohTf ? " oh-tf" : ""}" style="--oh-dur:${ohDur}ms">
+        <div class="oh-words oh-slide oh-tf" style="--oh-dur:${ohDur}ms">
           <div class="oh-kicker oh-fl">Welcome to</div>
           <div class="oh-name oh-fr">${wordmark(44)}</div>
           <p class="oh-line"><span class="oh-fl">Not a fluency app.</span><span class="oh-fr">A get-ready-for-this-trip app.</span></p>
-          <p class="oh-small oh-in" style="animation-delay:.15s;animation-duration:${ohDur}ms">A few quick questions and you'll get a plan timed to your departure.</p>
-        </div>` : `<div class="oh-words oh-in" style="animation-delay:.15s">
-          <div class="oh-kicker">Welcome to</div>
-          <div class="oh-name">${wordmark(44)}</div>
-          <p class="oh-line"><span>Not a fluency app.</span><span>A get-ready-for-this-trip app.</span></p>
-          <p class="oh-small">A few quick questions and you'll get a plan timed to your departure.</p>
-        </div>`}
-        <div class="oh-foot oh-in" style="animation-delay:${isStaged("intake-hello-in") ? Math.round(ohDur * .75) + "ms" : ".7s"}">
+          <p class="oh-small oh-in" style="animation-delay:.15s;animation-duration:${ohDur}ms">A few quick questions, then a plan timed to your trip.</p>
+        </div>
+        <div class="oh-foot oh-in" style="animation-delay:${Math.round(ohDur * .75)}ms">
           <button class="btn">Plan my trip</button>
           <button class="linkbtn" style="margin-top:10px">Have an account? Sign in</button>
         </div>
@@ -369,7 +365,7 @@ function renderOnboarding(opts) {
 
     } else if (screen === "needs") {
       wrap.appendChild(el(`<div class="onb-q">Anything we should tailor for?</div>`));
-      wrap.appendChild(el(`<div class="onb-sub">${intakeShort() ? "Pick as many as you'd like or none. Dietary needs get their own lines in the sessions at the table." : "Pick any. Dietary needs get their own safety phrases."} It's our specialty.</div>`));   // Tom 12/21: "lets go with the option that pick as many as you'd like"
+      wrap.appendChild(el(`<div class="onb-sub">${intakeShort() ? "Pick as many as you'd like or none. What you pick here gets its own lines in the table sessions." : "Pick any. Dietary needs get their own safety phrases."} It's our specialty.</div>`));   // Tom 12/21: "lets go with the option that pick as many as you'd like"
       /* EVERY CHOICE AT ONCE (Tom 12/21: "lets figure out a way to show all the selections on the page at one time. Should they all be bubbles",
          then "I like the bubbles for the allergies page"). Two groups of small round choices, nothing hidden: the dietary needs, then the
          allergies. Food allergies is no longer a choice of its own: naming an allergy is the choice (the saved answer is the same). Celiac's
@@ -434,7 +430,7 @@ function renderOnboarding(opts) {
       // THE INTAKE GRAMMAR FIELD (ruling 2026-09-06): framed as grammar, not identity
       wrap.appendChild(el(`<div class="onb-q">Spanish adjectives change with the speaker. Which forms should we teach you?</div>`));
       if (intakeShort() && isStaged("intake-forms-bubbles")) {   // Tom 12/21: "can I also see other options for the adjective screen instead of tile selections, like the bubbles we have in trip profile"
-        const pills = el(`<div class="al-pills gr-pills"></div>`);
+        const pills = el(`<div class="al-pills gr-pills gr-${labPick("formsize", "b")}"></div>`);   // three sizes to compare (Tom 12/22: "Lets try bigger size options for the pills for the adjectives")
         GRAMMAR_OPTIONS.forEach(g => { const p = el(`<button class="al-pill${draft.grammar === g.key ? " on" : ""}"></button>`); p.textContent = g.label; p.addEventListener("click", () => { draft.grammar = g.key; render(); }); pills.appendChild(p); });
         wrap.appendChild(pills);
       } else {
@@ -465,7 +461,7 @@ function renderOnboarding(opts) {
           <span class="lesson-known">Known</span><span class="kn-tap"></span>
         </div></div></div>`));
       }
-      wrap.appendChild(el(`<div class="onb-sub" style="margin-top:10px">Swipe any session on the Learn tab and mark it Known. It will not be taught or reviewed. ${intakeShort() ? "To undo it, swipe the session again and tap Remove Known." : "Remove Known brings it back."}</div>`));   // Tom 12/21: "Im aligned to your known sentence suggestion"
+      wrap.appendChild(el(`<div class="onb-sub" style="margin-top:10px">Swipe any session on the Learn tab and mark it Known. ${intakeShort() ? "It won't be taught or reviewed. To undo it, swipe again and tap Remove Known." : "It will not be taught or reviewed. Remove Known brings it back."}</div>`));   // Tom 12/21: "Im aligned to your known sentence suggestion"
       const next = el(`<button class="btn" style="margin-top:18px">Got it</button>`);
       next.addEventListener("click", () => { if (opts.preview) { showTabbar("profile"); renderProfile(); return; } draft.level = draft.level || "new"; go(toPlan()); });
       wrap.appendChild(next);
@@ -495,9 +491,9 @@ function renderOnboarding(opts) {
       if (screen === "how") {   // how the app is built, a page of its own: the path, then what it gets you ready to do
         const nWord = ["No", "One", "Two", "Three", "Four", "Five"][all.length] || String(all.length);
         wrap.appendChild(el(`<div class="onb-q pl-title">How Tripfluent is built</div>`));
-        wrap.appendChild(el(`<div class="onb-sub">${nWord} chapter${all.length === 1 ? "" : "s"}, in the order you will need them.</div>`));
-        wrap.appendChild(el(`<div class="pl-steps pl-path">${all.map((c, i) => `<div class="pl-step"><div class="pl-num">${i + 1}</div><div class="pl-st"><div class="pl-t">${c.title}</div>${c.blurb ? `<div class="pl-d">${c.blurb}</div>` : ""}</div></div>`).join("")}</div>`));
-        wrap.appendChild(el(`<div class="pl-checks"><div class="pl-k">What Tripfluent gets you ready to do</div><ul class="pl-list">${(dietary ? [PLAN_CHECK_DIET].concat(PLAN_CHECKS.slice(1)) : PLAN_CHECKS).map(c => `<li>${icon("check", 15)}<span>${c}</span></li>`).join("")}</ul><div class="pl-more">${PLAN_CHECKS_MORE}</div></div>`));
+        wrap.appendChild(el(`<div class="onb-sub">${nWord} chapter${all.length === 1 ? "" : "s"}, in the order you'll need them.</div>`));
+        wrap.appendChild(el(`<div class="pl-steps pl-path">${all.map((c, i) => `<div class="pl-step"><div class="pl-num">${i + 1}</div><div class="pl-st"><div class="pl-t">${c.title}${c.coming ? `<span class="pl-coming">Coming</span>` : ""}</div>${c.blurb ? `<div class="pl-d">${c.blurb}</div>` : ""}</div></div>`).join("")}</div>`));
+        wrap.appendChild(el(`<div class="pl-checks"><div class="pl-k">What Tripfluent gets you ready to do</div><ul class="pl-list">${(dietary ? [PLAN_CHECK_DIET].concat(PLAN_CHECKS.slice(1)) : PLAN_CHECKS).slice(0, (chapters.coming || []).length ? 3 : 4).map(c => `<li>${icon("check", 15)}<span>${c}</span></li>`).join("")}</ul><div class="pl-more">${PLAN_CHECKS_MORE}</div></div>`));
         const next = el(`<button class="btn" style="margin-top:22px">Continue</button>`);
         next.addEventListener("click", () => go("plan"));
         wrap.appendChild(next);
@@ -513,19 +509,34 @@ function renderOnboarding(opts) {
            THE STRETCH (STAGED "intake-stretch", pace option 2): when the two chapters do not fit the days left, the same quiet line says what
            two a day would reach. Never the goal. The sum is chat's; the review that two a day brings is not yet measured. */
         const gw = intakeShort();   // settled (Tom 12/21: "The goals words we changed so far are good")   // even better sits under the goal (Tom 12/21: "I like even better under the goal")
-        const goalWords = (gw && goal.whole && chapters.length > 1) ? `All of Chapter ${chapters.length}` : goal.words;
+        /* CHAT'S RULINGS, 12/22 (docs/rulings-1222-intake.md). The goal's name when it is everything: "All of Chapters 1 and 2" ("All of Chapter 2"
+           reads as one chapter). The two a day note names the session by its Learn title, never a number, and "gets you through all of
+           Chapters 1 and 2" when it finishes everything. FAR OUT (amends 11/7 R1): the pace is one session a day at every distance; when the
+           days left are more than two weeks beyond the goal's sessions, one quiet line sits in the two a day note's place: finish in about
+           N weeks, then review keeps it until the trip. The time is "About 6 minutes" (six is unconfirmed: the Test Lab reads the record). */
+        const allWords = chapters.length > 1 ? `All of Chapters 1 and ${chapters.length}` : "All of Chapter 1";
+        const goalWords = (gw && goal.whole) ? allWords : goal.words;
         let stretch = "";
         if (days > 0 && !goal.whole) {   // settled (Tom 12/21: "I like the 2 a day note after if you get farther even better when its under a month")
           const s2 = planGoal(chapters, days * 2);
-          if (s2.goalN > goal.goalN) stretch = s2.whole ? ` Two a day gets you through all of Chapter ${chapters.length}.` : /^All of /.test(s2.words) ? " Two a day gets you through all of Chapter 1." : ` Two a day reaches ${s2.words}.`;
+          const title = (chapters.titles || [])[s2.goalN - 1];
+          if (s2.goalN > goal.goalN) stretch = s2.whole ? ` Two a day gets you through ${allWords.replace(/^All/, "all")}.` : title ? ` Two a day reaches ${title}.` : ` Two a day reaches ${s2.words}.`;
         }
-        const better = goal.whole ? "" : `<div class="pl-open-e top">If you get farther, even better.${stretch}</div>`;   // not said to someone whose goal is already everything (Tom 12/21: "If someone has time to finish all the content then we shouldnt say if you get farther even better")
+        const slackWeeks = Math.max(1, Math.round(goal.goalN / 7));
+        const slack = (goal.whole && days - goal.goalN > 14) ? `At one a day you finish in about ${_numWord(slackWeeks)} week${slackWeeks === 1 ? "" : "s"}. After that, a short review a few times a week keeps it until ${d.label}.` : "";
+        const better = slack ? `<div class="pl-open-e top">${slack}</div>` : goal.whole ? "" : `<div class="pl-open-e top">If you get farther, even better.${stretch}</div>`;   // even better is not said to someone whose goal is already everything (Tom 12/21)
+        // THE LINE UNDER THE FIGURES, four to compare (Tom 12/22: "maybe we need to say something more substantial than impress yourself... lets workshop this")
+        const goalLine = ({
+          a: `Stay on plan and you'll impress yourself with how well you can navigate through ${d.label}.`,
+          b: `Stay on plan and you'll impress yourself with how well you get by in ${d.label}.`,
+          c: `Stay on plan and you'll impress yourself at the café, the restaurant, the shop, and more.`,
+          d: `Stay on plan and you'll land in ${d.label} Tripfluent.` })[labPick("goalline", "a")];
         wrap.appendChild(el(`<div class="pl-open">
           <div class="pl-k">${days > 0 ? `Your goal by ${_monthDay(draft.date)}` : "Your goal"}</div>
           <div class="pl-open-w">${goalWords}</div>
           ${better}
-          <div class="pl-figs"><div class="pl-fig"><span class="pl-fn">${goal.goalN}</span><span class="pl-fl">session${goal.goalN === 1 ? "" : "s"}</span></div><div class="pl-fig"><span class="pl-fn">6</span><span class="pl-fl">${gw ? "minutes, one session a day" : "minutes each"}</span></div></div>
-          ${days > 0 ? `<div class="pl-open-p">${gw ? `Stay on plan and you'll impress yourself with how well you can navigate through ${d.label}.` : planLine(days)}</div>` : ""}
+          <div class="pl-figs"><div class="pl-fig"><span class="pl-fn">${goal.goalN}</span><span class="pl-fl">session${goal.goalN === 1 ? "" : "s"}</span></div><div class="pl-fig"><span class="pl-fn">${gw ? `<small>about</small>` : ""}6</span><span class="pl-fl">${gw ? "minutes, one session a day" : "minutes each"}</span></div></div>
+          ${days > 0 ? `<div class="pl-open-p">${gw ? goalLine : planLine(days)}</div>` : ""}
         </div>`));
         wrap.appendChild(el(`<p class="onb-dim pl-foot pl-quiet">Change any of this later in Profile, under Edit trip profile.</p>`));   // Tom 12/21: "lets remove the all in Castilian Spanish sentence and can we make the rest of that blurb in the whisper grey color"
         const btn = el(`<button class="btn">Start my first lesson \u2192</button>`);
