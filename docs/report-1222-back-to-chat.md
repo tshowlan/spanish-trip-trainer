@@ -1,6 +1,16 @@
-# Back to chat: the five things the 12/22 intake rulings asked for (Code, v752)
+# Back to chat: the five things the 12/22 intake rulings asked for (Code, v752; updated v753 with Tom's readout and his calls)
 
-Answers docs/rulings-1222-intake.md. Everything built from those rulings is staged. Two questions for you are at the end.
+Answers docs/rulings-1222-intake.md. Everything built from those rulings is staged. One question for you is at the end.
+
+## 0. Tom's calls on your rulings (12/22, after reading them on his phone)
+
+- **No Coming tag, four checkmarks.** His words: "Lets remove the coming pill from chapter 3. Im not going to ship this without it and if we change it we can do that later. Also lets put the 4th checkmark back in too". So the intake waits for chapter 3; your honesty rule is met by the ship order, not by a tag. Question B below is withdrawn.
+- **The goal page's line:** "Stay on plan and you'll impress yourself at the café, the restaurant, the shop, and more." (his pick over "get by in Spain" and two others).
+- **"All of Chapters 1 and 2"** accepted. With three chapters built it will read "All 3 chapters" (his words).
+- **The far-trip line** accepted as you wrote it.
+- **The minutes** read "~4" (his ask: a tilde, not the word about; the figure is measured, see 3).
+- **The Known reminder is a screen of its own**, not a Good to know line under the session's rows (he did not like that on the ceremony): after the last exercise and before the session's end, the intake's Known screen again with the swipe shown. Your sentence is split over it: the title "Every answer right." and the line "If you already know what's coming, swipe a session on the Learn tab and mark it Known. It won't be taught or reviewed." Staged; his play owed.
+- **The editor's message after Save** is now "Profile saved", and "Profile saved. Lessons updated." only when a session's lines changed (his words, sentence case mine).
 
 ## 1. What BY TODAY does today
 
@@ -30,11 +40,11 @@ With misses, items due at the start of a day in week 2, averaged over three runs
 
 So two a day roughly doubles the pile, as you expected. At 10% wrong, one set a day keeps up. At 20% and above, one set a day does not keep up at two a day: the pile grows every day of the week.
 
-**What this model leaves out, so read the numbers as a guide:** a missed line asked again and answered right inside the same session (that would shrink the piles), and the fact that real misses cluster on hard lines. Tom's own share of right answers is on his phone; the Test Lab now reads it out, and I will redo the row that matches him.
+**What this model leaves out, so read the numbers as a guide:** a missed line asked again and answered right inside the same session (that would shrink the piles), and the fact that real misses cluster on hard lines. **Tom's own record (his readout, 12/22): 90% right, 1,217 exercises over 70 chapter sessions.** So the 10% row is his: one review set a day keeps up at either pace.
 
 ## 3. The measured session length
 
-Not confirmed yet. The session records with times live on Tom's phone, not in the repo. The Test Lab has a new readout (the middle session, the average, and the middle half, for chapter sessions and for reviews). The goal page says "about 6 minutes" as you wrote it until Tom sends the readout; I will then set the measured figure.
+**Measured, and it is four, not six.** Tom's readout on 12/22: 27 timed chapter sessions, the middle one 3.5 minutes, the average 3.8, half of them between 1.6 and 5.4 (6 more left out as under half a minute or over half an hour). Reviews: 11 timed, middle 4.0, average 3.6. The goal page now reads "~4 minutes, one session a day". One caution: this is one practised learner at 90% right, with replays in the count. A first-timer may run longer, and there is no second record to check against.
 
 ## 4. Frames holding more than three lines, in pack order
 
@@ -67,8 +77,8 @@ So under your new rule the only variation in the deck today is the fourth *neces
 4. "Session done" already means its play was finished, so a session is done when its core is played with no change.
 5. "· N new" is today driven by any unmet line in a done session; it would have to skip variations.
 
-## Two questions for you
+## One question for you
 
 **A. Is the three-per-kind change still wanted as built?** It reaches your goal the old way: it cuts hospital and retags the dietary lines so every line fits a first play. Under core-first you said the retags "only keep the right three first". With one variation in the whole deck today, shipping it as built means hospital is cut, not moved to review. Ship it as is and add the review path when chapter 3 brings more variations, or hold it until the review path exists?
 
-**B. Three checkmarks.** Tom had settled four. Your honesty rule takes "Be polite, and sound like yourself" off until chapter 3 is built, and I applied it. Chapters 1 and 2 do teach por favor, gracias, perdón and the polite asks. Is "Be polite" really chapter 3's alone, or should a politeness line stay with different words?
+**B. Withdrawn.** Tom put the fourth checkmark back and took the Coming tag off: the intake does not ship until chapter 3 is built (section 0).

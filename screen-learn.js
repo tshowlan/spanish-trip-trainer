@@ -397,7 +397,33 @@ function renderLearn() {
   wrap.appendChild(scroll);
   if (window._learnScroll != null && isStaged("learn-peek")) { const y = window._learnScroll; window._learnScroll = null; requestAnimationFrame(() => window.scrollTo(0, y)); }   // back to the same spot (Tom 9/22)
   app.appendChild(wrap);
-  if (_learnView === "journey") _knownPeek(wrap);
+  if (_learnView === "journey" && !window._labLearn) _knownPeek(wrap);
+}
+/* LEARN ON A MADE-UP PLAN, FOR THE TEST LAB (Tom 12/22: "The by today line I cant see with my current app state, can u mock up a real
+   scenario"). His own trip is over, so Learn draws no plan lines. This draws the real Learn list as a learner four weeks from a trip would
+   see it: the plan began 14 days ago and 11 sessions are played. The made-up trip and progress are held only while the list is drawn (the
+   drawing is one synchronous pass with no save in it) and his own are put back before this returns. The list cannot be pressed or swiped:
+   it is a picture. Returns what the plan lines read, for the bar. */
+function learnMockPlan() {
+  const ls = (DECK ? DECK.stages : []).flatMap(st => st.lessons).filter(l => !l.bonus);
+  const real = { profile: state.profile, lessons: state.lessons, learn: state.learn };
+  const day = n => dayStr(new Date(Date.now() + n * 864e5));
+  const fake = {}, met = {};   // the played sessions' lines are met, so their rows read as played rows do (no "N new")
+  ls.slice(0, 11).forEach(l => { fake[l.id] = { stars: 3, at: new Date().toISOString() }; (l.items || []).forEach(it => { const id = it.id || (typeof itemId === "function" ? itemId(it) : null); if (id) met[id] = { exposures: 3, streak: 2, lapses: 0, interval: 5, ease: 2.3, lastSeen: day(-1), lastCorrect: day(-1), due: day(4) }; }); });
+  let marks = null;
+  window._labLearn = true;
+  try {
+    state.profile = Object.assign({}, real.profile || { destination: state.active || "spain", needs: [], allergies: [] }, { tripDate: day(28), dateSetAt: day(-14) });
+    delete state.profile.leftAt; delete state.profile.tripHold;
+    state.lessons = fake; state.learn = met;
+    _learnView = "journey";
+    renderLearn();
+    marks = _planMarks();
+  } finally { state.profile = real.profile; state.lessons = real.lessons; state.learn = real.learn; window._labLearn = false; }
+  if (typeof hideTabbar === "function") hideTabbar();
+  document.querySelectorAll(".learn-scroll, .learn-head .segs").forEach(n => { n.style.pointerEvents = "none"; });
+  const m = document.querySelector(".plan-mark:not(.trip)"); if (m) m.scrollIntoView({ block: "center" });
+  return marks;
 }
 /* THE KNOWN PEEK (Tom 12/20, STAGED "learn-known-peek"): "b can be a quick slide left of the session bar on first learn look". The first time
    the Learn tab is seen, the next session's row slides left by itself, Known shows behind it for a moment, and the row slides back: the

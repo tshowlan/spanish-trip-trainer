@@ -2080,6 +2080,29 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v753 (2026-12-22): Tom's eighth round on the intake; BY TODAY on a made-up plan; the Known reminder as a screen (all staged)
+- **Settled by Tom, folded into `intake-short`:** the adjective forms as bubbles (`intake-forms-bubbles` retired; size Bigger, with
+  Biggest left on the bar until he confirms which he meant); the goal page's line "Stay on plan and you'll impress yourself at the
+  café, the restaurant, the shop, and more." (the four-way pick deleted); "All of Chapters 1 and 2" ("All N chapters" from three);
+  the far-trip line; **no Coming tag and four checkmarks again, over chat's ruling** ("Im not going to ship this without it").
+- **The minutes are measured:** his readout: 27 timed chapter sessions, middle 3.5 minutes, average 3.8. The goal page reads "~4"
+  (`PLAN_MINUTES`; the tilde is his ask). 90% right over 1,217 exercises: the 10% row of the review measure is his.
+- **`known-reminder` re-cut (his idea):** the Good to know line left the ceremony (he did not like it there). `knownTipScreen(after)`
+  is a screen of its own between the last exercise and the session's end, the intake's Known screen with the swipe (`knownDemo()`,
+  now shared). `_sessionEndBookkeeping(rec, facts, first)`: the session is recorded first; the win sound waits for the ceremony.
+- **`pace-daily`: a made-up plan to see it on** (`learnMockPlan()` in screen-learn.js, `labByToday()` in screen-settings.js): Learn
+  drawn for a learner four weeks out, plan began 14 days ago, 11 sessions played; his own record is swapped in memory only for the
+  one synchronous draw and put back; the list cannot be pressed; the bar flips Before / After in place.
+- **`profile-edit-look`:** he said the editor looks good (no ship word; it waits with the intake). The message after Save reads
+  "Profile saved", and "Profile saved. Lessons updated." only when the deck's lines differ after the rebuild (read, not assumed).
+- **Checked in the preview (393x852, a made test profile; the pane shows no motion):** box 1 to 8; chapters page three chapters, no
+  tag, four checkmarks; goal page at 10 / 35 / 44 days with ~4 and the Places line; pills 50 tall; made-up plan BY TODAY under 10
+  (before) and 14 (after) of 30, record byte-identical after; Known screen: one wrong no, first perfect yes (recorded and saved before
+  the screen, sound only after Continue), second perfect no, switch off no; toast five cases; full walk; staging off reads every
+  switch false; joined check passed. Nothing seen on his phone.
+- **Open:** his pick on the Your trips flag (4), his play of 5 and 6, Bigger or Biggest, whether the editor ships now or with the
+  intake; the adjective screen naming masculine / feminine (discussed, not built); chat's question A.
+
 ## v752 (2026-12-22): chat's intake rulings applied (docs/rulings-1222-intake.md) and Tom's seventh round (all staged)
 2026-12-22 — Chat: the intake's seven asks ruled: far-out trips start now at a session a day; the two-a-day sum confirmed, named by
 session title; chapter 3's name and line, marked Coming until built; the voice pass; the perfect-session reminder; Catalan held until

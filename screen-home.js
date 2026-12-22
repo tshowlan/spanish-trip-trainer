@@ -319,13 +319,12 @@ function sessionEndCeremony(home, data, reduced) {
     <div class="cer-kicker">THAT'S THE SESSION</div>
     <div class="cer-panel">
       <div class="sfacts">${_sfactRows(facts)}</div>
-      ${facts.knownHint ? `<div class="res-note gtk cer-known sfact-note"><span class="cue-label note-label">Good to know</span>Every answer right. If you already know what's coming, swipe a session on Learn and mark it Known.</div>` : ""}
       <button class="btn cer-cont quiet">Continue</button>
     </div>
   </div>`);
   // r17: Act 2 — the ledger writes itself after the dials finish; Continue promotes last.
   // r18/r19: Continue is LIVE from t=0 (secondary, outlined); early tap snaps to final.
-  const factEls = [...layer.querySelectorAll(".sfact, .sfact-note")];   // the Known reminder arrives with the ledger's last row
+  const factEls = [...layer.querySelectorAll(".sfact")];
   const contBtn = layer.querySelector(".cer-cont");
   if (!reduced) factEls.forEach(f => f.classList.add("pending"));
   // the ceremony reads its regions from home, never defines them: kicker fills the space

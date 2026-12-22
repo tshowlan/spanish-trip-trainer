@@ -5200,20 +5200,22 @@ function finishLesson() {
   const facts = lesson.sounds ? { newN: 0, stronger: 0, restored: 0, soloed: 0, sounds: (lesson.items || []).length, said: run.saidN || 0, odd: run.oddN || 0 } : null;
   /* KNOWN'S THIRD TEACHING (chat 12/22 §5, STAGED "known-reminder"): once ever, after the first chapter session with every answer right,
      and only while chapter 1 still has sessions not played. Never after a review (finishReview never comes here). Also never for someone
-     who has already marked a session Known (Code's addition, the same rule as Learn's slide: they have found it). */
+     who has already marked a session Known (Code's addition, the same rule as Learn's slide: they have found it).
+     ITS PLACE (Tom 12/22): a screen of its own between the last exercise and the session's end (knownTipScreen), not a line under the
+     session's rows. The session is recorded first, so closing the app on that screen loses nothing; the win sound waits for the ceremony. */
   let hint = false;
   if (isStaged("known-reminder") && !state.knownHint && run.wrong === 0 && !lesson.sounds && !lesson.bonus) {
     const all = (DECK ? DECK.stages : []).flatMap(st => st.lessons), ch1 = (DECK && DECK.stages[0] ? DECK.stages[0].lessons : []).filter(x => !x.bonus);
     const anyKnown = all.some(x => state.lessons[x.id] && state.lessons[x.id].known);
     if (!anyKnown && ch1.some(x => !state.lessons[x.id])) { hint = true; state.knownHint = now; }
   }
-  _sessionEndBookkeeping({ at: now, lessonId: lesson.id, category: cat, phrases: total, correct }, hint ? Object.assign({}, facts || {}, { knownHint: true }) : facts);
+  _sessionEndBookkeeping({ at: now, lessonId: lesson.id, category: cat, phrases: total, correct }, facts, hint && typeof knownTipScreen === "function" ? knownTipScreen : null);
 }
 
 /* §6b session end (2026-07-21): shared bookkeeping for every completed flow, then straight
    home — the ceremony IS the completion surface (the old "lesson complete" screen retired;
    missed items keep flowing through next-session warm-up + home's review row). */
-function _sessionEndBookkeeping(sessionRec, factsOverride) {
+function _sessionEndBookkeeping(sessionRec, factsOverride, first) {   // first(go): a screen shown before the session's end; it calls go when left
   const prev = state.scoresCache || {};
   const before = { readiness: prev.readiness, momentum: prev.momentum, retention: prev.retention };
   if (typeof statSessionEnd === "function") statSessionEnd(sessionRec);   // the stats record: duration + expected time (chat 11/2)
@@ -5224,7 +5226,7 @@ function _sessionEndBookkeeping(sessionRec, factsOverride) {
   applyTierUpdate();                                   // §2.2: session completion is a tier trigger
   save(); renderTopbar();
   cloudSync().catch(() => {});
-  playSound("win"); haptic("complete");
+  const toEnd = () => { playSound("win"); haptic("complete"); goHomeAfterSession(); };
   run.sessionEnd = {
     before,
     after: { readiness: scores.readiness, momentum: scores.momentum, retention: scores.retention },
@@ -5235,7 +5237,7 @@ function _sessionEndBookkeeping(sessionRec, factsOverride) {
       soloed: run.soloed || 0
     }, factsOverride || {})
   };
-  goHomeAfterSession();
+  if (first) first(toEnd); else toEnd();
 }
 
 /* pure-review completion: log the session for Momentum/Recency, but mark no lesson */

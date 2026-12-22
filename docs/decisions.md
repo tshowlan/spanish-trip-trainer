@@ -503,3 +503,8 @@ luminous law.)
 - 2026-12-22 — First play is the core: every card, every fixed line, up to three lines a frame, and all of a learner's dietary lines. Variations are met in review. A session is done when its core is played.
 - 2026-12-22 — The Catalan question is not asked until the layer is built (11/16 stands).
 - 2026-12-22 — (Tom) The welcome's words slide in over 1.6 seconds, on the smooth path.
+- 2026-12-22 — (Tom, over chat's ruling of the same day) The intake shows chapter 3 with no Coming tag and keeps four checkmarks: the intake does not ship until chapter 3 is built.
+- 2026-12-22 — (Tom) The goal page's line: "Stay on plan and you'll impress yourself at the café, the restaurant, the shop, and more." The goal reads "All of Chapters 1 and 2", and "All 3 chapters" once three are built.
+- 2026-12-22 — The goal page's minutes are measured, not written: ~4 (Tom's record: middle session 3.5 minutes, average 3.8). A tilde, not the word about (Tom).
+- 2026-12-22 — (Tom) The reminder about Known after a first perfect session is a screen of its own before the session's end, never a line on the ceremony.
+- 2026-12-22 — (Tom) After a profile save the message says the lessons were updated only when they were.

@@ -392,8 +392,12 @@ function renderProfileEdit() {
     if (tripLenOn()) { state.profile = Object.assign({}, state.profile || {}, { tripDays: d.tripDays }); tripWindowsReset(); }
     state.profile = Object.assign({}, state.profile || {}, { tripDate: d.tripDate, tripType: d.tripType, lodging: d.lodging, transport: d.transport,
       needs: d.needs, allergies: d.allergies, home: d.home.trim(), grammar: d.grammar }, dateChanged ? { dateSetAt: todayStr() } : {});   // the plan starts at the later of the date set and 42 days out (chat 11/7)
+    // THE TOAST SAYS WHAT HAPPENED (Tom 12/22: "Can we change it to just say Profile Saved. Unless the lessons actually changed. Then we say
+    // Profile Saved. Lessons Updated"): the deck is read before and after the rebuild, session by session and line by line.
+    const deckSig = () => (DECK ? DECK.stages : []).flatMap(st => st.lessons).map(l => l.id + ":" + (l.items || []).map(i => i.es).join("|")).join("\n");
+    const was = look ? deckSig() : "";
     save(); rebuildDeck(); save();
-    toast("Profile saved. Your lessons follow it.");
+    toast(!look ? "Profile saved. Your lessons follow it." : deckSig() !== was ? "Profile saved. Lessons updated." : "Profile saved");
     clearFooter(); renderProfile();
   });
   if (!look) {
@@ -557,7 +561,7 @@ function sessionMinutesRow() {
   say("Reviews", stat(all.filter(s => s.lessonId === "__review__")));
   const ch = (state.sessions || []).filter(s => s && s.lessonId && s.lessonId !== "__review__" && s.phrases), tot = ch.reduce((t, s) => t + s.phrases, 0), ok = ch.reduce((t, s) => t + (s.correct || 0), 0);
   line(tot ? `<b>Right answers in chapter sessions:</b> ${Math.round(ok / tot * 100)}% of ${tot} exercises over ${ch.length} sessions. (This picks which line of the two a day measure is yours.)` : "<b>Right answers:</b> no chapter sessions recorded yet.");
-  line("The goal page says \u201cabout 6 minutes\u201d. Send me a screenshot of this and I will set the real figure.");
+  line("The goal page says ~4 minutes, set from this record on 12/22 (middle session 3.5, average 3.8).");
   return row;
 }
 function intakeWalkRow() {
@@ -641,18 +645,26 @@ const _tripSeg = (after, ctx) => {
   return seg;
 };
 // picks with no switch of their own (Tom 12/22): the size of the adjective pills, the goal page's line, the flag on a trip's row
-const _sizeSeg = _optSeg(() => labPick("formsize", "b"), v => _keepPick("formsize", v), [["a", "Small"], ["b", "Bigger"], ["c", "Biggest"]]);
-const _GOAL_LINES = [["a", "Navigate"], ["b", "Get by"], ["c", "Places"], ["d", "Tripfluent"]];
-const _lineSeg = _optSeg(() => labPick("goalline", "a"), v => _keepPick("goalline", v), _GOAL_LINES);
+const _sizeSeg = _optSeg(() => labPick("formsize", "b") === "c" ? "c" : "b", v => _keepPick("formsize", v), [["b", "Bigger"], ["c", "Biggest"]]);   // Small left; the goal line's picker left with his pick (Places)
 const _tripFlagSeg = _optSeg(() => isStaged("flags-drawn") ? labPick("tripflag", "out") : "off", v => { if (v === "off") return _lookSet("flags-drawn", false); _keepPick("tripflag", v); _lookSet("flags-drawn", true); }, [["off", "Emoji"], ["in", "Small"], ["out", "Outside"], ["full", "Filling"]]);
 const _segRow = (text, seg, after) => { const r = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><span></span></div>`); r.firstElementChild.textContent = text; const put = () => { if (r.children[1]) r.children[1].remove(); r.appendChild(seg(() => { put(); if (after) after(); })); }; put(); return r; };
 const _WALK_C = {
-  forms: { n: "3. The forms as bubbles", f: "intake-forms-bubbles" },
-  size:  { n: "Their size", seg: _sizeSeg },
-  line:  { n: "2. The line", seg: _lineSeg, wrap: true },
+  size:  { n: "2. The bubbles' size", seg: _sizeSeg },
   trip:  { n: "The trip is in", seg: _tripSeg, wrap: true },
+  pace:  { n: "5. BY TODAY at one a day", f: "pace-daily" },
+  plan:  { n: "", seg: (after, ctx) => { const s = el(`<span style="flex:1 1 100%;color:#b9bdd6"></span>`); s.textContent = ctx && ctx.note ? ctx.note() : ""; return s; }, wrap: true },
 };
-const _WALK_ON = { grammar: ["forms", "size"], plan: ["line", "trip"] };
+const _WALK_ON = { grammar: ["size"], plan: ["trip"], bytoday: ["pace", "plan"] };
+/* BY TODAY ON A MADE-UP PLAN (Tom 12/22): Learn drawn by learnMockPlan, with the walk's bar over it. A flip draws it again in place. */
+function labByToday() {
+  let m = null;
+  const leave = () => { labWalkBarOff(); showTabbar("profile"); renderProfile(); };
+  const draw = () => {
+    m = learnMockPlan();
+    labWalkBar("bytoday", draw, leave, { note: () => m ? `A made-up plan: the trip is 4 weeks off, the plan began 14 days ago, 11 sessions are played. BY TODAY sits under session ${m.paceN} of ${m.goalN}. A picture: it cannot be pressed.` : "No plan lines were drawn." });
+  };
+  draw();
+}
 const _WALK_TOP = { welcome: true };   // the welcome's words and button sit low: its bar rides at the top
 let _walkHid = false;   // Hide holds from screen to screen
 function labWalkBarOff() { _walkHid = false; _lookBack(); }
@@ -686,43 +698,36 @@ function labWalkBar(screen, rerender, leave, ctx) {
    in the welcome's slide ("lets go with 1.6 and smooth looks great") and applied chat's 12/22 rulings inside it. */
 const LOOK_SECTIONS = [
   { f: "intake-short", title: "1. The new intake: what is settled", rows: add => {
-    add.note("Kept together under one switch until you ship the whole intake. New this round, from chat's rulings: the welcome's small line, the dietary line's second sentence, \u201cCeliac already covers gluten-free.\u201d, a shorter Known line, a Coming tag on chapter 3 and three checkmarks until it is built, \u201cAll of Chapters 1 and 2\u201d, \u201cabout 6 minutes\u201d, the two a day note naming the session by its title, and for a trip far off one quiet line about finishing in about four weeks. The welcome's slide is settled at 1.6 seconds.");
+    add.note("Kept together under one switch until you ship the whole intake. Settled this round, on your word: the adjective forms as bubbles, the goal page's line (Stay on plan and you'll impress yourself at the caf\u00e9, the restaurant, the shop, and more.), \u201cAll of Chapters 1 and 2\u201d, the far-trip line about finishing in four weeks, no Coming tag on chapter 3, and four checkmarks again. The minutes read ~4, not ~6: your record's middle session is 3.5 minutes and its average 3.8.");
     add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })], ["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
     add.node(_btnRow("The goal page at a distance. The bar on that page switches between them.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])));
   } },
-  { mock: true, title: "2. The goal page: the line under the figures", seg: _lineSeg, rows: add => {
-    add.note("Four to read in place. Navigate: Stay on plan and you'll impress yourself with how well you can navigate through Spain. (yours, as it is now) \u00b7 Get by: ...with how well you get by in Spain. (chat's offer) \u00b7 Places: Stay on plan and you'll impress yourself at the caf\u00e9, the restaurant, the shop, and more. (your idea, with the places the app teaches; it has no hotel sessions) \u00b7 Tripfluent: Stay on plan and you'll land in Spain Tripfluent. (your other idea)");
-    add.node(_btnRow("Straight in. The bar switches between the four.", [["Five weeks out", _walkAt("plan", { destination: "spain", date: _inDays(35) })], ["Ten days out", _walkAt("plan", { destination: "spain", date: _inDays(10) })]]));
+  { mock: true, title: "2. Adjective forms: which size did you mean", seg: _sizeSeg, rows: add => {
+    add.note("You said you like the bigger option. The buttons were Small, Bigger and Biggest, so I took the one named Bigger. If you meant the largest, tap Biggest and tell me.");
+    add.node(_btnRow("Straight in. The bar switches between the two.", [["Open that screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })]]));
   } },
-  { f: "intake-forms-bubbles", title: "3. Adjective forms, as bubbles", rows: add => {
-    add.note("Before: three tiles. After: three small round choices, now in three sizes to compare.");
-    add.node(_segRow("Their size.", _sizeSeg));
-    add.node(_btnRow("Straight in.", [["Open that screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })]]));
-  } },
-  { f: "profile-edit-look", title: "4. The trip profile editor, in the intake's style", rows: add => {
-    add.note("Before: tiles and a boxed date. After: the drawn flag, the trip date on a line, the trip length in the middle, the dietary needs and allergies as bubbles, the adjective forms as bubbles, Back at the top and Save at the bottom of the screen. Leave with Back and nothing changes; Save saves for real.");
+  { f: "profile-edit-look", title: "3. The trip profile editor, in the intake's style", rows: add => {
+    add.note("You said it looks good. New since then: the message after Save reads Profile saved, and Profile saved. Lessons updated. only when the save really changed a session's lines (a dietary need, an allergy, the adjective forms). A new date or trip length changes the plan, not the lessons. Leave with Back and nothing changes; Save saves for real.");
     add.node(_btnRow("Opens the editor on your own answers.", [["Open the trip profile editor", () => renderProfileEdit()]]));
   } },
-  { f: "flags-drawn", title: "5. Drawn flags: the flag on Your trips", seg: _tripFlagSeg, rows: add => {
-    add.note("I read \u201cthe flags in the trip profile\u201d as the Your trips list, since that is where the flag sits inside a tile. Small: beside the name, as it was. Outside: a round flag near the intake's size, standing outside the tile. Filling: the flag fills the tile's left end from top to bottom. Emoji is how it is live. If you meant the trip profile editor, say so: its flag is 44 beside the country's name and I have not changed it.");
+  { f: "flags-drawn", title: "4. Drawn flags: the flag on Your trips", seg: _tripFlagSeg, rows: add => {
+    add.note("Still waiting on your pick. Small: beside the name, as it was. Outside: a round flag near the intake's size, standing outside the tile. Filling: the flag fills the tile's left end from top to bottom. Emoji is how it is live. If you meant the trip profile editor and not this list, say so.");
     add.node(_btnRow("The real screen. Come back here to switch.", [["Your trips", () => renderTrips()]]));
   } },
-  { f: "pace-daily", title: "6. Learn: BY TODAY moves one session a day", rows: add => {
-    add.note("Chat asked what BY TODAY does today. It spreads the goal evenly over the days from the plan's start to the trip, so 29 sessions over six weeks moves it 4.8 sessions a week, slower than the one a day the goal page states. After: it moves one a day from the plan's start, and reaches FOR THE TRIP about two weeks before a trip six weeks off. Inside a month the two are the same.");
-    const m = (typeof _planMarks === "function") ? _planMarks() : null;
-    add.node(el(`<div class="set-d" style="margin-top:8px">${m ? `Your plan now: day ${m.elapsed} of ${m.daysTotal}, BY TODAY at session ${m.paceN} of ${m.goalN}. Flip Before and After and this line is read again.` : "Your trip has no plan lines to read right now (no date, or the trip has begun)."}</div>`));
-    add.node(_btnRow("The real screen.", [["Open Learn", () => navTo("learn")]]));
+  { f: "pace-daily", title: "5. Learn: BY TODAY moves one session a day", rows: add => {
+    add.note("Your own trip is over, so your Learn tab has no BY TODAY line to look at. The button draws Learn for a made-up learner: the trip is four weeks off, the plan began 14 days ago, 11 sessions are played. Before: the line spreads the goal over the six weeks and sits a session or two behind where you are. After: one a day, so it sits under session 14, three ahead of you. The bar on that screen flips between them and says which session the line is under.");
+    add.node(_btnRow("A picture of Learn. Nothing is saved and it cannot be pressed.", [["See BY TODAY on a made-up plan", () => labByToday()]]));
   } },
-  { f: "known-reminder", title: "7. The session's end: the reminder after a perfect session", rows: add => {
-    add.note("Once ever: after your first chapter session with every answer right, while chapter 1 still has sessions not played, one Good to know line under the session's rows: Every answer right. If you already know what's coming, swipe a session on Learn and mark it Known. Never after a review. I added one rule chat did not write: never for someone who has already marked a session Known.");
-    add.node(_btnRow("Plays a session's end with made-up rows and the line. Nothing is recorded.", [["Play the session's end", () => { const sc = state.scoresCache || computeScores(); const same = { readiness: sc.readiness, momentum: sc.momentum, retention: sc.retention }; navTo("home"); setTimeout(() => renderHome({ ceremony: { before: same, after: same, facts: { newN: 7, stronger: 0, restored: 0, soloed: 0, knownHint: true } } }), 450); }]]));
+  { f: "known-reminder", title: "6. After a first perfect session: a screen about Known", rows: add => {
+    add.note("Your idea, built: the line under the session's rows is gone. In its place a screen of its own, drawn like the intake's Known screen with the swipe shown, between the last exercise and the session's end. Once ever: after your first chapter session with every answer right, while chapter 1 still has sessions not played, and never for someone who has already marked a session Known. Never after a review.");
+    add.node(_btnRow("Plays that screen, then a session's end with made-up rows. Nothing is recorded.", [["Play it", () => { const sc = state.scoresCache || computeScores(); const same = { readiness: sc.readiness, momentum: sc.momentum, retention: sc.retention }; knownTipScreen(() => renderHome({ ceremony: { before: same, after: same, facts: { newN: 7, stronger: 0, restored: 0, soloed: 0 } } })); }]]));
   } },
-  { f: "prices-hour", title: "8. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+  { f: "prices-hour", title: "7. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
-  { f: "three-to-a-tag", title: "9. No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
+  { f: "three-to-a-tag", title: "8. No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
     add.note("Staged since 11/23. A session played at most three lines of one kind, so a fourth was never reached. After: Help loses Necesito un hospital, por favor (the hospital keeps two lines), and your own dietary lines no longer crowd the Counter's \u00bfTiene? lines. The lists below are read from your deck: flip Before and After and they change.");
     add.node(_tagLines());
     add.node(_btnRow("Play one whole, straight in. Nothing is recorded.", [["Help sentences", () => startLessonPreview("sent-help")], ["Counter sentences", () => startLessonPreview("sent-counter")]]));

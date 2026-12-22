@@ -3177,18 +3177,10 @@ body:has(.onb-hello) .topbar { display: none; }
 .flag-art.flag-in.flag-big { vertical-align: -0.28em; margin-right: 0.25em; }
 
 /* ============================== v752 (chat's 12/22 rulings and Tom's seventh round; STAGED) ============================== */
-/* chapter 3 on the path, not built yet */
-.pl-coming { display: inline-block; margin-left: 8px; padding: 2px 7px; border: 1px solid var(--border); border-radius: 99px; font-family: var(--font-display); font-size: var(--type-1); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); vertical-align: 2px; }
-/* "about" beside the goal page's six */
-.pl-fn small { font-family: var(--font-display); font-size: var(--type-2); font-weight: 400; color: var(--text-dim); margin-right: 6px; }
-/* the adjective pills in three sizes */
+/* the adjective pills: Bigger (settled 12/22) and Biggest (until he confirms) */
 .gr-pills.gr-b .al-pill { font-size: 17px; padding: 15px 19px; }
 .gr-pills.gr-c .al-pill { font-size: var(--type-4); padding: 19px 22px; }
 .gr-pills.gr-b, .gr-pills.gr-c { gap: 10px; }
-/* the Known reminder at a session's end: the Good to know dress, arriving by opacity only on a layer it keeps */
-.cer-known { max-width: 300px; margin: 16px auto 0; text-align: left; }
-.cer-known.pending { opacity: 0; will-change: opacity; }
-.cer-known.pending.in { opacity: 1; transition: opacity .45s ease; }
 /* the flag on a trip's row: outside the tile, or filling its left end */
 .trip-line { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .trip-line .set-row { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
@@ -3197,4 +3189,6 @@ body:has(.onb-hello) .topbar { display: none; }
 .set-row.trip-full .trip-pane { flex: 0 0 72px; align-self: stretch; margin: -14px 0; display: block; }
 .set-row.trip-full .trip-pane .flag-fill { display: block; width: 100%; height: 100%; }
 .set-row.trip-full .trip-words { flex: 1 1 auto; min-width: 0; }
-
+/* v753: the screen about Known after a first perfect session (knownTipScreen) wears the intake's dress; its small label sits over the title */
+.kn-tip { padding-top: 56px; }
+.kn-tip .kn-tip-k { margin-bottom: 8px; }
