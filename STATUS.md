@@ -2080,6 +2080,25 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v755 (2026-12-23): `three-to-a-tag` SHIPPED; chat's close of the intake loop; Tom's tenth round (the rest staged)
+2026-12-23 — Chat: intake loop closed (docs/rulings-1223-intake-close.md): Tom's 12/22 calls recorded; "~4 minutes" stands; two-a-day
+closed, no guard; adjective buttons are the words alone; "All 3 chapters" flagged against the 11/20 goal decision and deferred to
+chapter 3's brief. Tom aligned on `three-to-a-tag` and on no review guard (12/23). Next: chapter 3's brief, which now gates the intake.
+- **SHIPPED: `three-to-a-tag`** (chat wrote Tom's "aligned" as the ship word and told him to strike the item if he did not mean it;
+  he pasted it unstruck). Out of STAGED; its Test Lab entry and `_tagLines` deleted. Checked with staging off after a fresh load on a
+  profile with three dietary needs and four allergies: no "Necesito un hospital", the hospital keeps two lines, no kind over three
+  except the dietary *lleva* (five, all core by chat's 12/22 ruling).
+- **`intake-forms-plain` re-cut on Tom's note:** each choice on its own row (`.gr-rows`, `.gr-opt`) with a line under it
+  (`grammarHint`), the line under the question gone. Two picks on the screen's bar: the line (`formhint`: use -o forms | say
+  alérgico) and the buttons (`formbtn`: words alone, chat's ruling and the default | with -o forms). The editor keeps one line.
+- **The Known screen:** "Great work! Every answer right.", Good to know under it, then the sentence, then the swipe drawing.
+- **"All 3 chapters" removed** (built v753 on Tom's "prob"; chat: it moves the plan's goal, decided in chapter 3's brief).
+- **`pace-daily`: KEPT (Tom: "By today logic and screen looks good").** Not shipped alone: the live plan page says sessions a week.
+- **Checked in the preview (393x852, made test profile; no motion seen):** box 1 to 6; the adjective screen in all four
+  combinations, Before unchanged, a pick holds and enables Continue, no sideways overflow, the bar clear of the text; the Known
+  screen's order and Continue; goal reads "All of Chapters 1 and 2"; staging off reads every staged switch false; joined check passed.
+- **Open:** Tom's two picks on the adjective screen; his ship word on `flags-drawn`.
+
 ## v754 (2026-12-22): the trip profile editor SHIPPED; chat's second reply; Tom's ninth round (the rest staged)
 2026-12-22 — Chat: v752's report answered (docs/rulings-1222b-back-to-code.md): `pace-daily` passed; the two-a-day note stays, no guard
 until the row at Tom's right rate; core-first machinery deferred to the first batch with a fourth line under a frame; `three-to-a-tag`

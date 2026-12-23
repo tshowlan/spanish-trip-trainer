@@ -3185,4 +3185,9 @@ body:has(.onb-hello) .topbar { display: none; }
 .set-row.trip-full .trip-words { flex: 1 1 auto; min-width: 0; }
 /* v753: the screen about Known after a first perfect session (knownTipScreen) wears the intake's dress; its small label sits over the title */
 .kn-tip { padding-top: 56px; }
-.kn-tip .kn-tip-k { margin-bottom: 8px; }
+.kn-tip .kn-tip-k { margin: 22px 0 6px; }
+.kn-tip .kn-tip-s { margin: 0 0 18px; }
+/* v755: the adjective choices one to a row, each with its line under it (staged intake-forms-plain) */
+.gr-pills.gr-rows { flex-direction: column; align-items: flex-start; gap: 16px; }
+.gr-opt { display: flex; flex-direction: column; align-items: flex-start; }
+.gr-hint { margin: 7px 0 0 6px; font-family: var(--font-text); font-size: var(--type-2); line-height: 1.35; color: var(--text-dim); }

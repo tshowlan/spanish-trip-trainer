@@ -613,14 +613,6 @@ function _btnRow(text, btns) {   // one line, then one button per thing to open;
   btns.forEach(([label, open]) => { const b = el(`<button style="${_LOOK_BTN}"></button>`); b.textContent = label; b.addEventListener("click", open); row.lastElementChild.appendChild(b); });
   return row;
 }
-// three-to-a-tag: what the cap does, read from the deck as it stands (flip Before / After and the list is read again)
-function _tagLines() {
-  const all = (DECK ? DECK.stages : []).flatMap(st => st.lessons).filter(l => l.sentences && /^sent-(help|counter|table)/.test(l.id));
-  const box = el(`<div class="set-d" style="margin-top:8px;line-height:1.5"></div>`);
-  if (!all.length) { box.textContent = "The place sessions are not in this deck."; return box; }
-  all.forEach(l => { const lines = (l.items || []).filter(i => !i.card).map(i => i.es); const d = el(`<div style="margin-top:4px"><b></b> <span></span></div>`); d.firstElementChild.textContent = `${l.title} (${lines.length}):`; d.lastElementChild.textContent = lines.join(" \u00b7 "); box.appendChild(d); });
-  return box;
-}
 const _walkAt = (screen, seed) => () => renderOnboarding({ walk: true, screen, seed });
 const _inDays = n => { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 /* THE WALK'S OWN BAR (Tom 12/21: "can we add the feature we had earlier where i can change the view option while in the environment? like
@@ -647,13 +639,17 @@ const _tripSeg = (after, ctx) => {
 };
 // picks with no switch of their own (Tom 12/22): the size of the adjective pills, the goal page's line, the flag on a trip's row
 const _segRow = (text, seg, after) => { const r = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><span></span></div>`); r.firstElementChild.textContent = text; const put = () => { if (r.children[1]) r.children[1].remove(); r.appendChild(seg(() => { put(); if (after) after(); })); }; put(); return r; };
+const _hintSeg = _optSeg(() => labPick("formhint", "use") === "say" ? "say" : "use", v => _keepPick("formhint", v), [["use", "use -o forms"], ["say", "say al\u00e9rgico"]]);
+const _btnSeg = _optSeg(() => labPick("formbtn", "words") === "forms" ? "forms" : "words", v => _keepPick("formbtn", v), [["words", "Words alone"], ["forms", "With -o forms"]]);
 const _WALK_C = {
   plain: { n: "2. Said plainly", f: "intake-forms-plain" },
+  hint:  { n: "The line under each (After only)", seg: _hintSeg, wrap: true },
+  fbtn:  { n: "The buttons (After only)", seg: _btnSeg, wrap: true },
   trip:  { n: "The trip is in", seg: _tripSeg, wrap: true },
   pace:  { n: "4. BY TODAY at one a day", f: "pace-daily" },
   plan:  { n: "", seg: (after, ctx) => { const s = el(`<span style="flex:1 1 100%;color:#b9bdd6"></span>`); s.textContent = ctx && ctx.note ? ctx.note() : ""; return s; }, wrap: true },
 };
-const _WALK_ON = { grammar: ["plain"], plan: ["trip"], bytoday: ["pace", "plan"] };
+const _WALK_ON = { grammar: ["plain", "hint", "fbtn"], plan: ["trip"], bytoday: ["pace", "plan"] };
 /* BY TODAY ON A MADE-UP PLAN (Tom 12/22): Learn drawn by learnMockPlan, with the walk's bar over it. A flip draws it again in place. */
 function labByToday() {
   let m = null;
@@ -697,35 +693,29 @@ function labWalkBar(screen, rerender, leave, ctx) {
    in the welcome's slide ("lets go with 1.6 and smooth looks great") and applied chat's 12/22 rulings inside it. */
 const LOOK_SECTIONS = [
   { f: "intake-short", title: "1. The new intake: what is settled", rows: add => {
-    add.note("Kept together under one switch until you ship the whole intake. Settled on your word: the adjective forms as bubbles at the size named Bigger, the goal page's line (Stay on plan and you'll impress yourself at the caf\u00e9, the restaurant, the shop, and more.), \u201cAll of Chapters 1 and 2\u201d, the far-trip line about finishing in four weeks, no Coming tag on chapter 3, and four checkmarks again. The minutes read ~4, not ~6: your record's middle session is 3.5 minutes and its average 3.8.");
+    add.note("Kept together under one switch until you ship the whole intake. Chat closed the loop on 12/23 with none of your calls contested. Settled on your word: the adjective forms as bubbles at the size named Bigger, the goal page's line (Stay on plan and you'll impress yourself at the caf\u00e9, the restaurant, the shop, and more.), \u201cAll of Chapters 1 and 2\u201d, the far-trip line about finishing in four weeks, no Coming tag on chapter 3, and four checkmarks again. The minutes read ~4, not ~6: your record's middle session is 3.5 minutes and its average 3.8.");
     add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })], ["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
     add.node(_btnRow("The goal page at a distance. The bar on that page switches between them.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])));
   } },
   { f: "intake-forms-plain", title: "2. The adjective screen, said plainly", rows: add => {
-    add.note("You asked whether people will know this is about masculine and feminine endings, and agreed with my suggestion. After: one line under the question, Men usually say al\u00e9rgico, women al\u00e9rgica., and vegetariano in place of cansado on the two buttons (cansado is in no session; vegetariano is taught and follows the dietary screen). The trip profile editor's line changes the same way. The words are my draft; chat has them for the voice pass.");
-    add.node(_btnRow("Straight in. The bar flips Before and After.", [["Open that screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })], ["The trip profile editor", () => renderProfileEdit()]]));
+    add.note("Your ask: each choice now has its own line under it, and the line under the question is gone. Two things to compare on that screen's bar (they only show with this switch on After). The line under each: Men usually use -o forms / Women usually use -a forms, or Men usually say al\u00e9rgico / Women usually say al\u00e9rgica. The buttons: chat ruled the words alone (al\u00e9rgico, vegetariano), since \u201c-o forms\u201d is textbook talk a new person has not met; With -o forms is how they were yesterday.");
+    add.node(_btnRow("Straight in. The bar holds the switch and the two picks.", [["Open that screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })]]));
   } },
   { f: "flags-drawn", title: "3. Drawn flags in place of emoji flags", rows: add => {
     add.note("You picked Filling for Your trips: the flag fills the tile's left end. The other two drawings are deleted. The same switch draws the flag on the trip-complete line and Profile's rows. Before is the emoji flag, as it is live. Not shipped: you have said which you like, not to ship it.");
     add.node(_btnRow("The real screen.", [["Your trips", () => renderTrips()]]));
   } },
-  { f: "pace-daily", title: "4. Learn: BY TODAY moves one session a day", rows: add => {
-    add.note("WHY CHANGE IT: the goal page tells a new person \u201cone session a day\u201d. But for a trip more than a month off, BY TODAY on Learn moves slower than that, about five sessions a week, because it spreads the goal evenly over all the days left. So someone doing exactly what the goal page said sits ahead of the line, and the line and the page disagree. After: the line moves one a day, the same as the page. Chat's second reason: at six weeks the line then finishes about twelve days before the flight, so the last sessions get reviewed before you go; under the even spread the last session lands the day before the flight and is never reviewed. Inside a month nothing changes.");
-    add.note("THE COST, for you to feel: someone six weeks out who plays five a week used to sit on the line and is now shown behind it (session 20 against a line at 28 on day 28), though they still finish in time. Chat: if that reads as a scold, say so and the even spread comes back.");
-    add.node(_btnRow("A picture of Learn for a made-up learner: trip four weeks off, plan began 14 days ago, 11 sessions played. Nothing is saved and it cannot be pressed. The bar flips Before and After.", [["See BY TODAY on a made-up plan", () => labByToday()]]));
+  { f: "pace-daily", title: "4. Learn: BY TODAY moves one session a day (kept; ships with the intake)", rows: add => {
+    add.note("You said the logic and the screen look good, so it is kept. It is not shipped on its own: the plan page people see today still says so many sessions a week, and the line would disagree with it. It goes live with the new intake, whose goal page says one session a day.");
+    add.node(_btnRow("The picture again: trip four weeks off, plan began 14 days ago, 11 sessions played.", [["See BY TODAY on a made-up plan", () => labByToday()]]));
   } },
   { f: "known-reminder", title: "5. After a first perfect session: a screen about Known", rows: add => {
-    add.note("Your idea, built: a screen of its own, drawn like the intake's Known screen with the swipe shown, between the last exercise and the session's end. Once ever: after your first chapter session with every answer right, while chapter 1 still has sessions not played, and never for someone who has already marked a session Known. Never after a review.");
+    add.note("Changed on your word: the title reads Great work! Every answer right., and Good to know sits under it. The label now leads its sentence and the swipe drawing comes after, so two small labels do not sit one on the other. A screen of its own, between the last exercise and the session's end. Once ever: after your first chapter session with every answer right, while chapter 1 still has sessions not played, and never for someone who has already marked a session Known. Never after a review.");
     add.node(_btnRow("Plays that screen, then a session's end with made-up rows. Nothing is recorded.", [["Play it", () => { const sc = state.scoresCache || computeScores(); const same = { readiness: sc.readiness, momentum: sc.momentum, retention: sc.retention }; knownTipScreen(() => renderHome({ ceremony: { before: same, after: same, facts: { newN: 7, stronger: 0, restored: 0, soloed: 0 } } })); }]]));
   } },
   { f: "prices-hour", title: "6. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
-  } },
-  { f: "three-to-a-tag", title: "7. No more than three lines of one kind in a session", seg: _deckSeg("three-to-a-tag"), rows: add => {
-    add.note("Chat ruled on 12/22: ship this as built; the hospital line stays cut on its own merits (the hospital keeps two lines). It waits only for your word. Staged since 11/23. A session played at most three lines of one kind, so a fourth was never reached. After: Help loses Necesito un hospital, por favor (the hospital keeps two lines), and your own dietary lines no longer crowd the Counter's \u00bfTiene? lines. The lists below are read from your deck: flip Before and After and they change.");
-    add.node(_tagLines());
-    add.node(_btnRow("Play one whole, straight in. Nothing is recorded.", [["Help sentences", () => startLessonPreview("sent-help")], ["Counter sentences", () => startLessonPreview("sent-counter")]]));
   } },
 ];

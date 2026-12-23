@@ -63,11 +63,20 @@ const GRAMMAR_OPTIONS = [
    screen). The 9/6 ruling framed this as grammar, not identity: "usually" keeps it a fact about the language. Words are Code's draft (ledger). */
 const formsPlain = () => typeof isStaged === "function" && isStaged("intake-forms-plain");
 const FORMS_PLAIN_LINE = "Men usually say al\u00e9rgico, women al\u00e9rgica.";
-const grammarOptions = () => formsPlain() ? [
+/* 12/23, TWO THINGS TO COMPARE ON THE SCREEN'S BAR. THE BUTTONS: chat's ruling is the words alone ("-o forms and -a forms are textbook notation
+   the learner has not met"): al\u00e9rgico, vegetariano / al\u00e9rgica, vegetariana; the labelled buttons stay to compare. THE LINE UNDER EACH (Tom:
+   "can we put the blurbs below the pills so under alergico it says men usually use o- forms, and below -a forms say women usually use -a
+   forms. Lets also make a toggle to show men usually say alergico under the pill and the same for a- forms"). */
+const grammarOptions = () => !formsPlain() ? GRAMMAR_OPTIONS : labPick("formbtn", "words") === "forms" ? [
   { key: "o",       label: "-o forms (al\u00e9rgico, vegetariano)" },
   { key: "a",       label: "-a forms (al\u00e9rgica, vegetariana)" },
   { key: "neutral", label: "Neutral where possible (tengo alergia)" }
-] : GRAMMAR_OPTIONS;
+] : [
+  { key: "o",       label: "al\u00e9rgico, vegetariano" },
+  { key: "a",       label: "al\u00e9rgica, vegetariana" },
+  { key: "neutral", label: "Neutral where possible (tengo alergia)" }
+];
+const grammarHint = key => { const say = labPick("formhint", "use") === "say"; return key === "o" ? (say ? "Men usually say al\u00e9rgico" : "Men usually use -o forms") : key === "a" ? (say ? "Women usually say al\u00e9rgica" : "Women usually use -a forms") : ""; };
 // Celiac is its own answer beside Gluten-free (chat 11/17, STAGED "trip-celiac"): two different truths, two different lines. The app never puts
 // "I'm celiac" in the mouth of someone who is not, or leaves it out for someone who is. Celiac gets everything gluten-free gets, and its own.
 const NEEDS_ALL = [
@@ -123,10 +132,12 @@ function knownTipScreen(after) {
   document.body.classList.remove("in-runner");
   app.innerHTML = ""; window.scrollTo(0, 0);
   const wrap = el(`<div class="onb kn-tip"></div>`);
+  // Tom 12/23: "lets put the good to know below every answer right and lets say Great work! Every answer right." The label then leads its own
+  // sentence, and the swipe drawing (which carries a small label of its own) comes after it, so two small labels never sit one on the other.
+  wrap.appendChild(el(`<div class="onb-q">Great work! Every answer right.</div>`));
   wrap.appendChild(el(`<div class="pl-k kn-tip-k">Good to know</div>`));
-  wrap.appendChild(el(`<div class="onb-q">Every answer right.</div>`));
+  wrap.appendChild(el(`<div class="onb-sub kn-tip-s">If you already know what's coming, swipe a session on the Learn tab and mark it Known. It won't be taught or reviewed.</div>`));
   wrap.appendChild(knownDemo());
-  wrap.appendChild(el(`<div class="onb-sub" style="margin-top:10px">If you already know what's coming, swipe a session on the Learn tab and mark it Known. It won't be taught or reviewed.</div>`));
   app.appendChild(wrap);
   const f = footer(""); f.classList.add("onb-foot");
   const btn = el(`<button class="btn">Continue</button>`);
@@ -478,9 +489,15 @@ function renderOnboarding(opts) {
       // THE INTAKE GRAMMAR FIELD (ruling 2026-09-06): framed as grammar, not identity
       wrap.appendChild(el(`<div class="onb-q">Spanish adjectives change with the speaker. Which forms should we teach you?</div>`));
       if (intakeShort()) {   // bubbles, settled, at the size named Bigger (Tom 12/22: "I like the bigger option not biggest for the adjective pills")
-        if (formsPlain()) wrap.appendChild(el(`<div class="onb-sub">${FORMS_PLAIN_LINE}</div>`));
-        const pills = el(`<div class="al-pills gr-pills gr-b"></div>`);
-        grammarOptions().forEach(g => { const p = el(`<button class="al-pill${draft.grammar === g.key ? " on" : ""}"></button>`); p.textContent = g.label; p.addEventListener("click", () => { draft.grammar = g.key; render(); }); pills.appendChild(p); });
+        const plain = formsPlain();   // each choice stands on its own row with its line under it (Tom 12/23); the line under the question left with that
+        const pills = el(`<div class="al-pills gr-pills gr-b${plain ? " gr-rows" : ""}"></div>`);
+        grammarOptions().forEach(g => {
+          const p = el(`<button class="al-pill${draft.grammar === g.key ? " on" : ""}"></button>`); p.textContent = g.label; p.addEventListener("click", () => { draft.grammar = g.key; render(); });
+          if (!plain) return pills.appendChild(p);
+          const row = el(`<div class="gr-opt"></div>`), hint = grammarHint(g.key); row.appendChild(p);
+          if (hint) { const h = el(`<div class="gr-hint"></div>`); h.textContent = hint; row.appendChild(h); }
+          pills.appendChild(row);
+        });
         wrap.appendChild(pills);
       } else {
       const chips = el(`<div class="chips chips-col"${intakeShort() ? ` style="margin-top:20px"` : ""}></div>`);   // room under the question (Tom 12/20): 4 became 20, what a question with a grey line under it has
@@ -558,7 +575,7 @@ function renderOnboarding(opts) {
            Chapters 1 and 2" when it finishes everything. FAR OUT (amends 11/7 R1): the pace is one session a day at every distance; when the
            days left are more than two weeks beyond the goal's sessions, one quiet line sits in the two a day note's place: finish in about
            N weeks, then review keeps it until the trip. The time is "About 6 minutes" (six is unconfirmed: the Test Lab reads the record). */
-        const allWords = chapters.length > 2 ? `All ${chapters.length} chapters` : chapters.length > 1 ? "All of Chapters 1 and 2" : "All of Chapter 1";   // Tom 12/22: "All of chapters 1 and 2 sounds good. When we get to 3 chapters we should prob say all 3 chapters"
+        const allWords = chapters.length > 1 ? "All of Chapters 1 and 2" : "All of Chapter 1";   // Tom 12/22: "All of chapters 1 and 2 sounds good". His "all 3 chapters" for later is NOT built (chat 12/23): it would move the plan's goal (11/20: chapters 1 and 2), so it is decided in chapter 3's brief
         const goalWords = (gw && goal.whole) ? allWords : goal.words;
         let stretch = "";
         if (days > 0 && !goal.whole) {   // settled (Tom 12/21: "I like the 2 a day note after if you get farther even better when its under a month")

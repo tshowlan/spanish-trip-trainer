@@ -514,3 +514,9 @@ luminous law.)
 - 2026-12-22 — (Chat) The goal page states what a day on plan costs, not what a session costs. Open: a day on plan on Home is the session alone unless 15 lines wait; the page reads "~4 minutes, one session a day" until chat rules words for the review days.
 - 2026-12-22 — (Tom) SHIPPED v754: the trip profile editor in the intake's style. It does not ask the questions that change nothing.
 - 2026-12-22 — (Tom) Adjective pills at the size named Bigger. On Your trips the drawn flag fills the tile's left end.
+- 2026-12-23 — The new intake ships with chapter 3, not before. No Coming tag; four checkmarks (Tom).
+- 2026-12-23 — The goal page reads "~4 minutes, one session a day": the measured session, not the day's cost. Re-read at the first outside tester.
+- 2026-12-23 — The Known reminder after a perfect session is a screen of its own before the session's end (Tom). Its title: "Great work! Every answer right." (Tom).
+- 2026-12-23 — Whether the plan's goal grows to three chapters is decided in chapter 3's brief. Until then 11/20 stands: chapters 1 and 2.
+- 2026-12-23 — SHIPPED v755: no more than three lines of one kind in a session (`three-to-a-tag`), as built. Review at two a day: no guard.
+- 2026-12-23 — (Tom) BY TODAY at one session a day is kept. It goes live with the new intake.
