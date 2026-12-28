@@ -51,7 +51,9 @@ function renderProfile() {
     }
     acct.querySelector("#logout").addEventListener("click", () => confirmSheet({ title: "Log out?", body: "Your progress stays on this device and in your account.", confirmLabel: "Log out", cancelLabel: "Stay signed in", onConfirm: () => { doLogout(); renderProfile(); } }));
   } else {
-    const acct = el(`<div class="set-row" style="cursor:pointer;border-color:var(--accent-2)"><div><div class="set-t">Back up your progress</div><div class="set-d">Create an account so a reinstall never wipes your progress</div></div>
+    // tidy: a plain Account row, no gold edge and no plea (Tom 12/28: "everyone should have to create an account so there shouldnt be a need to prompt to back up progress")
+    const acct = tidy ? el(`<div class="set-row" style="cursor:pointer"><div><div class="set-t">Account</div><div class="set-d">Create an account or log in</div></div>
+      <span class="chev">${icon('caret-right',20)}</span></div>`) : el(`<div class="set-row" style="cursor:pointer;border-color:var(--accent-2)"><div><div class="set-t">Back up your progress</div><div class="set-d">Create an account so a reinstall never wipes your progress</div></div>
       <span class="chev">${icon('caret-right',20)}</span></div>`);
     acct.addEventListener("click", () => renderAuth("signup"));
     acctRows.push(acct);
@@ -681,7 +683,7 @@ const _tripSeg = (after, ctx) => {
 const _segRow = (text, seg, after) => { const r = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><span></span></div>`); r.firstElementChild.textContent = text; const put = () => { if (r.children[1]) r.children[1].remove(); r.appendChild(seg(() => { put(); if (after) after(); })); }; put(); return r; };
 const _WALK_C = {
   trip:  { n: "The trip is in", seg: _tripSeg, wrap: true },
-  pace:  { n: "6. BY TODAY at one a day", f: "pace-daily" },
+  pace:  { n: "8. BY TODAY at one a day", f: "pace-daily" },
   plan:  { n: "", seg: (after, ctx) => { const s = el(`<span style="flex:1 1 100%;color:#b9bdd6"></span>`); s.textContent = ctx && ctx.note ? ctx.note() : ""; return s; }, wrap: true },
 };
 const _WALK_ON = { plan: ["trip"], bytoday: ["pace", "plan"] };
@@ -747,28 +749,38 @@ const LOOK_SECTIONS = [
     add.show("Profile.", { tab: "profile", find: ".screen-head h2", noRing: true, say: "The same on Profile. Scroll and a small centred Profile shows at the top." });
   } },
   { f: "profile-sections", title: "3. Profile: in sections, most used first", seg: _profSeg("profile-sections"), rows: add => {
-    add.note("Why: your notes on the Profile tab. After: three labelled groups. Your trip: Trip profile is the first tile, with the flag, the date and the length on it, then Your trips. Preferences: the reminder, sounds, appearance. Account: your account, Group mode, and Reset all progress as a plain row that opens its own screen, where the red button is. \u201cBacked up \u2026 ago\u201d and the sync code move down here, under Test Lab, below the backup row (they show when you are signed in). The group names are my drafts.");
+    add.note("Why: your notes on the Profile tab. After: three labelled groups. Your trip: Trip profile is the first tile, with the flag, the date and the length on it, then Your trips. Preferences: the reminder, sounds, appearance. Account: your account, Group mode, and Reset all progress as a plain row that opens its own screen, where the red button is. \u201cBacked up \u2026 ago\u201d and the sync code move down here, under Test Lab, below the backup row (they show when you are signed in). The group names are my drafts. Settled on your word 12/28: the Test Lab stays on this page under its line (\u201clooks good now separated\u201d), and nobody is asked to back up: signed out, the row is a plain Account row that reads Create an account or log in.");
     add.show("The top of Profile.", { tab: "profile", find: ".pf-k, .set-row", noRing: true, seg: _profSeg("profile-sections"), say: "After: Your trip, Preferences, Account. Before: the list as it is live, with Edit trip profile and the red Reset button under it." });
     add.node(_btnRow("The reset's own screen, straight in. Nothing is erased unless you press its button and then confirm.", [["Open the reset screen", () => renderResetScreen()]]));
   } },
-  { f: "profile-no-title", title: "4. Profile: no experience title at the top", rows: add => {
-    add.note("Why: your note, \u201cRethink if we are using newcomer and other experience titles\u201d. What I found: the title (Newcomer, Backpacker, Culturist, Ambassador, World Citizen) shows in one place only, the top of Profile, and the line under it says the detail lives in Stats, which stopped being true when Stats was redrawn. Medals took over that job after a trip. After: the stamp is gone from Profile. The titles are still worked out underneath (a group still reads them), so this can be put back.");
+  { f: "profile-no-title", title: "4. Profile: no experience title at the top (settled; the names are kept)", rows: add => {
+    add.note("Why: your note, \u201cRethink if we are using newcomer and other experience titles\u201d. What I found: the title (Newcomer, Backpacker, Culturist, Ambassador, World Citizen) shows in one place only, the top of Profile, and the line under it says the detail lives in Stats, which stopped being true when Stats was redrawn. Medals took over that job after a trip. After: the stamp is gone from Profile. You agreed on 12/28 (\u201cno experience title at this time but lets not delete the names\u201d): the five names and the rules that award them stay in the code, untouched, ready to bring back. Not shipped: you have not said ship.");
     add.show("The top of Profile.", { tab: "profile", find: ".screen-head h2", noRing: true, say: "Before: your title in big letters under Profile. After: Profile starts with its first group." });
   } },
-  { f: "intake-short", title: "5. The new intake: what is settled", rows: add => {
+  { f: "sub-bar", title: "5. Header: the screens under a tab lose the Tripfluent bar", rows: add => {
+    add.note("Why: you asked what I meant by the \u201cold bar\u201d. I meant the bar with the Tripfluent name, the one live today; there is no other design. Entry 2 takes it off the three tabs. One step under a tab (Your trips, Practice reminder, the trip profile editor, Reset all progress, Create account) it is still drawn above the screen's own back arrow and title. After: it is gone there too and the back arrow and title sit at the top. Before: as it is live.");
+    const sub = open => ({ tab: "profile", prep: () => { if (!document.querySelector("#app > .settings:not(.tab-screen), #app > .profile-edit")) open(); }, find: ".set-head h2, .onb-back", noRing: true, say: "Before: the Tripfluent name sits above the back arrow. After: the back arrow and the title are the top of the screen." });
+    add.show("Your trips.", sub(() => renderTrips()));
+    add.show("Practice reminder.", sub(() => renderReminders()));
+    add.show("The trip profile editor.", sub(() => renderProfileEdit()));
+  } },
+  { f: "back-where", title: "6. Back returns to the tab you came from", rows: add => {
+    add.note("Why: your find, \u201cwhen im in the profile tab and i click into your trips and then click out it takes me to the home tab not back to profile\u201d. The back arrow on Your trips always went to Home, wherever you opened it. After: it returns to the tab you were on (Profile from Profile; Home or Stats when opened from the ES chip there). The same fault ran the other way on Create account: opened from Home's card, back went to Profile. That is fixed under this switch too. To try it: on Profile, open Your trips, then press back.");
+  } },
+  { f: "intake-short", title: "7. The new intake: what is settled", rows: add => {
     add.note("Kept together under one switch until you ship the whole intake. Chat closed the loop on 12/23 with none of your calls contested. Settled on your word: the adjective forms as bubbles at the size named Bigger, the goal page's line (Stay on plan and you'll impress yourself at the caf\u00e9, the restaurant, the shop, and more.), \u201cAll of Chapters 1 and 2\u201d, the far-trip line about finishing in four weeks, no Coming tag on chapter 3, and four checkmarks again. The minutes read ~4, not ~6: your record's middle session is 3.5 minutes and its average 3.8. Settled 12/28, your two picks on the adjective screen: the line under each choice reads Men usually use -o forms / Women usually use -a forms, and the buttons keep \u201c-o forms\u201d and \u201c-a forms\u201d on them. The other sides are gone, and so is that screen's own switch.");
     add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The adjective screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })], ["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
     add.node(_btnRow("The goal page at a distance. The bar on that page switches between them.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])));
   } },
-  { f: "pace-daily", title: "6. Learn: BY TODAY moves one session a day (kept; ships with the intake)", rows: add => {
+  { f: "pace-daily", title: "8. Learn: BY TODAY moves one session a day (kept; ships with the intake)", rows: add => {
     add.note("You said the logic and the screen look good, so it is kept. It is not shipped on its own: the plan page people see today still says so many sessions a week, and the line would disagree with it. It goes live with the new intake, whose goal page says one session a day.");
     add.node(_btnRow("The picture again: trip four weeks off, plan began 14 days ago, 11 sessions played.", [["See BY TODAY on a made-up plan", () => labByToday()]]));
   } },
-  { f: "known-reminder", title: "7. After a first perfect session: a screen about Known (kept; ships with the intake)", rows: add => {
+  { f: "known-reminder", title: "9. After a first perfect session: a screen about Known (kept; ships with the intake)", rows: add => {
     add.note("You said it looks good, so it is kept as it is: Great work! Every answer right., Good to know under it, the sentence, then the swipe drawing. It goes live with the new intake, which teaches Known first. A screen of its own, between the last exercise and the session's end. Once ever: after your first chapter session with every answer right, while chapter 1 still has sessions not played, and never for someone who has already marked a session Known. Never after a review.");
     add.node(_btnRow("Plays that screen, then a session's end with made-up rows. Nothing is recorded.", [["Play it", () => { const sc = state.scoresCache || computeScores(); const same = { readiness: sc.readiness, momentum: sc.momentum, retention: sc.retention }; knownTipScreen(() => renderHome({ ceremony: { before: same, after: same, facts: { newN: 7, stronger: 0, restored: 0, soloed: 0 } } })); }]]));
   } },
-  { f: "prices-hour", title: "8. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+  { f: "prices-hour", title: "10. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));

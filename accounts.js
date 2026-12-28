@@ -72,6 +72,7 @@ function doLogout() { state.account = null; save(); }
 function renderAuth(mode, backTo) {
   // backTo: where the back arrow returns (Settings by default; the onboarding
   // welcome passes itself so a reinstalling user isn't stranded)
+  if (!backTo && typeof cameFrom === "function") backTo = cameFrom() || undefined;   // "back-where": back to the tab it was opened from; kept through the sign-up / log-in swap below
   clearFooter();
   hideTabbar();
   const app = $("#app"); app.innerHTML = "";

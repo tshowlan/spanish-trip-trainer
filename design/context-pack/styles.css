@@ -3217,3 +3217,7 @@ html.look-profile-no-title .profile-status { display: none; }
 .screen-head + .pf-k, .profile-status + .pf-k { margin-top: 10px; }
 .pf-k.pf-lab { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--border); }
 .pf-reset-s { color: var(--text-dim); font-size: var(--type-3); line-height: 1.45; margin: 0 0 20px; }
+/* sub-bar (v758): one step under a tab the screen's own back arrow and title are the header; the wordmark bar above them is not drawn */
+html.look-sub-bar body:has(#app > .settings:not(.tab-screen), #app > .profile-edit) .topbar { display: none; }
+html.look-sub-bar #app > .settings:not(.tab-screen) { padding-top: calc(env(safe-area-inset-top) + 16px); }
+html.look-sub-bar #app > .profile-edit.pe-look { padding-top: calc(env(safe-area-inset-top) + 24px); }

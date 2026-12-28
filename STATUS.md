@@ -2080,6 +2080,30 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v758 (2026-12-28): Back returns to the tab you came from; the Tripfluent bar off the screens under a tab (both STAGED); Tom's answers on v757
+Tom 12/28: "when im in the profile tab and i click into your trips and then click out it takes me to the home tab not back to profile";
+"everyone should have to create an account so there shouldnt be a need to prompt to back up progress"; "im aligned with no experience
+title at this time but lets not delete the names. Might bring them back later down the line"; "the test lab looks good now separated
+from the profile portion"; "not sure how u mean 'old bar', is there another design we have moved to that we should consider?"
+- **`back-where`** (STAGED): `cameFrom()` in nav.js reads which tab is on screen before a sub-screen clears the page. `renderTrips`
+  goes back there (it was always `renderHome`); `renderAuth` defaults its `backTo` to it (it was always Profile, even from Home's
+  card) and keeps it through the sign-up / log-in swap. With the switch off both return to their old answers.
+- **`sub-bar`** (STAGED, CSS `look-sub-bar`): where `#app` holds a `.settings` screen that is not the Profile tab, or the trip profile
+  editor, the wordmark bar is not drawn and the screen starts at safe-area + 16 (the editor at + 24). Built to answer his question by
+  showing it: "old bar" was my word for the live Tripfluent bar; there is no other design. The intake's screens are not touched.
+- Inside `profile-sections`: signed out, the row is a plain `Account` / "Create an account or log in" (no gold edge, no plea).
+  SETTLED on his word, not shipped: the Test Lab stays on the page under its line; no experience title on Profile, the five names
+  and `tiers.js` kept untouched.
+- NOT built, a question back to him: making an account REQUIRED. Today it is optional (the intake offers "Have an account? Sign in";
+  Home shows a Back up card and Profile a row to anyone signed out). Requiring it is a step in the intake, which is parked on
+  chapter 3; where the step goes is his and chat's call.
+- The box is 1 to 10: the six header / Profile entries, then the kept four (7 intake, 8 BY TODAY, 9 Known, 10 numbers).
+- Checks (preview only, 393x852, a made-up user; no motion seen): Your trips opened from Profile, Home's chip and Stats' chip returns
+  to each; Create account from Home's card returns Home, also after the swap to Log in; from Profile returns Profile; switch off:
+  Home and Profile, the old answers. Sub-bar on Your trips, Practice reminder, the editor: no bar, titles at 24 / 25 from the top
+  (57 before), flips in place from a Show me bar. Staging OFF after a reload: all six read false, Profile's first row is the gold
+  Back up prompt, Your trips has the bar and goes back Home, as live. Joined check (30 files) passes. Console: only the old errors.
+
 ## v757 (2026-12-28): the header and the Profile tab, first cut (four switches, all STAGED)
 Tom 12/28: "lets focus now on the polishing the header design and functionality across the app as well as clean up the profile tab".
 His notes: the header looks unnecessary on the profile tab especially; on scroll the Stats header should shrink and centre at the top,

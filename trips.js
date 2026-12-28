@@ -221,6 +221,7 @@ function tripSummary(key) {
   return { done: Object.keys(t.lessons || {}).length, tripDate: (t.profile || {}).tripDate };
 }
 function renderTrips() {
+  const back = (typeof cameFrom === "function" && cameFrom()) || renderHome;   // read before the page is cleared; Home is the old answer
   clearFooter();
   hideTabbar();
   const app = $("#app"); app.innerHTML = "";
@@ -228,7 +229,7 @@ function renderTrips() {
   wrap.appendChild(el(`<div class="set-head"><button class="close-btn" id="back">${icon('caret-left',26)}</button><h2>Your trips</h2></div>`));
   wrap.appendChild(el(`<p class="onb-dim" style="margin-top:0">Each destination keeps its own progress. Switch anytime, nothing is lost.</p>`));
   app.appendChild(wrap);
-  $("#back").addEventListener("click", renderHome);
+  $("#back").addEventListener("click", () => back());
   const have = new Set([...Object.keys(state.trips), state.active].filter(Boolean));
   DESTINATIONS.forEach(d => {
     if (!have.has(d.key)) return;

@@ -137,6 +137,14 @@ function tabTitleSync() {
   bar.classList.toggle("on", h.getBoundingClientRect().bottom < safe + 6);   // the big name has gone under the top edge
 }
 window.addEventListener("scroll", tabTitleSync, { passive: true });
+/* BACK RETURNS TO WHERE YOU WERE (Tom 12/28, STAGED "back-where"): a screen opened from a tab reads, before it clears the page, which tab
+   is on screen, and its back arrow draws that tab again. Null when no tab is on screen (opened from another such screen, or the intake). */
+function cameFrom() {
+  const a = document.getElementById("app");
+  if (!a || !(typeof isStaged === "function" && isStaged("back-where"))) return null;
+  return a.querySelector(":scope > .home") ? renderHome : a.querySelector(":scope > .tab-screen.learn") ? renderLearn
+    : a.querySelector(":scope > .tab-screen.stats-screen") ? renderProgress : a.querySelector(":scope > .tab-screen.settings") ? renderProfile : null;
+}
 function ensureCandle() {
   if (document.querySelector(".tab-candle")) return;
   const c = document.createElement("div"); c.className = "tab-candle"; c.setAttribute("aria-hidden", "true");

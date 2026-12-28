@@ -523,3 +523,6 @@ luminous law.)
 - 2026-12-28 — SHIPPED v756: drawn flags in place of emoji flags outside the intake (`flags-drawn`; Tom: "Yes ship the drawn flags"). The old intake's emoji flags leave with the new intake.
 - 2026-12-28 — (Tom) The adjective screen: the line under each choice is "Men usually use -o forms" / "Women usually use -a forms", and the buttons keep "-o forms" / "-a forms" on them. His pick over chat's 12/23 ruling (the words alone). Folded into `intake-short`.
 - 2026-12-28 — (Tom) The Known screen after a first perfect session is kept as built. It goes live with the new intake.
+- 2026-12-28 — (Tom) No experience title on Profile for now; the five names and the rules that award them are KEPT in the code ("Might bring them back later down the line"). Staged, not shipped.
+- 2026-12-28 — (Tom) The Test Lab stays on the Profile page, under its own line, below the user's settings.
+- 2026-12-28 — (Tom) Everyone should have to create an account, so the app should not need to prompt anyone to back up. Not built; it is a step in the intake, to be placed.

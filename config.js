@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v757";
+const APP_BUILD = "v758";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -61,6 +61,8 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-19, v739): "learn-resume", a paused session opened from Learn asks first: Previous session paused, N of M done, Continue where you left it, or start over? (the title and the question mark are Tom's words); the launch plays from the button picked
   "flame-home": "The flame and its count show on Home only (Tom 12/28: I think the fire emoji just stays on home). On Learn, Stats, Profile and the screens under them the top bar no longer carries it.",
   "tab-titles": "On Learn, Stats and Profile the bar with the Tripfluent name is gone and the tab's own name is the header (Tom 12/28: looks unnecessary on the profile tab especially). Scroll, and the name sits small and centred on a bar at the top (his: the stats header should shrink and center at the top, maybe the same with learn and profile).",
+  "sub-bar": "The screens one step under a tab (Your trips, Practice reminder, the trip profile editor, Reset all progress, Create account / Log in) no longer draw the bar with the Tripfluent name above their own back arrow and title (Tom 12/28 asked what the old bar was; this shows it gone, to compare).",
+  "back-where": "Back returns to the tab you came from (Tom 12/28: when im in the profile tab and i click into your trips and then click out it takes me to the home tab not back to profile). Your trips always went to Home; the account screen always went to Profile, even when opened from Home.",
   "profile-sections": "Profile in three labelled groups, most used first (Tom 12/28): Your trip (Trip profile as the first tile, then Your trips), Preferences (reminder, sounds, appearance), Account (account, Group mode, and Reset all progress as a row that opens its own screen). The backup's times and the sync code move down beside the Test Lab's tools.",
   "profile-no-title": "The experience title (Newcomer, Backpacker and the rest) no longer heads Profile (Tom 12/28: rethink if we are using newcomer and other experience titles). The titles are still worked out underneath; only the stamp on Profile goes.",
   "pace-daily": "Learn's BY TODAY line moves one session a day, the pace the goal page states (chat 12/22, amends 11/7 R1), where it spread the goal over the days left.",
@@ -143,7 +145,7 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692.)
-const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title" };
+const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title", "sub-bar": "look-sub-bar" };
 function applyLook() {
   const cl = document.documentElement.classList;
   // a SHIPPED look stays in the map and reads on for everyone (isStaged is true for a key no longer in STAGED): its CSS keeps the class it
