@@ -2080,6 +2080,40 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v766 (2026-12-28): Tom's play of v765: Stats gets its own place sheet by session; Learn's place page is learning only; the guard reworded; a standing shelf of screens in the Test Lab (all STAGED but the shelf)
+Tom 12/28: "Really like how the new places screens are looking." Then: "i dont think clicking a place on the stats tab should take
+you to a learning journey ... shouldnt it first show something like success rate by session and show whats been met that way? And
+then below that we can have the what you hear button. Though are we sure it should be labeled what you hear? ... Shouldnt it be
+something like full word and phrases list. ideally something simpler"; "Are we sure we should be including the stats under learn >
+places too? Im leaning to we shouldnt be blending the use of each tab"; "the title shouldnt be 'First: First words - Part 1'. It
+should read something like 'Previous Sessions Recommended' or something with maybe some caution or alert icon"; the Known line "more
+of a whisper"; "lets just say at the top 'Not started'"; and the Test Lab: "move the walk the intake test lab into a section that i
+can go back to whenever i need to see specific user journeys ... And we should group these too".
+- **Stats (inside `places-page`):** a place tile opens `statsPlaceBySession(p)`, a sheet: the place's line, then "By session", one
+  row per session (its title, "6 of 6 met", and its rate, Known, Not played, or a dash), then the button Full list ("Every word and
+  phrase here"), which opens the list of every line as before. A session's rate is counted from its own plays in `state.sessions`
+  (a review cannot be given to one session) and shows from `SESSION_RATE_MIN` = 10 answers. Stats no longer opens Learn's page.
+- **Learn's place page:** no rate and no "What you hear" row. Its top line is "Not started", "N of M met", or the Known line.
+- **Guard sheet:** title "Previous sessions recommended" beside the `warning` icon in gold; body one sentence ("Table sentences ·
+  Part 1 uses words taught in 3 sessions you have not played. The first is Bathroom words." or, for one, "... taught in X, which
+  you have not played."); Play big, Not now quiet; the Known line small and centred under the buttons (`.rq-whisper`, 11).
+  STILL no "play it anyway": the title now says recommended and the sheet does not let you go on, which do not agree. Asked of Tom.
+- **Test Lab, LIVE (not staged; it is his tool):** `screensBox()`, "Screens to revisit", under the What changed box. Journeys: Walk
+  the intake, the adjective screen, the chapters page, the goal page at seven distances, the first open after a trip
+  (`returnFlow(rec, { preview: true })` on his last trip, or `_madeUpTrip()`). Hints and pop-ups: the Learn slide, the Known screen,
+  Previous sessions recommended, BY TODAY on a made-up plan. As someone new: Table, Paying, Help. The box entries for `intake-short`,
+  `pace-daily` and `known-reminder` are deleted (settled, waiting for chapter 3); their switches show in the staging list. The box
+  is 1 to 4: places, the guard, the Phrases list, the numbers.
+- NOT built, answered in words: where Sounds you'll say should live now it is out of the Phrases list (the session is still on
+  Journey; a pronunciation section is on the ledger for chat).
+- Checks (preview only, 393x852, a made-up user): the Stats sheet for Table (rows, Not played dimmed, Full list opens 117 rows
+  under three heads) and for Shop ("Not started"); with two made-up session records in memory, 94% on a session with 18 answers and a
+  dash on one with 6, the place's line 96%; Learn's page reads "13 of 50 met" / "Not started", no What you hear; the guard's title,
+  icon, sentence, whisper at 11; the shelf: 18 buttons, none cut at 393; the after-trip screens on a made-up trip walk three steps
+  and return to Profile; the Known screen, the guard picture, BY TODAY, Help for someone new ("Needed before Help words."), the
+  chapters page each open and return; `sts_state_v1` byte-identical after all of it. Staging OFF after a reload: Stats opens the old
+  list with the old Not started line, no guard, the shelf is there. Joined check (30 files) passes. Console: only the old errors.
+
 ## v765 (2026-12-28): the header and Profile round SHIPPED (six); Places, the place page, the requirements guard and the Phrases list STAGED
 2026-12-28 — Chat: going ahead by place ruled (docs/rulings-1228-places.md): the session/review rule ratified, with "new" defined so
 variations stay in review (12/22 stands); requirements by one test, as pack data; Topics renamed Places; Phrases list capitalized,

@@ -408,12 +408,17 @@ function placeNext(pl) {   // the one session a place offers; `before` is set wh
    app those words are yours. The words are Code's drafts (ledger). */
 function requiresSheet(l, need, demo) {
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
-  // its own sheet, not confirmSheet: there the big button is Cancel (it guards erasing); here the big button is the way forward
-  const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet"><div class="sheet-grab"></div>
-    <div class="sheet-title"></div><div class="confirm-body"></div>
-    <button class="btn" id="rq-play"></button><button class="confirm-ghost" id="rq-no">Not now</button></div></div>`);
-  wrap.querySelector(".sheet-title").textContent = `First: ${need[0].title}`;
-  wrap.querySelector(".confirm-body").textContent = `${l.title} uses words that are taught ${need.length > 1 ? `in ${need.length} sessions you have not played. The first is ${need[0].title}.` : "there."} Already know them? Swipe that session on Learn and mark it Known.`;
+  // its own sheet, not confirmSheet: there the big button is Cancel (it guards erasing); here the big button is the way forward.
+  // v766, Tom: "the title shouldnt be 'First: First words - Part 1'. It should read something like 'Previous Sessions Recommended' or
+  // something with maybe some caution or alert icon"; and the Known line "more of a whisper rather part of this big paragraph".
+  const wrap = el(`<div class="sheet-wrap"><div class="sheet"><div class="sheet-grab"></div>
+    <div class="sheet-title rq-title"><span class="rq-ic">${icon("warning", 22)}</span><span>Previous sessions recommended</span></div><div class="confirm-body"></div>
+    <button class="btn" id="rq-play"></button><button class="confirm-ghost" id="rq-no">Not now</button>
+    <div class="rq-whisper">Already know them? Swipe that session on Learn and mark it Known.</div></div></div>`);
+  wrap.insertBefore(el(`<div class="sheet-backdrop"></div>`), wrap.firstChild);
+  wrap.querySelector(".confirm-body").textContent = need.length > 1
+    ? `${l.title} uses words taught in ${need.length} sessions you have not played. The first is ${need[0].title}.`
+    : `${l.title} uses words taught in ${need[0].title}, which you have not played.`;
   wrap.querySelector("#rq-play").textContent = `Play ${need[0].title}`;
   const close = () => { wrap.classList.remove("show"); setTimeout(() => wrap.remove(), 260); };
   document.body.appendChild(wrap);
@@ -442,9 +447,12 @@ function _placesTiles(scroll) {
 }
 /* THE PLACE PAGE (Tom 12/28, of the list of every line with Met or Not yet: "It almost reads like a raw excel. We should think of a much
    better way to deliver this or have someone click multiple times to read this if they want"; "Yes aligned with a place page"). One page
-   for a place, opened from Learn's Places and from Stats' place tiles: the summary line (the Stats sheet's own words), Review, the next
-   session there, and the place's sessions as the same rows Journey has (a tap plays, the caret reads the cards). The lines themselves
-   are one more tap away, inside each session. */
+   for a place, opened from Learn's Places: how much is met, Review, the next session there, and the place's sessions as the same rows
+   Journey has (a tap plays, the caret reads the cards). The lines themselves are one more tap away, inside each session.
+   v766, LEARNING ONLY (Tom: "Are we sure we should be including the stats under learn > places too? Im leaning to we shouldnt be
+   blending the use of each tab"; and of Stats opening this page, "i dont think clicking a place on the stats tab should take you to a
+   learning journey"): no success rate here and no list of replies; Stats has its own sheet for a place (screen-stats.js). A place not
+   begun reads "Not started", nothing more (his: "Adding its first sessions opens it is obvious"). */
 let _placeBack = null;
 function renderPlacePage(key, opts) {
   const pl = (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).find(p => p.key === key); if (!pl) return;
@@ -453,13 +461,11 @@ function renderPlacePage(key, opts) {
   const mock = !!(opts && opts.mock);
   clearFooter(); document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const app = $("#app"); app.innerHTML = ""; window.scrollTo(0, 0);
-  const st = statsPlace(pl), a = st.answers || { n: 0, ok: 0 };
+  const st = statsPlace(pl);
   const wrap = el(`<div class="settings place-page learn"></div>`);
   wrap.appendChild(el(`<div class="set-head"><button class="close-btn" id="back">${icon("caret-left", 26)}</button><span class="place-ic">${icon(pl.icon, 24)}</span><h2>${pl.name}</h2></div>`));
   if (mock) wrap.appendChild(el(`<div class="place-mock">A picture from the Test Lab: this place for someone who has played nothing. Only the back arrow works.</div>`));
-  const line = st.known ? "Marked Known. It is not taught or reviewed." : st.notYet ? "Not started. Its first session opens it."
-    : st.rate != null ? `${st.rate}% success rate, all time: ${a.ok} of ${a.n} answers right. ${st.metN} of ${st.total} met.`
-    : `${st.metN} of ${st.total} met.${a.n ? ` ${a.n} answer${a.n === 1 ? "" : "s"} so far; the rate shows at ${typeof PLACE_RATE_MIN !== "undefined" ? PLACE_RATE_MIN : 20}.` : ""}`;
+  const line = st.known ? "Marked Known. It is not taught or reviewed." : !st.metN ? "Not started" : `${st.metN} of ${st.total} met`;
   wrap.appendChild(el(`<div class="place-line">${line}</div>`));
   const body = el(`<div class="place-body"></div>`); wrap.appendChild(body);
   const sec = t => { const k = el(`<div class="pl-k pf-k"></div>`); k.textContent = t; return k; };
@@ -481,22 +487,6 @@ function renderPlacePage(key, opts) {
   // the place's own sessions, as Journey draws them
   body.appendChild(sec("Sessions here"));
   placeSessions(pl).forEach(l => body.appendChild(_lessonRow(l, false)));
-  // what you hear there: a count, and the list one tap away
-  const sents = (st.items || []).filter(it => it.sentence), heard = (typeof _placeHeard === "function") ? _placeHeard(sents) : new Set();
-  const replies = [], seenR = new Set();
-  sents.forEach(it => (it.replies || []).forEach(r => { const k = (typeof _replyKey === "function") ? _replyKey(r[0]) : r[0]; if (seenR.has(k)) return; seenR.add(k); replies.push({ es: r[0], en: r[1], heard: heard.has(k) }); }));
-  if (replies.length) {
-    replies.sort((x, y) => (x.heard === y.heard ? 0 : x.heard ? -1 : 1));
-    const r = el(`<div class="set-row" role="button" style="cursor:pointer;margin-top:18px"><div><div class="set-t">What you hear</div><div class="set-d">${replies.filter(x => x.heard).length} of ${replies.length} replies heard</div></div><span class="chev">${icon("caret-right", 20)}</span></div>`);
-    r.addEventListener("click", () => {
-      document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
-      const sh = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div><div class="sheet-title st-shtitle"><span class="st-ic">${icon(pl.icon, 22)}</span>What you hear</div>
-        ${replies.map(x => `<div class="st-shrow${x.heard ? "" : " dim"}"><span>${x.es}<small>${x.en}</small></span><b>${x.heard ? "Heard" : "Not yet"}</b></div>`).join("")}</div></div>`);
-      document.body.appendChild(sh); requestAnimationFrame(() => sh.classList.add("show")); setTimeout(() => sh.classList.add("show"), 60);
-      if (typeof _stSheetClose === "function") _stSheetClose(sh); else sh.querySelector(".sheet-backdrop").addEventListener("click", () => sh.remove());
-    });
-    body.appendChild(r);
-  }
   if (mock) body.style.pointerEvents = "none";
   app.appendChild(wrap);
   wrap.querySelector("#back").addEventListener("click", () => (_placeBack || renderLearn)());

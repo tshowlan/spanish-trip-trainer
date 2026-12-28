@@ -201,8 +201,8 @@ function _stSheetClose(wrap) {
 }
 
 /* ---- the place sheet: sentences low first, words low first, What you hear ---- */
-function statsPlaceSheet(p) {
-  if (isStaged("places-page") && typeof renderPlacePage === "function") return renderPlacePage(p.key);   // 12/28: one page per place, shared with Learn's Places, in place of the list of every line
+function statsPlaceSheet(p, o) {
+  if (isStaged("places-page") && !(o && o.full)) return statsPlaceBySession(p);   // 12/28: by session first; the list of every line is one tap further (Full list)
   if (isStaged("places-record")) return statsPlaceRecordSheet(p);
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const rows = (list, kind) => list.map(m => `<div class="st-shrow${m.strength < RETENTION_FADE ? " low" : ""}"><span>${m.it.es}</span><b>${m.strength}</b></div>`).join("");
@@ -226,6 +226,40 @@ function statsPlaceSheet(p) {
   _stSheetClose(wrap);
 }
 
+/* A PLACE ON STATS, BY SESSION (inside "places-page", v766). Tom, of v765 where this tile opened Learn's place page: "i dont think
+   clicking a place on the stats tab should take you to a learning journey ... shouldnt it first show something like success rate by
+   session and show whats been met that way?"; and of the list of every line, "It almost reads like a raw excel ... have someone click
+   multiple times to read this if they want". So: the place's own line, then one row per session (its rate, how much of it is met),
+   then one button to the list of everything. He asked that the button not be named for one side ("What you hear"): it is the full list.
+   A session's rate is counted from its own plays (reviews cannot be given to one session), and shows from SESSION_RATE_MIN answers. */
+const SESSION_RATE_MIN = 10;
+function statsPlaceBySession(p) {
+  document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
+  const by = {}; (state.sessions || []).forEach(x => { if (!x.lessonId) return; const e = by[x.lessonId] = by[x.lessonId] || { n: 0, ok: 0 }; e.n += x.phrases || 0; e.ok += x.correct || 0; });
+  const all = DECK ? DECK.stages.flatMap(st => st.lessons) : [];
+  const lessons = (p.lessons || []).slice().sort((x, y) => all.indexOf(x) - all.indexOf(y));
+  const a = p.answers || { n: 0, ok: 0 }, total = p.total || 0, metN = p.metN || 0;
+  const line = p.known ? "Marked Known. It is not taught or reviewed." : p.notYet ? "Not started"
+    : p.rate != null ? `${p.rate}% success rate, all time: ${a.ok} of ${a.n} answers right. ${metN} of ${total} met.`
+    : `${metN} of ${total} met.${a.n ? ` ${a.n} answer${a.n === 1 ? "" : "s"} so far; the rate shows at ${PLACE_RATE_MIN}.` : ""}`;
+  const rows = lessons.map(l => {
+    const rec = state.lessons[l.id], items = l.items || [], met = items.filter(it => { const s = learnPeek(it); return s && s.exposures >= 1; }).length;
+    const e = by[l.id] || { n: 0, ok: 0 }, rate = e.n >= SESSION_RATE_MIN ? Math.round(100 * e.ok / e.n) + "%" : null;
+    const state_ = rec && rec.known ? "Known" : !rec && !met ? "Not played" : null;
+    return `<div class="st-shrow${state_ === "Not played" ? " dim" : ""}"><span>${l.title}<small>${met} of ${items.length} met</small></span><b>${state_ || rate || "\u2013"}</b></div>`;
+  }).join("");
+  const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div>
+    <div class="sheet-title st-shtitle"><span class="st-ic">${icon(p.icon, 22)}</span>${p.name}</div>
+    <div class="st-subline">${line}</div>
+    ${rows ? `<div class="st-shhead">By session</div>${rows}` : ""}
+    <button class="st-full" role="button"><span>Full list<small>Every word and phrase here</small></span>${icon("caret-right", 18)}</button>
+  </div></div>`);
+  wrap.querySelector(".st-full").addEventListener("click", () => statsPlaceSheet(p, { full: true }));
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("show")); setTimeout(() => wrap.classList.add("show"), 60);
+  _stSheetClose(wrap);
+}
+
 /* ---- the place sheet as a record (places-record, chat 12/11 §1): the rate, then every line with met or not yet. No strength numbers. ---- */
 function statsPlaceRecordSheet(p) {
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
@@ -238,7 +272,7 @@ function statsPlaceRecordSheet(p) {
   sentences.forEach(it => (it.replies || []).forEach(r => { const k = (typeof _replyKey === "function") ? _replyKey(r[0]) : r[0]; if (seenR.has(k)) return; seenR.add(k); replies.push({ es: r[0], en: r[1], heard: heard.has(k) }); }));
   replies.sort((a, b) => (a.heard === b.heard ? 0 : a.heard ? 1 : -1));
   const a = p.answers || { n: 0, ok: 0 }, total = p.total || 0, metN = p.metN || 0;
-  const line = p.known ? "Marked Known. It is not taught or reviewed." : p.notYet ? "Not started. Its first session opens it."
+  const line = p.known ? "Marked Known. It is not taught or reviewed." : p.notYet ? (isStaged("places-page") ? "Not started" : "Not started. Its first session opens it.")
     : p.rate != null ? `${p.rate}% success rate, all time: ${a.ok} of ${a.n} answers right. ${metN} of ${total} met.`
     : `${metN} of ${total} met.${a.n ? ` ${a.n} answer${a.n === 1 ? "" : "s"} so far; the rate shows at ${PLACE_RATE_MIN}.` : ""}`;
   const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div>

@@ -126,6 +126,7 @@ function renderProfile() {
     stg.querySelector("#lab-staged-list").appendChild(row);
   });
   wrap.appendChild(lookFixesBox());   // what changed, each with a place to see it (Tom 12/1)
+  wrap.appendChild(screensBox());     // any screen, whenever he wants it again (Tom 12/28)
   if (stagingOn()) wrap.appendChild(sessionMinutesRow());   // the measured session length, for the goal page's figure (chat 12/22)
   wrap.appendChild(speedLogRow());   // the start, the freezes and the slow taps, as this phone measured them (Tom 12/14)
   wrap.appendChild(backupReadRow());   // the backup read back from the server (kept from trip-backup's ship, v729)
@@ -520,6 +521,41 @@ function lookShow(o) {   // o: { tab, find, say, f }
   draw(); document.body.appendChild(bar);
   navTo(o.tab); setTimeout(ring, 480);
 }
+/* SCREENS TO REVISIT (Tom 12/28: "can we move the walk the intake test lab into a section that i can go back to whenever i need to see
+   specific user journeys like seeing the first screen after your trip is over would be in that too ... And we should group these too, we
+   can put like some of the pop ups or screems that are for hints like for known and for when someone needs to complete previous
+   sessions. Of which im assuming the first perfect session is good to remove from test lab too"). A standing shelf under the What
+   changed box: nothing here waits for a decision, so it is never renumbered or cleared. Each button opens its screen straight in, on
+   made-up answers where his own record would not show it, and saves nothing. The settled changes that wait for chapter 3 (the new
+   intake, BY TODAY at one a day, the Known screen) left the What changed box for here; their switches are in the staging list. */
+function _madeUpTrip() {   // a finished trip for the after-trip screens, when the record has none
+  const d = new Date(Date.now() - 12 * 864e5), iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  return { destination: (state.profile && state.profile.destination) || "spain", tripDate: iso, tripDays: 5, readinessAtDeparture: 42, sessionsCompleted: 20, shown: 0 };
+}
+function screensBox() {
+  const box = el(`<div class="lab-row" id="screens-box" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px"></div>`);
+  box.appendChild(el(`<div style="font-weight:700">Screens to revisit</div>`));
+  box.appendChild(el(`<div class="set-d" style="margin-top:4px">Any screen, whenever you want to see it again. Each opens straight in and saves nothing. With staging on you see the staged version.</div>`));
+  const group = (title, rows) => { box.appendChild(el(`<div style="font-weight:700;margin-top:14px">${title}</div>`)); rows.forEach(([text, btns]) => box.appendChild(_btnRow(text, btns))); };
+  const knownPlay = () => { const sc = state.scoresCache || computeScores(); const same = { readiness: sc.readiness, momentum: sc.momentum, retention: sc.retention }; knownTipScreen(() => renderHome({ ceremony: { before: same, after: same, facts: { newN: 7, stronger: 0, restored: 0, soloed: 0 } } })); };
+  const guardPlay = () => { const all = DECK.stages.flatMap(st => st.lessons), l = all.find(x => x.id === "sent-table") || all.find(x => (x.items || []).some(i => i.sentence)); const need = l ? sessionRequires(l) : []; if (!l || !need.length) return toast("Nothing is needed before that session in this deck."); requiresSheet(l, need, true); };
+  group("Journeys", [
+    ["A new person's first minutes. A small bar rides along with the switches for the screen you are on.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The adjective screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })]]],
+    ["The goal page, by how far off the trip is.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])],
+    ["Coming home: the screens on the first open after a trip ends. Yours if you have a finished trip, a made-up one if not.", [["The first open after a trip", () => { if (typeof returnFlow !== "function") return toast("Not in this build."); const rec = (typeof lastTripRecord === "function" && lastTripRecord()) || _madeUpTrip(); returnFlow(rec, { preview: true, from: 0, done: () => { showTabbar("profile"); renderProfile(); } }); }]]],
+  ]);
+  group("Hints and pop-ups", [
+    ["Known, shown where it lives: on Learn the first row slides once.", [["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]],
+    ["Known, after a first session with every answer right. Then a session's end with made-up rows.", [["The Known screen", knownPlay]]],
+    ["A session that needs earlier ones first, as someone who has played nothing gets it on Table sentences. Its button starts nothing.", [["Previous sessions recommended", guardPlay]]],
+    ["BY TODAY on Learn, on a made-up plan: a trip four weeks off, the plan begun 14 days ago, 11 sessions played.", [["BY TODAY", () => labByToday()]]],
+  ]);
+  group("As someone new", [
+    ["A place's page for someone who has played nothing: that is where \u201cNeeded before \u2026\u201d shows. Only the back arrow works.", [["Table", () => placePageMock("table")], ["Paying", () => placePageMock("paying")], ["Help", () => placePageMock("help")]]],
+  ]);
+  box.appendChild(el(`<div class="set-d" style="margin-top:14px">Settled and waiting for chapter 3, so no longer in the box above: the new intake, BY TODAY at one session a day, and the Known screen. Their switches are in the staging list near the bottom of this page.</div>`));
+  return box;
+}
 function lookFixesBox() {
   const box = el(`<div class="lab-row" id="look-box" style="border:1px solid var(--accent);border-radius:10px;padding:10px;display:block;margin-bottom:8px"></div>`);
   const head = t => el(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px"><span style="font-weight:700">${t}</span></div>`);
@@ -683,7 +719,7 @@ const _tripSeg = (after, ctx) => {
 const _segRow = (text, seg, after) => { const r = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><span></span></div>`); r.firstElementChild.textContent = text; const put = () => { if (r.children[1]) r.children[1].remove(); r.appendChild(seg(() => { put(); if (after) after(); })); }; put(); return r; };
 const _WALK_C = {
   trip:  { n: "The trip is in", seg: _tripSeg, wrap: true },
-  pace:  { n: "5. BY TODAY at one a day", f: "pace-daily" },
+  pace:  { n: "BY TODAY at one a day", f: "pace-daily" },
   plan:  { n: "", seg: (after, ctx) => { const s = el(`<span style="flex:1 1 100%;color:#b9bdd6"></span>`); s.textContent = ctx && ctx.note ? ctx.note() : ""; return s; }, wrap: true },
 };
 const _WALK_ON = { plan: ["trip"], bytoday: ["pace", "plan"] };
@@ -733,34 +769,19 @@ const _toPlaces = () => { if (typeof _learnView !== "undefined") { _learnView = 
 const _toPhrases = () => { if (typeof _learnView !== "undefined") { _learnView = "phrases"; renderLearn(); } };
 const _learnSeg = (f, redraw) => after => _lookSeg(f, () => { redraw(); if (_lookCur) _lookCur.ring(true); after(); });
 const LOOK_SECTIONS = [
-  { f: "places-page", title: "1. Learn: Places, and a page for each place", seg: after => _lookSeg("places-page", () => { after(); }), rows: add => {
-    add.note("Why: your notes. Topics was \u201cjust showing words met \u2026 its to drill by topic\u201d, with the Stats icons; and the list of every line on Stats \u201calmost reads like a raw excel\u201d. Chat ruled the rest on 12/28: the segment is named Places; a place offers Review (the lines you have met there) and its next session, and going ahead is only ever through a real session. After: six tiles with their icons and one line each. A tile opens the place's page: the summary, Review, the next session there, and that place's sessions as the same rows Journey has. Stats' place tiles open the same page, so the long list is gone. The lines are still there, one tap further in: the small arrow on a session row opens its cards.");
+  { f: "places-page", title: "1. Places on Learn, and a place on Stats", rows: add => {
+    add.note("Why this changed: you liked the new Places screens, and said three things. One, Stats should not open a learning page: \u201cshouldnt it first show something like success rate by session and show whats been met that way?\u201d, with the full list under it, not named for one side (\u201cWhat you hear\u201d). Two, Learn should not carry the stats: \u201cwe shouldnt be blending the use of each tab\u201d. Three, a place not begun should just say Not started. After, on Learn: a place's page shows how much is met, Review, the next session and its sessions; no rates, no list of replies. After, on Stats: a place opens a sheet of its own, with the place's line, each session with its success rate and how much of it is met, and Full list at the bottom for every word and phrase. A session's rate shows once it has ten answers of its own.");
     add.show("Learn, Places.", { tab: "learn", prep: () => { if (!document.querySelector(".place-tile, .topic")) _toPlaces(); }, find: ".topics-intro", noRing: true, seg: _learnSeg("places-page", _toPlaces), say: "After: six tiles with icons; tap one for its page. Before: the six rows with a score, as it is live." });
-    add.node(_btnRow("A place's page, straight in. Yours has every session played, so the second button draws it for someone who has played nothing: that is where \u201cNeeded before \u2026\u201d shows.", [["Table, as you", () => renderPlacePage("table")], ["Table, for someone new", () => placePageMock("table")], ["Paying, for someone new", () => placePageMock("paying")]]));
-    add.node(_btnRow("From Stats: tap any place tile there and it opens the same page.", [["Open Stats", () => navTo("progress")]]));
+    add.show("Stats: tap a place there.", { tab: "progress", find: ".screen-head", noRing: true, say: "After: a place opens a sheet by session, with Full list at the bottom. Before: the list of every line, as it is live." });
   } },
-  { f: "requires-guard", title: "2. Learn: a session that needs another first says so", rows: add => {
-    add.note("Why: your note, \u201ci dont want them to jump into sesions they arent prepared for \u2026 We may need to make popups if people havent completed pre-requisite sessions if we dont want to restrict them\u201d. After: on Journey, and on a place's page, tapping a session whose words are taught in a session you have not played opens a small sheet. It names the first session needed and plays it. There is no \u201cplay it anyway\u201d: someone who really knows the words marks that session Known, which is the honest way past. Before: any session starts, as it is live. You will not meet this in your own record, since you have played everything, so the button shows the sheet as someone new would get it.");
-    add.node(_btnRow("The sheet, as someone who has played nothing gets it on Table sentences. Its button starts nothing here.", [["See the sheet", () => { const all = DECK.stages.flatMap(st => st.lessons), l = all.find(x => x.id === "sent-table") || all.find(x => (x.items || []).some(i => i.sentence)); const need = l ? sessionRequires(l) : []; if (!l || !need.length) return toast("Nothing is needed before that session in this deck."); requiresSheet(l, need, true); }]]));
+  { f: "requires-guard", title: "2. Learn: a session that needs earlier ones says so", rows: add => {
+    add.note("Why this changed: you liked the pop-up and asked for a different title (\u201cPrevious Sessions Recommended \u2026 with maybe some caution or alert icon\u201d) and for the Known line to be \u201cmore of a whisper\u201d. After: the title reads Previous sessions recommended beside a caution mark; one sentence says which session and why; Play is the big button; the Known line is small, under the buttons. It still has no \u201cplay it anyway\u201d. You will not meet it in your own record, so the picture of it is under Screens to revisit, below this box.");
   } },
   { f: "phrases-tidy", title: "3. Learn: the Phrases list, tidied", rows: add => {
     add.note("Why: your note that some words start with a capital and some do not (\u201cgracias\u201d was there both ways). Chat ruled 12/28: in this list only, every entry starts with a capital; the practice words from Sounds you'll say leave the list; and each phrase shows once (the numbers were listed in three sessions). The sessions themselves are untouched.");
     add.show("Learn, Phrases.", { tab: "learn", prep: () => { if (!document.querySelector("#pb-list")) _toPhrases(); }, find: ".pb-seg", noRing: true, seg: _learnSeg("phrases-tidy", _toPhrases), say: "After: every entry starts with a capital, no Sounds you'll say group, no repeats. Before: the list as it is live. Open a words group to see it." });
   } },
-  { f: "intake-short", title: "4. The new intake: what is settled", rows: add => {
-    add.note("Kept together under one switch until you ship the whole intake. Chat closed the loop on 12/23 with none of your calls contested. Settled on your word: the adjective forms as bubbles at the size named Bigger, the goal page's line (Stay on plan and you'll impress yourself at the caf\u00e9, the restaurant, the shop, and more.), \u201cAll of Chapters 1 and 2\u201d, the far-trip line about finishing in four weeks, no Coming tag on chapter 3, and four checkmarks again. The minutes read ~4, not ~6: your record's middle session is 3.5 minutes and its average 3.8. Settled 12/28, your two picks on the adjective screen: the line under each choice reads Men usually use -o forms / Women usually use -a forms, and the buttons keep \u201c-o forms\u201d and \u201c-a forms\u201d on them. The other sides are gone, and so is that screen's own switch.");
-    add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The adjective screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })], ["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
-    add.node(_btnRow("The goal page at a distance. The bar on that page switches between them.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])));
-  } },
-  { f: "pace-daily", title: "5. Learn: BY TODAY moves one session a day (kept; ships with the intake)", rows: add => {
-    add.note("You said the logic and the screen look good, so it is kept. It is not shipped on its own: the plan page people see today still says so many sessions a week, and the line would disagree with it. It goes live with the new intake, whose goal page says one session a day.");
-    add.node(_btnRow("The picture again: trip four weeks off, plan began 14 days ago, 11 sessions played.", [["See BY TODAY on a made-up plan", () => labByToday()]]));
-  } },
-  { f: "known-reminder", title: "6. After a first perfect session: a screen about Known (kept; ships with the intake)", rows: add => {
-    add.note("You said it looks good, so it is kept as it is: Great work! Every answer right., Good to know under it, the sentence, then the swipe drawing. It goes live with the new intake, which teaches Known first. A screen of its own, between the last exercise and the session's end. Once ever: after your first chapter session with every answer right, while chapter 1 still has sessions not played, and never for someone who has already marked a session Known. Never after a review.");
-    add.node(_btnRow("Plays that screen, then a session's end with made-up rows. Nothing is recorded.", [["Play it", () => { const sc = state.scoresCache || computeScores(); const same = { readiness: sc.readiness, momentum: sc.momentum, retention: sc.retention }; knownTipScreen(() => renderHome({ ceremony: { before: same, after: same, facts: { newN: 7, stronger: 0, restored: 0, soloed: 0 } } })); }]]));
-  } },
-  { f: "prices-hour", title: "7. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+  { f: "prices-hour", title: "4. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));

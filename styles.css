@@ -3247,3 +3247,11 @@ html.look-sub-bar #app > .profile-edit.pe-look { padding-top: calc(env(safe-area
 .place-done { font-size: var(--type-2); color: var(--text-dim); margin: 0 4px; }
 .place-mock { font-size: var(--type-2); line-height: 1.4; color: var(--text); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 10px; margin: 0 0 12px; }
 .place-page .pf-k:first-child { margin-top: 6px; }
+/* v766: the guard sheet's title with its caution mark and its whisper; the Stats place sheet's Full list button */
+.rq-title { display: flex; align-items: center; gap: 9px; }
+.rq-title .rq-ic { display: inline-flex; flex: none; color: var(--accent-2); }
+.rq-whisper { font-size: var(--type-1); line-height: 1.4; color: var(--text-dim); text-align: center; margin: 6px 8px 0; opacity: .8; }
+.st-full { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin-top: 18px; padding: 13px 14px; text-align: left; cursor: pointer;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius, 14px); color: var(--text); font-family: var(--font-display); font-size: var(--type-3); font-weight: var(--w-head); }
+.st-full small { display: block; font-family: var(--font-text); font-size: var(--type-2); font-weight: 400; color: var(--text-dim); margin-top: 2px; }
+.st-full svg { flex: none; color: var(--text-dim); }

@@ -538,3 +538,6 @@ luminous law.)
 - 2026-12-28 — The Phrases list shows a capital first letter on every entry (display only) and lists no Sounds carrier.
 - 2026-12-28 — (Tom) A place gets its own page, in place of the list of every line with Met or Not yet; Stats and Learn's Places both open it. Staged.
 - 2026-12-28 — (Tom) Learners should not jump into a session they are not prepared for; where the app does not lock, it says what must come first. Staged as a sheet with no "play it anyway" (Code's reading; the way past is Known).
+- 2026-12-28 — (Tom) Each tab keeps its own job: a place on Stats shows its record (success rate and what is met, by session, then the full list); a place on Learn shows what to do (Review, the next session, its sessions) and no rates. Stats never opens a learning page. Staged.
+- 2026-12-28 — (Tom) The pop-up for a session that needs earlier ones is titled "Previous sessions recommended" with a caution mark, and the Known line is a whisper under the buttons. Staged.
+- 2026-12-28 — (Tom) The Test Lab keeps a standing shelf of screens to revisit, grouped (Journeys, Hints and pop-ups, As someone new); a settled change that is only waiting to ship leaves the What changed box for it.
