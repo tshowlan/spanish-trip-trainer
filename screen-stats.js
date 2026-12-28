@@ -202,6 +202,7 @@ function _stSheetClose(wrap) {
 
 /* ---- the place sheet: sentences low first, words low first, What you hear ---- */
 function statsPlaceSheet(p) {
+  if (isStaged("places-page") && typeof renderPlacePage === "function") return renderPlacePage(p.key);   // 12/28: one page per place, shared with Learn's Places, in place of the list of every line
   if (isStaged("places-record")) return statsPlaceRecordSheet(p);
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const rows = (list, kind) => list.map(m => `<div class="st-shrow${m.strength < RETENTION_FADE ? " low" : ""}"><span>${m.it.es}</span><b>${m.strength}</b></div>`).join("");

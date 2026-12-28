@@ -2080,6 +2080,47 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v765 (2026-12-28): the header and Profile round SHIPPED (six); Places, the place page, the requirements guard and the Phrases list STAGED
+2026-12-28 — Chat: going ahead by place ruled (docs/rulings-1228-places.md): the session/review rule ratified, with "new" defined so
+variations stay in review (12/22 stands); requirements by one test, as pack data; Topics renamed Places; Phrases list capitalized,
+Sounds carriers out. Back from Code: the audit of the requirements table (docs/report-1228-requires-audit.md). With Tom: two draft
+lines ("Needed before Table sentences." and the Places intro), Home's Review with no sheet, the shared place page.
+Tom 12/28: "Yes ship the header and profile round." "yes i agree with shouldnt mix new lines and met lines unless planned in the
+learning journey. Yes aligned with a place page." "i think its okay if someone goes to drill specific topics but i dont want them to
+jump into sesions they arent prepared for ... We may need to make popups if people havent completed pre-requisite sessions if we dont
+want to restrict them."
+- **SHIPPED, six:** `flame-home`, `tab-titles`, `sub-bar`, `back-where`, `profile-sections`, `profile-no-title` leave STAGED (their
+  looks stay in LOOK_CLASSES, so what ships is what he played). Their Test Lab entries and the helpers `_profSeg`, `_headSeg` are
+  deleted. The old sides of `renderProfile` and the old Topics rows are now dead code, to delete in a quiet build.
+- **`PACK_REQUIRES`** (curriculum.js, pack data): chat's table as ruled, plus what the test found beyond it, each marked AUDIT.
+  `sessionRequires(l)` (screen-learn.js) follows the chain; `unmetRequires(l)` drops what is played or Known; an id the deck does
+  not hold is passed over (the number sessions exist only with prices-hour on).
+- **STAGED `places-page`:** the segment reads Places; six tiles with the Stats icon and one line ("13 of 50 met · 1 to review"; no
+  percentage, so Learn and Stats stop showing two different numbers for one place); the dietary row drawn the same way under them.
+  `renderPlacePage(key)`: back arrow, icon, name; the Stats sheet's own summary line; Review (met lines, with how many are due);
+  Go further here: `placeNext(pl)`, one session, the first unplayed in the chain, with "Needed before <session>." when it is not the
+  place's own; Sessions here: the place's sessions as Journey's own rows (`_lessonRow`: a tap plays, the caret reads the cards);
+  What you hear: a count, the list one tap further. Stats' place tiles open the same page (`statsPlaceSheet`), so the list of every
+  line is gone under this switch. `placePageMock(key)` draws it for someone who has played nothing (state swapped in memory only).
+- **STAGED `requires-guard`:** a Learn row whose session has unplayed requirements opens `requiresSheet`: "First: <session>", one
+  sentence, Play as the big button, Not now. No "play it anyway": the way past is Known. Its own sheet, since confirmSheet makes
+  Cancel the big button.
+- **STAGED `phrases-tidy`:** capital first letter on the Spanish and the English of every entry (display only), no Sounds you'll say
+  group, each phrase once (first session that holds it; groups left empty are not drawn).
+- The box is 1 to 7: Places and the page, the guard, the Phrases list, then the intake, BY TODAY, the Known screen, the numbers.
+- NOT built: Home's Review with no sheet (Tom has not answered it); the dietary word "gluten" as a requirement for Counter and Shop
+  (a fixed table cannot see the profile; reported to chat); required account step (intake).
+- Checks (preview only, 393x852, a made-up user with 12 sessions played; no motion seen): the requirement chain for fourteen
+  sessions read back; `placeNext` for the six places; the Places tiles; Table's page as that user and as someone new (First words
+  offered, "Needed before Table words · Part 1."), state unchanged after the picture; the guard on Table sentences · Part 1 from
+  Journey (three sessions named, nothing started, Not now returns), and its Test Lab picture (starts nothing, state byte-identical);
+  a place opened from Stats returns to Stats, from Learn to Learn's Places; What you hear opens its list; Phrases: 30 groups to 26,
+  no lower-case first letter, no Sounds group; Before / After from the Show me bars. Staging OFF after a reload: the six read
+  shipped and the three staged read off; Home keeps its bar, flame and Back up card; Learn has the shrinking name in Plus Jakarta
+  Sans on the grey band, the segment still says Topics with the old rows; Stats' place tile opens the old list; Profile is in
+  sections with no title; Your trips has no Tripfluent bar and goes back to Profile; a tab opens at its top.
+  Joined check (30 files) passes. Console: only the old errors.
+
 ## v764 (2026-12-28): the header's band SETTLED on the soft grey (inside `tab-titles`, STAGED)
 Tom 12/28: "lets move forward with grey soft". A pick, not a ship word: `tab-titles` stays staged.
 - The band behind the name is the tab bar's grey over the ground with a soft lower edge (a mask), rising 20 with the shrinking word.

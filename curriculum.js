@@ -1384,6 +1384,47 @@ const TRANSPORT_OPTIONS = [
   { key: "ferry", label: "Ferry / boat" }
 ];
 
+/* WHAT MUST COME FIRST (chat 12/28, docs/rulings-1228-places.md §2). Pack data: no rule in the engine works it out.
+   THE TEST: session A comes before session B if A is where a word the learner has to SAY in B first gets its card. Words that ride a
+   hint by rule and words only heard create no requirement. Sounds you'll say and Words you'll hear are never requirements.
+   `any` comes before every later session; `sentence` before every sentence session; `by` is the session's own list. A list need not
+   repeat what its own entries require: the reader follows the chain. An id the learner's deck does not hold is passed over (the number
+   sessions exist only where prices-hour is on).
+   Chat's table is here as ruled. The lines marked AUDIT are what the test found beyond it on 12/28 (Code's run over the pack, reported
+   in docs/report-1228-requires-audit.md): they are IN, because the test is the rule, and chat may strike any of them. */
+const PACK_REQUIRES = {
+  spain: {
+    any: ["sp0-first-words-1", "sp0-first-words-2"],
+    sentence: ["sp0-numbers", "sp0-numbers-ear", "asks-1", "asks-2"],
+    by: {
+      "sp0-first-words-2": ["sp0-first-words-1"],
+      "sp0-numbers-ear": ["sp0-numbers"],
+      "w-counter-2": ["w-counter-1"],
+      "w-table-2": ["w-table"],
+      "asks-2": ["asks-1"],
+      "sent-counter": ["w-counter-1", "w-counter-2",
+        "w-table", "w-paying"],                       // AUDIT: gas, mesa, dentro (Table words 1); tarjeta, efectivo (Paying words)
+      "sent-table": ["w-table", "w-table-2", "w-bathroom",
+        "w-counter-1", "w-counter-2"],                // AUDIT: copa (Counter words 1); vino, agua (Counter words 2)
+      "sent-table-p2": ["sent-table",
+        "w-paying"],                                  // AUDIT: la cuenta (Paying words)
+      "sent-table-2": ["sent-table", "sent-table-p2"],
+      "sent-street": ["w-street",
+        "w-signs", "w-bathroom", "w-paying"],         // AUDIT: entrada, libre (Signs); bano (Bathroom words); cuanto (Paying words)
+      "sent-shop": ["w-signs", "w-days",
+        "w-paying", "w-counter-2"],                   // AUDIT: cuanto, tarjeta (Paying words); para llevar (Counter words 2)
+      "sent-help": ["w-help",
+        "w-street"],                                  // the Help row, named by the test: Help words; AUDIT: farmacia, cerca (Street words)
+      "sent-paying": ["w-paying", "num-past-ten", "num-prices-1", "num-prices-2",
+        "w-counter-1", "w-street"],                   // AUDIT: cafe (Counter words 1); todo (Street words)
+      "num-past-ten": ["sp0-numbers", "sp0-numbers-ear"],
+      "num-prices-1": ["num-past-ten"],
+      "num-hour": ["num-past-ten"],
+      "num-prices-2": ["num-prices-1"],
+    },
+  },
+};
+
 if (typeof module !== "undefined") {
-  module.exports = { CURRICULUM, ALLERGENS, LODGING_OPTIONS, TRANSPORT_OPTIONS };
+  module.exports = { CURRICULUM, ALLERGENS, LODGING_OPTIONS, TRANSPORT_OPTIONS, PACK_REQUIRES };
 }

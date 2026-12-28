@@ -137,7 +137,7 @@ function _lessonRow(l, isNext) {
   // OPTION A (Tom 9/21, staged): ONE tap anywhere on the row starts the lesson; the arrow on the right, in its own zone behind a
   // hairline, opens what's inside. A miss lands on "start", the commoner intent.
   if (isKnownRow) row.addEventListener("click", () => { if (typeof toast === "function") toast("Marked known. Swipe left to remove it."); });   // a known row never starts (Tom 10/31): the learner said not to teach it
-  else row.addEventListener("click", () => { window._lessonFrom = "learn"; window._learnScroll = window.scrollY || 0; if (typeof pausedDue === "function" && pausedDue(l)) return pausedSheet(l); enterWith(row, () => startLesson(l)); });   // remember where the list was, so the row is back in its place on return
+  else row.addEventListener("click", () => { window._lessonFrom = "learn"; window._learnScroll = window.scrollY || 0; if (isStaged("requires-guard")) { const need = unmetRequires(l); if (need.length) return requiresSheet(l, need); } if (typeof pausedDue === "function" && pausedDue(l)) return pausedSheet(l); enterWith(row, () => startLesson(l)); });   // remember where the list was, so the row is back in its place on return
   const pk = row.querySelector(".pk-zone");
   if (pk) { row.classList.add("has-peek"); pk.addEventListener("click", e => { e.stopPropagation(); _togglePeek(row, l); }); }
   if (isStaged("learn-known") || isStaged("learn-reset-swipe")) _swipeReset(row, l);   // the swipe: Known (staged learn-known) and Reset (lab)
@@ -308,8 +308,10 @@ function _journeyView(scroll) {
 // coverage display and topic-drill action are ONE surface: a row names the topic, shows why,
 // and IS the entry into Practice prefiltered to that scenario (decisions 2026-07-18).
 function _placesView(scroll) {   // STAGED review-places (Tom 11/4): Topics = the six places, each a review door
-  scroll.appendChild(el(`<div class="topics-intro">Your six places. Tap one to review it.</div>`));
-  (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).forEach(pl => {
+  const tiles = isStaged("places-page");   // 12/28: a place is a tile with its icon, and opens its page
+  if (tiles) _placesTiles(scroll);
+  else scroll.appendChild(el(`<div class="topics-intro">Your six places. Tap one to review it.</div>`));
+  (tiles ? [] : typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).forEach(pl => {
     const st = statsPlace(pl), met = st.met.map(m => m.it), pct = st.notYet ? 0 : st.score;
     const band = st.notYet ? "t-none" : pct >= 65 ? "t-strong" : pct >= 40 ? "t-fair" : "t-low";
     const label = st.notYet ? "Not yet" : st.known ? "Known" : pct >= 65 ? "Strong" : pct >= 40 ? "Fair" : "Low";
@@ -334,7 +336,8 @@ function _placesView(scroll) {   // STAGED review-places (Tom 11/4): Topics = th
       const sent = all.filter(it => !it.card), met = sent.filter(it => { const s = state.learn && state.learn[it.id]; return s && s.exposures >= 1; });
       const pct = met.length ? Math.round(met.reduce((a, it) => a + itemStrength(state.learn[it.id]), 0) / met.length) : 0;
       const band = !met.length ? "t-none" : pct >= 65 ? "t-strong" : pct >= 40 ? "t-fair" : "t-low";
-      const row = el(`<div class="topic ${band}" role="button">
+      const row = tiles ? el(`<div class="topic place-tile" role="button"><span class="place-ic">${icon("bookmark", 24)}</span><div class="tmain"><div class="tname">Your dietary lines</div><div class="tsub">${lines.length} line${lines.length === 1 ? "" : "s"}${met.length ? ` \u00b7 ${met.length} met` : " \u00b7 none met yet"}</div></div><span class="chev">${icon("caret-right", 15)}</span></div>`)   // under the six, drawn as they are, and not counted as a place (chat 12/28 §3)
+      : el(`<div class="topic ${band}" role="button">
         <div class="tmain">
           <div class="trow"><span class="tname">Your dietary lines</span><span class="tpct">${met.length ? pct + "%" : ""}</span></div>
           <div class="tbar"><i style="width:${pct}%"></i></div>
@@ -375,6 +378,137 @@ function _topicsView(scroll) {
   });
 }
 
+/* ===== GOING AHEAD BY PLACE (chat 12/28, docs/rulings-1228-places.md; STAGED "places-page" and "requires-guard") =====
+   THE RULE: new lines are learned in a session, met lines are reviewed, no run mixes the two. A place offers Review (its met lines) and
+   ONE session: the first unplayed in the chain (what must come first, then the place's own in pack order). What must come first is pack
+   data (curriculum.js PACK_REQUIRES); this only reads it. A Known session counts as played. */
+function _deckSessions() { return DECK ? DECK.stages.flatMap(st => st.lessons) : []; }
+function sessionPlayed(l) { return !!(l && state.lessons[l.id]); }   // played or marked Known: both leave a record
+function sessionRequires(l) {   // every session that must be played before this one, in pack order: its own list and the lists of those
+  const R = (typeof PACK_REQUIRES !== "undefined") && PACK_REQUIRES[(state.profile && state.profile.destination) || state.active || "spain"];
+  if (!R || !l) return [];
+  const all = _deckSessions(), at = id => all.findIndex(x => x.id === id), isSent = x => !!(x.sentences || (x.items || []).some(i => i.sentence));
+  const direct = x => { const i = at(x.id);
+    return (R.any || []).concat(isSent(x) ? (R.sentence || []) : []).filter(id => at(id) < i)   // the two general lists reach only later sessions
+      .concat((R.by && R.by[x.id]) || []).filter(id => id !== x.id && at(id) >= 0); };          // an id this deck does not hold is passed over
+  const seen = new Set(), walk = x => direct(x).forEach(id => { if (seen.has(id)) return; seen.add(id); walk(all[at(id)]); });
+  walk(l);
+  return all.filter(x => seen.has(x.id));
+}
+function unmetRequires(l) { return sessionRequires(l).filter(x => !sessionPlayed(x)); }
+function placeSessions(pl) { const all = _deckSessions(); return pl.lessons.flatMap(_stLessons).sort((a, b) => all.indexOf(a) - all.indexOf(b)); }
+function placeNext(pl) {   // the one session a place offers; `before` is set when it is not the place's own
+  const own = placeSessions(pl).find(l => !sessionPlayed(l)); if (!own) return null;
+  const need = unmetRequires(own);
+  return need.length ? { l: need[0], before: own } : { l: own, before: null };
+}
+/* A SESSION THAT NEEDS ANOTHER FIRST SAYS SO (Tom 12/28, STAGED "requires-guard": "i dont want them to jump into sesions they arent
+   prepared for ... We may need to make popups if people havent completed pre-requisite sessions if we dont want to restrict them").
+   The sheet names the first session needed and plays it. There is no "play it anyway": the honest way past is Known, which tells the
+   app those words are yours. The words are Code's drafts (ledger). */
+function requiresSheet(l, need, demo) {
+  document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
+  // its own sheet, not confirmSheet: there the big button is Cancel (it guards erasing); here the big button is the way forward
+  const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet"><div class="sheet-grab"></div>
+    <div class="sheet-title"></div><div class="confirm-body"></div>
+    <button class="btn" id="rq-play"></button><button class="confirm-ghost" id="rq-no">Not now</button></div></div>`);
+  wrap.querySelector(".sheet-title").textContent = `First: ${need[0].title}`;
+  wrap.querySelector(".confirm-body").textContent = `${l.title} uses words that are taught ${need.length > 1 ? `in ${need.length} sessions you have not played. The first is ${need[0].title}.` : "there."} Already know them? Swipe that session on Learn and mark it Known.`;
+  wrap.querySelector("#rq-play").textContent = `Play ${need[0].title}`;
+  const close = () => { wrap.classList.remove("show"); setTimeout(() => wrap.remove(), 260); };
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => wrap.classList.add("show")); setTimeout(() => wrap.classList.add("show"), 60);   // the timer is the fallback when frames are not running
+  wrap.querySelector(".sheet-backdrop").addEventListener("click", close);
+  wrap.querySelector("#rq-no").addEventListener("click", close);
+  wrap.querySelector("#rq-play").addEventListener("click", () => {
+    close();
+    if (demo) return toast("A picture: nothing starts from here.");
+    window._lessonFrom = "learn";
+    if (typeof pausedDue === "function" && pausedDue(need[0])) return pausedSheet(need[0]);
+    startLesson(need[0]);
+  });
+}
+// the six tiles: the place's icon (Stats' own), its name, one line. A tap opens the place's page.
+function _placesTiles(scroll) {
+  scroll.appendChild(el(`<div class="topics-intro">Your six places. Review one, or go further there.</div>`));   // chat's draft 12/28, Tom's ear
+  const dueIds = new Set((typeof dueForReview === "function" ? dueForReview() : []).map(i => i.id));
+  (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).forEach(pl => {
+    const st = statsPlace(pl), dueN = (st.met || []).filter(m => dueIds.has(m.it.id)).length;
+    const line = st.known ? "Marked Known" : !st.metN ? "Not started" : `${st.metN} of ${st.total} met${dueN ? ` \u00b7 ${dueN} to review` : ""}`;
+    const row = el(`<div class="topic place-tile" role="button"><span class="place-ic">${icon(pl.icon, 24)}</span><div class="tmain"><div class="tname">${pl.name}</div><div class="tsub">${line}</div></div><span class="chev">${icon("caret-right", 15)}</span></div>`);
+    row.addEventListener("click", () => renderPlacePage(pl.key));
+    scroll.appendChild(row);
+  });
+}
+/* THE PLACE PAGE (Tom 12/28, of the list of every line with Met or Not yet: "It almost reads like a raw excel. We should think of a much
+   better way to deliver this or have someone click multiple times to read this if they want"; "Yes aligned with a place page"). One page
+   for a place, opened from Learn's Places and from Stats' place tiles: the summary line (the Stats sheet's own words), Review, the next
+   session there, and the place's sessions as the same rows Journey has (a tap plays, the caret reads the cards). The lines themselves
+   are one more tap away, inside each session. */
+let _placeBack = null;
+function renderPlacePage(key, opts) {
+  const pl = (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).find(p => p.key === key); if (!pl) return;
+  const from = typeof cameFrom === "function" ? cameFrom() : null;
+  if (from) _placeBack = from;
+  const mock = !!(opts && opts.mock);
+  clearFooter(); document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
+  const app = $("#app"); app.innerHTML = ""; window.scrollTo(0, 0);
+  const st = statsPlace(pl), a = st.answers || { n: 0, ok: 0 };
+  const wrap = el(`<div class="settings place-page learn"></div>`);
+  wrap.appendChild(el(`<div class="set-head"><button class="close-btn" id="back">${icon("caret-left", 26)}</button><span class="place-ic">${icon(pl.icon, 24)}</span><h2>${pl.name}</h2></div>`));
+  if (mock) wrap.appendChild(el(`<div class="place-mock">A picture from the Test Lab: this place for someone who has played nothing. Only the back arrow works.</div>`));
+  const line = st.known ? "Marked Known. It is not taught or reviewed." : st.notYet ? "Not started. Its first session opens it."
+    : st.rate != null ? `${st.rate}% success rate, all time: ${a.ok} of ${a.n} answers right. ${st.metN} of ${st.total} met.`
+    : `${st.metN} of ${st.total} met.${a.n ? ` ${a.n} answer${a.n === 1 ? "" : "s"} so far; the rate shows at ${typeof PLACE_RATE_MIN !== "undefined" ? PLACE_RATE_MIN : 20}.` : ""}`;
+  wrap.appendChild(el(`<div class="place-line">${line}</div>`));
+  const body = el(`<div class="place-body"></div>`); wrap.appendChild(body);
+  const sec = t => { const k = el(`<div class="pl-k pf-k"></div>`); k.textContent = t; return k; };
+  // Review: the lines met here, and how many are due
+  const met = (st.met || []).map(m => m.it);
+  if (met.length) {
+    const dueIds = new Set((typeof dueForReview === "function" ? dueForReview() : []).map(i => i.id)), dueN = met.filter(it => dueIds.has(it.id)).length;
+    const r = el(`<div class="set-row place-review" role="button" style="cursor:pointer"><div><div class="set-t">Review</div><div class="set-d">${met.length} met here${dueN ? `, ${dueN} due` : ""}</div></div><span class="chev">${icon("caret-right", 20)}</span></div>`);
+    r.addEventListener("click", () => startReview(met, { label: pl.name }));
+    body.appendChild(r);
+  }
+  // Go further: one session, the first unplayed in the chain
+  const nx = placeNext(pl);
+  body.appendChild(sec("Go further here"));
+  if (nx) {
+    body.appendChild(_lessonRow(nx.l, true));
+    if (nx.before) body.appendChild(el(`<div class="place-need">Needed before ${nx.before.title}.</div>`));   // chat's draft 12/28, Tom's ear
+  } else body.appendChild(el(`<div class="place-done">Every session here is played.</div>`));
+  // the place's own sessions, as Journey draws them
+  body.appendChild(sec("Sessions here"));
+  placeSessions(pl).forEach(l => body.appendChild(_lessonRow(l, false)));
+  // what you hear there: a count, and the list one tap away
+  const sents = (st.items || []).filter(it => it.sentence), heard = (typeof _placeHeard === "function") ? _placeHeard(sents) : new Set();
+  const replies = [], seenR = new Set();
+  sents.forEach(it => (it.replies || []).forEach(r => { const k = (typeof _replyKey === "function") ? _replyKey(r[0]) : r[0]; if (seenR.has(k)) return; seenR.add(k); replies.push({ es: r[0], en: r[1], heard: heard.has(k) }); }));
+  if (replies.length) {
+    replies.sort((x, y) => (x.heard === y.heard ? 0 : x.heard ? -1 : 1));
+    const r = el(`<div class="set-row" role="button" style="cursor:pointer;margin-top:18px"><div><div class="set-t">What you hear</div><div class="set-d">${replies.filter(x => x.heard).length} of ${replies.length} replies heard</div></div><span class="chev">${icon("caret-right", 20)}</span></div>`);
+    r.addEventListener("click", () => {
+      document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
+      const sh = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div><div class="sheet-title st-shtitle"><span class="st-ic">${icon(pl.icon, 22)}</span>What you hear</div>
+        ${replies.map(x => `<div class="st-shrow${x.heard ? "" : " dim"}"><span>${x.es}<small>${x.en}</small></span><b>${x.heard ? "Heard" : "Not yet"}</b></div>`).join("")}</div></div>`);
+      document.body.appendChild(sh); requestAnimationFrame(() => sh.classList.add("show")); setTimeout(() => sh.classList.add("show"), 60);
+      if (typeof _stSheetClose === "function") _stSheetClose(sh); else sh.querySelector(".sheet-backdrop").addEventListener("click", () => sh.remove());
+    });
+    body.appendChild(r);
+  }
+  if (mock) body.style.pointerEvents = "none";
+  app.appendChild(wrap);
+  wrap.querySelector("#back").addEventListener("click", () => (_placeBack || renderLearn)());
+}
+// the Test Lab's picture: a place as someone who has played nothing sees it (Tom's own record has every session played). Nothing is saved.
+function placePageMock(key) {
+  const from = typeof cameFrom === "function" ? cameFrom() : null; if (from) _placeBack = from;
+  const keep = { lessons: state.lessons, learn: state.learn };
+  try { state.lessons = {}; state.learn = {}; renderPlacePage(key, { mock: true }); }
+  finally { state.lessons = keep.lessons; state.learn = keep.learn; }
+}
+
 function renderLearn() {
   showTabbar("learn");
   clearFooter();
@@ -384,7 +518,7 @@ function renderLearn() {
     <div class="learn-title">Learn</div>
     <div class="segs">
       <button class="seg${_learnView === "journey" ? " active" : ""}" data-v="journey">Journey</button>
-      <button class="seg${_learnView === "topics" ? " active" : ""}" data-v="topics">Topics</button>
+      <button class="seg${_learnView === "topics" ? " active" : ""}" data-v="topics">${isStaged("places-page") ? "Places" : "Topics"}</button>
       <button class="seg${_learnView === "phrases" ? " active" : ""}" data-v="phrases">Phrases</button>
     </div>
   </div>`);

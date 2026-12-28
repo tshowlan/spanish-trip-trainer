@@ -3233,3 +3233,17 @@ html.look-profile-no-title .profile-status { display: none; }
 html.look-sub-bar body:has(#app > .settings:not(.tab-screen), #app > .profile-edit) .topbar { display: none; }
 html.look-sub-bar #app > .settings:not(.tab-screen) { padding-top: calc(env(safe-area-inset-top) + 16px); }
 html.look-sub-bar #app > .profile-edit.pe-look { padding-top: calc(env(safe-area-inset-top) + 24px); }
+
+/* ===== PLACES AND THE PLACE PAGE (v765, STAGED "places-page") ===== */
+.place-ic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; color: var(--accent-2);
+  background: color-mix(in srgb, var(--accent-2) 12%, transparent); }
+.topic.place-tile { gap: 14px; }
+.topic.place-tile .tname { font-size: var(--type-3); }
+.topic.place-tile .tsub { font-size: var(--type-2); margin-top: 3px; }
+.place-page .set-head { gap: 10px; margin-bottom: 10px; }
+.place-page .set-head .place-ic { width: 34px; height: 34px; border-radius: 10px; }
+.place-line { font-size: var(--type-2); line-height: 1.45; color: var(--text-dim); margin: 0 2px 16px; }
+.place-need { font-size: var(--type-2); color: var(--text-dim); margin: -4px 4px 0; }
+.place-done { font-size: var(--type-2); color: var(--text-dim); margin: 0 4px; }
+.place-mock { font-size: var(--type-2); line-height: 1.4; color: var(--text); border: 1px solid var(--accent); border-radius: 10px; padding: 8px 10px; margin: 0 0 12px; }
+.place-page .pf-k:first-child { margin-top: 6px; }

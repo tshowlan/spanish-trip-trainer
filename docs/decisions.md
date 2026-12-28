@@ -530,3 +530,11 @@ luminous law.)
 - 2026-12-28 — (Tom) The band behind the header's name on scroll is the tab bar's grey with a soft lower edge ("lets move forward with grey soft"), not the page's black, a line, or any glow. Staged, not shipped.
 - 2026-12-28 — (Tom) Your trips, and the screens beside it under a tab, should not have the Tripfluent name in the header either (entry 5, `sub-bar`). Staged, not shipped.
 - 2026-12-28 — (Tom) Confirmed on his phone: back from Your trips no longer lands on Home (entry 6, `back-where`). Staged, not shipped.
+- 2026-12-28 — SHIPPED v765 (Tom: "Yes ship the header and profile round"): the header re-cut, the flame on Home only, no Tripfluent bar under a tab, Back to the tab you came from, Profile in sections, no experience title on Profile (names kept).
+- 2026-12-28 — New lines are learned in a session; met lines are reviewed; no run mixes the two. Going ahead at a place is through its next session only. (Tom: "i agree with shouldnt mix new lines and met lines unless planned in the learning journey".)
+- 2026-12-28 — A line is new when it brings an unowned structure, an unmet word, or a carded fixed line. A variation (an owned frame, core played, met words only) is not new and may be first served in review; 12/22 core-first stands. A fourth line with an unmet word goes in a session.
+- 2026-12-28 — Requirements are pack data per session, set by one test: a session comes first if it is where a word said later first gets its card. First words come before everything; Numbers and The asks before any sentence session.
+- 2026-12-28 — Learn's Topics segment is named Places.
+- 2026-12-28 — The Phrases list shows a capital first letter on every entry (display only) and lists no Sounds carrier.
+- 2026-12-28 — (Tom) A place gets its own page, in place of the list of every line with Met or Not yet; Stats and Learn's Places both open it. Staged.
+- 2026-12-28 — (Tom) Learners should not jump into a session they are not prepared for; where the app does not lock, it says what must come first. Staged as a sheet with no "play it anyway" (Code's reading; the way past is Known).

@@ -30,6 +30,11 @@ function phrasebookBody(wrap) {
   const list = el(`<div id="pb-list"></div>`);
   wrap.appendChild(list);
 
+  /* THE LIST, TIDIED (chat 12/28 §4, STAGED "phrases-tidy"; Tom saw "gracias" both ways): every entry shows a capital first letter, here
+     only; a carrier from Sounds you'll say is not an item (10/6) and leaves the list; one phrase, one entry (the numbers sat in three
+     sessions). Display only: the pack's casing and every session stay as they are. */
+  const tidy = isStaged("phrases-tidy");
+  const cap = t => tidy ? String(t || "").replace(/^([\u00bf\u00a1"'(]*)(\p{L})/u, (m, a, b) => a + b.toLocaleUpperCase("es")) : t;
   const kwIndex = buildKwIndex();
   const threadCount = k => (kwIndex.get(k) || []).length;
 
@@ -39,7 +44,7 @@ function phrasebookBody(wrap) {
     const chips = kws.map(k => `<button class="pb-kw ${k === _pbThread ? "on" : ""}" data-kw="${k}">${k}<span class="pb-kw-n">${threadCount(k)}</span></button>`).join("");
     const row = el(`<div class="pb-row">
       <span class="pb-speak-mount"></span>
-      <div class="pb-text"><div class="pb-es">${it.es}</div><div class="pb-en">${it.en}</div>${chips ? `<div class="pb-kws">${chips}</div>` : ""}</div>
+      <div class="pb-text"><div class="pb-es">${cap(it.es)}</div><div class="pb-en">${cap(it.en)}</div>${chips ? `<div class="pb-kws">${chips}</div>` : ""}</div>
       <button class="pb-save ${isSaved(it.es) ? "on" : ""}" aria-label="Save">${icon("bookmark", 20)}</button>
     </div>`);
     row.querySelector(".pb-speak-mount").replaceWith(audioControl(() => speak(it.es)));
@@ -69,8 +74,11 @@ function phrasebookBody(wrap) {
     // ---- normal grouped view ----
     const q = norm(_pbFilter);
     let count = 0;
+    const shown = new Set();
     DECK.stages.forEach(st => st.lessons.forEach(les => {
+      if (tidy && les.sounds) return;                                // Sounds you'll say: carriers, not entries
       const items = les.items.filter(it => {
+        if (tidy) { const k = norm(it.es); if (shown.has(k)) return false; shown.add(k); }   // one phrase, one entry: the first session that holds it
         if (_pbSavedOnly && !isSaved(it.es)) return false;
         if (!q) return true;
         return norm(it.es).includes(q) || norm(it.en).includes(q);
