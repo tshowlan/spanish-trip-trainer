@@ -2080,6 +2080,31 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v756 (2026-12-28): `flags-drawn` SHIPPED; the adjective screen's two picks settled and folded into `intake-short`
+Tom 12/28: "for adjective screen, lets do 'use -o forms' for the line under each and 'with -o forms' for the buttons and #5 for the
+known screen looks good. Yes ship the drawn flags".
+- **SHIPPED: `flags-drawn`** ("Yes ship the drawn flags", his answer to the question asked by name). Out of STAGED; `flagMark()` always
+  draws; a trip's tile on Your trips always carries the flag filling its left end (`.trip-full`); the Test Lab entry is deleted.
+  CLAUDE.md's emoji-flag exception is rewritten: flags are drawn. NOT changed: the live (old) intake still reads `d.flag`, the emoji,
+  on its country choice and its ¡Vamos! toast; those leave when `intake-short` ships (its own flags are drawn already).
+  Where it shows live: Your trips (the tile) and Profile's Your trips row. The trip-complete line and the finished-trip rows on Stats
+  carry it too, but `after-trip` (shipped v705) replaced both screens, so they are not seen in normal use.
+- **SETTLED, folded into `intake-short`: the adjective screen** (was the switch `intake-forms-plain`, now deleted). The line under each
+  choice: "Men usually use -o forms" / "Women usually use -a forms". The buttons: "-o forms (alérgico, vegetariano)" /
+  "-a forms (alérgica, vegetariana)". This is Tom's pick over chat's 12/23 ruling (the words alone); his ear outranks, and it is on the
+  ledger for chat to note. The picks `formhint` and `formbtn`, their bar controls and the "say alérgico" / words-alone sides are
+  deleted. `formsPlain()` now reads `intakeShort()`. The trip profile editor's line under staging is unchanged
+  ("Men usually say alérgico, women alérgica.", passed by chat 12/23).
+- **Kept as built: the Known screen** (`known-reminder`; "looks good" is not a ship word, and it goes live with the intake, which
+  teaches Known first). Its Test Lab note now says so.
+- The box is renumbered 1 to 4: the intake (with a button straight to the adjective screen), BY TODAY, the Known screen, the numbers.
+- Checks (preview only, 393x852, a made test profile; the pane shows no motion): staging OFF after a fresh load: `flags-drawn` reads
+  shipped, Your trips tile 74 tall with a 72x72 flag pane, no emoji flag and no sideways overflow, Profile's row carries one drawn
+  flag, the editor's adjective buttons and line are the live ones (cansado), state unchanged. Staging on after a reload: box 1 to 4;
+  the adjective screen shows the three rows with the two lines, pills 50 tall, a pick holds and enables Continue, the bar has nothing
+  to flip; the editor shows the settled buttons; BY TODAY's bar reads "2."; the Known screen plays and Continue reaches Home.
+  Joined check (30 files) passes. Console: only the two old errors (the wordmark's width "auto").
+
 ## v755 (2026-12-23): `three-to-a-tag` SHIPPED; chat's close of the intake loop; Tom's tenth round (the rest staged)
 2026-12-23 — Chat: intake loop closed (docs/rulings-1223-intake-close.md): Tom's 12/22 calls recorded; "~4 minutes" stands; two-a-day
 closed, no guard; adjective buttons are the words alone; "All 3 chapters" flagged against the 11/20 goal decision and deferred to

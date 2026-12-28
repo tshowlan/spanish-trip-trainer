@@ -3154,7 +3154,7 @@ body:has(.onb-hello) .topbar { display: none; }
 .pl-foot.pl-quiet { color: var(--text-dim); }
 
 /* ============================== v750 (Tom's fifth round, 12/21; STAGED) ============================== */
-/* a drawn flag beside a name, at the size of the words (flags-drawn) */
+/* a drawn flag beside a name, at the size of the words (flags-drawn, shipped v756) */
 .flag-art.flag-in { display: inline-block; vertical-align: -0.16em; margin-right: 0.1em; }
 /* the trip profile editor in the intake's style (profile-edit-look) */
 .profile-edit.pe-look { padding-top: 24px; }   /* Back sits where the intake's Back sits (66 from the top at 393 wide) */

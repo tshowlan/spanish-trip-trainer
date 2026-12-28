@@ -8,11 +8,11 @@ const destInfo = k => DESTINATIONS.find(d => d.key === k) || DESTINATIONS[0];
 /* FLAGS, DRAWN (Tom 12/21: "to not make it AI slop we shouldnt use emojis lets look at other options", "We may need to redo flags throughout
    the app"). An emoji flag is the phone's own drawing, glossy and different on every system. These are flat, cut round, in the flag's own
    colours. Spain without its arms; Mexico with a plain mark where the eagle sits, so it is not read as Italy. Used by the intake only, so far. */
-// A flag beside a name, anywhere outside the intake (STAGED "flags-drawn", Tom 12/21: "Yea lets swap the emoji flags elsewhere"): the drawn
-// flag at the size of the words, or the emoji while the switch is off.
+// A flag beside a name, anywhere outside the intake (SHIPPED v756, Tom 12/21: "Yea lets swap the emoji flags elsewhere", 12/28: "Yes ship
+// the drawn flags"): the drawn flag at the size of the words. The emoji in DESTINATIONS is read only by the old intake, until the new one ships.
 function flagMark(key, size) {
   const d = destInfo(key);
-  return (typeof isStaged === "function" && isStaged("flags-drawn")) ? destFlagSvg(d.key, size || 16).replace('class="flag-art"', 'class="flag-art flag-in"') : d.flag;
+  return destFlagSvg(d.key, size || 16).replace('class="flag-art"', 'class="flag-art flag-in"');
 }
 /* SHARED WITH THE TRIP PROFILE EDITOR (Tom 12/21: "Lets adjust the trip profile to adopt the same style as we just made for the intake"):
    the trip date on its line, and the dietary choices as two groups of small round choices. One drawing, two screens. */
@@ -56,27 +56,24 @@ const GRAMMAR_OPTIONS = [
   { key: "a",       label: "-a forms (alérgica, cansada)" },
   { key: "neutral", label: "Neutral where possible (tengo alergia)" }
 ];
-/* SAID PLAINLY (Tom 12/22, STAGED "intake-forms-plain"): "do we think people will understand that this is for gendered language without us
+/* SAID PLAINLY (Tom 12/22, inside "intake-short" since 12/28): "do we think people will understand that this is for gendered language without us
    saying it? Are there other words more obvious to use then Cansado? Alergico makes sense considering the previous screen". Code's
    suggestion, which he agreed to ("Yes im aligned with the suggestion for the adjective screen on gendered naming"): one line under the
    question that says who says which, and vegetariano for cansado (cansado is in no session; vegetariano is taught and follows the dietary
    screen). The 9/6 ruling framed this as grammar, not identity: "usually" keeps it a fact about the language. Words are Code's draft (ledger). */
-const formsPlain = () => typeof isStaged === "function" && isStaged("intake-forms-plain");
+const formsPlain = () => intakeShort();   // settled 12/28 and folded into intake-short (was the switch intake-forms-plain)
 const FORMS_PLAIN_LINE = "Men usually say al\u00e9rgico, women al\u00e9rgica.";
-/* 12/23, TWO THINGS TO COMPARE ON THE SCREEN'S BAR. THE BUTTONS: chat's ruling is the words alone ("-o forms and -a forms are textbook notation
-   the learner has not met"): al\u00e9rgico, vegetariano / al\u00e9rgica, vegetariana; the labelled buttons stay to compare. THE LINE UNDER EACH (Tom:
-   "can we put the blurbs below the pills so under alergico it says men usually use o- forms, and below -a forms say women usually use -a
-   forms. Lets also make a toggle to show men usually say alergico under the pill and the same for a- forms"). */
-const grammarOptions = () => !formsPlain() ? GRAMMAR_OPTIONS : labPick("formbtn", "words") === "forms" ? [
+/* 12/23 to 12/28, THE TWO PICKS, SETTLED. Each choice stands on its own row with a line under it (Tom 12/23: "can we put the blurbs below the
+   pills so under alergico it says men usually use o- forms, and below -a forms say women usually use -a forms"). Two things were compared on
+   the screen's bar, the line under each (use -o forms, or say al\u00e9rgico) and the buttons (chat's ruling was the words alone: "-o forms and
+   -a forms are textbook notation the learner has not met"). Tom 12/28: "lets do 'use -o forms' for the line under each and 'with -o forms'
+   for the buttons". His ear outranks; the other sides are deleted. */
+const grammarOptions = () => !formsPlain() ? GRAMMAR_OPTIONS : [
   { key: "o",       label: "-o forms (al\u00e9rgico, vegetariano)" },
   { key: "a",       label: "-a forms (al\u00e9rgica, vegetariana)" },
   { key: "neutral", label: "Neutral where possible (tengo alergia)" }
-] : [
-  { key: "o",       label: "al\u00e9rgico, vegetariano" },
-  { key: "a",       label: "al\u00e9rgica, vegetariana" },
-  { key: "neutral", label: "Neutral where possible (tengo alergia)" }
 ];
-const grammarHint = key => { const say = labPick("formhint", "use") === "say"; return key === "o" ? (say ? "Men usually say al\u00e9rgico" : "Men usually use -o forms") : key === "a" ? (say ? "Women usually say al\u00e9rgica" : "Women usually use -a forms") : ""; };
+const grammarHint = key => key === "o" ? "Men usually use -o forms" : key === "a" ? "Women usually use -a forms" : "";
 // Celiac is its own answer beside Gluten-free (chat 11/17, STAGED "trip-celiac"): two different truths, two different lines. The app never puts
 // "I'm celiac" in the mouth of someone who is not, or leaves it out for someone who is. Celiac gets everything gluten-free gets, and its own.
 const NEEDS_ALL = [

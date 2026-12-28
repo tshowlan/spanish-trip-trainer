@@ -85,8 +85,9 @@ Momentum, Retention), deliberately anti-Duolingo.
 - **A new module needs BOTH** an `index.html` `<script>` (correct load order) **and** an `sw.js` `ASSETS` entry.
 - **Rendered text: no em dashes.** Use comma/colon/period. Hyphen only for compound words / numeric ranges;
   en dashes → hyphen. (Code comments may keep em dashes — they're not rendered.)
-- **No emoji in rendered UI** — use `icon()` / `soundIcon()`. Exceptions kept on purpose: country flags and
-  the one-time onboarding trip-style picker.
+- **No emoji in rendered UI** — use `icon()` / `soundIcon()`. Country flags are drawn (`flagMark()` /
+  `destFlagSvg()`, shipped v756), never emoji; the old intake's emoji flags leave when the new intake ships.
+  Exception kept on purpose: the one-time onboarding trip-style picker.
 - **Browser verification: serve with `python3 tools/serve.py` (a no-cache server), never plain
   `python3 -m http.server`.** The plain server sends no `Cache-Control`, so the preview browser
   heuristically caches JS/CSS and keeps running STALE code after edits — this has silently masked

@@ -520,3 +520,6 @@ luminous law.)
 - 2026-12-23 — Whether the plan's goal grows to three chapters is decided in chapter 3's brief. Until then 11/20 stands: chapters 1 and 2.
 - 2026-12-23 — SHIPPED v755: no more than three lines of one kind in a session (`three-to-a-tag`), as built. Review at two a day: no guard.
 - 2026-12-23 — (Tom) BY TODAY at one session a day is kept. It goes live with the new intake.
+- 2026-12-28 — SHIPPED v756: drawn flags in place of emoji flags outside the intake (`flags-drawn`; Tom: "Yes ship the drawn flags"). The old intake's emoji flags leave with the new intake.
+- 2026-12-28 — (Tom) The adjective screen: the line under each choice is "Men usually use -o forms" / "Women usually use -a forms", and the buttons keep "-o forms" / "-a forms" on them. His pick over chat's 12/23 ruling (the words alone). Folded into `intake-short`.
+- 2026-12-28 — (Tom) The Known screen after a first perfect session is kept as built. It goes live with the new intake.

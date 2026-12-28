@@ -235,12 +235,12 @@ function renderTrips() {
     const s = tripSummary(d.key);
     const active = d.key === state.active;
     const days = s.tripDate ? Math.max(0, daysUntil(s.tripDate)) : null;
-    /* THE FLAG ON A TRIP'S ROW (under "flags-drawn"): it fills the tile's left end, top to bottom (Tom 12/22: "I like the filling option for
-       the flags"). Two other drawings were compared and deleted: small beside the name, and a round flag outside the tile. */
-    const drawn = typeof isStaged === "function" && isStaged("flags-drawn");
-    const row = el(`<div class="set-row${drawn ? " trip-full" : ""}" style="cursor:pointer;${active ? "border-color:var(--green)" : ""}">
-      ${drawn ? `<span class="trip-pane">${destFlagSvg(d.key, 64).replace('class="flag-art"', 'class="flag-fill" preserveAspectRatio="xMidYMid slice"')}</span>` : ""}
-      <div class="trip-words"><div class="set-t">${drawn ? "" : flagMark(d.key, 24) + " "}${d.label} ${active ? '<span class="you">active</span>' : ""}</div>
+    /* THE FLAG ON A TRIP'S ROW (SHIPPED v756, "flags-drawn"): it fills the tile's left end, top to bottom (Tom 12/22: "I like the filling
+       option for the flags"; 12/28: "Yes ship the drawn flags"). Two other drawings were compared and deleted: small beside the name, and a
+       round flag outside the tile. */
+    const row = el(`<div class="set-row trip-full" style="cursor:pointer;${active ? "border-color:var(--green)" : ""}">
+      <span class="trip-pane">${destFlagSvg(d.key, 64).replace('class="flag-art"', 'class="flag-fill" preserveAspectRatio="xMidYMid slice"')}</span>
+      <div class="trip-words"><div class="set-t">${d.label} ${active ? '<span class="you">active</span>' : ""}</div>
       <div class="set-d">${s.done} lesson${s.done === 1 ? "" : "s"} done${days !== null ? ` · ${days}d to go` : ""}</div></div>
       <span class="chev">${active ? "✓" : icon('caret-right',20)}</span></div>`);
     if (!active) row.addEventListener("click", () => switchDestination(d.key));
