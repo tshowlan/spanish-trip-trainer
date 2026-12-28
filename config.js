@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v763";
+const APP_BUILD = "v764";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -60,7 +60,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-19, v740, "Can I order from you is good to go"): "le-pedir", the Table's line for asking a server is Perd\u00f3n, \u00bfle puedo pedir? / Excuse me, can I order from you? (chat's le, not found in print; Tom's ear passed it)
 // SHIPPED (Tom, 2026-12-19, v739): "learn-resume", a paused session opened from Learn asks first: Previous session paused, N of M done, Continue where you left it, or start over? (the title and the question mark are Tom's words); the launch plays from the button picked
   "flame-home": "The flame and its count show on Home only (Tom 12/28: I think the fire emoji just stays on home). On Learn, Stats, Profile and the screens under them the top bar no longer carries it.",
-  "tab-titles": "On Learn, Stats and Profile the bar with the Tripfluent name is gone and the tab's own name is the header (Tom 12/28: looks unnecessary on the profile tab especially). The name sits big at the top left and shrinks to the small size as the page scrolls, staying at the left, at the speed he picked (50% slower with left shrinks is the move). The band that comes in behind it on scroll has five colours to compare on a picker (his: its very black, is there a grey similar to the rest of the app; and an option with the glow).",
+  "tab-titles": "On Learn, Stats and Profile the bar with the Tripfluent name is gone and the tab's own name is the header (Tom 12/28: looks unnecessary on the profile tab especially). The name sits big at the top left and shrinks to the small size as the page scrolls, staying at the left, at the speed he picked (50% slower with left shrinks is the move). The band that comes in behind it on scroll is the tab bar's grey with a soft lower edge (his pick of five: lets move forward with grey soft; the black one read as very black).",
   "sub-bar": "The screens one step under a tab (Your trips, Practice reminder, the trip profile editor, Reset all progress, Create account / Log in) no longer draw the bar with the Tripfluent name above their own back arrow and title (Tom 12/28 asked what the old bar was; this shows it gone, to compare).",
   "back-where": "Back returns to the tab you came from (Tom 12/28: when im in the profile tab and i click into your trips and then click out it takes me to the home tab not back to profile). Your trips always went to Home; the account screen always went to Profile, even when opened from Home.",
   "profile-sections": "Profile in three labelled groups, most used first (Tom 12/28): Your trip (Trip profile as the first tile, then Your trips), Preferences (reminder, sounds, appearance), Account (account, Group mode, and Reset all progress as a row that opens its own screen). The backup's times and the sync code move down beside the Test Lab's tools.",

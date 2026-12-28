@@ -110,7 +110,6 @@ function navTo(tabId) {
 }
 function showTabbar(active) {
   document.body.classList.remove("in-runner");   // every tab surface restores the rail
-  tabTitleBand();                                // the header band's colour, before the tab lays out
   const bar = document.getElementById("tabbar");
   if (active !== "home" && typeof clearHomeAtmo === "function") clearHomeAtmo();   // tear down the home photo/glow off-home
   ensureCandle();                                                                  // ONE corner light under every tab, made once, never restarted (Tom 9/29)
@@ -134,20 +133,14 @@ function showTabbar(active) {
    never grows past its size. The word wears the face, weight and spacing of the page title it stands for, read from that title (v761:
    it had been given the wrong face, and he saw it), and starts where that title starts. */
 const TT = { over: 80, scale: 15 / 28, up: 11 };   // the scroll depth the shrink takes (his pick: half the first speed); small size over big; how far the word's middle rises
-/* THE BAND BEHIND THE WORD, once the page has scrolled (Tom 12/28: "test out different colors of the shadow bar that pops up on scroll too.
-   Its very black. Is there a grey color similar to the rest of the app design that we can try. Im also thinking of an option that may
-   have the glow with it but im unsure if its going to conflict with the bottom corner light source design"). Five on pick "ttband"; the
-   number is how far the band's lower edge rises as the word shrinks (a soft edge needs a longer tail than a line does). */
-const TT_BANDS = { black: 20, grey: 16, greysoft: 20, lit: 16, glow: 16 };
-function tabTitleBand() {   // the band's class on <html>, set before a tab draws
-  const v = typeof labPick === "function" ? labPick("ttband", "black") : "black", k = v in TT_BANDS ? v : "black", cl = document.documentElement.classList;
-  Object.keys(TT_BANDS).forEach(b => cl.toggle("tb-" + b, b === k));
-  return k;
-}
+/* THE BAND BEHIND THE WORD, once the page has scrolled: the tab bar's grey with a soft lower edge (Tom 12/28, of the first, page-coloured
+   one: "Its very black. Is there a grey color similar to the rest of the app design that we can try"; then, of five compared, "lets
+   move forward with grey soft"). Deleted with their picker: the black, the grey with a line, the grey lit from below and the grey with
+   its own glow (git: v762-v763). The band's lower edge rises TT_BAND_UP as the word shrinks: moved, never squeezed. */
+const TT_BAND_UP = 20;
 function tabTitleSync() {
   let bar = document.getElementById("tabtitle");
   if (!bar) { bar = el(`<div id="tabtitle" aria-hidden="true"><span></span></div>`); document.body.appendChild(bar); }
-  const band = tabTitleBand();
   const h = document.querySelector("#app > .tab-screen > .screen-head h2, #app > .tab-screen > .learn-head .learn-title");
   if (!h || !(typeof isStaged === "function" && isStaged("tab-titles"))) { bar.classList.remove("veil"); return; }
   const sp = bar.firstChild;
@@ -163,7 +156,7 @@ function tabTitleSync() {
   }
   const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0), p = Math.min(1, y / TT.over);
   sp.style.transform = `translate3d(0, ${(-TT.up * p).toFixed(2)}px, 0) scale(${(1 - (1 - TT.scale) * p).toFixed(4)})`;
-  bar.style.setProperty("--tt-band-y", (-TT_BANDS[band] * p).toFixed(2) + "px");   // the band's edge follows the word up: moved, not squeezed, so a line stays a line
+  bar.style.setProperty("--tt-band-y", (-TT_BAND_UP * p).toFixed(2) + "px");   // the band's edge follows the word up
   bar.classList.toggle("veil", y > 2);   // something is under the bar now
 }
 window.addEventListener("scroll", tabTitleSync, { passive: true });

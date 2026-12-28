@@ -2080,6 +2080,19 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v764 (2026-12-28): the header's band SETTLED on the soft grey (inside `tab-titles`, STAGED)
+Tom 12/28: "lets move forward with grey soft". A pick, not a ship word: `tab-titles` stays staged.
+- The band behind the name is the tab bar's grey over the ground with a soft lower edge (a mask), rising 20 with the shrinking word.
+  Deleted: the black, the grey with a line, the grey lit from below, the grey with its own glow; the classes `tb-*`, `TT_BANDS`,
+  `tabTitleBand()`, the pick `ttband` and its buttons. Entry 2 reads "(settled)" and has only Before / After.
+- `tab-titles` is now one drawing with nothing left to choose: left name, shrinking over 80 of scroll, soft grey band.
+- Checks (preview only, 393x852; no motion seen): with an old `ttband` pick of glow still stored, the band is the grey with the mask
+  and no line or glow; the word 33, 25.3, 17.7, 17.7 at 0, 40, 80, 200 and the band up 0, 10, 20, 20; no colour buttons left in the
+  box or on the bar; Before / After still flip the live bar. Staging OFF after a reload: Learn and Profile as live.
+  Joined check (30 files) passes. Console: only the old errors.
+- Where the header / Profile round stands, all staged: 1 flame-home, 2 tab-titles (settled), 3 profile-sections, 4 profile-no-title
+  (settled), 5 sub-bar (no answer yet), 6 back-where (his bug; no word yet that it works on his phone). No ship word given for any.
+
 ## v763 (2026-12-28): Test Lab fix: a long row of option buttons wraps (two of the five band colours could not be reached)
 Tom 12/28: "i think the 2 other selections for grey are cut off to select in the test lab because the line doesnt wrap to a second line".
 - Cause: `_optSeg`'s row was `flex:none`, so it could not shrink and its own wrap never happened; five buttons ran past the right

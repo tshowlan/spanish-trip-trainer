@@ -737,22 +737,17 @@ const _profSeg = f => after => _lookSeg(f, () => {
   after();
 });
 const _headSeg = f => after => _lookSeg(f, () => { if (typeof tabTitleSync === "function") tabTitleSync(); after(); });
-// entry 2: the colour of the band behind the name, beside its Before / After (shows with the switch on After)
-const _ttBand = _optSeg(() => { const v = labPick("ttband", "black"); return typeof TT_BANDS !== "undefined" && v in TT_BANDS ? v : "black"; }, v => { _keepPick("ttband", v); if (typeof tabTitleSync === "function") tabTitleSync(); },
-  [["black", "Black"], ["grey", "Grey, line"], ["greysoft", "Grey, soft"], ["lit", "Grey, lit"], ["glow", "Grey, glow"]]);
-const _headBoth = after => { const w = el(`<span style="display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%"></span>`); w.appendChild(_headSeg("tab-titles")(after)); if (isStaged("tab-titles")) w.appendChild(_ttBand(after)); return w; };
 const LOOK_SECTIONS = [
   { f: "flame-home", title: "1. Header: the flame stays on Home", rows: add => {
     add.note("Why: your note, \u201cI think the fire emoji just stays on home\u201d. After: Learn, Stats, Profile and the screens under them no longer show the flame and its count. Home is unchanged.");
     add.show("Stats, where the flame was at the top right.", { tab: "progress", find: ".screen-head h2", noRing: true, say: "Before: the flame and its count sit at the top right. After: they are gone here and stay on Home. (With entry 2 on After the whole bar is gone, so flip this one with entry 2 on Before to see it by itself.)" });
   } },
-  { f: "tab-titles", title: "2. Header: the tab's name is the header", seg: _headSeg("tab-titles"), rows: add => {
-    add.note("Why this changed: you said \u201c50% slower with left shrinks is the move\u201d, so that is the header now and the other drawings and speeds are deleted. Then, of the band that comes in behind the name when you scroll: \u201cIts very black. Is there a grey color similar to the rest of the app design that we can try\u201d, and an option with the glow, if it does not fight the corner light. Five to compare. Black: as it was. Grey, line: the tab bar's own grey, with the thin line the tab bar and the cards have. Grey, soft: the same grey, fading out at the bottom as the black one does. Grey, lit: the grey with a little gold on its underside and its line, as if the corner candle's light reached it; it makes no light of its own. Grey, glow: a warm light of its own under the line. That last one is a second light source, built so you can see whether it fights the candle. The band only shows once the page has scrolled, and the buttons only with this switch on After.");
-    add.node(_segRow("The band's colour", _ttBand));
-    const say = "Scroll a little so the band shows at the top, then tap a colour.";   // short on purpose: five buttons already make this bar tall
-    add.show("Stats (it has the photo behind its top).", { tab: "progress", find: ".screen-head", noRing: true, seg: _headBoth, say });
-    add.show("Learn.", { tab: "learn", find: ".learn-head", noRing: true, seg: _headBoth, say });
-    add.show("Profile.", { tab: "profile", find: ".screen-head", noRing: true, seg: _headBoth, say });
+  { f: "tab-titles", title: "2. Header: the tab's name is the header (settled)", seg: _headSeg("tab-titles"), rows: add => {
+    add.note("Settled on your picks, not shipped: the tab's name sits at the top left and shrinks to the small size as you scroll, at the slower speed (\u201c50% slower with left shrinks is the move\u201d), and the band that comes in behind it is the tab bar's grey with a soft lower edge (\u201clets move forward with grey soft\u201d). The other drawings, speeds and colours are deleted. The bar with the Tripfluent name is gone on Learn, Stats and Profile; Home keeps it.");
+    const say = "After: the tab's name at the top left, shrinking as you scroll, on the soft grey band. Before: the bar with the Tripfluent name, as it is live.";
+    add.show("Stats (it has the photo behind its top).", { tab: "progress", find: ".screen-head", noRing: true, seg: _headSeg("tab-titles"), say });
+    add.show("Learn.", { tab: "learn", find: ".learn-head", noRing: true, seg: _headSeg("tab-titles"), say });
+    add.show("Profile.", { tab: "profile", find: ".screen-head", noRing: true, seg: _headSeg("tab-titles"), say });
   } },
   { f: "profile-sections", title: "3. Profile: in sections, most used first", seg: _profSeg("profile-sections"), rows: add => {
     add.note("Why: your notes on the Profile tab. After: three labelled groups. Your trip: Trip profile is the first tile, with the flag, the date and the length on it, then Your trips. Preferences: the reminder, sounds, appearance. Account: your account, Group mode, and Reset all progress as a plain row that opens its own screen, where the red button is. \u201cBacked up \u2026 ago\u201d and the sync code move down here, under Test Lab, below the backup row (they show when you are signed in). The group names are my drafts. Settled on your word 12/28: the Test Lab stays on this page under its line (\u201clooks good now separated\u201d), and nobody is asked to back up: signed out, the row is a plain Account row that reads Create an account or log in.");
