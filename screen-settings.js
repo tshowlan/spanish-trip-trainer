@@ -665,7 +665,7 @@ const _inDays = n => { const d = new Date(Date.now() + n * 864e5); return d.getF
 // a switch with more than two faces (the drawings of one change), as one row of buttons
 function _optSeg(get, set, options) {
   return after => {
-    const cur = get(), seg = el(`<span style="display:inline-flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end"></span>`);
+    const cur = get(), seg = el(`<span style="display:inline-flex;gap:6px;flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;justify-content:flex-end"></span>`);   // may shrink, so a long row wraps (v763: with flex:none five buttons ran off the edge and two could not be reached, Tom 12/28)
     options.forEach(([v, label]) => { const b = el(`<button style="${cur === v ? _LOOK_HOT : _LOOK_BTN}"></button>`); b.textContent = label; b.addEventListener("click", () => { set(v); after(); }); seg.appendChild(b); });
     return seg;
   };
@@ -739,7 +739,7 @@ const _profSeg = f => after => _lookSeg(f, () => {
 const _headSeg = f => after => _lookSeg(f, () => { if (typeof tabTitleSync === "function") tabTitleSync(); after(); });
 // entry 2: the colour of the band behind the name, beside its Before / After (shows with the switch on After)
 const _ttBand = _optSeg(() => { const v = labPick("ttband", "black"); return typeof TT_BANDS !== "undefined" && v in TT_BANDS ? v : "black"; }, v => { _keepPick("ttband", v); if (typeof tabTitleSync === "function") tabTitleSync(); },
-  [["black", "Black, as it was"], ["grey", "Grey, with a line"], ["greysoft", "Grey, soft edge"], ["lit", "Grey, lit from below"], ["glow", "Grey, its own glow"]]);
+  [["black", "Black"], ["grey", "Grey, line"], ["greysoft", "Grey, soft"], ["lit", "Grey, lit"], ["glow", "Grey, glow"]]);
 const _headBoth = after => { const w = el(`<span style="display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%"></span>`); w.appendChild(_headSeg("tab-titles")(after)); if (isStaged("tab-titles")) w.appendChild(_ttBand(after)); return w; };
 const LOOK_SECTIONS = [
   { f: "flame-home", title: "1. Header: the flame stays on Home", rows: add => {
@@ -747,9 +747,9 @@ const LOOK_SECTIONS = [
     add.show("Stats, where the flame was at the top right.", { tab: "progress", find: ".screen-head h2", noRing: true, say: "Before: the flame and its count sit at the top right. After: they are gone here and stay on Home. (With entry 2 on After the whole bar is gone, so flip this one with entry 2 on Before to see it by itself.)" });
   } },
   { f: "tab-titles", title: "2. Header: the tab's name is the header", seg: _headSeg("tab-titles"), rows: add => {
-    add.note("Why this changed: you said \u201c50% slower with left shrinks is the move\u201d, so that is the header now and the other drawings and speeds are deleted. Then, of the band that comes in behind the name when you scroll: \u201cIts very black. Is there a grey color similar to the rest of the app design that we can try\u201d, and an option with the glow, if it does not fight the corner light. Five to compare. Black, as it was. Grey, with a line: the tab bar's own grey, with the thin line the tab bar and the cards have. Grey, soft edge: the same grey, fading out at the bottom as the black one does. Grey, lit from below: the grey with a little gold on its underside and its line, as if the corner candle's light reached it; it makes no light of its own. Grey, its own glow: a warm light under the line. That last one is a second light source, built so you can see whether it fights the candle. The band only shows once the page has scrolled, and the buttons only with this switch on After.");
+    add.note("Why this changed: you said \u201c50% slower with left shrinks is the move\u201d, so that is the header now and the other drawings and speeds are deleted. Then, of the band that comes in behind the name when you scroll: \u201cIts very black. Is there a grey color similar to the rest of the app design that we can try\u201d, and an option with the glow, if it does not fight the corner light. Five to compare. Black: as it was. Grey, line: the tab bar's own grey, with the thin line the tab bar and the cards have. Grey, soft: the same grey, fading out at the bottom as the black one does. Grey, lit: the grey with a little gold on its underside and its line, as if the corner candle's light reached it; it makes no light of its own. Grey, glow: a warm light of its own under the line. That last one is a second light source, built so you can see whether it fights the candle. The band only shows once the page has scrolled, and the buttons only with this switch on After.");
     add.node(_segRow("The band's colour", _ttBand));
-    const say = "Scroll a little so the band shows, then tap through the colours. Black, as it was; Grey, with a line; Grey, soft edge; Grey, lit from below; Grey, its own glow. Before: the bar with the Tripfluent name, as it is live.";
+    const say = "Scroll a little so the band shows at the top, then tap a colour.";   // short on purpose: five buttons already make this bar tall
     add.show("Stats (it has the photo behind its top).", { tab: "progress", find: ".screen-head", noRing: true, seg: _headBoth, say });
     add.show("Learn.", { tab: "learn", find: ".learn-head", noRing: true, seg: _headBoth, say });
     add.show("Profile.", { tab: "profile", find: ".screen-head", noRing: true, seg: _headBoth, say });

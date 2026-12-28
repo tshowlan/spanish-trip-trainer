@@ -2080,6 +2080,16 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v763 (2026-12-28): Test Lab fix: a long row of option buttons wraps (two of the five band colours could not be reached)
+Tom 12/28: "i think the 2 other selections for grey are cut off to select in the test lab because the line doesnt wrap to a second line".
+- Cause: `_optSeg`'s row was `flex:none`, so it could not shrink and its own wrap never happened; five buttons ran past the right
+  edge. My miss in v762: I checked that each colour drew, by setting the pick in code, and never checked the buttons could be tapped.
+- Fix: the row may shrink (`flex:0 1 auto; min-width:0; max-width:100%`) and wraps. The five names are shortened (Black / Grey, line /
+  Grey, soft / Grey, lit / Grey, glow) so they take two rows, and the Show me bar's line is one sentence, so the bar covers less.
+- Checks (preview, 393 and 375 wide): every button in the What changed box (53) and on the Show me bar lies inside its box; each of
+  the five was tapped on the bar and set its colour; the walk's bar on the goal page is unchanged; no sideways scroll.
+  Joined check (30 files) passes. Console: only the old errors.
+
 ## v762 (2026-12-28): the header SETTLED on the left name that shrinks, at half the first speed; five band colours to compare (inside `tab-titles`, STAGED)
 Tom 12/28: "50% slower with left shrinks is the move! Lets also test out different colors of the shadow bar that pops up on scroll
 too. Its very black. Is there a grey color similar to the rest of the app design that we can try. Im also thinking of an option that
