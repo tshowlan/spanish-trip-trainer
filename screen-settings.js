@@ -738,7 +738,7 @@ const _profSeg = f => after => _lookSeg(f, () => {
 });
 const _headSeg = f => after => _lookSeg(f, () => { if (typeof tabTitleSync === "function") tabTitleSync(); after(); });
 // entry 2's three drawings, beside its Before / After (they show with the switch on After). A pick lays the screen out again in place.
-const _ttPick = _optSeg(() => labPick("tabtitle", "left"), v => { _keepPick("tabtitle", v); window.scrollTo(0, 0); if (typeof tabTitleSync === "function") tabTitleSync(); }, [["left", "Left, big"], ["centre", "Centred, small"], ["blend", "Big, then small"]]);
+const _ttPick = _optSeg(() => { const v = labPick("tabtitle", "left"); return v === "shrink" || v === "blend" ? v : "left"; }, v => { _keepPick("tabtitle", v); window.scrollTo(0, 0); if (typeof tabTitleSync === "function") tabTitleSync(); }, [["left", "Left, stays big"], ["shrink", "Left, shrinks"], ["blend", "First cut"]]);
 const _headBoth = after => { const w = el(`<span style="display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%"></span>`); w.appendChild(_headSeg("tab-titles")(after)); if (isStaged("tab-titles")) w.appendChild(_ttPick(after)); return w; };
 const LOOK_SECTIONS = [
   { f: "flame-home", title: "1. Header: the flame stays on Home", rows: add => {
@@ -746,9 +746,9 @@ const LOOK_SECTIONS = [
     add.show("Stats, where the flame was at the top right.", { tab: "progress", find: ".screen-head h2", noRing: true, say: "Before: the flame and its count sit at the top right. After: they are gone here and stay on Home. (With entry 2 on After the whole bar is gone, so flip this one with entry 2 on Before to see it by itself.)" });
   } },
   { f: "tab-titles", title: "2. Header: the tab's name is the header", seg: _headSeg("tab-titles"), rows: add => {
-    add.note("Why this changed: you said \u201cI feel like we are blending two types of header designs\u201d and asked to see one where the left header is static at the top and one where the centred smaller text starts at the top and stays. Both are here, with the first cut kept to compare. Left, big: the tab's name stays at the top left, as on your Duolingo picture, and the page scrolls under it. Centred, small: the name is small and centred at the top from the start, as on your Whoop picture, and the page has no big name. Big, then small: the first cut. In all three the bar with the Tripfluent name is gone on Learn, Stats and Profile; Home keeps it. The three buttons only show with this switch on After.");
+    add.note("Why this changed: you played the centred small name and said \u201cI dont think the centered small works by itself, lets ditch that option and replace it with one that has the big font shrink to the small font size and stays on the left\u201d. The centred one is deleted. Left, stays big: the tab's name stays at the top left, as on your Duolingo picture, and the page scrolls under it. Left, shrinks: the same, and as you start to scroll the name shrinks to the small size and stays at the left; scroll back to the top and it grows again. First cut: big, then small and centred, kept only to compare. In all three the bar with the Tripfluent name is gone on Learn, Stats and Profile; Home keeps it. The three buttons only show with this switch on After.");
     add.node(_segRow("Which drawing", _ttPick));
-    const say = "Pick a drawing, then scroll. Left, big: the name stays put at the top left. Centred, small: the small name stays put at the top. Big, then small: the first cut. Before: the bar with the Tripfluent name, as it is live.";
+    const say = "Pick a drawing, then scroll slowly from the top. Left, stays big: the name does not change. Left, shrinks: the name shrinks as the page moves and stays at the left. First cut: big, then small and centred. Before: the bar with the Tripfluent name, as it is live.";
     add.show("Stats (it has the photo behind its top).", { tab: "progress", find: ".screen-head", noRing: true, seg: _headBoth, say });
     add.show("Learn.", { tab: "learn", find: ".learn-head", noRing: true, seg: _headBoth, say });
     add.show("Profile.", { tab: "profile", find: ".screen-head", noRing: true, seg: _headBoth, say });

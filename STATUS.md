@@ -2080,6 +2080,24 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v760 (2026-12-28): the header: the centred small drawing deleted, a left name that shrinks added (inside `tab-titles`, STAGED)
+Tom 12/28, after playing v759: "i dont think the centered small works by itself, lets ditch that option and replace it with one that
+has the big font shrink to the small font size and stays on the left".
+- `tt-centre` is deleted (CSS, the pick's value, its button). A stored pick of `centre` falls back to `left`.
+- New drawing `shrink` (class `tt-shrink`): as `left`, and over the first 40 of scroll the word goes from the big size to the small
+  one (28 to 15) and its middle rises 11, staying at x 20. It is a SCALE of the one drawn word from its left edge, set by
+  `tabTitleSync` from the scroll depth itself (`TT_SHRINK`), on a layer the word keeps: no font-size is animated and nothing is timed.
+  The pull past the top is clamped at 0, so the word never grows past its size. The band behind it is the small bar's height.
+  Not known until his phone: whether the small word looks soft (it is the big word drawn smaller, not the small font drawn fresh),
+  and whether the phone's scroll reports keep the shrink in step with the finger.
+- The picker reads Left, stays big / Left, shrinks / First cut. Entry 2's note opens with his words.
+- Checks (preview only, 393x852, a made-up user; the pane fires no scroll events, so `tabTitleSync()` was called by hand at each
+  depth and no motion was seen): the word's box at 0, 2, 10, 20, 30, 40, 60, 300 and back at 0: 33 tall at 16 from the top, then
+  29.2, 25.3, 21.5, 17.7 and held, left edge 20 throughout, back to 33 at the top; on Learn and on Stats over the photo; the other two
+  drawings unchanged (stays big: no transform; first cut: centred at 197); a pick returns the page to the top; a tab opens big at its
+  top. Staging OFF after a reload with `shrink` stored: Learn and Stats as live, no transform written. Joined check (30 files)
+  passes. Console: only the old errors.
+
 ## v759 (2026-12-28): the header in three drawings on a picker (inside `tab-titles`, STAGED)
 Tom 12/28, with a picture of Whoop's centred HEALTH and of Duolingo's left Subscription: "I feel like we are blending two types of
 header designs. Can I see one option where the left headers are static at the top and then another where the centered smaller text

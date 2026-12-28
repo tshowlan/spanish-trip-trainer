@@ -129,11 +129,15 @@ function showTabbar(active) {
    left headers are static at the top and then another where the centered smaller text starts at the top and stays as one scrolls".
    So the bar has three drawings, picked in the Test Lab (pick "tabtitle"):
      left   the big name at the left, fixed at the top; the page scrolls under it
-     centre the small name centred, fixed at the top; the page has no big name
+     shrink the same, and the word shrinks to the small size over the first 40 of scroll and stays at the left (Tom, after playing the
+            centred small one: "I dont think the centered small works by itself, lets ditch that option and replace it with one that
+            has the big font shrink to the small font size and stays on the left")
      blend  the first cut, kept to compare
-   One fixed bar, made once. In left and centre the word never moves or changes; only the veil behind it fades in once the page has
-   scrolled, on a layer it keeps (the iPhone part-point rule). No font-size is ever animated. */
-const TAB_TITLE_STYLES = ["left", "centre", "blend"];
+   One fixed bar, made once. The veil behind the word fades in once the page has scrolled, on a layer it keeps (the iPhone part-point
+   rule). No font-size is ever animated: the shrink is a scale of the one drawn word, on a layer it also keeps, tied to the scroll
+   depth itself (not a timed animation), and it ends on whole points. */
+const TAB_TITLE_STYLES = ["left", "shrink", "blend"];
+const TT_SHRINK = { over: 40, scale: 15 / 28, up: 11 };   // scroll depth it takes; small size over big size; how far the word's middle rises
 function tabTitleStyle() {   // the drawing's class on <html>, set before a tab draws so its first frame is already laid out for it
   const s = (typeof labPick === "function" && labPick("tabtitle", "left")) || "left", cl = document.documentElement.classList;
   TAB_TITLE_STYLES.forEach(k => cl.toggle("tt-" + k, k === (TAB_TITLE_STYLES.includes(s) ? s : "left")));
@@ -146,13 +150,18 @@ function tabTitleSync() {
   const h = document.querySelector("#app > .tab-screen > .screen-head h2, #app > .tab-screen > .learn-head .learn-title");
   if (!h || !(typeof isStaged === "function" && isStaged("tab-titles"))) { bar.classList.remove("on", "veil"); return; }
   if (bar.firstChild.textContent !== h.textContent) bar.firstChild.textContent = h.textContent;
+  const sp = bar.firstChild, y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);   // never below 0: the pull past the top does not grow the word
+  if (style === "shrink") {
+    const p = Math.min(1, y / TT_SHRINK.over);
+    sp.style.transform = `translate3d(0, ${(-TT_SHRINK.up * p).toFixed(2)}px, 0) scale(${(1 - (1 - TT_SHRINK.scale) * p).toFixed(4)})`;
+  } else if (sp.style.transform) sp.style.transform = "";
   if (style === "blend") {
     const safe = parseFloat(getComputedStyle(bar).paddingTop) || 0;
     bar.classList.toggle("on", h.getBoundingClientRect().bottom < safe + 6);   // the big name has gone under the top edge
     bar.classList.remove("veil");
   } else {
     bar.classList.remove("on");
-    bar.classList.toggle("veil", (window.scrollY || document.documentElement.scrollTop || 0) > 2);   // something is under the bar now
+    bar.classList.toggle("veil", y > 2);   // something is under the bar now
   }
 }
 window.addEventListener("scroll", tabTitleSync, { passive: true });
