@@ -2080,6 +2080,32 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v762 (2026-12-28): the header SETTLED on the left name that shrinks, at half the first speed; five band colours to compare (inside `tab-titles`, STAGED)
+Tom 12/28: "50% slower with left shrinks is the move! Lets also test out different colors of the shadow bar that pops up on scroll
+too. Its very black. Is there a grey color similar to the rest of the app design that we can try. Im also thinking of an option that
+may have the glow with it but im unsure if its going to conflict with the bottom corner light source design. Any thoughts there or
+options we can try?"
+- **Settled (a pick, not a ship word):** `tab-titles` is the left name that shrinks over 80 of scroll (`TT.over`). Deleted: the
+  stays-big and first-cut drawings, the classes `tt-*`, the picks `tabtitle` and `ttspeed` and their buttons. One drawing, no picker.
+- **The band behind the name**, pick `ttband`, class `tb-*` on <html> (`tabTitleBand()`), five:
+  - `black`: as it was, the page colour (#05060d in dark), solid then let go.
+  - `grey`: the tab bar's own grey (`--bg-nav` laid over the ground, so the same grey and nothing shows through) with the 1px
+    `--border` line the tab bar and the cards have. The band is shorter (60, ending at 44) because a line needs no tail.
+  - `greysoft`: the same grey with the black one's soft lower edge (a mask).
+  - `lit`: the grey with a little gold on its underside and a gold line. No light of its own.
+  - `glow`: the grey with a warm light spilling under its line. A second light source, built so he can see the conflict.
+- **Code's view, given to him:** the app has ONE light (his 10/2 ruling: a single candle, bottom-left on Home and under the active
+  tab; `.candle-wash` is orange at the source and gold at its far reach). A header that glows is a second lamp at the far end of the
+  screen from the first. A header that is LIT, grey with the candle's gold caught on its lower edge, stays inside the rule. Recommend
+  `lit` or `grey`; `glow` is there to judge.
+- The band now MOVES up with the shrinking word (`--tt-band-y`, a translate; it starts 40 above the screen) instead of being squeezed,
+  so a line stays a line.
+- Checks (preview only, 393x852, a made-up user; the pane fires no scroll events and runs no fades, so `tabTitleSync()` was called by
+  hand and no motion was seen): the five bands on Learn at 140 deep, by eye; `grey` at 14 deep with the word still large inside it;
+  `lit` on Stats over the photo; the word 33, 25.3, 17.7, 17.7 at 0, 40, 80, 160; face and weight equal to the page title's; no band
+  at the top; the five buttons in the box and on the Show me bar, Before is the live bar. Staging OFF after a reload with `glow`
+  stored: Learn and Stats as live, nothing written on the bar. Joined check (30 files) passes. Console: only the old errors.
+
 ## v761 (2026-12-28): the header: the bar's word in the titles' own typeface (my mistake fixed); two slower shrink speeds (inside `tab-titles`, STAGED)
 Tom 12/28, on Left, shrinks: "i like it but it shrinks too fast, can u include options 25% and 50% slower. Also did we use the wrong
 font? its different from the before version. Or did we need to use the other font because it gets smaller?"

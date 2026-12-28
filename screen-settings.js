@@ -737,22 +737,19 @@ const _profSeg = f => after => _lookSeg(f, () => {
   after();
 });
 const _headSeg = f => after => _lookSeg(f, () => { if (typeof tabTitleSync === "function") tabTitleSync(); after(); });
-// entry 2's three drawings, beside its Before / After (they show with the switch on After). A pick lays the screen out again in place.
-const _ttPick = _optSeg(() => { const v = labPick("tabtitle", "left"); return v === "shrink" || v === "blend" ? v : "left"; }, v => { _keepPick("tabtitle", v); window.scrollTo(0, 0); if (typeof tabTitleSync === "function") tabTitleSync(); }, [["left", "Left, stays big"], ["shrink", "Left, shrinks"], ["blend", "First cut"]]);
-// how fast the left name shrinks: only does anything with Left, shrinks picked
-const _ttSpeed = _optSeg(() => { const v = labPick("ttspeed", "40"); return v === "53" || v === "80" ? v : "40"; }, v => { _keepPick("ttspeed", v); if (typeof tabTitleSync === "function") tabTitleSync(); }, [["40", "As it was"], ["53", "25% slower"], ["80", "50% slower"]]);
-const _ttShrinks = () => labPick("tabtitle", "left") === "shrink";
-const _headBoth = after => { const w = el(`<span style="display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%"></span>`); w.appendChild(_headSeg("tab-titles")(after)); if (isStaged("tab-titles")) { w.appendChild(_ttPick(after)); if (_ttShrinks()) w.appendChild(_ttSpeed(after)); } return w; };
+// entry 2: the colour of the band behind the name, beside its Before / After (shows with the switch on After)
+const _ttBand = _optSeg(() => { const v = labPick("ttband", "black"); return typeof TT_BANDS !== "undefined" && v in TT_BANDS ? v : "black"; }, v => { _keepPick("ttband", v); if (typeof tabTitleSync === "function") tabTitleSync(); },
+  [["black", "Black, as it was"], ["grey", "Grey, with a line"], ["greysoft", "Grey, soft edge"], ["lit", "Grey, lit from below"], ["glow", "Grey, its own glow"]]);
+const _headBoth = after => { const w = el(`<span style="display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%"></span>`); w.appendChild(_headSeg("tab-titles")(after)); if (isStaged("tab-titles")) w.appendChild(_ttBand(after)); return w; };
 const LOOK_SECTIONS = [
   { f: "flame-home", title: "1. Header: the flame stays on Home", rows: add => {
     add.note("Why: your note, \u201cI think the fire emoji just stays on home\u201d. After: Learn, Stats, Profile and the screens under them no longer show the flame and its count. Home is unchanged.");
     add.show("Stats, where the flame was at the top right.", { tab: "progress", find: ".screen-head h2", noRing: true, say: "Before: the flame and its count sit at the top right. After: they are gone here and stay on Home. (With entry 2 on After the whole bar is gone, so flip this one with entry 2 on Before to see it by itself.)" });
   } },
   { f: "tab-titles", title: "2. Header: the tab's name is the header", seg: _headSeg("tab-titles"), rows: add => {
-    add.note("Why this changed: you said of Left, shrinks \u201ci like it but it shrinks too fast, can u include options 25% and 50% slower\u201d, and asked \u201cdid we use the wrong font? its different from the before version\u201d. The font was my mistake: the bar's big name was in Lato and the page's titles are Plus Jakarta Sans. It is Plus Jakarta Sans now, read from the title itself, in all the left drawings. The speed has three settings, which only do anything with Left, shrinks picked: As it was, 25% slower (it takes a third more scrolling to finish) and 50% slower (it takes twice the scrolling). The drawings: Left, stays big; Left, shrinks; First cut (big, then small and centred, kept to compare). In all three the bar with the Tripfluent name is gone on Learn, Stats and Profile; Home keeps it. The buttons only show with this switch on After.");
-    add.node(_segRow("Which drawing", _ttPick));
-    add.node(_segRow("How fast it shrinks (Left, shrinks only)", _ttSpeed));
-    const say = "Pick Left, shrinks, then a speed, and scroll slowly from the top. The speed buttons show on this bar only while Left, shrinks is picked. Before: the bar with the Tripfluent name, as it is live.";
+    add.note("Why this changed: you said \u201c50% slower with left shrinks is the move\u201d, so that is the header now and the other drawings and speeds are deleted. Then, of the band that comes in behind the name when you scroll: \u201cIts very black. Is there a grey color similar to the rest of the app design that we can try\u201d, and an option with the glow, if it does not fight the corner light. Five to compare. Black, as it was. Grey, with a line: the tab bar's own grey, with the thin line the tab bar and the cards have. Grey, soft edge: the same grey, fading out at the bottom as the black one does. Grey, lit from below: the grey with a little gold on its underside and its line, as if the corner candle's light reached it; it makes no light of its own. Grey, its own glow: a warm light under the line. That last one is a second light source, built so you can see whether it fights the candle. The band only shows once the page has scrolled, and the buttons only with this switch on After.");
+    add.node(_segRow("The band's colour", _ttBand));
+    const say = "Scroll a little so the band shows, then tap through the colours. Black, as it was; Grey, with a line; Grey, soft edge; Grey, lit from below; Grey, its own glow. Before: the bar with the Tripfluent name, as it is live.";
     add.show("Stats (it has the photo behind its top).", { tab: "progress", find: ".screen-head", noRing: true, seg: _headBoth, say });
     add.show("Learn.", { tab: "learn", find: ".learn-head", noRing: true, seg: _headBoth, say });
     add.show("Profile.", { tab: "profile", find: ".screen-head", noRing: true, seg: _headBoth, say });

@@ -3196,38 +3196,41 @@ body:has(.onb-hello) .topbar { display: none; }
 /* flame-home: "I think the fire emoji just stays on home". The language chip keeps its place at the right where it shows (Stats). */
 html.look-flame-home body:not(:has(#app > .home)) .topbar .stat.streak { display: none; }
 html.look-flame-home body:not(:has(#app > .home)) .topbar .lang-flag-top { margin-left: auto; }
-/* tab-titles: on the three tabs the wordmark bar is gone and the tab's name is the header. One fixed bar (#tabtitle), three drawings:
-   html.tt-left, html.tt-shrink, html.tt-blend (nav.js tabTitleStyle; Tom 12/28: "we are blending two types of header designs"). */
+/* tab-titles: on the three tabs the wordmark bar is gone and the tab's name is the header: big at the top left in one fixed bar
+   (#tabtitle), shrinking to the small size as the page scrolls (nav.js tabTitleSync scales the word; no font-size is animated). The page
+   keeps the name's space, unseen, so everything under it sits where it did. */
 #tabtitle { display: none; }
 html.look-tab-titles body:has(#app > .tab-screen) .topbar { display: none; }
 html.look-tab-titles #app > .tab-screen { padding-top: calc(env(safe-area-inset-top) + 16px); }
+html.look-tab-titles #app > .tab-screen > .screen-head h2,
+html.look-tab-titles #app > .tab-screen > .learn-head .learn-title { visibility: hidden; }
 html.look-tab-titles body:has(#app > .tab-screen) #tabtitle {
-  display: flex; align-items: flex-start; justify-content: center;
-  position: fixed; top: 0; left: 0; right: 0; z-index: 10; pointer-events: none;
-  height: calc(env(safe-area-inset-top) + 58px); padding-top: env(safe-area-inset-top);
+  display: flex; align-items: flex-start; justify-content: flex-start;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10; pointer-events: none; height: calc(env(safe-area-inset-top) + 78px);
+  padding: calc(env(safe-area-inset-top) + 16px) calc(20px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left));
 }
-/* the veil: the page's own colour, solid then let go; behind the word, on a layer it keeps */
-#tabtitle::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 180ms ease; will-change: opacity;
-  background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 68%, color-mix(in srgb, var(--bg) 55%, transparent) 88%, transparent 100%); }
+#tabtitle span { display: block; font-family: var(--font-title); font-size: var(--type-6); font-weight: var(--w-head); letter-spacing: -0.02em; line-height: 33px; color: var(--text);
+  transform-origin: 0 50%; will-change: transform; }
+/* over Stats' photo, before anything has scrolled under it, the word is white as the big Stats was there */
+body.home-lit #tabtitle:not(.veil) span { color: #fff; text-shadow: 0 0 1.5px rgba(40,40,40,.6), 0 1px 10px rgba(0,0,0,.5); }
+/* THE BAND behind the word: off at the top, in once the page has scrolled, on a layer it keeps. It starts 40 above the screen so that
+   moving it up with the shrinking word (--tt-band-y) never opens a gap at the top. Five colours, html.tb-* (nav.js tabTitleBand). */
+#tabtitle::before { content: ""; position: absolute; left: 0; right: 0; top: -40px; height: calc(env(safe-area-inset-top) + 78px + 40px); z-index: -1;
+  opacity: 0; transition: opacity 180ms ease; transform: translate3d(0, var(--tt-band-y, 0px), 0); will-change: opacity, transform;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 78%, color-mix(in srgb, var(--bg) 55%, transparent) 92%, transparent 100%); }   /* tb-black: the page's own colour, solid then let go */
 #tabtitle.veil::before { opacity: 1; }
-#tabtitle span { font-family: var(--font-text); font-size: var(--type-3); font-weight: 700; line-height: 44px; color: var(--text); }
-/* over Stats' photo, before anything has scrolled under it, the word is white as the big Stats is there */
-body.home-lit #tabtitle:not(.veil):not(.on) span { color: #fff; text-shadow: 0 0 1.5px rgba(40,40,40,.6), 0 1px 10px rgba(0,0,0,.5); }
-/* blend (the first cut): the bar and its veil come in together once the big name is off the top */
-html.look-tab-titles.tt-blend body:has(#app > .tab-screen) #tabtitle { opacity: 0; transition: opacity 180ms ease; will-change: opacity; }
-html.look-tab-titles.tt-blend body:has(#app > .tab-screen) #tabtitle.on { opacity: 1; }
-html.tt-blend #tabtitle::before { opacity: 1; transition: none; }
-/* left and shrink: the big name itself is in the bar. The page keeps the name's space (unseen), so everything under it sits where it did */
-html.look-tab-titles.tt-left body:has(#app > .tab-screen) #tabtitle,
-html.look-tab-titles.tt-shrink body:has(#app > .tab-screen) #tabtitle { justify-content: flex-start; height: calc(env(safe-area-inset-top) + 78px);
-  padding: calc(env(safe-area-inset-top) + 16px) calc(20px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left)); }
-html.tt-left #tabtitle span, html.tt-shrink #tabtitle span { font-family: var(--font-title); font-size: var(--type-6); font-weight: var(--w-head); letter-spacing: -0.02em; line-height: 33px; }
-html.look-tab-titles.tt-left #app > .tab-screen > .screen-head h2, html.look-tab-titles.tt-left #app > .tab-screen > .learn-head .learn-title,
-html.look-tab-titles.tt-shrink #app > .tab-screen > .screen-head h2, html.look-tab-titles.tt-shrink #app > .tab-screen > .learn-head .learn-title { visibility: hidden; }
-/* shrink: the word is scaled from its left edge by nav.js as the page scrolls (never a font-size change), and the band behind it shortens with it */
-html.tt-shrink #tabtitle span { display: block; transform-origin: 0 50%; will-change: transform; }
-html.look-tab-titles.tt-shrink body:has(#app > .tab-screen) #tabtitle::before { transform-origin: 50% 0; transform: scaleY(var(--tt-band, 1)); will-change: opacity, transform; }
-@media (prefers-reduced-motion: reduce) { #tabtitle, #tabtitle::before { transition: none !important; } }
+/* the app's grey: the tab bar's own colour laid over the ground, so it is the same grey and nothing shows through it */
+html.tb-grey #tabtitle::before, html.tb-greysoft #tabtitle::before, html.tb-lit #tabtitle::before, html.tb-glow #tabtitle::before { background: linear-gradient(var(--bg-nav), var(--bg-nav)), var(--bg); }
+/* a line under it, as the tab bar and the cards have; the band is shorter because a line needs no tail */
+html.tb-grey #tabtitle::before, html.tb-lit #tabtitle::before, html.tb-glow #tabtitle::before { height: calc(env(safe-area-inset-top) + 60px + 40px); box-shadow: 0 1px 0 var(--border); }
+/* a soft lower edge, as the black one has */
+html.tb-greysoft #tabtitle::before { -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0,0,0,.55) 92%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0,0,0,.55) 92%, transparent 100%); }
+/* lit from below: the one candle's far reach is gold, so the band's underside and its line catch a little of it. No light of its own. */
+html.tb-lit #tabtitle::before { background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--accent) 12%, transparent) 100%), linear-gradient(var(--bg-nav), var(--bg-nav)), var(--bg);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 42%, transparent); }
+/* its own glow: a warm light spilling under the line. This one IS a second light, built so the conflict with the corner candle can be seen. */
+html.tb-glow #tabtitle::before { box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 42%, transparent), 0 12px 26px -8px color-mix(in srgb, #e0952b 50%, transparent); }
+@media (prefers-reduced-motion: reduce) { #tabtitle::before { transition: none !important; } }
 /* profile-no-title: the experience title leaves the top of Profile */
 html.look-profile-no-title .profile-status { display: none; }
 /* profile-sections: three labelled groups, then the Test Lab under a line */

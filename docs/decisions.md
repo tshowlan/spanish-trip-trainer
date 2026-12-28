@@ -526,3 +526,4 @@ luminous law.)
 - 2026-12-28 — (Tom) No experience title on Profile for now; the five names and the rules that award them are KEPT in the code ("Might bring them back later down the line"). Staged, not shipped.
 - 2026-12-28 — (Tom) The Test Lab stays on the Profile page, under its own line, below the user's settings.
 - 2026-12-28 — (Tom) Everyone should have to create an account, so the app should not need to prompt anyone to back up. Not built; it is a step in the intake, to be placed.
+- 2026-12-28 — (Tom) The header on Learn, Stats and Profile: the tab's name at the top left, shrinking to the small size as the page scrolls and staying at the left, at half the first speed ("50% slower with left shrinks is the move!"). The small centred name and the big-then-centred first cut are dropped. Staged, not shipped.

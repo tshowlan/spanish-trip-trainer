@@ -110,7 +110,7 @@ function navTo(tabId) {
 }
 function showTabbar(active) {
   document.body.classList.remove("in-runner");   // every tab surface restores the rail
-  tabTitleStyle();                               // the header's drawing, before the tab lays out
+  tabTitleBand();                                // the header band's colour, before the tab lays out
   const bar = document.getElementById("tabbar");
   if (active !== "home" && typeof clearHomeAtmo === "function") clearHomeAtmo();   // tear down the home photo/glow off-home
   ensureCandle();                                                                  // ONE corner light under every tab, made once, never restarted (Tom 9/29)
@@ -124,66 +124,47 @@ function showTabbar(active) {
   requestAnimationFrame(place); setTimeout(place, 80);                  // the timer is the fallback when frames are not running (a backgrounded tab); placing twice is harmless
   setTimeout(tabTitleSync, 0); setTimeout(tabTitleSync, 120);           // the tab's own name on the top bar, once its screen is drawn
 }
-/* THE TAB'S NAME IS THE HEADER (Tom 12/28, STAGED "tab-titles"). First cut: the big name scrolled away and the same word showed small and
-   centred on a bar. Tom, with a picture of each: "I feel like we are blending two types of header designs. Can I see one option where the
-   left headers are static at the top and then another where the centered smaller text starts at the top and stays as one scrolls".
-   So the bar has three drawings, picked in the Test Lab (pick "tabtitle"):
-     left   the big name at the left, fixed at the top; the page scrolls under it
-     shrink the same, and the word shrinks to the small size over the first 40 of scroll and stays at the left (Tom, after playing the
-            centred small one: "I dont think the centered small works by itself, lets ditch that option and replace it with one that
-            has the big font shrink to the small font size and stays on the left")
-     blend  the first cut, kept to compare
-   One fixed bar, made once. The veil behind the word fades in once the page has scrolled, on a layer it keeps (the iPhone part-point
-   rule). No font-size is ever animated: the shrink is a scale of the one drawn word, on a layer it also keeps, tied to the scroll
-   depth itself (not a timed animation), and it ends on whole points. */
-const TAB_TITLE_STYLES = ["left", "shrink", "blend"];
-const TT_SHRINK = { over: 40, scale: 15 / 28, up: 11, band: 20 };   // scroll depth it takes; small size over big size; how far the word's middle rises; how much shorter the band behind it gets
-// HOW FAST IT SHRINKS (Tom 12/28: "i like it but it shrinks too fast, can u include options 25% and 50% slower"): the scroll depth the shrink
-// takes. 40 was the first; three quarters of that speed is 53, half of it is 80. Pick "ttspeed", read on each scroll.
-const TT_SPEEDS = { "40": 40, "53": 53, "80": 80 };
-function ttShrinkOver() { const v = typeof labPick === "function" ? labPick("ttspeed", "40") : "40"; return TT_SPEEDS[v] || TT_SHRINK.over; }
-function tabTitleStyle() {   // the drawing's class on <html>, set before a tab draws so its first frame is already laid out for it
-  const s = (typeof labPick === "function" && labPick("tabtitle", "left")) || "left", cl = document.documentElement.classList;
-  TAB_TITLE_STYLES.forEach(k => cl.toggle("tt-" + k, k === (TAB_TITLE_STYLES.includes(s) ? s : "left")));
-  return TAB_TITLE_STYLES.includes(s) ? s : "left";
+/* THE TAB'S NAME IS THE HEADER (Tom 12/28, STAGED "tab-titles"). On Learn, Stats and Profile the wordmark bar is not drawn; the tab's name
+   sits big at the top left in one fixed bar (made once) and shrinks to the small size as the page scrolls, staying at the left.
+   HOW IT GOT HERE, all 12/28: a first cut (big, then small and centred) he read as "blending two types of header designs"; three
+   drawings on a picker; the centred small one dropped ("I dont think the centered small works by itself"); a left name that shrinks
+   added at his ask; then "50% slower with left shrinks is the move!". The other drawings and the speed picker are deleted (git: v759-v761).
+   THE RULES IT KEEPS: no font-size is ever animated. The shrink is a scale of the one drawn word from its left edge, on a layer the word
+   keeps, set from the scroll depth itself (nothing is timed), ending on whole points. The pull past the top is clamped, so the word
+   never grows past its size. The word wears the face, weight and spacing of the page title it stands for, read from that title (v761:
+   it had been given the wrong face, and he saw it), and starts where that title starts. */
+const TT = { over: 80, scale: 15 / 28, up: 11 };   // the scroll depth the shrink takes (his pick: half the first speed); small size over big; how far the word's middle rises
+/* THE BAND BEHIND THE WORD, once the page has scrolled (Tom 12/28: "test out different colors of the shadow bar that pops up on scroll too.
+   Its very black. Is there a grey color similar to the rest of the app design that we can try. Im also thinking of an option that may
+   have the glow with it but im unsure if its going to conflict with the bottom corner light source design"). Five on pick "ttband"; the
+   number is how far the band's lower edge rises as the word shrinks (a soft edge needs a longer tail than a line does). */
+const TT_BANDS = { black: 20, grey: 16, greysoft: 20, lit: 16, glow: 16 };
+function tabTitleBand() {   // the band's class on <html>, set before a tab draws
+  const v = typeof labPick === "function" ? labPick("ttband", "black") : "black", k = v in TT_BANDS ? v : "black", cl = document.documentElement.classList;
+  Object.keys(TT_BANDS).forEach(b => cl.toggle("tb-" + b, b === k));
+  return k;
 }
 function tabTitleSync() {
   let bar = document.getElementById("tabtitle");
   if (!bar) { bar = el(`<div id="tabtitle" aria-hidden="true"><span></span></div>`); document.body.appendChild(bar); }
-  const style = tabTitleStyle();
+  const band = tabTitleBand();
   const h = document.querySelector("#app > .tab-screen > .screen-head h2, #app > .tab-screen > .learn-head .learn-title");
-  if (!h || !(typeof isStaged === "function" && isStaged("tab-titles"))) { bar.classList.remove("on", "veil"); return; }
-  if (bar.firstChild.textContent !== h.textContent) bar.firstChild.textContent = h.textContent;
-  /* THE WORD WEARS THE PAGE TITLE'S OWN TYPE (Tom 12/28: "did we use the wrong font? its different from the before version"). It was my
-     mistake: v759 gave the bar's big word --font-display (Lato), and the page's titles are Plus Jakarta Sans. Now the face, weight and
-     letter spacing are read from the title the word stands for, so they cannot drift apart again. Read once per tab and drawing. */
-  const key = style + "|" + h.textContent + "|" + (h.closest(".tab-screen") || {}).className;
-  if (bar.dataset.k !== key) {
+  if (!h || !(typeof isStaged === "function" && isStaged("tab-titles"))) { bar.classList.remove("veil"); return; }
+  const sp = bar.firstChild;
+  if (sp.textContent !== h.textContent) sp.textContent = h.textContent;
+  const key = h.textContent + "|" + (h.closest(".tab-screen") || {}).className;
+  if (bar.dataset.k !== key) {   // once per tab: the title's own type, and where it starts (Learn's sits 4 further in; Profile's own title is 26, the bar's word 28 on every tab)
     bar.dataset.k = key;
-    const f = bar.firstChild.style;
-    f.marginLeft = "";
-    if (style === "blend") { f.fontFamily = f.fontWeight = f.letterSpacing = ""; }
-    else {
-      const cs = getComputedStyle(h), ls = parseFloat(cs.letterSpacing) / (parseFloat(cs.fontSize) || 1);
-      f.fontFamily = cs.fontFamily; f.fontWeight = cs.fontWeight; f.letterSpacing = isFinite(ls) ? ls.toFixed(4) + "em" : "";   // as a share of the size: Profile's own title is 26, the bar's word is 28 on every tab
-      const dx = Math.round(h.getBoundingClientRect().left - (bar.firstChild.style.transform = "", bar.firstChild.getBoundingClientRect().left));   // and it starts where that tab's title starts (Learn's sits 4 further in)
-      if (dx) f.marginLeft = dx + "px";
-    }
+    const f = sp.style, cs = getComputedStyle(h), ls = parseFloat(cs.letterSpacing) / (parseFloat(cs.fontSize) || 1);
+    f.marginLeft = ""; f.transform = "";
+    f.fontFamily = cs.fontFamily; f.fontWeight = cs.fontWeight; f.letterSpacing = isFinite(ls) ? ls.toFixed(4) + "em" : "";
+    const dx = Math.round(h.getBoundingClientRect().left - sp.getBoundingClientRect().left);
+    if (dx) f.marginLeft = dx + "px";
   }
-  const sp = bar.firstChild, y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);   // never below 0: the pull past the top does not grow the word
-  if (style === "shrink") {
-    const p = Math.min(1, y / ttShrinkOver()), H = bar.offsetHeight || 78;
-    sp.style.transform = `translate3d(0, ${(-TT_SHRINK.up * p).toFixed(2)}px, 0) scale(${(1 - (1 - TT_SHRINK.scale) * p).toFixed(4)})`;
-    bar.style.setProperty("--tt-band", ((H - TT_SHRINK.band * p) / H).toFixed(4));   // the band behind the word gets shorter with it, so a slower shrink never leaves a big word on a short band
-  } else { if (sp.style.transform) sp.style.transform = ""; bar.style.removeProperty("--tt-band"); }
-  if (style === "blend") {
-    const safe = parseFloat(getComputedStyle(bar).paddingTop) || 0;
-    bar.classList.toggle("on", h.getBoundingClientRect().bottom < safe + 6);   // the big name has gone under the top edge
-    bar.classList.remove("veil");
-  } else {
-    bar.classList.remove("on");
-    bar.classList.toggle("veil", y > 2);   // something is under the bar now
-  }
+  const y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0), p = Math.min(1, y / TT.over);
+  sp.style.transform = `translate3d(0, ${(-TT.up * p).toFixed(2)}px, 0) scale(${(1 - (1 - TT.scale) * p).toFixed(4)})`;
+  bar.style.setProperty("--tt-band-y", (-TT_BANDS[band] * p).toFixed(2) + "px");   // the band's edge follows the word up: moved, not squeezed, so a line stays a line
+  bar.classList.toggle("veil", y > 2);   // something is under the bar now
 }
 window.addEventListener("scroll", tabTitleSync, { passive: true });
 /* BACK RETURNS TO WHERE YOU WERE (Tom 12/28, STAGED "back-where"): a screen opened from a tab reads, before it clears the page, which tab
