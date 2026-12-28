@@ -2080,6 +2080,26 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v761 (2026-12-28): the header: the bar's word in the titles' own typeface (my mistake fixed); two slower shrink speeds (inside `tab-titles`, STAGED)
+Tom 12/28, on Left, shrinks: "i like it but it shrinks too fast, can u include options 25% and 50% slower. Also did we use the wrong
+font? its different from the before version. Or did we need to use the other font because it gets smaller?"
+- **The font was my mistake, since v759.** The bar's big word was given `--font-display` (Lato); the page's titles get Plus Jakarta
+  Sans from the one `--font-title` rule at the end of styles.css. Nothing about shrinking needs another face. Fixed two ways: the CSS
+  names `--font-title`, and `tabTitleSync` reads the face, weight and letter spacing (as a share of the size) from the title the word
+  stands for, once per tab and drawing, so they cannot drift again. The word also starts where that tab's own title starts (Learn's
+  is 4 further in than the others). Measured against the hidden title on Learn, Stats and Profile: same face, weight, left and top.
+  Kept on purpose and to tell him: the bar's word is 28 on all three tabs; Profile's own title was 26, the other two 28.
+- **Speed:** pick `ttspeed`, the scroll depth the shrink takes: 40 (as it was), 53 (three quarters of the speed), 80 (half the speed).
+  Buttons As it was / 25% slower / 50% slower, in entry 2 of the box and on the Show me bar, where they show only while Left, shrinks
+  is picked. The band behind the word now shortens with the word (`--tt-band`, a scaleY on the band's kept layer), so a slower shrink
+  never leaves a big word on a short band.
+- Checks (preview only, 393x852, a made-up user; the pane fires no scroll events, so `tabTitleSync()` was called by hand and no
+  motion was seen): the word's height at 0, 20, 40, 53, 80, 200 for each speed (at 40 deep: 17.7, 21.4, 25.3; each ends at 17.7 and
+  holds; back to 33 at the top); face and position against the page title on three tabs in both left drawings; the first cut still
+  Lato 15 centred; Before and After of Stats' top compared by eye, the same word in the same face; the speed buttons appear on the
+  bar with Left, shrinks and leave with the others. Staging OFF after a reload with both picks stored: Learn as live, nothing written
+  on the bar. Joined check (30 files) passes. Console: only the old errors.
+
 ## v760 (2026-12-28): the header: the centred small drawing deleted, a left name that shrinks added (inside `tab-titles`, STAGED)
 Tom 12/28, after playing v759: "i dont think the centered small works by itself, lets ditch that option and replace it with one that
 has the big font shrink to the small font size and stays on the left".

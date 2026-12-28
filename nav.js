@@ -137,7 +137,11 @@ function showTabbar(active) {
    rule). No font-size is ever animated: the shrink is a scale of the one drawn word, on a layer it also keeps, tied to the scroll
    depth itself (not a timed animation), and it ends on whole points. */
 const TAB_TITLE_STYLES = ["left", "shrink", "blend"];
-const TT_SHRINK = { over: 40, scale: 15 / 28, up: 11 };   // scroll depth it takes; small size over big size; how far the word's middle rises
+const TT_SHRINK = { over: 40, scale: 15 / 28, up: 11, band: 20 };   // scroll depth it takes; small size over big size; how far the word's middle rises; how much shorter the band behind it gets
+// HOW FAST IT SHRINKS (Tom 12/28: "i like it but it shrinks too fast, can u include options 25% and 50% slower"): the scroll depth the shrink
+// takes. 40 was the first; three quarters of that speed is 53, half of it is 80. Pick "ttspeed", read on each scroll.
+const TT_SPEEDS = { "40": 40, "53": 53, "80": 80 };
+function ttShrinkOver() { const v = typeof labPick === "function" ? labPick("ttspeed", "40") : "40"; return TT_SPEEDS[v] || TT_SHRINK.over; }
 function tabTitleStyle() {   // the drawing's class on <html>, set before a tab draws so its first frame is already laid out for it
   const s = (typeof labPick === "function" && labPick("tabtitle", "left")) || "left", cl = document.documentElement.classList;
   TAB_TITLE_STYLES.forEach(k => cl.toggle("tt-" + k, k === (TAB_TITLE_STYLES.includes(s) ? s : "left")));
@@ -150,11 +154,28 @@ function tabTitleSync() {
   const h = document.querySelector("#app > .tab-screen > .screen-head h2, #app > .tab-screen > .learn-head .learn-title");
   if (!h || !(typeof isStaged === "function" && isStaged("tab-titles"))) { bar.classList.remove("on", "veil"); return; }
   if (bar.firstChild.textContent !== h.textContent) bar.firstChild.textContent = h.textContent;
+  /* THE WORD WEARS THE PAGE TITLE'S OWN TYPE (Tom 12/28: "did we use the wrong font? its different from the before version"). It was my
+     mistake: v759 gave the bar's big word --font-display (Lato), and the page's titles are Plus Jakarta Sans. Now the face, weight and
+     letter spacing are read from the title the word stands for, so they cannot drift apart again. Read once per tab and drawing. */
+  const key = style + "|" + h.textContent + "|" + (h.closest(".tab-screen") || {}).className;
+  if (bar.dataset.k !== key) {
+    bar.dataset.k = key;
+    const f = bar.firstChild.style;
+    f.marginLeft = "";
+    if (style === "blend") { f.fontFamily = f.fontWeight = f.letterSpacing = ""; }
+    else {
+      const cs = getComputedStyle(h), ls = parseFloat(cs.letterSpacing) / (parseFloat(cs.fontSize) || 1);
+      f.fontFamily = cs.fontFamily; f.fontWeight = cs.fontWeight; f.letterSpacing = isFinite(ls) ? ls.toFixed(4) + "em" : "";   // as a share of the size: Profile's own title is 26, the bar's word is 28 on every tab
+      const dx = Math.round(h.getBoundingClientRect().left - (bar.firstChild.style.transform = "", bar.firstChild.getBoundingClientRect().left));   // and it starts where that tab's title starts (Learn's sits 4 further in)
+      if (dx) f.marginLeft = dx + "px";
+    }
+  }
   const sp = bar.firstChild, y = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);   // never below 0: the pull past the top does not grow the word
   if (style === "shrink") {
-    const p = Math.min(1, y / TT_SHRINK.over);
+    const p = Math.min(1, y / ttShrinkOver()), H = bar.offsetHeight || 78;
     sp.style.transform = `translate3d(0, ${(-TT_SHRINK.up * p).toFixed(2)}px, 0) scale(${(1 - (1 - TT_SHRINK.scale) * p).toFixed(4)})`;
-  } else if (sp.style.transform) sp.style.transform = "";
+    bar.style.setProperty("--tt-band", ((H - TT_SHRINK.band * p) / H).toFixed(4));   // the band behind the word gets shorter with it, so a slower shrink never leaves a big word on a short band
+  } else { if (sp.style.transform) sp.style.transform = ""; bar.style.removeProperty("--tt-band"); }
   if (style === "blend") {
     const safe = parseFloat(getComputedStyle(bar).paddingTop) || 0;
     bar.classList.toggle("on", h.getBoundingClientRect().bottom < safe + 6);   // the big name has gone under the top edge

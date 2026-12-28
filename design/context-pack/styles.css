@@ -3221,12 +3221,12 @@ html.tt-blend #tabtitle::before { opacity: 1; transition: none; }
 html.look-tab-titles.tt-left body:has(#app > .tab-screen) #tabtitle,
 html.look-tab-titles.tt-shrink body:has(#app > .tab-screen) #tabtitle { justify-content: flex-start; height: calc(env(safe-area-inset-top) + 78px);
   padding: calc(env(safe-area-inset-top) + 16px) calc(20px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left)); }
-html.tt-left #tabtitle span, html.tt-shrink #tabtitle span { font-family: var(--font-display); font-size: var(--type-6); font-weight: var(--w-head); letter-spacing: -0.02em; line-height: 33px; }
+html.tt-left #tabtitle span, html.tt-shrink #tabtitle span { font-family: var(--font-title); font-size: var(--type-6); font-weight: var(--w-head); letter-spacing: -0.02em; line-height: 33px; }
 html.look-tab-titles.tt-left #app > .tab-screen > .screen-head h2, html.look-tab-titles.tt-left #app > .tab-screen > .learn-head .learn-title,
 html.look-tab-titles.tt-shrink #app > .tab-screen > .screen-head h2, html.look-tab-titles.tt-shrink #app > .tab-screen > .learn-head .learn-title { visibility: hidden; }
-/* shrink: the word is scaled from its left edge by nav.js as the page scrolls (never a font-size change), and the band behind it is the small bar's height */
+/* shrink: the word is scaled from its left edge by nav.js as the page scrolls (never a font-size change), and the band behind it shortens with it */
 html.tt-shrink #tabtitle span { display: block; transform-origin: 0 50%; will-change: transform; }
-html.look-tab-titles.tt-shrink body:has(#app > .tab-screen) #tabtitle::before { bottom: auto; height: calc(env(safe-area-inset-top) + 58px); }
+html.look-tab-titles.tt-shrink body:has(#app > .tab-screen) #tabtitle::before { transform-origin: 50% 0; transform: scaleY(var(--tt-band, 1)); will-change: opacity, transform; }
 @media (prefers-reduced-motion: reduce) { #tabtitle, #tabtitle::before { transition: none !important; } }
 /* profile-no-title: the experience title leaves the top of Profile */
 html.look-profile-no-title .profile-status { display: none; }
