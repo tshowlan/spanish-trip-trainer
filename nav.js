@@ -101,9 +101,12 @@ function navTo(tabId) {
   const tab = TABS.find(t => t.id === tabId) || TABS[0];
   const app = document.getElementById("app");
   _navLightNow(tab.id);
-  if (!app || _reduceMotion()) return tab.render();
+  // A TAB OPENS AT ITS TOP (inside "tab-titles", found 12/28): the page kept the last tab's scroll depth, so a tab could open part-way down,
+  // and its header would open already shrunk. The move happens while the old content is faded out. Learn's own return-to-place runs after.
+  const top = () => { if (typeof isStaged === "function" && isStaged("tab-titles")) window.scrollTo(0, 0); };
+  if (!app || _reduceMotion()) { top(); return tab.render(); }
   app.classList.add("tab-fade");                       // content crossfades while the light glides
-  setTimeout(() => { tab.render(); app.classList.remove("tab-fade"); }, 180);
+  setTimeout(() => { top(); tab.render(); app.classList.remove("tab-fade"); }, 180);
 }
 function showTabbar(active) {
   document.body.classList.remove("in-runner");   // every tab surface restores the rail
@@ -118,7 +121,22 @@ function showTabbar(active) {
   // which anchored the bloom to garbage x on first paint (light landing off-column)
   const place = () => _setBloom(active, _positionNavLight(active));   // the nav line and the one light take their places
   requestAnimationFrame(place); setTimeout(place, 80);                  // the timer is the fallback when frames are not running (a backgrounded tab); placing twice is harmless
+  setTimeout(tabTitleSync, 0); setTimeout(tabTitleSync, 120);           // the tab's own name on the top bar, once its screen is drawn
 }
+/* THE TAB'S NAME IS THE HEADER (Tom 12/28, STAGED "tab-titles"): "when we scroll up on stats, the stats header should shrink and center at
+   the top, maybe we do the same with learn and profile too". The big name scrolls away with the page; once it is under the top edge, the
+   same word shows small and centred on a bar fixed at the top. The bar is made once and KEEPS ITS LAYER (will-change in the CSS), so the
+   fade never hands a still word from layer drawing to page drawing (the iPhone part-point rule). Nothing is resized: no font-size moves. */
+function tabTitleSync() {
+  let bar = document.getElementById("tabtitle");
+  if (!bar) { bar = el(`<div id="tabtitle" aria-hidden="true"><span></span></div>`); document.body.appendChild(bar); }
+  const h = document.querySelector("#app > .tab-screen > .screen-head h2, #app > .tab-screen > .learn-head .learn-title");
+  if (!h || !(typeof isStaged === "function" && isStaged("tab-titles"))) { bar.classList.remove("on"); return; }
+  if (bar.firstChild.textContent !== h.textContent) bar.firstChild.textContent = h.textContent;
+  const safe = parseFloat(getComputedStyle(bar).paddingTop) || 0;
+  bar.classList.toggle("on", h.getBoundingClientRect().bottom < safe + 6);   // the big name has gone under the top edge
+}
+window.addEventListener("scroll", tabTitleSync, { passive: true });
 function ensureCandle() {
   if (document.querySelector(".tab-candle")) return;
   const c = document.createElement("div"); c.className = "tab-candle"; c.setAttribute("aria-hidden", "true");

@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v756";
+const APP_BUILD = "v757";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -59,6 +59,10 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-19, v737, "number chips, new word card second meaning are good to go"): "chips-still", a tapped number or day on an intro card no longer pushes the rows under it down, and the card does not move while a finger is on a chip
 // SHIPPED (Tom, 2026-12-19, v740, "Can I order from you is good to go"): "le-pedir", the Table's line for asking a server is Perd\u00f3n, \u00bfle puedo pedir? / Excuse me, can I order from you? (chat's le, not found in print; Tom's ear passed it)
 // SHIPPED (Tom, 2026-12-19, v739): "learn-resume", a paused session opened from Learn asks first: Previous session paused, N of M done, Continue where you left it, or start over? (the title and the question mark are Tom's words); the launch plays from the button picked
+  "flame-home": "The flame and its count show on Home only (Tom 12/28: I think the fire emoji just stays on home). On Learn, Stats, Profile and the screens under them the top bar no longer carries it.",
+  "tab-titles": "On Learn, Stats and Profile the bar with the Tripfluent name is gone and the tab's own name is the header (Tom 12/28: looks unnecessary on the profile tab especially). Scroll, and the name sits small and centred on a bar at the top (his: the stats header should shrink and center at the top, maybe the same with learn and profile).",
+  "profile-sections": "Profile in three labelled groups, most used first (Tom 12/28): Your trip (Trip profile as the first tile, then Your trips), Preferences (reminder, sounds, appearance), Account (account, Group mode, and Reset all progress as a row that opens its own screen). The backup's times and the sync code move down beside the Test Lab's tools.",
+  "profile-no-title": "The experience title (Newcomer, Backpacker and the rest) no longer heads Profile (Tom 12/28: rethink if we are using newcomer and other experience titles). The titles are still worked out underneath; only the stamp on Profile goes.",
   "pace-daily": "Learn's BY TODAY line moves one session a day, the pace the goal page states (chat 12/22, amends 11/7 R1), where it spread the goal over the days left.",
   "known-reminder": "Once ever, after the first chapter session with every answer right while chapter 1 has sessions not played: a screen about Known with the swipe shown, between the last exercise and the session's end (chat 12/22 \u00a75; a screen of its own is Tom's, 12/22).",
 // SHIPPED (Tom, 2026-12-22, v754, "Yes trip editor is good to ship"): "profile-edit-look", the trip profile editor in the intake's style: the drawn flag, the trip date on a line, the trip length in the middle, the dietary choices and allergies as small round choices, the adjective forms as bubbles, Back at the top and Save at the bottom; the questions that change nothing are not asked; the message after Save says Lessons updated only when they were
@@ -139,7 +143,7 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692.)
-const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse" };
+const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title" };
 function applyLook() {
   const cl = document.documentElement.classList;
   // a SHIPPED look stays in the map and reads on for everyone (isStaged is true for a key no longer in STAGED): its CSS keeps the class it

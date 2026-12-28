@@ -2080,6 +2080,43 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v757 (2026-12-28): the header and the Profile tab, first cut (four switches, all STAGED)
+Tom 12/28: "lets focus now on the polishing the header design and functionality across the app as well as clean up the profile tab".
+His notes: the header looks unnecessary on the profile tab especially; on scroll the Stats header should shrink and centre at the top,
+maybe Learn and Profile too; the fire stays on Home; Profile: a user experience section, reset deeper, separate the Test-Lab-adjacent
+features (backed up since, sync code), rethink Newcomer and the other titles, Edit trip profile more prominent, most used at the top.
+- **`flame-home`** (CSS, `look-flame-home`): the flame shows only where `#app > .home` is on screen. Where the flame is gone and the
+  language chip shows (Stats), the chip keeps the right edge.
+- **`tab-titles`** (CSS `look-tab-titles` + `tabTitleSync()` in nav.js): on the three tab screens (`#app > .tab-screen`) the wordmark bar
+  is not drawn and the screen starts at safe-area + 16 (the title was at 49 from the top in the preview, now 16). `#tabtitle` is one
+  fixed bar made once, with the tab's name small (Lato 700, 15) and centred on the page-colour veil; it shows when the big name's bottom
+  is above safe-area + 6 and hides when it comes back. Nothing is resized: the big name scrolls away, the small one fades (180 ms) on a
+  kept layer (`will-change: opacity`), so no still word changes how it is drawn. Reduced motion: no fade. Inside this switch, `navTo`
+  now scrolls to the top before drawing a tab: FOUND that a tab kept the last tab's scroll depth (measured in the preview with staging
+  off: Profile scrolled 300, Stats opened at 300), which would open a tab with its header already shrunk. Home keeps its bar. The
+  screens under Profile (Your trips, the reminder, sign-in, the reset screen) keep the old bar: not asked, and each needs its own top
+  spacing checked. On Stats the bar's veil covers the top of the fixed photo while scrolled.
+- **`profile-sections`**: `renderProfile` builds its rows once, then lays them out in the live order or in three labelled groups.
+  Your trip: `Trip profile` (a `.trip-full` tile with the flag pane; its line reads destination, date, length) opens the editor, then
+  Your trips. Preferences: Practice reminder, Success sounds, Appearance. Account: the account row (email only; a failed backup still
+  says so there) or the Back up prompt, Group mode, and `Reset all progress` as a plain row opening `renderResetScreen()` (the red
+  button, then the same confirm). The backup's times, the last-restore line and the Sync code row are drawn under a `Test Lab` label,
+  after the backup readback row. The sound toggle is now found on its row, not by a page-wide id lookup.
+- **`profile-no-title`** (CSS): hides `.profile-status`. Found: the title shows nowhere else (Stats has no tier; only the group score
+  bundle and the old migration card read it), and its line "Your trips and status detail live in the Stats tab" is no longer true.
+  `tiers.js` is untouched.
+- Test Lab: the box is 1 to 8, the new four first, each opening with the reason and a Show me (the bar with Before / After on the
+  screen itself); entry 3 also opens the reset screen. A Profile switch redraws Profile and returns to the box.
+- Draft words, mine (ledger): the labels Your trip / Preferences / Account, the tile "Trip profile", the row line "Erase everything
+  and start again".
+- Checks (preview only, 393x852, a made-up user at 40% of the pack; the pane runs no animation clock and fires no scroll events, so
+  the bar was driven by calling `tabTitleSync()` after each scroll and the fade itself was NOT seen): each switch alone and together on
+  Home, Learn, Stats, Profile and Your trips; the bar off at 0 and 20, on from 44; opens-at-top after a tab change; the reset screen,
+  its confirm (cancelled, state byte-identical) and Back; the sound toggle in both layouts; a made-up signed-in account (in memory
+  only): Account row shows the email, the backup line and Sync code sit under Test Lab; Before/After from the box and from a Show me
+  bar. Staging OFF after a reload: all four read false, no new class on <html>, Profile and Learn exactly as live. Joined check (30
+  files) passes. Console: only the two old errors.
+
 ## v756 (2026-12-28): `flags-drawn` SHIPPED; the adjective screen's two picks settled and folded into `intake-short`
 Tom 12/28: "for adjective screen, lets do 'use -o forms' for the line under each and 'with -o forms' for the buttons and #5 for the
 known screen looks good. Yes ship the drawn flags".

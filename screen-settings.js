@@ -14,6 +14,12 @@ function renderProfile() {
     <div class="tier-sub">Your trips and status detail live in the Stats tab.</div>
   </div>`));
 
+  /* PROFILE IN SECTIONS (Tom 12/28, STAGED "profile-sections"): "Make the user experience section. Make reset all progress deeper in the
+     settings. Separate out the other test lab adjacent features: Account backed up since, Sync code. Make edit trip profile more
+     prominent, def at least near within the same section of the other tiles in the tab. I imagine we want to put the settings used most
+     or changed the most at the top". The rows are built once below, then laid out in the old order or the new one. */
+  const tidy = isStaged("profile-sections");
+  const acctRows = [], labAcct = [];   // labAcct: the backup's times, the last restore and the sync code, shown beside the Test Lab's tools when tidy
   // account
   if (state.account) {
     // truthful backup line: shows the LAST SUCCESSFUL push (or the error), never a promise
@@ -24,13 +30,16 @@ function renderProfile() {
     const backupLine = (state.cloudLastPushError ? "backup FAILED: " + state.cloudLastPushError
       : pushAgo ? "backed up " + pushAgo : "no backup yet this session")
       + (pullAgo ? " · restored " + pullAgo : " · NOT RESTORED this session");
-    const acct = el(`<div class="set-row"><div><div class="set-t">Account</div><div class="set-d">${state.account.email} · ${backupLine}</div></div>
+    // tidy: the row names the account; a failed backup still says so here, because that is the one line a person must not miss
+    const acct = el(`<div class="set-row"><div><div class="set-t">Account</div><div class="set-d">${state.account.email}${tidy ? (state.cloudLastPushError ? " · backup FAILED" : "") : " · " + backupLine}</div></div>
       <button class="btn grey" id="logout" style="width:auto;padding:8px 14px;box-shadow:none">Log out</button></div>`);
-    wrap.appendChild(acct);
+    acctRows.push(acct);
+    const detail = tidy ? labAcct : acctRows;
+    if (tidy) { const bl = el(`<div class="set-d" style="margin:2px 0 8px"></div>`); bl.textContent = "Your backup: " + backupLine; labAcct.push(bl); }
     if (state.restoreDebug) {
       const rd = state.restoreDebug;
       const mins = Math.round((Date.now() - rd.at) / 60000);
-      wrap.appendChild(el(`<div class="set-d" style="margin:2px 0 8px;font-size:11px">last restore ${mins < 1 ? "just now" : mins + " min ago"}: received ${rd.got} phrase records (${rd.gotKeys || "none"}), kept ${rd.kept}, ${rd.lessons} lessons</div>`));
+      detail.push(el(`<div class="set-d" style="margin:2px 0 8px;font-size:11px">last restore ${mins < 1 ? "just now" : mins + " min ago"}: received ${rd.got} phrase records (${rd.gotKeys || "none"}), kept ${rd.kept}, ${rd.lessons} lessons</div>`));
     }
     // debugging + device-carry: the sync code was gated behind Groups; a signed-in user
     // can now copy it directly (it IS the vault address — keep private)
@@ -38,14 +47,14 @@ function renderProfile() {
       const syncRow = el(`<div class="set-row" style="cursor:pointer"><div><div class="set-t">Sync code</div><div class="set-d">Copy to move or inspect your backup. Keep it private.</div></div><span class="chev">${icon('caret-right',20)}</span></div>`);
       syncRow.addEventListener("click", () => { const code = state.cloud.playerId + "." + state.cloud.secret;
         if (navigator.clipboard) navigator.clipboard.writeText(code); toast("Sync code copied"); });
-      wrap.appendChild(syncRow);
+      detail.push(syncRow);
     }
     acct.querySelector("#logout").addEventListener("click", () => confirmSheet({ title: "Log out?", body: "Your progress stays on this device and in your account.", confirmLabel: "Log out", cancelLabel: "Stay signed in", onConfirm: () => { doLogout(); renderProfile(); } }));
   } else {
     const acct = el(`<div class="set-row" style="cursor:pointer;border-color:var(--accent-2)"><div><div class="set-t">Back up your progress</div><div class="set-d">Create an account so a reinstall never wipes your progress</div></div>
       <span class="chev">${icon('caret-right',20)}</span></div>`);
     acct.addEventListener("click", () => renderAuth("signup"));
-    wrap.appendChild(acct);
+    acctRows.push(acct);
   }
 
   const theme = state.theme || "system";
@@ -53,7 +62,6 @@ function renderProfile() {
     <div class="seg-toggle" id="theme-seg">
       ${["system", "light", "dark"].map(t => `<button class="seg ${theme === t ? "on" : ""}" data-t="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join("")}
     </div></div>`);
-  wrap.appendChild(themeRow);
   themeRow.querySelectorAll(".seg").forEach(b => b.addEventListener("click", () => {
     state.theme = b.dataset.t; save(); applyTheme();
     themeRow.querySelectorAll(".seg").forEach(x => x.classList.toggle("on", x === b));
@@ -61,26 +69,21 @@ function renderProfile() {
 
   const sound = el(`<div class="set-row"><div><div class="set-t">Success sounds</div><div class="set-d">Play a chime on correct answers</div></div>
     <button class="toggle ${state.sound ? "on" : ""}" id="snd"><i></i></button></div>`);
-  wrap.appendChild(sound);
 
   const remRow = el(`<div class="set-row" style="cursor:pointer"><div><div class="set-t">Practice reminder</div><div class="set-d">${state.reminders.enabled ? `On · ${minToHHMM(state.reminders.morning)}` : "Honest nudges at a time you set"}</div></div>
     <span class="chev">${icon('caret-right',20)}</span></div>`);
   remRow.addEventListener("click", renderReminders);
-  wrap.appendChild(remRow);
   const d2 = destInfo(state.profile && state.profile.destination);
   const tripsRow = el(`<div class="set-row" style="cursor:pointer"><div><div class="set-t">Your trips</div><div class="set-d">Active: ${flagMark(d2.key, 13)} ${d2.label} · switch destinations</div></div>
     <span class="chev">${icon('caret-right',20)}</span></div>`);
   tripsRow.addEventListener("click", renderTrips);
-  wrap.appendChild(tripsRow);
 
   const grpRow = el(`<div class="set-row" style="cursor:pointer"><div><div class="set-t">Group mode</div><div class="set-d">${state.cloud && state.cloud.group ? "In group " + state.cloud.group : "In the Progress tab, share a code, compare strengths"}</div></div>
     <span class="chev">${icon('caret-right',20)}</span></div>`);
   grpRow.addEventListener("click", () => navTo("progress"));
-  wrap.appendChild(grpRow);
 
   const editP = el(`<button class="btn grey" style="margin-top:20px">Edit trip profile</button>`);
   editP.addEventListener("click", renderProfileEdit);   // one screen, every selection, never the intake again (Tom 9/7-9)
-  wrap.appendChild(editP);
 
   const reset = el(`<button class="btn btn--danger" style="margin-top:12px">Reset all progress</button>`);
   reset.addEventListener("click", () => confirmSheet({
@@ -88,7 +91,24 @@ function renderProfile() {
     confirmLabel: "Erase everything", cancelLabel: "Cancel", danger: true,
     onConfirm: () => { state = Object.assign({}, DEFAULT_STATE); save(); rebuildDeck(); renderOnboarding(); }
   }));
-  wrap.appendChild(reset);
+  if (tidy) {
+    const sec = label => { const k = el(`<div class="pl-k pf-k"></div>`); k.textContent = label; return k; };
+    const pr = state.profile || {};
+    const when = pr.tripDate ? new Date(pr.tripDate + "T00:00:00") : null;
+    const bits = [d2.label, when && !isNaN(when) ? when.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "", pr.tripDays ? pr.tripDays + (pr.tripDays === 1 ? " day" : " days") : ""].filter(Boolean).join(" \u00b7 ");
+    // the trip profile leads the tab, drawn as a trip's tile is on Your trips (the flag fills its left end)
+    const tripTile = el(`<div class="set-row trip-full pf-trip" style="cursor:pointer"><span class="trip-pane">${destFlagSvg(d2.key, 64).replace('class="flag-art"', 'class="flag-fill" preserveAspectRatio="xMidYMid slice"')}</span>
+      <div class="trip-words"><div class="set-t">Trip profile</div><div class="set-d"></div></div><span class="chev">${icon('caret-right',20)}</span></div>`);
+    tripTile.querySelector(".set-d").textContent = bits;
+    tripTile.addEventListener("click", renderProfileEdit);
+    // the reset is a row here and a button one screen down: three deliberate taps where there was one loud button
+    const resetRow = el(`<div class="set-row" style="cursor:pointer"><div><div class="set-t">Reset all progress</div><div class="set-d">Erase everything and start again</div></div><span class="chev">${icon('caret-right',20)}</span></div>`);
+    resetRow.addEventListener("click", renderResetScreen);
+    [sec("Your trip"), tripTile, tripsRow, sec("Preferences"), remRow, sound, themeRow, sec("Account")].concat(acctRows, [grpRow, resetRow, sec("Test Lab")]).forEach(n => wrap.appendChild(n));
+    wrap.lastElementChild.classList.add("pf-lab");
+  } else {
+    acctRows.concat([themeRow, sound, remRow, tripsRow, grpRow, editP, reset]).forEach(n => wrap.appendChild(n));
+  }
 
   const ver = el(`<div class="app-version" id="app-version">Tripfluent</div>`);
     // THE SCENES (dev entry until the tilt wires the real one): play a scene with real state
@@ -107,6 +127,7 @@ function renderProfile() {
   if (stagingOn()) wrap.appendChild(sessionMinutesRow());   // the measured session length, for the goal page's figure (chat 12/22)
   wrap.appendChild(speedLogRow());   // the start, the freezes and the slow taps, as this phone measured them (Tom 12/14)
   wrap.appendChild(backupReadRow());   // the backup read back from the server (kept from trip-backup's ship, v729)
+  labAcct.forEach(n => wrap.appendChild(n));   // profile-sections: the backup's times and the sync code sit here, with the tools
   // two Test Lab views that were switched on from rows now removed must not stay on with no way to turn them off
   try { localStorage.removeItem("sts_pos_readout"); localStorage.removeItem("sts_stats_asof"); } catch (_) {}
   { const pr = document.getElementById("pos-readout"); if (pr) pr.remove(); }
@@ -182,11 +203,30 @@ function renderProfile() {
 
   _labCard(wrap);                                      // THE TEST LAB (Tom, 2026-08-05)
   app.appendChild(wrap);
-  $("#snd").addEventListener("click", e => {
+  sound.querySelector("#snd").addEventListener("click", e => {
     state.sound = !state.sound; save();
     e.currentTarget.classList.toggle("on", state.sound);
     if (state.sound) playSound("correct");
   });
+}
+
+/* RESET, ONE SCREEN DOWN (Tom 12/28, STAGED "profile-sections": "Make reset all progress deeper in the settings"). The row on Profile opens
+   this screen; the red button here opens the same confirm as before. The sentence is the confirm's own, so no new words are made. */
+function renderResetScreen() {
+  hideTabbar(); clearFooter();
+  const app = $("#app"); app.innerHTML = ""; window.scrollTo(0, 0);
+  const wrap = el(`<div class="settings"></div>`);
+  wrap.appendChild(el(`<div class="set-head"><button class="close-btn" id="back">${icon('caret-left',26)}</button><h2>Reset all progress</h2></div>`));
+  wrap.appendChild(el(`<p class="pf-reset-s">All progress and your profile will be deleted. This can't be undone.</p>`));
+  const reset = el(`<button class="btn btn--danger">Reset all progress</button>`);
+  reset.addEventListener("click", () => confirmSheet({
+    title: "Erase everything?", body: "All progress and your profile will be deleted. This can't be undone.",
+    confirmLabel: "Erase everything", cancelLabel: "Cancel", danger: true,
+    onConfirm: () => { state = Object.assign({}, DEFAULT_STATE); save(); rebuildDeck(); renderOnboarding(); }
+  }));
+  wrap.appendChild(reset);
+  app.appendChild(wrap);
+  wrap.querySelector("#back").addEventListener("click", renderProfile);
 }
 
 /* ===== THE TEST LAB (Tom, 2026-08-05): a parameterized journey simulator. Four static
@@ -641,7 +681,7 @@ const _tripSeg = (after, ctx) => {
 const _segRow = (text, seg, after) => { const r = el(`<div class="set-d" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><span></span></div>`); r.firstElementChild.textContent = text; const put = () => { if (r.children[1]) r.children[1].remove(); r.appendChild(seg(() => { put(); if (after) after(); })); }; put(); return r; };
 const _WALK_C = {
   trip:  { n: "The trip is in", seg: _tripSeg, wrap: true },
-  pace:  { n: "2. BY TODAY at one a day", f: "pace-daily" },
+  pace:  { n: "6. BY TODAY at one a day", f: "pace-daily" },
   plan:  { n: "", seg: (after, ctx) => { const s = el(`<span style="flex:1 1 100%;color:#b9bdd6"></span>`); s.textContent = ctx && ctx.note ? ctx.note() : ""; return s; }, wrap: true },
 };
 const _WALK_ON = { plan: ["trip"], bytoday: ["pace", "plan"] };
@@ -686,21 +726,49 @@ function labWalkBar(screen, rerender, leave, ctx) {
 /* THE BOX, CLEARED OF WHAT WAS DECIDED (Tom 12/21: "clean up the test lab and remove what was decided already"). Settled parts are folded
    into intake-short, one switch, staged until he ships the whole intake ("lets wait on shipping the intake until we settle this"). v752 folded
    in the welcome's slide ("lets go with 1.6 and smooth looks great") and applied chat's 12/22 rulings inside it. */
+// a Profile switch draws Profile again: from the box it returns to the box, from a Show me bar it stays at the top
+const _profSeg = f => after => _lookSeg(f, () => {
+  const fromBar = !!document.getElementById("look-bar");
+  renderProfile();
+  if (fromBar) window.scrollTo(0, 0); else { const b = document.getElementById("look-box"); if (b) { b.scrollIntoView({ block: "start" }); window.scrollBy(0, -72); } }
+  if (_lookCur && fromBar) _lookCur.ring(true);
+  after();
+});
+const _headSeg = f => after => _lookSeg(f, () => { if (typeof tabTitleSync === "function") tabTitleSync(); after(); });
 const LOOK_SECTIONS = [
-  { f: "intake-short", title: "1. The new intake: what is settled", rows: add => {
+  { f: "flame-home", title: "1. Header: the flame stays on Home", rows: add => {
+    add.note("Why: your note, \u201cI think the fire emoji just stays on home\u201d. After: Learn, Stats, Profile and the screens under them no longer show the flame and its count. Home is unchanged.");
+    add.show("Stats, where the flame was at the top right.", { tab: "progress", find: ".screen-head h2", noRing: true, say: "Before: the flame and its count sit at the top right. After: they are gone here and stay on Home. (With entry 2 on After the whole bar is gone, so flip this one with entry 2 on Before to see it by itself.)" });
+  } },
+  { f: "tab-titles", title: "2. Header: the tab's name is the header", seg: _headSeg("tab-titles"), rows: add => {
+    add.note("Why: your notes, the header \u201clooks unnecessary on the profile tab especially\u201d, and \u201cwhen we scroll up on stats, the stats header should shrink and center at the top, maybe we do the same with learn and profile too\u201d. After: on Learn, Stats and Profile the bar with the Tripfluent name is gone and the page starts higher, with the tab's name as the header. Scroll the page and the name sits small and centred on a bar at the top; scroll back and it is big again. Home keeps its bar. The screens under Profile (Your trips, the reminder) keep the old bar for now.");
+    add.show("Stats: scroll it to see the small centred name.", { tab: "progress", find: ".screen-head h2", noRing: true, say: "After: no Tripfluent bar. Scroll the page: once the big Stats is off the top, a small centred Stats shows on a bar. Before: the bar with the Tripfluent name, as it is live." });
+    add.show("Learn.", { tab: "learn", find: ".learn-title", noRing: true, say: "The same on Learn. Scroll the sessions and a small centred Learn shows at the top." });
+    add.show("Profile.", { tab: "profile", find: ".screen-head h2", noRing: true, say: "The same on Profile. Scroll and a small centred Profile shows at the top." });
+  } },
+  { f: "profile-sections", title: "3. Profile: in sections, most used first", seg: _profSeg("profile-sections"), rows: add => {
+    add.note("Why: your notes on the Profile tab. After: three labelled groups. Your trip: Trip profile is the first tile, with the flag, the date and the length on it, then Your trips. Preferences: the reminder, sounds, appearance. Account: your account, Group mode, and Reset all progress as a plain row that opens its own screen, where the red button is. \u201cBacked up \u2026 ago\u201d and the sync code move down here, under Test Lab, below the backup row (they show when you are signed in). The group names are my drafts.");
+    add.show("The top of Profile.", { tab: "profile", find: ".pf-k, .set-row", noRing: true, seg: _profSeg("profile-sections"), say: "After: Your trip, Preferences, Account. Before: the list as it is live, with Edit trip profile and the red Reset button under it." });
+    add.node(_btnRow("The reset's own screen, straight in. Nothing is erased unless you press its button and then confirm.", [["Open the reset screen", () => renderResetScreen()]]));
+  } },
+  { f: "profile-no-title", title: "4. Profile: no experience title at the top", rows: add => {
+    add.note("Why: your note, \u201cRethink if we are using newcomer and other experience titles\u201d. What I found: the title (Newcomer, Backpacker, Culturist, Ambassador, World Citizen) shows in one place only, the top of Profile, and the line under it says the detail lives in Stats, which stopped being true when Stats was redrawn. Medals took over that job after a trip. After: the stamp is gone from Profile. The titles are still worked out underneath (a group still reads them), so this can be put back.");
+    add.show("The top of Profile.", { tab: "profile", find: ".screen-head h2", noRing: true, say: "Before: your title in big letters under Profile. After: Profile starts with its first group." });
+  } },
+  { f: "intake-short", title: "5. The new intake: what is settled", rows: add => {
     add.note("Kept together under one switch until you ship the whole intake. Chat closed the loop on 12/23 with none of your calls contested. Settled on your word: the adjective forms as bubbles at the size named Bigger, the goal page's line (Stay on plan and you'll impress yourself at the caf\u00e9, the restaurant, the shop, and more.), \u201cAll of Chapters 1 and 2\u201d, the far-trip line about finishing in four weeks, no Coming tag on chapter 3, and four checkmarks again. The minutes read ~4, not ~6: your record's middle session is 3.5 minutes and its average 3.8. Settled 12/28, your two picks on the adjective screen: the line under each choice reads Men usually use -o forms / Women usually use -a forms, and the buttons keep \u201c-o forms\u201d and \u201c-a forms\u201d on them. The other sides are gone, and so is that screen's own switch.");
     add.node(_btnRow("Every screen as a new person sees it. Nothing is saved. A small bar rides along with the switches for the screen you are on; Hide folds it away.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The adjective screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })], ["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]));
     add.node(_btnRow("The goal page at a distance. The bar on that page switches between them.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])));
   } },
-  { f: "pace-daily", title: "2. Learn: BY TODAY moves one session a day (kept; ships with the intake)", rows: add => {
+  { f: "pace-daily", title: "6. Learn: BY TODAY moves one session a day (kept; ships with the intake)", rows: add => {
     add.note("You said the logic and the screen look good, so it is kept. It is not shipped on its own: the plan page people see today still says so many sessions a week, and the line would disagree with it. It goes live with the new intake, whose goal page says one session a day.");
     add.node(_btnRow("The picture again: trip four weeks off, plan began 14 days ago, 11 sessions played.", [["See BY TODAY on a made-up plan", () => labByToday()]]));
   } },
-  { f: "known-reminder", title: "3. After a first perfect session: a screen about Known (kept; ships with the intake)", rows: add => {
+  { f: "known-reminder", title: "7. After a first perfect session: a screen about Known (kept; ships with the intake)", rows: add => {
     add.note("You said it looks good, so it is kept as it is: Great work! Every answer right., Good to know under it, the sentence, then the swipe drawing. It goes live with the new intake, which teaches Known first. A screen of its own, between the last exercise and the session's end. Once ever: after your first chapter session with every answer right, while chapter 1 still has sessions not played, and never for someone who has already marked a session Known. Never after a review.");
     add.node(_btnRow("Plays that screen, then a session's end with made-up rows. Nothing is recorded.", [["Play it", () => { const sc = state.scoresCache || computeScores(); const same = { readiness: sc.readiness, momentum: sc.momentum, retention: sc.retention }; knownTipScreen(() => renderHome({ ceremony: { before: same, after: same, facts: { newN: 7, stronger: 0, restored: 0, soloed: 0 } } })); }]]));
   } },
-  { f: "prices-hour", title: "4. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+  { f: "prices-hour", title: "8. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
