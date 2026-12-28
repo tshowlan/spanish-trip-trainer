@@ -3196,7 +3196,8 @@ body:has(.onb-hello) .topbar { display: none; }
 /* flame-home: "I think the fire emoji just stays on home". The language chip keeps its place at the right where it shows (Stats). */
 html.look-flame-home body:not(:has(#app > .home)) .topbar .stat.streak { display: none; }
 html.look-flame-home body:not(:has(#app > .home)) .topbar .lang-flag-top { margin-left: auto; }
-/* tab-titles: on the three tabs the wordmark bar is gone and the tab's name is the header; the page starts under the phone's own strip */
+/* tab-titles: on the three tabs the wordmark bar is gone and the tab's name is the header. One fixed bar (#tabtitle), three drawings:
+   html.tt-left, html.tt-centre, html.tt-blend (nav.js tabTitleStyle; Tom 12/28: "we are blending two types of header designs"). */
 #tabtitle { display: none; }
 html.look-tab-titles body:has(#app > .tab-screen) .topbar { display: none; }
 html.look-tab-titles #app > .tab-screen { padding-top: calc(env(safe-area-inset-top) + 16px); }
@@ -3204,12 +3205,29 @@ html.look-tab-titles body:has(#app > .tab-screen) #tabtitle {
   display: flex; align-items: flex-start; justify-content: center;
   position: fixed; top: 0; left: 0; right: 0; z-index: 10; pointer-events: none;
   height: calc(env(safe-area-inset-top) + 58px); padding-top: env(safe-area-inset-top);
-  background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 68%, color-mix(in srgb, var(--bg) 55%, transparent) 88%, transparent 100%);
-  opacity: 0; transition: opacity 180ms ease; will-change: opacity;
 }
-html.look-tab-titles body:has(#app > .tab-screen) #tabtitle.on { opacity: 1; }
+/* the veil: the page's own colour, solid then let go; behind the word, on a layer it keeps */
+#tabtitle::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 180ms ease; will-change: opacity;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 68%, color-mix(in srgb, var(--bg) 55%, transparent) 88%, transparent 100%); }
+#tabtitle.veil::before { opacity: 1; }
 #tabtitle span { font-family: var(--font-text); font-size: var(--type-3); font-weight: 700; line-height: 44px; color: var(--text); }
-@media (prefers-reduced-motion: reduce) { html.look-tab-titles #tabtitle { transition: none; } }
+/* over Stats' photo, before anything has scrolled under it, the word is white as the big Stats is there */
+body.home-lit #tabtitle:not(.veil):not(.on) span { color: #fff; text-shadow: 0 0 1.5px rgba(40,40,40,.6), 0 1px 10px rgba(0,0,0,.5); }
+/* blend (the first cut): the bar and its veil come in together once the big name is off the top */
+html.look-tab-titles.tt-blend body:has(#app > .tab-screen) #tabtitle { opacity: 0; transition: opacity 180ms ease; will-change: opacity; }
+html.look-tab-titles.tt-blend body:has(#app > .tab-screen) #tabtitle.on { opacity: 1; }
+html.tt-blend #tabtitle::before { opacity: 1; transition: none; }
+/* centre: the small name is there from the start; the page has no big name and starts just under the bar */
+html.look-tab-titles.tt-centre #app > .tab-screen { padding-top: calc(env(safe-area-inset-top) + 52px); }
+html.look-tab-titles.tt-centre #app > .tab-screen > .screen-head,
+html.look-tab-titles.tt-centre #app > .tab-screen > .learn-head .learn-title { display: none; }
+/* left: the big name itself is the bar. The page keeps the name's space (unseen), so everything under it sits where it did */
+html.look-tab-titles.tt-left body:has(#app > .tab-screen) #tabtitle { justify-content: flex-start; height: calc(env(safe-area-inset-top) + 78px);
+  padding: calc(env(safe-area-inset-top) + 16px) calc(20px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left)); }
+html.tt-left #tabtitle span { font-family: var(--font-display); font-size: var(--type-6); font-weight: var(--w-head); letter-spacing: -0.02em; line-height: 33px; }
+html.look-tab-titles.tt-left #app > .tab-screen > .screen-head h2,
+html.look-tab-titles.tt-left #app > .tab-screen > .learn-head .learn-title { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { #tabtitle, #tabtitle::before { transition: none !important; } }
 /* profile-no-title: the experience title leaves the top of Profile */
 html.look-profile-no-title .profile-status { display: none; }
 /* profile-sections: three labelled groups, then the Test Lab under a line */

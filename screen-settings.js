@@ -737,16 +737,21 @@ const _profSeg = f => after => _lookSeg(f, () => {
   after();
 });
 const _headSeg = f => after => _lookSeg(f, () => { if (typeof tabTitleSync === "function") tabTitleSync(); after(); });
+// entry 2's three drawings, beside its Before / After (they show with the switch on After). A pick lays the screen out again in place.
+const _ttPick = _optSeg(() => labPick("tabtitle", "left"), v => { _keepPick("tabtitle", v); window.scrollTo(0, 0); if (typeof tabTitleSync === "function") tabTitleSync(); }, [["left", "Left, big"], ["centre", "Centred, small"], ["blend", "Big, then small"]]);
+const _headBoth = after => { const w = el(`<span style="display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%"></span>`); w.appendChild(_headSeg("tab-titles")(after)); if (isStaged("tab-titles")) w.appendChild(_ttPick(after)); return w; };
 const LOOK_SECTIONS = [
   { f: "flame-home", title: "1. Header: the flame stays on Home", rows: add => {
     add.note("Why: your note, \u201cI think the fire emoji just stays on home\u201d. After: Learn, Stats, Profile and the screens under them no longer show the flame and its count. Home is unchanged.");
     add.show("Stats, where the flame was at the top right.", { tab: "progress", find: ".screen-head h2", noRing: true, say: "Before: the flame and its count sit at the top right. After: they are gone here and stay on Home. (With entry 2 on After the whole bar is gone, so flip this one with entry 2 on Before to see it by itself.)" });
   } },
   { f: "tab-titles", title: "2. Header: the tab's name is the header", seg: _headSeg("tab-titles"), rows: add => {
-    add.note("Why: your notes, the header \u201clooks unnecessary on the profile tab especially\u201d, and \u201cwhen we scroll up on stats, the stats header should shrink and center at the top, maybe we do the same with learn and profile too\u201d. After: on Learn, Stats and Profile the bar with the Tripfluent name is gone and the page starts higher, with the tab's name as the header. Scroll the page and the name sits small and centred on a bar at the top; scroll back and it is big again. Home keeps its bar. The screens under Profile (Your trips, the reminder) keep the old bar for now.");
-    add.show("Stats: scroll it to see the small centred name.", { tab: "progress", find: ".screen-head h2", noRing: true, say: "After: no Tripfluent bar. Scroll the page: once the big Stats is off the top, a small centred Stats shows on a bar. Before: the bar with the Tripfluent name, as it is live." });
-    add.show("Learn.", { tab: "learn", find: ".learn-title", noRing: true, say: "The same on Learn. Scroll the sessions and a small centred Learn shows at the top." });
-    add.show("Profile.", { tab: "profile", find: ".screen-head h2", noRing: true, say: "The same on Profile. Scroll and a small centred Profile shows at the top." });
+    add.note("Why this changed: you said \u201cI feel like we are blending two types of header designs\u201d and asked to see one where the left header is static at the top and one where the centred smaller text starts at the top and stays. Both are here, with the first cut kept to compare. Left, big: the tab's name stays at the top left, as on your Duolingo picture, and the page scrolls under it. Centred, small: the name is small and centred at the top from the start, as on your Whoop picture, and the page has no big name. Big, then small: the first cut. In all three the bar with the Tripfluent name is gone on Learn, Stats and Profile; Home keeps it. The three buttons only show with this switch on After.");
+    add.node(_segRow("Which drawing", _ttPick));
+    const say = "Pick a drawing, then scroll. Left, big: the name stays put at the top left. Centred, small: the small name stays put at the top. Big, then small: the first cut. Before: the bar with the Tripfluent name, as it is live.";
+    add.show("Stats (it has the photo behind its top).", { tab: "progress", find: ".screen-head", noRing: true, seg: _headBoth, say });
+    add.show("Learn.", { tab: "learn", find: ".learn-head", noRing: true, seg: _headBoth, say });
+    add.show("Profile.", { tab: "profile", find: ".screen-head", noRing: true, seg: _headBoth, say });
   } },
   { f: "profile-sections", title: "3. Profile: in sections, most used first", seg: _profSeg("profile-sections"), rows: add => {
     add.note("Why: your notes on the Profile tab. After: three labelled groups. Your trip: Trip profile is the first tile, with the flag, the date and the length on it, then Your trips. Preferences: the reminder, sounds, appearance. Account: your account, Group mode, and Reset all progress as a plain row that opens its own screen, where the red button is. \u201cBacked up \u2026 ago\u201d and the sync code move down here, under Test Lab, below the backup row (they show when you are signed in). The group names are my drafts. Settled on your word 12/28: the Test Lab stays on this page under its line (\u201clooks good now separated\u201d), and nobody is asked to back up: signed out, the row is a plain Account row that reads Create an account or log in.");

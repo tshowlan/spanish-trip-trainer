@@ -110,6 +110,7 @@ function navTo(tabId) {
 }
 function showTabbar(active) {
   document.body.classList.remove("in-runner");   // every tab surface restores the rail
+  tabTitleStyle();                               // the header's drawing, before the tab lays out
   const bar = document.getElementById("tabbar");
   if (active !== "home" && typeof clearHomeAtmo === "function") clearHomeAtmo();   // tear down the home photo/glow off-home
   ensureCandle();                                                                  // ONE corner light under every tab, made once, never restarted (Tom 9/29)
@@ -123,18 +124,36 @@ function showTabbar(active) {
   requestAnimationFrame(place); setTimeout(place, 80);                  // the timer is the fallback when frames are not running (a backgrounded tab); placing twice is harmless
   setTimeout(tabTitleSync, 0); setTimeout(tabTitleSync, 120);           // the tab's own name on the top bar, once its screen is drawn
 }
-/* THE TAB'S NAME IS THE HEADER (Tom 12/28, STAGED "tab-titles"): "when we scroll up on stats, the stats header should shrink and center at
-   the top, maybe we do the same with learn and profile too". The big name scrolls away with the page; once it is under the top edge, the
-   same word shows small and centred on a bar fixed at the top. The bar is made once and KEEPS ITS LAYER (will-change in the CSS), so the
-   fade never hands a still word from layer drawing to page drawing (the iPhone part-point rule). Nothing is resized: no font-size moves. */
+/* THE TAB'S NAME IS THE HEADER (Tom 12/28, STAGED "tab-titles"). First cut: the big name scrolled away and the same word showed small and
+   centred on a bar. Tom, with a picture of each: "I feel like we are blending two types of header designs. Can I see one option where the
+   left headers are static at the top and then another where the centered smaller text starts at the top and stays as one scrolls".
+   So the bar has three drawings, picked in the Test Lab (pick "tabtitle"):
+     left   the big name at the left, fixed at the top; the page scrolls under it
+     centre the small name centred, fixed at the top; the page has no big name
+     blend  the first cut, kept to compare
+   One fixed bar, made once. In left and centre the word never moves or changes; only the veil behind it fades in once the page has
+   scrolled, on a layer it keeps (the iPhone part-point rule). No font-size is ever animated. */
+const TAB_TITLE_STYLES = ["left", "centre", "blend"];
+function tabTitleStyle() {   // the drawing's class on <html>, set before a tab draws so its first frame is already laid out for it
+  const s = (typeof labPick === "function" && labPick("tabtitle", "left")) || "left", cl = document.documentElement.classList;
+  TAB_TITLE_STYLES.forEach(k => cl.toggle("tt-" + k, k === (TAB_TITLE_STYLES.includes(s) ? s : "left")));
+  return TAB_TITLE_STYLES.includes(s) ? s : "left";
+}
 function tabTitleSync() {
   let bar = document.getElementById("tabtitle");
   if (!bar) { bar = el(`<div id="tabtitle" aria-hidden="true"><span></span></div>`); document.body.appendChild(bar); }
+  const style = tabTitleStyle();
   const h = document.querySelector("#app > .tab-screen > .screen-head h2, #app > .tab-screen > .learn-head .learn-title");
-  if (!h || !(typeof isStaged === "function" && isStaged("tab-titles"))) { bar.classList.remove("on"); return; }
+  if (!h || !(typeof isStaged === "function" && isStaged("tab-titles"))) { bar.classList.remove("on", "veil"); return; }
   if (bar.firstChild.textContent !== h.textContent) bar.firstChild.textContent = h.textContent;
-  const safe = parseFloat(getComputedStyle(bar).paddingTop) || 0;
-  bar.classList.toggle("on", h.getBoundingClientRect().bottom < safe + 6);   // the big name has gone under the top edge
+  if (style === "blend") {
+    const safe = parseFloat(getComputedStyle(bar).paddingTop) || 0;
+    bar.classList.toggle("on", h.getBoundingClientRect().bottom < safe + 6);   // the big name has gone under the top edge
+    bar.classList.remove("veil");
+  } else {
+    bar.classList.remove("on");
+    bar.classList.toggle("veil", (window.scrollY || document.documentElement.scrollTop || 0) > 2);   // something is under the bar now
+  }
 }
 window.addEventListener("scroll", tabTitleSync, { passive: true });
 /* BACK RETURNS TO WHERE YOU WERE (Tom 12/28, STAGED "back-where"): a screen opened from a tab reads, before it clears the page, which tab

@@ -2080,6 +2080,29 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v759 (2026-12-28): the header in three drawings on a picker (inside `tab-titles`, STAGED)
+Tom 12/28, with a picture of Whoop's centred HEALTH and of Duolingo's left Subscription: "I feel like we are blending two types of
+header designs. Can I see one option where the left headers are static at the top and then another where the centered smaller text
+starts at the top and stays as one scrolls".
+- `tab-titles` now has three drawings, pick `tabtitle` (default `left`), class `tt-left` / `tt-centre` / `tt-blend` on <html>, set by
+  `tabTitleStyle()` at the start of `showTabbar` so a tab's first frame is laid out for it:
+  - **left**: the big name (the h2's own type, 28) is drawn in the fixed bar at the top left; the page's own name keeps its space but
+    is unseen (`visibility: hidden`), so everything under it sits where it did (first Stats tile at 65).
+  - **centre**: the small name (Lato 700, 15) centred in the fixed bar from the start; the page's own name is not laid out and the
+    page starts at safe-area + 52.
+  - **blend**: the first cut (v757), kept to compare.
+- In left and centre the word never moves or changes. The veil behind it (`#tabtitle::before`, the page colour, solid then let go) is
+  off at the top and fades in once the page has scrolled more than 2, on a layer it keeps. Over Stats' photo, before anything has
+  scrolled under, the word is white with the big Stats' own shadow.
+- Test Lab entry 2 opens with his words; the three buttons sit in the box and on each Show me bar beside Before / After (they only
+  show on After). A pick returns the page to its top and lays it out again in place.
+- Checks (preview only, 393x852, a made-up user; the pane fires no scroll events and runs no fades, so `tabTitleSync()` was called by
+  hand after each scroll and the veil's fade was NOT seen): left on Stats (word at 20, 16, same spot and type as the h2 it stands for)
+  and Learn, at the top and scrolled; centre on Stats, Learn, Profile, at the top and scrolled; blend as v757; light theme on Stats
+  (white at rest, dark on the veil); the picker from the box and from the bar; Before is the live bar; a tab opens at its top with the
+  veil off; Home and Your trips draw no bar. Staging OFF after a reload with a pick stored: Stats, Learn, Profile exactly as live.
+  Joined check (30 files) passes. Console: only the old errors.
+
 ## v758 (2026-12-28): Back returns to the tab you came from; the Tripfluent bar off the screens under a tab (both STAGED); Tom's answers on v757
 Tom 12/28: "when im in the profile tab and i click into your trips and then click out it takes me to the home tab not back to profile";
 "everyone should have to create an account so there shouldnt be a need to prompt to back up progress"; "im aligned with no experience
