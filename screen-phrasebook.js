@@ -57,8 +57,8 @@ function phrasebookBody(wrap) {
 
   function draw() {
     list.innerHTML = "";
-    // the open group's drawing (STAGED "phrases-rows", pick "pblook"): a class on the list, the rows' markup is the same in all of them
-    list.className = isStaged("phrases-rows") ? "pbl-" + (["card", "plain", "compact"].includes(labPick("pblook", "card")) ? labPick("pblook", "card") : "card") : "";
+    // the open group drawn plain (STAGED "phrases-rows"; Tom's pick of three 12/28: "i like the plain design for phrases"): a class on the list
+    list.className = isStaged("phrases-rows") ? "pbl-plain" : "";
 
     // ---- thread view: every phrase that uses the tapped keyword, flat ----
     if (_pbThread) {

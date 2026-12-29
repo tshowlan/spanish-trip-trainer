@@ -2080,6 +2080,28 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v768 (2026-12-28): Phrases SETTLED on Plain; the pop-up as a banner with Play it anyway; a carrot for the dietary row (all STAGED)
+Tom 12/28: "i like the plain design for phrases"; "for previous sessions recommended. Can we make that more of a banner with the
+caution icon on the left of the banner. THen for the next lines have them left justified"; "are we sure your dietary lines should just
+be a bookmark icon? is there an ingredient icon?"; "And yea i guess the not now for previous recommended sessions should be play it
+anyway".
+- **`phrases-rows` settled on Plain** (a pick, not a ship word): the class is always `pbl-plain`; One card and Compact, the pick
+  `pblook` and its buttons are deleted. Entry 4 reads "(settled)".
+- **The pop-up (inside `requires-guard`):** a gold banner (`.rq-banner`: the caution mark at its left, then "Previous sessions
+  recommended" at 15, one line) and, under it, the sentence and the whisper left-aligned; then Play <earlier session> big and
+  **Play it anyway** quiet, which starts the session that was tapped. "Not now" is gone; a tap outside closes the sheet. THE GUARD
+  NOW RECOMMENDS AND DOES NOT STOP ANYONE: this is Tom's call over my first cut (no way on) and it loosens chat's 12/28 "going ahead
+  only through what must come first" on Journey; on the ledger for chat to note. A place's page still offers only the first session
+  in the chain.
+- **The dietary row's mark:** there was no ingredient icon in the set, so `carrot` is drawn in ui.js in the outlined hand of the
+  hand-made icons beside it (15 stroke on the 256 box, scaled to fill the box as its neighbours do). It replaces the bookmark.
+- Checks (preview only, 393x852, a made-up user): the banner's order and alignment read back (mark left of the title, title one line
+  19 tall in a 46 banner, sentence and whisper `start`); with `startLesson` stubbed, Play started `w-bathroom`, Play it anyway started
+  `sent-table`, a tap outside closed it and started nothing; the shelf's picture starts nothing and saves nothing; Phrases reads
+  `pbl-plain` even with an old Compact pick stored; no drawing buttons left; no button cut in the box or the shelf; the carrot by
+  eye at 96 and 24 beside fork-knife and coffee, and on its tile. Staging OFF after a reload: Phrases and Topics as live.
+  Joined check passes. Console: only the old errors.
+
 ## v767 (2026-12-28): Full list on Learn's place page; the pop-up re-laid; the open Phrases group in three drawings (all STAGED)
 Tom 12/28, with two screenshots: "we can include the full list within places in the learn tab, that should have been kept at the
 bottom. it also works in stats too. Its relevant for both"; "I feel like the design when sessions are open in phrases could be

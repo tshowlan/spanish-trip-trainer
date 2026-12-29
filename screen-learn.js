@@ -336,7 +336,7 @@ function _placesView(scroll) {   // STAGED review-places (Tom 11/4): Topics = th
       const sent = all.filter(it => !it.card), met = sent.filter(it => { const s = state.learn && state.learn[it.id]; return s && s.exposures >= 1; });
       const pct = met.length ? Math.round(met.reduce((a, it) => a + itemStrength(state.learn[it.id]), 0) / met.length) : 0;
       const band = !met.length ? "t-none" : pct >= 65 ? "t-strong" : pct >= 40 ? "t-fair" : "t-low";
-      const row = tiles ? el(`<div class="topic place-tile" role="button"><span class="place-ic">${icon("bookmark", 24)}</span><div class="tmain"><div class="tname">Your dietary lines</div><div class="tsub">${lines.length} line${lines.length === 1 ? "" : "s"}${met.length ? ` \u00b7 ${met.length} met` : " \u00b7 none met yet"}</div></div><span class="chev">${icon("caret-right", 15)}</span></div>`)   // under the six, drawn as they are, and not counted as a place (chat 12/28 §3)
+      const row = tiles ? el(`<div class="topic place-tile" role="button"><span class="place-ic">${icon("carrot", 24)}</span><div class="tmain"><div class="tname">Your dietary lines</div><div class="tsub">${lines.length} line${lines.length === 1 ? "" : "s"}${met.length ? ` \u00b7 ${met.length} met` : " \u00b7 none met yet"}</div></div><span class="chev">${icon("caret-right", 15)}</span></div>`)   // under the six, drawn as they are, and not counted as a place (chat 12/28 §3)
       : el(`<div class="topic ${band}" role="button">
         <div class="tmain">
           <div class="trow"><span class="tname">Your dietary lines</span><span class="tpct">${met.length ? pct + "%" : ""}</span></div>
@@ -404,20 +404,23 @@ function placeNext(pl) {   // the one session a place offers; `before` is set wh
 }
 /* A SESSION THAT NEEDS ANOTHER FIRST SAYS SO (Tom 12/28, STAGED "requires-guard": "i dont want them to jump into sesions they arent
    prepared for ... We may need to make popups if people havent completed pre-requisite sessions if we dont want to restrict them").
-   The sheet names the first session needed and plays it. There is no "play it anyway": the honest way past is Known, which tells the
-   app those words are yours. The words are Code's drafts (ledger). */
+   The sheet names the first session needed and plays it, and its quiet button plays the tapped session anyway (Tom 12/28; my first
+   cut had no way on, and he chose the recommendation over the lock). The words are Code's drafts (ledger). */
 function requiresSheet(l, need, demo) {
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   // its own sheet, not confirmSheet: there the big button is Cancel (it guards erasing); here the big button is the way forward.
   // v766, Tom: "the title shouldnt be 'First: First words - Part 1'. It should read something like 'Previous Sessions Recommended' or
   // something with maybe some caution or alert icon"; and the Known line "more of a whisper rather part of this big paragraph".
-  // v767, Tom, with a screenshot: "looks oddly bunched to the left and the whisper should still be above the button". The mark sits
-  // over the title and everything is centred; the whisper comes before the button.
+  // v767, Tom, with a screenshot: "looks oddly bunched to the left and the whisper should still be above the button".
+  // v768, Tom: "Can we make that more of a banner with the caution icon on the left of the banner. THen for the next lines have them left
+  // justified"; and "i guess the not now for previous recommended sessions should be play it anyway". So the title is a banner, the
+  // sentence and the whisper sit left under it, and the quiet button starts the session that was tapped: the sheet recommends, it does
+  // not stop anyone. Tapping outside it closes it.
   const wrap = el(`<div class="sheet-wrap"><div class="sheet rq-sheet"><div class="sheet-grab"></div>
-    <div class="rq-ic">${icon("warning", 30)}</div>
-    <div class="sheet-title rq-title">Previous sessions recommended</div><div class="confirm-body"></div>
+    <div class="rq-banner"><span class="rq-ic">${icon("warning", 22)}</span><span class="rq-title">Previous sessions recommended</span></div>
+    <div class="confirm-body"></div>
     <div class="rq-whisper">Already know them? Swipe that session on Learn and mark it Known.</div>
-    <button class="btn" id="rq-play"></button><button class="confirm-ghost" id="rq-no">Not now</button></div></div>`);
+    <button class="btn" id="rq-play"></button><button class="confirm-ghost" id="rq-any">Play it anyway</button></div></div>`);
   wrap.insertBefore(el(`<div class="sheet-backdrop"></div>`), wrap.firstChild);
   wrap.querySelector(".confirm-body").textContent = need.length > 1
     ? `${l.title} uses words taught in ${need.length} sessions you have not played. The first is ${need[0].title}.`
@@ -427,14 +430,9 @@ function requiresSheet(l, need, demo) {
   document.body.appendChild(wrap);
   requestAnimationFrame(() => wrap.classList.add("show")); setTimeout(() => wrap.classList.add("show"), 60);   // the timer is the fallback when frames are not running
   wrap.querySelector(".sheet-backdrop").addEventListener("click", close);
-  wrap.querySelector("#rq-no").addEventListener("click", close);
-  wrap.querySelector("#rq-play").addEventListener("click", () => {
-    close();
-    if (demo) return toast("A picture: nothing starts from here.");
-    window._lessonFrom = "learn";
-    if (typeof pausedDue === "function" && pausedDue(need[0])) return pausedSheet(need[0]);
-    startLesson(need[0]);
-  });
+  const start = x => { close(); if (demo) return toast("A picture: nothing starts from here."); window._lessonFrom = "learn"; if (typeof pausedDue === "function" && pausedDue(x)) return pausedSheet(x); startLesson(x); };
+  wrap.querySelector("#rq-play").addEventListener("click", () => start(need[0]));
+  wrap.querySelector("#rq-any").addEventListener("click", () => start(l));
 }
 // the six tiles: the place's icon (Stats' own), its name, one line. A tap opens the place's page.
 function _placesTiles(scroll) {
