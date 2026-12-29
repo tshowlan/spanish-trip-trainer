@@ -411,10 +411,13 @@ function requiresSheet(l, need, demo) {
   // its own sheet, not confirmSheet: there the big button is Cancel (it guards erasing); here the big button is the way forward.
   // v766, Tom: "the title shouldnt be 'First: First words - Part 1'. It should read something like 'Previous Sessions Recommended' or
   // something with maybe some caution or alert icon"; and the Known line "more of a whisper rather part of this big paragraph".
-  const wrap = el(`<div class="sheet-wrap"><div class="sheet"><div class="sheet-grab"></div>
-    <div class="sheet-title rq-title"><span class="rq-ic">${icon("warning", 22)}</span><span>Previous sessions recommended</span></div><div class="confirm-body"></div>
-    <button class="btn" id="rq-play"></button><button class="confirm-ghost" id="rq-no">Not now</button>
-    <div class="rq-whisper">Already know them? Swipe that session on Learn and mark it Known.</div></div></div>`);
+  // v767, Tom, with a screenshot: "looks oddly bunched to the left and the whisper should still be above the button". The mark sits
+  // over the title and everything is centred; the whisper comes before the button.
+  const wrap = el(`<div class="sheet-wrap"><div class="sheet rq-sheet"><div class="sheet-grab"></div>
+    <div class="rq-ic">${icon("warning", 30)}</div>
+    <div class="sheet-title rq-title">Previous sessions recommended</div><div class="confirm-body"></div>
+    <div class="rq-whisper">Already know them? Swipe that session on Learn and mark it Known.</div>
+    <button class="btn" id="rq-play"></button><button class="confirm-ghost" id="rq-no">Not now</button></div></div>`);
   wrap.insertBefore(el(`<div class="sheet-backdrop"></div>`), wrap.firstChild);
   wrap.querySelector(".confirm-body").textContent = need.length > 1
     ? `${l.title} uses words taught in ${need.length} sessions you have not played. The first is ${need[0].title}.`
@@ -487,6 +490,13 @@ function renderPlacePage(key, opts) {
   // the place's own sessions, as Journey draws them
   body.appendChild(sec("Sessions here"));
   placeSessions(pl).forEach(l => body.appendChild(_lessonRow(l, false)));
+  // the full list, at the foot (v767, Tom: "we can include the full list within places in the learn tab, that should have been kept at the
+  // bottom. it also works in stats too. Its relevant for both"). The same list Stats opens, without the rate line: Learn carries no rates.
+  if (typeof statsPlaceSheet === "function") {
+    const full = el(`<button class="st-full" role="button"><span>Full list<small>Every word and phrase here</small></span>${icon("caret-right", 18)}</button>`);
+    full.addEventListener("click", () => statsPlaceSheet(Object.assign({ key: pl.key, name: pl.name, icon: pl.icon }, statsPlace(pl)), { full: true, noRate: true }));
+    body.appendChild(full);
+  }
   if (mock) body.style.pointerEvents = "none";
   app.appendChild(wrap);
   wrap.querySelector("#back").addEventListener("click", () => (_placeBack || renderLearn)());

@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v766";
+const APP_BUILD = "v767";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -68,6 +68,7 @@ const STAGED = {
 //   "profile-no-title": no experience title at the top of Profile. The five names and tiers.js are KEPT (his word: might bring them back later).
   "places-page": "Learn's Topics is named Places and each place is a tile with its icon and one line (so many met, so many to review). A tile opens the place's page: a summary line, Review for the lines met there, the next session there (chat 12/28: going ahead at a place is through its next real session, and what must come first is offered first), and that place's sessions as rows that open their cards. The page is for learning only: no rates (Tom 12/28: we shouldnt be blending the use of each tab). On Stats a place tile opens a sheet of its own: the place's line, then each session with its success rate and how much of it is met, then Full list for every word and phrase (his: it almost reads like a raw excel; success rate by session).",
   "requires-guard": "On Learn's Journey, a session that needs another one first says so before it starts (Tom 12/28: i dont want them to jump into sessions they arent prepared for; popups if people havent completed pre-requisite sessions). The sheet reads Previous sessions recommended (his words), names the first session needed and plays it. What must come first is pack data (chat 12/28, one test: where a word you must say first gets its card).",
+  "phrases-rows": "The Phrases list when a group is open, in three drawings to compare (Tom 12/28: I feel like the design when sessions are open in phrases could be improved, can u show me some options). One card: the group's phrases sit in one card with thin lines between them and a plain speaker mark. Plain: no cards, thin lines only. Compact: one card, the Spanish and the English on one line where they fit.",
   "phrases-tidy": "The Phrases list shows a capital first letter on every entry, lists no carrier from Sounds you'll say, and shows each phrase once (chat 12/28; Tom saw gracias both ways). Display only: the pack and the sessions are untouched.",
   "pace-daily": "Learn's BY TODAY line moves one session a day, the pace the goal page states (chat 12/22, amends 11/7 R1), where it spread the goal over the days left.",
   "known-reminder": "Once ever, after the first chapter session with every answer right while chapter 1 has sessions not played: a screen about Known with the swipe shown, between the last exercise and the session's end (chat 12/22 \u00a75; a screen of its own is Tom's, 12/22).",

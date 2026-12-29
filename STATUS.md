@@ -2080,6 +2080,28 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v767 (2026-12-28): Full list on Learn's place page; the pop-up re-laid; the open Phrases group in three drawings (all STAGED)
+Tom 12/28, with two screenshots: "we can include the full list within places in the learn tab, that should have been kept at the
+bottom. it also works in stats too. Its relevant for both"; "I feel like the design when sessions are open in phrases could be
+improved, can u show me some options"; "the previous sessions recommended looks oddly bunched to the left and the whisper should still
+be above the button. Please fix".
+- **Full list on Learn (inside `places-page`):** the same button at the foot of the place page, opening the same list, with
+  `{ noRate: true }` so its top line is "13 of 50 met." and no rate (Learn carries no rates; Stats' copy keeps its rate line).
+- **The pop-up (inside `requires-guard`):** the mark sits over the title, everything is centred, the title is one line at 393
+  (26 tall), and the order is mark, title, sentence, whisper, Play, Not now. `.rq-sheet`.
+- **NEW STAGED `phrases-rows`**, pick `pblook` (class `pbl-card` / `pbl-plain` / `pbl-compact` on `#pb-list`; CSS only, the rows'
+  markup is unchanged). In all three: no rail down the left, no card per phrase, thin lines between phrases, the speaker as a plain
+  gold mark with its 44 tap box kept. One card: the rows in a card joined under the group's name. Plain: no card. Compact: one
+  card, the Spanish and the English on one line where they fit (a words row is 45 tall against 68 live; a long sentence drops its
+  English under it). A pick redraws Phrases where it stands.
+- The box is 1 to 5: places, the pop-up, the Phrases list tidied, the open group's drawings, the numbers.
+- Checks (preview only, 393x852, a made-up user): the three drawings on First words and on Counter sentences, by eye; row heights
+  63 / 63 / 45; the speaker's box 44 in each; no sideways scroll; each drawing tapped from the Show me bar with both groups still
+  open; Before is the live look (rail 2, dark cards). The pop-up's order and one-line centred title. Full list last on Learn's page,
+  117 rows under three heads, "13 of 50 met." with and without answers on record; Stats' copy reads the rate. No button cut in the
+  box or the bar. Staging OFF after a reload: Phrases as live (68-tall dark rows, the rail). Joined check passes. Console: only the
+  old errors.
+
 ## v766 (2026-12-28): Tom's play of v765: Stats gets its own place sheet by session; Learn's place page is learning only; the guard reworded; a standing shelf of screens in the Test Lab (all STAGED but the shelf)
 Tom 12/28: "Really like how the new places screens are looking." Then: "i dont think clicking a place on the stats tab should take
 you to a learning journey ... shouldnt it first show something like success rate by session and show whats been met that way? And

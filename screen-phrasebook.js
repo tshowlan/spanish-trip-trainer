@@ -57,6 +57,8 @@ function phrasebookBody(wrap) {
 
   function draw() {
     list.innerHTML = "";
+    // the open group's drawing (STAGED "phrases-rows", pick "pblook"): a class on the list, the rows' markup is the same in all of them
+    list.className = isStaged("phrases-rows") ? "pbl-" + (["card", "plain", "compact"].includes(labPick("pblook", "card")) ? labPick("pblook", "card") : "card") : "";
 
     // ---- thread view: every phrase that uses the tapped keyword, flat ----
     if (_pbThread) {

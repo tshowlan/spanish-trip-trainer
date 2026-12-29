@@ -203,7 +203,7 @@ function _stSheetClose(wrap) {
 /* ---- the place sheet: sentences low first, words low first, What you hear ---- */
 function statsPlaceSheet(p, o) {
   if (isStaged("places-page") && !(o && o.full)) return statsPlaceBySession(p);   // 12/28: by session first; the list of every line is one tap further (Full list)
-  if (isStaged("places-record")) return statsPlaceRecordSheet(p);
+  if (isStaged("places-record")) return statsPlaceRecordSheet(p, o);
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const rows = (list, kind) => list.map(m => `<div class="st-shrow${m.strength < RETENTION_FADE ? " low" : ""}"><span>${m.it.es}</span><b>${m.strength}</b></div>`).join("");
   const sentences = p.met.filter(m => m.it.sentence).sort((a, b) => a.strength - b.strength);
@@ -261,7 +261,7 @@ function statsPlaceBySession(p) {
 }
 
 /* ---- the place sheet as a record (places-record, chat 12/11 §1): the rate, then every line with met or not yet. No strength numbers. ---- */
-function statsPlaceRecordSheet(p) {
+function statsPlaceRecordSheet(p, o) {
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const metIds = new Set((p.met || []).map(m => m.it.id));
   const list = arr => arr.slice().sort((a, b) => (metIds.has(a.id) === metIds.has(b.id) ? 0 : metIds.has(a.id) ? -1 : 1))
@@ -273,6 +273,7 @@ function statsPlaceRecordSheet(p) {
   replies.sort((a, b) => (a.heard === b.heard ? 0 : a.heard ? 1 : -1));
   const a = p.answers || { n: 0, ok: 0 }, total = p.total || 0, metN = p.metN || 0;
   const line = p.known ? "Marked Known. It is not taught or reviewed." : p.notYet ? (isStaged("places-page") ? "Not started" : "Not started. Its first session opens it.")
+    : (o && o.noRate) ? `${metN} of ${total} met.`   // opened from Learn, which carries no rates
     : p.rate != null ? `${p.rate}% success rate, all time: ${a.ok} of ${a.n} answers right. ${metN} of ${total} met.`
     : `${metN} of ${total} met.${a.n ? ` ${a.n} answer${a.n === 1 ? "" : "s"} so far; the rate shows at ${PLACE_RATE_MIN}.` : ""}`;
   const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div><div class="sheet st-sheet"><div class="sheet-grab"></div>
