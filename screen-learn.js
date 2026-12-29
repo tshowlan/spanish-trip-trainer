@@ -336,7 +336,7 @@ function _placesView(scroll) {   // STAGED review-places (Tom 11/4): Topics = th
       const sent = all.filter(it => !it.card), met = sent.filter(it => { const s = state.learn && state.learn[it.id]; return s && s.exposures >= 1; });
       const pct = met.length ? Math.round(met.reduce((a, it) => a + itemStrength(state.learn[it.id]), 0) / met.length) : 0;
       const band = !met.length ? "t-none" : pct >= 65 ? "t-strong" : pct >= 40 ? "t-fair" : "t-low";
-      const row = tiles ? el(`<div class="topic place-tile" role="button"><span class="place-ic">${icon("carrot", 24)}</span><div class="tmain"><div class="tname">Your dietary lines</div><div class="tsub">${lines.length} line${lines.length === 1 ? "" : "s"}${met.length ? ` \u00b7 ${met.length} met` : " \u00b7 none met yet"}</div></div><span class="chev">${icon("caret-right", 15)}</span></div>`)   // under the six, drawn as they are, and not counted as a place (chat 12/28 §3)
+      const row = tiles ? el(`<div class="topic place-tile" role="button"><span class="place-ic">${icon("bread", 24)}</span><div class="tmain"><div class="tname">Your dietary lines</div><div class="tsub">${lines.length} line${lines.length === 1 ? "" : "s"}${met.length ? ` \u00b7 ${met.length} met` : " \u00b7 none met yet"}</div></div><span class="chev">${icon("caret-right", 15)}</span></div>`)   // under the six, drawn as they are, and not counted as a place (chat 12/28 §3)
       : el(`<div class="topic ${band}" role="button">
         <div class="tmain">
           <div class="trow"><span class="tname">Your dietary lines</span><span class="tpct">${met.length ? pct + "%" : ""}</span></div>
@@ -416,8 +416,9 @@ function requiresSheet(l, need, demo) {
   // justified"; and "i guess the not now for previous recommended sessions should be play it anyway". So the title is a banner, the
   // sentence and the whisper sit left under it, and the quiet button starts the session that was tapped: the sheet recommends, it does
   // not stop anyone. Tapping outside it closes it.
+  // v769, Tom: "For the banner lets center the words and add another caution icon on the right side too".
   const wrap = el(`<div class="sheet-wrap"><div class="sheet rq-sheet"><div class="sheet-grab"></div>
-    <div class="rq-banner"><span class="rq-ic">${icon("warning", 22)}</span><span class="rq-title">Previous sessions recommended</span></div>
+    <div class="rq-banner"><span class="rq-ic">${icon("warning", 22)}</span><span class="rq-title">Previous sessions recommended</span><span class="rq-ic">${icon("warning", 22)}</span></div>
     <div class="confirm-body"></div>
     <div class="rq-whisper">Already know them? Swipe that session on Learn and mark it Known.</div>
     <button class="btn" id="rq-play"></button><button class="confirm-ghost" id="rq-any">Play it anyway</button></div></div>`);

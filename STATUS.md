@@ -2080,6 +2080,15 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v769 (2026-12-28): the pop-up's banner centred with a caution mark at each end; a slice of bread for the dietary row (STAGED)
+Tom 12/28: "For the banner lets center the words and add another caution icon on the right side too. Instead of a carrot can we do a
+slice or loaf of bread".
+- `.rq-banner`: mark, title, mark; the title takes the middle and is centred. Measured at 375 wide, the narrow case: one line, the
+  two marks 13 from each end, the words centred to the point (0 off), 17 clear of each mark. At 393: one line.
+- `bread` drawn in ui.js (a slice: a domed top with shoulders over a square body, the 16 stroke of the hand-made icons); `carrot`
+  deleted. Compared by eye at 96 and 24 beside fork-knife and coffee, and on its tile under Paying.
+- Joined check passes. Console: only the old errors. Nothing live changed.
+
 ## v768 (2026-12-28): Phrases SETTLED on Plain; the pop-up as a banner with Play it anyway; a carrot for the dietary row (all STAGED)
 Tom 12/28: "i like the plain design for phrases"; "for previous sessions recommended. Can we make that more of a banner with the
 caution icon on the left of the banner. THen for the next lines have them left justified"; "are we sure your dietary lines should just

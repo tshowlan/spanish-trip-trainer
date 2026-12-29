@@ -127,8 +127,9 @@ const PH = {
   "bulb": `<path d="M128 36 a64 64 0 0 0 -40 114 v10 a10 10 0 0 0 10 10 h60 a10 10 0 0 0 10 -10 v-10 a64 64 0 0 0 -40 -114 Z"/><rect x="104" y="186" width="48" height="12" rx="6"/><rect x="110" y="204" width="36" height="10" rx="5"/>`,
   "pencil": `<polygon points="172,44 212,84 100,196 60,196 60,156"/>`,
   "flame": `<path d="M128 28 C 176 84 184 112 184 148 a56 56 0 0 1 -112 0 C 72 108 96 72 128 28 Z"/>`,
-  // an ingredient (drawn here, v768; Tom: "are we sure your dietary lines should just be a bookmark icon? is there an ingredient icon?"): a carrot, in the outlined hand of the icons around it
-  "carrot": `<g transform="translate(128 128) scale(1.12) translate(-128 -128)" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M146 84 C 120 76 100 98 90 120 L 44 212 L 136 166 C 158 156 182 134 172 110 C 168 98 158 88 146 84 Z"/><line x1="112" y1="134" x2="132" y2="154"/><line x1="88" y1="170" x2="104" y2="186"/><path d="M166 90 C 168 68 176 52 190 40"/><path d="M166 90 C 188 88 204 80 216 66"/></g>`,
+  // the dietary row's mark, drawn here in the outlined hand of the icons around it. v768 was a carrot (Tom: "are we sure your dietary lines
+  // should just be a bookmark icon? is there an ingredient icon?"); v769, Tom: "Instead of a carrot can we do a slice or loaf of bread".
+  "bread": `<path d="M72 118 C 42 110 38 66 76 56 C 94 38 162 38 180 56 C 218 66 214 110 184 118 L 184 198 Q 184 212 170 212 L 86 212 Q 72 212 72 198 Z" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`,
   "lock": `<rect x="52" y="112" width="152" height="108" rx="16"/><path d="M88 112 V84 a40 40 0 0 1 80 0 v28" fill="none" stroke="currentColor" stroke-width="16"/>`,
   "info": `<circle cx="128" cy="128" r="96" fill="none" stroke="currentColor" stroke-width="16"/><line x1="128" y1="120" x2="128" y2="176" stroke="currentColor" stroke-width="16" stroke-linecap="round"/><circle cx="128" cy="84" r="12"/>`,
   "clock": `<circle cx="128" cy="128" r="88" fill="none" stroke="currentColor" stroke-width="16"/><line x1="128" y1="128" x2="128" y2="76" stroke="currentColor" stroke-width="16" stroke-linecap="round"/><line x1="128" y1="128" x2="164" y2="148" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>`,
