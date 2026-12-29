@@ -127,9 +127,11 @@ const PH = {
   "bulb": `<path d="M128 36 a64 64 0 0 0 -40 114 v10 a10 10 0 0 0 10 10 h60 a10 10 0 0 0 10 -10 v-10 a64 64 0 0 0 -40 -114 Z"/><rect x="104" y="186" width="48" height="12" rx="6"/><rect x="110" y="204" width="36" height="10" rx="5"/>`,
   "pencil": `<polygon points="172,44 212,84 100,196 60,196 60,156"/>`,
   "flame": `<path d="M128 28 C 176 84 184 112 184 148 a56 56 0 0 1 -112 0 C 72 108 96 72 128 28 Z"/>`,
-  // the dietary row's mark, drawn here in the outlined hand of the icons around it. v768 was a carrot (Tom: "are we sure your dietary lines
-  // should just be a bookmark icon? is there an ingredient icon?"); v769, Tom: "Instead of a carrot can we do a slice or loaf of bread".
-  "bread": `<path d="M72 118 C 42 110 38 66 76 56 C 94 38 162 38 180 56 C 218 66 214 110 184 118 L 184 198 Q 184 212 170 212 L 86 212 Q 72 212 72 198 Z" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`,
+  // the dietary row's mark, drawn here in the outlined hand of the icons around it. v768 a carrot (Tom: "is there an ingredient icon?"); v769
+  // a slice of bread ("Instead of a carrot can we do a slice or loaf of bread"); v770 the slice read as a t-shirt ("should we add some other
+  // lines to distinguish it or maybe add a wheat symbol too"), so: a LOAF, domed on a flat base with three scored lines, and a WHEAT ear, to compare.
+  "loaf": `<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M36 152 C 36 104 78 80 128 80 C 178 80 220 104 220 152 L 220 172 Q 220 190 202 190 L 54 190 Q 36 190 36 172 Z"/><line x1="96" y1="108" x2="86" y2="142"/><line x1="134" y1="102" x2="124" y2="138"/><line x1="172" y1="108" x2="162" y2="142"/></g>`,
+  "wheat": `<g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><line x1="128" y1="232" x2="128" y2="60"/><line x1="128" y1="60" x2="128" y2="28"/><path d="M128 104 L 96 72"/><path d="M128 104 L 160 72"/><path d="M128 148 L 92 112"/><path d="M128 148 L 164 112"/><path d="M128 192 L 92 156"/><path d="M128 192 L 164 156"/></g>`,
   "lock": `<rect x="52" y="112" width="152" height="108" rx="16"/><path d="M88 112 V84 a40 40 0 0 1 80 0 v28" fill="none" stroke="currentColor" stroke-width="16"/>`,
   "info": `<circle cx="128" cy="128" r="96" fill="none" stroke="currentColor" stroke-width="16"/><line x1="128" y1="120" x2="128" y2="176" stroke="currentColor" stroke-width="16" stroke-linecap="round"/><circle cx="128" cy="84" r="12"/>`,
   "clock": `<circle cx="128" cy="128" r="88" fill="none" stroke="currentColor" stroke-width="16"/><line x1="128" y1="128" x2="128" y2="76" stroke="currentColor" stroke-width="16" stroke-linecap="round"/><line x1="128" y1="128" x2="164" y2="148" stroke="currentColor" stroke-width="16" stroke-linecap="round"/>`,

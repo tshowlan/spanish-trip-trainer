@@ -2080,6 +2080,22 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v770 (2026-12-28): the banner in two drawings to compare; a loaf and a wheat ear for the dietary row (STAGED)
+Tom 12/28: "Never mind I don't think I like the second caution triangle. I also wanted a banner more similar to what the trip profile
+is showing. Regarding icon vs words. Can I see the trip profile like option and the current option with 1 triangle where the words are
+larger to fill the rest of the space on that line available for text. And the bread icon almost looks like a t-shirt should we add
+some other lines to distinguish it or maybe add a wheat symbol too".
+- **Banner, pick `rqlook` (default `pane`):** one caution mark again. `rq-pane`: the mark fills the banner's left end top to bottom
+  (a 56 pane, dark on gold), as the flag fills the Trip profile tile; the words at 16 beside it. `rq-big`: the tinted banner with one
+  mark and the words at `min(4.6vw, 21px)` on one line. MY SLIP, caught in the check: the first size (5.05vw) ran past the right
+  edge at 375 and was cut; I had estimated the words' width. Measured it (15.2 wide per point of size) and set 4.6vw: 262 wide at
+  375 with 8 spare beyond the padding. Both drawings are one line at 375 and 393.
+- **Dietary row, pick `dieticon` (default `loaf`):** `loaf` (a domed loaf on a flat base with three scored lines) and `wheat` (an
+  ear); the slice (`bread`) is deleted. Compared at 84 and 24 beside fork-knife and coffee; on its tile.
+- Test Lab: entry 2 has a button for each banner (each sets the pick and opens the picture); entry 1's Show me bar has Loaf / Wheat.
+  Each tapped in the preview; no button cut in the box or the bars.
+- Joined check passes. Console: only the old errors. Nothing live changed.
+
 ## v769 (2026-12-28): the pop-up's banner centred with a caution mark at each end; a slice of bread for the dietary row (STAGED)
 Tom 12/28: "For the banner lets center the words and add another caution icon on the right side too. Instead of a carrot can we do a
 slice or loaf of bread".
