@@ -1382,7 +1382,7 @@ function startReview(items, opts) {
   opts = opts || {};
   // ONE SESSION, ONE DOOR (structure law 5): the open Practice door serves a SCENE when a
   // scene's due-mass clears the threshold, a CIRCUIT otherwise; pooled runs are circuits
-  if (!(items && items.length) && !opts.circuit) {
+  if (!(items && items.length) && !opts.circuit && scenesOn()) {
     const sc = pickSceneForReview();
     if (sc && sceneDueMass(sc) >= sceneMassMin()) return startScene(sc);
   }
@@ -1662,7 +1662,13 @@ function tiltShare() {
   return Math.max(0, Math.min(1, (42 - days) / 35));
 }
 function sceneMassMin() { return isStaged("review-door") ? SCENE_MASS_MIN * (1 - 0.5 * tiltShare()) : SCENE_MASS_MIN; }
-function sceneReady() { const sc = pickSceneForReview(); return sc && sceneDueMass(sc) >= sceneMassMin() ? sc : null; }
+/* THE AUGUST SCENES REST (Tom 12/28, STAGED "scenes-rest": "Recommended is currently recommending some sessions that are old scenes with
+   old exercises and all. Let's remove"). The four scenes in the pack were written 8/19 to 9/3, before the chapters: their beats are the
+   old forms (bare-tile welds, overheard times, sign cards) and their lines are not the chapters' lines. No scene has been written since;
+   the 11/21 ruling ("scenes are composed visits inside review") is still to be built. Until then nothing offers a scene: this one
+   gate answers every caller (Recommended, Home's tile, the Review sheet's line). The Test Lab's scene row can still play one. */
+function scenesOn() { return !(typeof isStaged === "function" && isStaged("scenes-rest")); }
+function sceneReady() { if (!scenesOn()) return null; const sc = pickSceneForReview(); return sc && sceneDueMass(sc) >= sceneMassMin() ? sc : null; }
 function _circuitLine(qs) {
   const items = new Set(qs.filter(q => q.item && q.item.id).map(q => q.item.id));
   const n = items.size || qs.length;

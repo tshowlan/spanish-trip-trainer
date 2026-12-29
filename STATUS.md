@@ -2080,6 +2080,32 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v772 (2026-12-28): the previous-sessions pop-up SHIPPED; the August scenes rest (STAGED `scenes-rest`)
+Tom 12/28: "Recommended is currently recommending some sessions that are old scenes with old exercises and all. Let's remove. Didn't
+we build new scenes that should be showing up. The previous sessions recommended pop up is good to go now. We might need to determine
+session/exercise structure for review by section. Like by ask, maybe by place too."
+- **SHIPPED `requires-guard`** ("good to go", his ship word as on 12/19): out of STAGED; its box entry is deleted; its picture stays
+  on the shelf. Live for everyone: a Learn row whose session has unplayed requirements opens the sheet (banner, one sentence with
+  the name in bold, the Known whisper, Play <earlier session>, Play it anyway). `PACK_REQUIRES` keeps chat's table plus the AUDIT
+  rows, which chat has not yet answered.
+- **THE ANSWER ON SCENES:** no new scene was ever built. The pack's four (Café Paloma, Rosa's, The Corner, Toni's Bar) were written
+  8/19 to 9/3, before the chapters: old beat kinds (bare-tile welds, overheard times, sign cards) and lines that are mostly not the
+  chapters' lines. What was built since is the sentence review (hear and pick, build, the exchange). The 11/21 ruling, "scenes are
+  composed visits inside review", has not been written or built.
+- **STAGED `scenes-rest`:** `scenesOn()` in lesson.js; `sceneReady()` returns nothing and `startReview()`'s open door skips the scene
+  when it is on. One gate answers all three callers: Recommended's line and tap, Home's tile ("Scene: X is ready"), the Review
+  button. The scenes' data stays in the pack. The Test Lab's own scenes row still plays one.
+- **NOT built, on the ledger for chat:** what a review by ask and a review by place should consist of. Today both are the general
+  review over a different pile: up to 8 lines, weakest and most overdue first, each in two or three forms by its strength (hear it
+  and pick the meaning while weak; build it with the hint, or typed once it holds; then the exchange), taken in turns.
+- The box is 1 to 6: the Review sheet, the scenes, places, Phrases tidied, Phrases plain, the numbers.
+- Checks (preview only, 393x852, a made-up user at 90%): a scene made due in memory; Before: `sceneReady()` gives Café Paloma, the
+  sheet's line reads "Scene: Café Paloma · 6 asks", the open door starts the scene; After: nothing, "8 items: 8 fading", the open
+  door starts a review of 19 exercises. The entry's button reads the record. Staging OFF after a reload: the guard is live (with one
+  session unplayed in memory, Table sentences · Part 1 opened the sheet naming Bathroom words; Play it anyway started the tapped
+  session; a session with nothing unplayed before it started with no sheet); scenes still offered live; the old Review sheet.
+  Joined check passes. Console: only the old errors.
+
 ## v771 (2026-12-28): Home's Review sheet re-cut (STAGED `review-sheet`); the banner and the loaf SETTLED; the pop-up's sentence made readable
 Tom 12/28: "i like one triangle big words but for some reason the next block of words doesnt really feel super readable after. Should
 we be bolding the session names?"; "i like the loaf of bread for the icon"; and of Home's Review: "It still shows machine shop which
