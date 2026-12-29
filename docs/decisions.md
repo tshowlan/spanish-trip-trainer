@@ -543,3 +543,4 @@ luminous law.)
 - 2026-12-28 — (Tom) The Test Lab keeps a standing shelf of screens to revisit, grouped (Journeys, Hints and pop-ups, As someone new); a settled change that is only waiting to ship leaves the What changed box for it.
 - 2026-12-28 — (Tom) An open group in the Phrases list is drawn plain: no card per phrase, thin lines, a plain speaker mark. Staged.
 - 2026-12-28 — (Tom) The pop-up for a session with unplayed earlier sessions RECOMMENDS and does not stop: its quiet button is "Play it anyway". Staged. (This is his call on Journey; a place's page still offers only the first session in the chain.)
+- 2026-12-28 — (Tom) The previous-sessions pop-up: a banner with one caution mark and the words as large as the line allows. The dietary row's icon is a loaf of bread. Staged.

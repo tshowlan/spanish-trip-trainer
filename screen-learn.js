@@ -336,7 +336,7 @@ function _placesView(scroll) {   // STAGED review-places (Tom 11/4): Topics = th
       const sent = all.filter(it => !it.card), met = sent.filter(it => { const s = state.learn && state.learn[it.id]; return s && s.exposures >= 1; });
       const pct = met.length ? Math.round(met.reduce((a, it) => a + itemStrength(state.learn[it.id]), 0) / met.length) : 0;
       const band = !met.length ? "t-none" : pct >= 65 ? "t-strong" : pct >= 40 ? "t-fair" : "t-low";
-      const row = tiles ? el(`<div class="topic place-tile" role="button"><span class="place-ic">${icon(labPick("dieticon", "loaf") === "wheat" ? "wheat" : "loaf", 24)}</span><div class="tmain"><div class="tname">Your dietary lines</div><div class="tsub">${lines.length} line${lines.length === 1 ? "" : "s"}${met.length ? ` \u00b7 ${met.length} met` : " \u00b7 none met yet"}</div></div><span class="chev">${icon("caret-right", 15)}</span></div>`)   // under the six, drawn as they are, and not counted as a place (chat 12/28 §3)
+      const row = tiles ? el(`<div class="topic place-tile" role="button"><span class="place-ic">${icon("loaf", 24)}</span><div class="tmain"><div class="tname">Your dietary lines</div><div class="tsub">${lines.length} line${lines.length === 1 ? "" : "s"}${met.length ? ` \u00b7 ${met.length} met` : " \u00b7 none met yet"}</div></div><span class="chev">${icon("caret-right", 15)}</span></div>`)   // under the six, drawn as they are, and not counted as a place (chat 12/28 §3)
       : el(`<div class="topic ${band}" role="button">
         <div class="tmain">
           <div class="trow"><span class="tname">Your dietary lines</span><span class="tpct">${met.length ? pct + "%" : ""}</span></div>
@@ -422,14 +422,17 @@ function requiresSheet(l, need, demo) {
   // the space on that line". Two drawings on pick "rqlook": pane (the mark fills the banner's left end, as the flag fills the Trip
   // profile tile) and big (one mark, the words as large as the line allows).
   const wrap = el(`<div class="sheet-wrap"><div class="sheet rq-sheet"><div class="sheet-grab"></div>
-    <div class="rq-banner ${labPick("rqlook", "pane") === "big" ? "rq-big" : "rq-pane"}"><span class="rq-ic">${icon("warning", 24)}</span><span class="rq-title">Previous sessions recommended</span></div>
+    <div class="rq-banner rq-big"><span class="rq-ic">${icon("warning", 24)}</span><span class="rq-title">Previous sessions recommended</span></div>
     <div class="confirm-body"></div>
     <div class="rq-whisper">Already know them? Swipe that session on Learn and mark it Known.</div>
     <button class="btn" id="rq-play"></button><button class="confirm-ghost" id="rq-any">Play it anyway</button></div></div>`);
   wrap.insertBefore(el(`<div class="sheet-backdrop"></div>`), wrap.firstChild);
-  wrap.querySelector(".confirm-body").textContent = need.length > 1
-    ? `${l.title} uses words taught in ${need.length} sessions you have not played. The first is ${need[0].title}.`
-    : `${l.title} uses words taught in ${need[0].title}, which you have not played.`;
+  // v771, Tom, having picked the banner with one triangle and big words: "the next block of words doesnt really feel super readable after.
+  // Should we be bolding the session names? ... it looks off graphically". Three session names with their dots ran together in one grey
+  // paragraph. Now: one sentence, the session's name bold and bright in it; the first session needed is named once, on the button.
+  const bold = t => { const e = document.createElement("b"); e.textContent = t; return e; }, body = wrap.querySelector(".confirm-body");
+  if (need.length > 1) body.append(bold(l.title), ` uses words taught in ${need.length} sessions you have not played.`);
+  else body.append(bold(l.title), " uses words taught in ", bold(need[0].title), ", which you have not played.");
   wrap.querySelector("#rq-play").textContent = `Play ${need[0].title}`;
   const close = () => { wrap.classList.remove("show"); setTimeout(() => wrap.remove(), 260); };
   document.body.appendChild(wrap);

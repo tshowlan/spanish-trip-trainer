@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v770";
+const APP_BUILD = "v771";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -66,6 +66,7 @@ const STAGED = {
 //   "back-where": Back on Your trips and on the account screen returns to the tab it was opened from (his find: it always landed on Home).
 //   "profile-sections": Profile in three groups, Your trip (Trip profile first, then Your trips), Preferences, Account (with Reset all progress one screen down); the backup's times and the sync code sit under Test Lab; signed out, the row is a plain Account row. The group names are Code's drafts, on the ledger.
 //   "profile-no-title": no experience title at the top of Profile. The five names and tiers.js are KEPT (his word: might bring them back later).
+  "review-sheet": "Home's Review sheet, re-cut (Tom 12/28: it still shows machine shop which is outdated; by place should be similar to the places tab; i think we need a back button; a way to review just the asks in different forms). One recommended review, then two of the learner's own: By place (the six tiles, as on Learn's Places) and By ask (the eight asks, each reviewing the sentences met on it at any place). The machine shop row is gone: the pack holds no machines. A back arrow returns from either list.",
   "places-page": "Learn's Topics is named Places and each place is a tile with its icon and one line (so many met, so many to review). A tile opens the place's page: a summary line, Review for the lines met there, the next session there (chat 12/28: going ahead at a place is through its next real session, and what must come first is offered first), and that place's sessions as rows that open their cards. The page is for learning only: no rates (Tom 12/28: we shouldnt be blending the use of each tab). On Stats a place tile opens a sheet of its own: the place's line, then each session with its success rate and how much of it is met, then Full list for every word and phrase (his: it almost reads like a raw excel; success rate by session).",
   "requires-guard": "On Learn's Journey, a session that needs another one first says so before it starts (Tom 12/28: i dont want them to jump into sessions they arent prepared for; popups if people havent completed pre-requisite sessions). The sheet reads Previous sessions recommended (his words) on a banner with a caution mark, names the first session needed and plays it, and offers Play it anyway (his call 12/28). What must come first is pack data (chat 12/28, one test: where a word you must say first gets its card).",
   "phrases-rows": "The Phrases list when a group is open, redrawn plain (Tom 12/28, of three drawings: i like the plain design for phrases): no line down the left, no dark card around each phrase, thin lines between phrases, and the speaker as a plain gold mark.",

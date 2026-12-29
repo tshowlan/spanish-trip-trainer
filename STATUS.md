@@ -2080,6 +2080,39 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v771 (2026-12-28): Home's Review sheet re-cut (STAGED `review-sheet`); the banner and the loaf SETTLED; the pop-up's sentence made readable
+Tom 12/28: "i like one triangle big words but for some reason the next block of words doesnt really feel super readable after. Should
+we be bolding the session names?"; "i like the loaf of bread for the icon"; and of Home's Review: "It still shows machine shop which
+is outdated. If we click by place it should be similar to the places tab visuals now. i think we need a back button ... Instead of
+machine shop do we want to make a way to review just the asks in different forms? under recommended should it be one option or
+multiple kinds recommended. Lets think through that".
+- **Settled (picks, not ship words):** the banner is `rq-big` (the pane drawing and the pick `rqlook` deleted); the dietary row's
+  mark is `loaf` (`wheat` and the pick `dieticon` deleted).
+- **The pop-up's sentence:** one sentence, the session's name in bold and full text colour inside the grey line ("**Table
+  sentences · Part 1** uses words taught in 11 sessions you have not played."); the first session needed is named once, on the
+  button. Before, three dotted session names ran together in one grey paragraph.
+- **FOUND:** the machine shop row has been dead for every learner. `machineShopLessons()` wants a lesson with `machines` or `frame`,
+  and the deck holds none (read from the built deck: an empty list), so the row always read "Meet a machine first".
+- **STAGED `review-sheet`** (`reviewSheet(view)` in screen-home.js; `practiceChooser` hands over to it): one sheet whose content is
+  redrawn in place for three views, so going in and back never slides the sheet away.
+  - The doors: Recommended (unchanged: the engine's pick or a ready scene, with its caret to the words due), the label "Or choose",
+    By place, By ask. No machine shop.
+  - By place: a back arrow; Learn's place tiles (icon, name, "50 of 50 met · 1 to review"; a place with nothing met is dim and does
+    nothing; Known says so) and the dietary row with the loaf. A tap reviews what is met there.
+  - By ask (new): `reviewAsks()` reads the eight asks from the sessions flagged `asks` and, for each, the sentences whose `frame` is
+    that ask, at any place. A tile shows the ask, its English and "12 of 14 met"; a tap reviews the met ones. Met lines only, so it
+    sits inside chat's 12/28 rule and needs no new exercise.
+- **Code's view, given to Tom:** Recommended stays ONE (a list of recommendations is a menu; the tile is the app's voice and this
+  button is the learner's own door, his 10/3 rule). By ask is the honest successor of the machine shop: the same ask across places.
+  Scenes stay inside Recommended. Variations wait for the first batch that has one (chat 12/28).
+- The box is 1 to 6: the Review sheet, places, the pop-up, Phrases tidied, Phrases plain, the numbers.
+- Checks (preview only, 393x852, a made-up user at 90% of the pack): the three views by eye; the sheet element is the same one
+  across views; with `startReview` stubbed, ¿Tiene ___? started 12 sentences all of frame `tiene`, Table 50 lines, Your dietary
+  lines 9, Recommended the engine's own; a dim ask (Necesito, none met) started nothing; the caret opened 8 words due; Before is the
+  live sheet with its machine shop row. The pop-up: `rq-big`, one bold name in full text colour. No button cut in the box or the
+  shelf; the three Test Lab buttons open their views. Staging OFF after a reload: the live sheet, unchanged. Joined check passes.
+  Console: only the old errors.
+
 ## v770 (2026-12-28): the banner in two drawings to compare; a loaf and a wheat ear for the dietary row (STAGED)
 Tom 12/28: "Never mind I don't think I like the second caution triangle. I also wanted a banner more similar to what the trip profile
 is showing. Regarding icon vs words. Can I see the trip profile like option and the current option with 1 triangle where the words are

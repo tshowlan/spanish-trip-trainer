@@ -965,7 +965,82 @@ function practiceButton(o) {   // o.count === false: the row with no count (Home
    item-slice of nearly the same content was the confusion (Tom's catch); the smart default
    IS the engine's pick, with one line saying what it picked and why. Three doors:
    Practice (smart default) / By scenario / The machine shop. */
+/* HOME'S REVIEW SHEET, RE-CUT (Tom 12/28, STAGED "review-sheet"): "we should look at the design of the review button on homepage after its
+   clicked. It still shows machine shop which is outdated. If we click by place it should be similar to the places tab visuals now. i think
+   we need a back button ... Instead of machine shop do we want to make a way to review just the asks in different forms? under recommended
+   should it be one option or multiple kinds recommended. Lets think through that".
+   WHAT IT IS: one sheet, three views drawn inside it (so going in and back never slides the sheet away): the doors; By place; By ask.
+   - RECOMMENDED STAYS ONE. The tile is the app's voice and this button is the learner's own door (Tom 10/3); a recommendation that is a
+     list is a menu. Its one line says what today's pick is (lines that are fading, or a scene when one is ready).
+   - BY PLACE wears Learn's place tiles (icon, name, "N of M met, K to review") and the dietary row. A tap reviews what is met there.
+   - BY ASK is new: the eight asks of The asks sessions, each reviewing the sentences met on it, at any place (every sentence carries its
+     ask as `frame`). Met lines only, so it stays inside the 12/28 rule. This is "the asks in different forms" with nothing new to build.
+   - THE MACHINE SHOP ROW IS GONE: the pack holds no machine (machineShopLessons() is empty for every learner), so the row was dead.
+   The words are Code's drafts (ledger). */
+function reviewAsks() {
+  const key = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  const asks = (DECK ? DECK.stages : []).flatMap(st => st.lessons).filter(l => l.asks).flatMap(l => l.items || []);
+  return asks.map(a => { const k = key(a.es), sents = (ALL_ITEMS || []).filter(it => it.sentence && key(it.frame) === k);
+    return { es: a.es, en: a.en, total: sents.length, met: sents.filter(it => { const st = learnPeek(it); return st && st.exposures >= 1; }) }; });
+}
+function reviewSheet(view) {
+  let wrap = document.querySelector(".sheet-wrap.rv-wrap");
+  if (!wrap) {
+    document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
+    wrap = el(`<div class="sheet-wrap rv-wrap"><div class="sheet-backdrop"></div><div class="sheet rv-sheet"></div></div>`);
+    document.body.appendChild(wrap);
+    wrap.querySelector(".sheet-backdrop").addEventListener("click", closeSheet);
+    requestAnimationFrame(() => wrap.classList.add("show")); setTimeout(() => wrap.classList.add("show"), 60);
+  }
+  const sheet = wrap.querySelector(".sheet"); sheet.innerHTML = `<div class="sheet-grab"></div>`; sheet.scrollTop = 0;
+  const start = (b, run) => { if (isStaged("enter-bloom")) enterWith(b, () => { closeSheet(); run(); }); else { closeSheet(); run(); } };
+  const head = title => { const h = el(`<div class="sheet-title rv-head"><button class="rv-back" aria-label="Back to Review">${icon("caret-left", 22)}</button><span></span></div>`); h.lastElementChild.textContent = title; h.firstElementChild.addEventListener("click", () => reviewSheet()); sheet.appendChild(h); };
+  const dueIds = new Set((typeof dueForReview === "function" ? dueForReview() : []).map(i => i.id));
+  const tile = (mark, name, line, met, label, cls) => {
+    const t = el(`<div class="topic place-tile${cls ? " " + cls : ""}" role="button"${met.length ? "" : ` aria-disabled="true"`}>${mark ? `<span class="place-ic">${icon(mark, 24)}</span>` : ""}<div class="tmain"><div class="tname"></div><div class="tsub"></div></div><span class="chev">${icon("caret-right", 15)}</span></div>`);
+    t.querySelector(".tname").textContent = name; t.querySelector(".tsub").textContent = line;
+    if (met.length) t.addEventListener("click", () => start(t, () => startReview(met, { label })));
+    sheet.appendChild(t);
+  };
+  if (view === "place") {
+    head("By place");
+    (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).forEach(pl => {
+      const st = statsPlace(pl), met = (st.met || []).map(m => m.it), dueN = met.filter(it => dueIds.has(it.id)).length;
+      tile(pl.icon, pl.name, st.known ? "Marked Known" : !met.length ? "Not started" : `${st.metN} of ${st.total} met${dueN ? ` \u00b7 ${dueN} to review` : ""}`, st.known ? [] : met, pl.name);
+    });
+    const diet = (ALL_ITEMS || []).filter(it => it.diet && !it.card);
+    if (diet.length) { const met = diet.filter(it => { const s = learnPeek(it); return s && s.exposures >= 1; }); tile("loaf", "Your dietary lines", met.length ? `${met.length} of ${diet.length} met` : "None met yet", met, "Your dietary lines"); }
+    return;
+  }
+  if (view === "ask") {
+    head("By ask");
+    reviewAsks().forEach(a => tile(null, a.es, a.met.length ? `${a.en} \u00b7 ${a.met.length} of ${a.total} met` : `${a.en} \u00b7 not met yet`, a.met, a.es, "ask-tile"));
+    return;
+  }
+  // the doors
+  sheet.appendChild(el(`<div class="sheet-title">Review</div>`));
+  const opts = el(`<div class="practice-opts learn-rows"></div>`); sheet.appendChild(opts);
+  const row = (title, sub, words) => { const b = el(`<div class="lesson sheet-row${words ? " has-peek" : ""}" role="button"><span class="caret-new">${icon("caret-right", 13)}</span><div class="lmain"><div class="lname-row"><span class="lname"></span></div><div class="lmeta"></div></div>${words ? `<span class="pk-zone" aria-label="See the words due">${icon("caret-right", 15)}</span>` : ""}</div>`); b.querySelector(".lname").textContent = title; b.querySelector(".lmeta").textContent = sub; return b; };
+  const picked = (typeof _practicePick === "function") ? _practicePick(null) : [], line = (typeof practicePickLine === "function") ? practicePickLine(picked) : null;
+  const sc = isStaged("review-door") ? sceneReady() : null, can = picked.length || sc, words = (picked.length && !sc) ? picked.map(p => p.it) : null;
+  const rec = row("Recommended", sc ? `Scene: ${sc.title} \u00b7 ${sc.beats.length} asks` : (line || "Finish a lesson first"), words);
+  if (!can) rec.classList.add("locked"); else rec.addEventListener("click", () => start(rec, () => startReview()));
+  const zone = rec.querySelector(".pk-zone");
+  if (zone) zone.addEventListener("click", e => {
+    e.stopPropagation();
+    const open = rec.nextElementSibling && rec.nextElementSibling.classList.contains("lesson-peek") ? rec.nextElementSibling : null;
+    if (open) { open.remove(); rec.classList.remove("open"); return; }
+    rec.classList.add("open");
+    rec.after(el(`<div class="lesson-peek show"><div class="cue-label peek-label">The words due</div><div class="peek-list">${words.map(it => `<div class="peek-item"><span class="es">${it.es}</span><span class="en">${it.en}</span></div>`).join("")}</div></div>`));
+  });
+  opts.appendChild(rec);
+  { const k = el(`<div class="pl-k pf-k"></div>`); k.textContent = "Or choose"; opts.appendChild(k); }
+  const asks = reviewAsks();
+  const byPlace = row("By place", "Counter, Table, Street, Shop, Help, Paying"); byPlace.addEventListener("click", () => reviewSheet("place")); opts.appendChild(byPlace);
+  const byAsk = row("By ask", asks.length ? `${asks.slice(0, 2).map(a => a.es).join(", ")} and ${asks.length - 2} more` : "The asks come in chapter 2"); if (asks.length) byAsk.addEventListener("click", () => reviewSheet("ask")); else byAsk.classList.add("locked"); opts.appendChild(byAsk);
+}
 function practiceChooser() {
+  if (isStaged("review-sheet")) return reviewSheet();
   document.querySelectorAll(".sheet-wrap").forEach(n => n.remove());
   const wrap = el(`<div class="sheet-wrap"><div class="sheet-backdrop"></div>
     <div class="sheet"><div class="sheet-grab"></div><div class="sheet-title">Review</div>
