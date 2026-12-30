@@ -2080,6 +2080,28 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v775 (2026-12-29): the options not picked fade where they stand (STAGED `dim-still`)
+Tom 12/29, a 4 s recording of They answer: "I noticed that when I press the right selection, right after it the other two buttons
+shake. Can we fix that".
+- **MEASURED before naming a cause** (the recording, 60 frames a second, 1180 x 2556, read frame by frame with a small Swift tool:
+  the bounding box and weighted centre of each option's text). Until 1.200 s the three options hold still (text tops 1402, 1595,
+  1786). The picked one is pressed from 1.033 (down 3 px). At **1.217** the two others begin to fade (brightness 248 falls to 193)
+  and in that same frame their text is **3 px higher** (1399, 1783). It stays 3 px high through the fade and at **1.517** drops back
+  to 1402 and 1786. 3 device pixels is one point; 1.217 to 1.517 is 0.300 s.
+- **THE CAUSE:** `.choice { transition: ... opacity 300ms ... }` with `.choice.dim { opacity: .4 }`. For exactly as long as the
+  opacity is animating, the iPhone draws the button on its own layer, one point off where the page draws it. The iPhone part-point
+  rule (12/14), on a fade this time. (The picked button shows the same one point for its 0.12 s press release; he did not raise it
+  and it is left alone.)
+- **THE FIX, staged `dim-still` (`look-dim-still`):** the element's opacity is never touched. The dimmed button's own colours go to
+  40% (text, edge, ground, and its ledge through a new `--shadow-dim`), and the transition list is color, border-color, background,
+  box-shadow: all drawn on the page, no layer. Plain worded options in every exercise that uses `.choices .choice`. NOT covered: the
+  sign plates and the odd-one-out grid, which hold drawings a text colour cannot fade.
+- Test Lab entry 1 with the reason and the measurement, and "Play They answer": three exchanges on met lines as a lab run
+  (`labTheyAnswer`). The box is 1 to 9.
+- Checks (preview, which cannot show motion or an iPhone's layers): After, the dimmed option reads opacity 1, colours at 40%, no
+  opacity in its transition list, no will-change, not moved; Before and After look the same side by side; the lab run plays. Staging
+  OFF: no class on <html>, a dimmed option is opacity .4 as live. UNPROVEN until his phone. Joined check passes.
+
 ## v774 (2026-12-29): chat's replies applied (inside the staged switches)
 2026-12-29 — Chat: v773's four readings passed; the place page's words passed with one change ("1 due" on the tile); the guard stays
 one sentence (Tom). Free ceiling noted at 78, which reads Strong: with Tom for when the pass switch is built. The audit report's five

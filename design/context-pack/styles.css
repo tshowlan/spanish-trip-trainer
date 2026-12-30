@@ -3289,3 +3289,22 @@ html.look-sub-bar #app > .profile-edit.pe-look { padding-top: calc(env(safe-area
 .cs-sound .cs-more-en { color: var(--text-dim); }
 .cs-sound .cs-es .g, .cs-sound .cs-ctx .g { color: var(--accent-2); }   /* the sound's own letter, gold as in the session */
 .cs-sound .cs-ctx .es { display: inline; }
+
+/* ===== THE OPTIONS NOT PICKED FADE WHERE THEY STAND (v775, STAGED "dim-still") =====
+   Tom 12/29, a recording of They answer: "when I press the right selection, right after it the other two buttons shake".
+   MEASURED from the recording, frame by frame at 60 a second (docs/STATUS v775): the text of both unpicked options sat 3 device pixels
+   (one point) higher from the frame the fade began to the frame it ended, 0.30 s later, then dropped back. 0.30 s is this rule's own
+   opacity transition. It is the iPhone part-point rule again: for as long as an element's opacity is animating, the phone draws it on a
+   separate layer, and the layer does not land where the page drew it.
+   THE FIX keeps the look and removes the layer: the element's opacity is never touched. What opacity .4 did to the whole button, the
+   button's own colours now do one by one (text, edge, ground and ledge at 40%), and colours fade on the page itself.
+   Plain worded options only. The sign plates and the odd-one-out grid hold drawings, which a text colour cannot fade; they keep the
+   old fade and are named here so nobody thinks they were covered. */
+:root { --shadow-dim: 0 3px 0 rgba(28,39,94,.064); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --shadow-dim: 0 3px 0 rgba(0,0,0,.18); } }
+:root[data-theme="dark"] { --shadow-dim: 0 3px 0 rgba(0,0,0,.18); }
+html.look-dim-still .choices:not(.plates):not(.plates-grid) .choice:not(.odd4 .choice) {
+  transition: transform .12s var(--press-ease), box-shadow 300ms, color 300ms cubic-bezier(.2,.7,.3,1), border-color 300ms, background 300ms; }
+html.look-dim-still .choices:not(.plates):not(.plates-grid) .choice.dim:not(.odd4 .choice) {
+  opacity: 1; color: color-mix(in srgb, var(--text) 40%, transparent); border-color: color-mix(in srgb, var(--border) 40%, transparent);
+  background: color-mix(in srgb, var(--solid-card) 40%, transparent); box-shadow: var(--shadow-dim); }

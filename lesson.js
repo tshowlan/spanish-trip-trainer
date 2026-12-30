@@ -1246,6 +1246,14 @@ function _composeChosen(items, opts) {
   }
   return _composeDepth(items && items.length ? items : null, opts);
 }
+// a Test Lab look at They answer, three times over, on met sentences (v775, the fade of the options not picked). Nothing is recorded.
+function labTheyAnswer() {
+  const met = (ALL_ITEMS || []).filter(it => it.sentence && (it.replies || []).length && (() => { const s = learnPeek(it); return s && s.exposures >= 1; })());
+  const seq = state.sessionSeq; let qs = [];
+  try { _reviewHeard = new Set(); qs = sample(met, Math.min(3, met.length)).map(_shapeExchange).filter(Boolean); } finally { state.sessionSeq = seq; }
+  if (!qs.length) { toast("No sentence with a reply is met yet."); return; }
+  _labStart({ id: "__review__", topic: "Review", items: qs.map(q => q.item) }, qs, "That is all three. Nothing was recorded.");
+}
 // a Test Lab look at a shape: the run as it would be composed, played as a lab run (nothing recorded, the variety clock put back)
 function labReviewShape(items, opts, end) {
   const seq = state.sessionSeq, line = state.practiceLine; let qs = [];

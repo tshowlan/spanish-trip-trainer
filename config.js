@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v774";
+const APP_BUILD = "v775";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -66,6 +66,7 @@ const STAGED = {
 //   "back-where": Back on Your trips and on the account screen returns to the tab it was opened from (his find: it always landed on Home).
 //   "profile-sections": Profile in three groups, Your trip (Trip profile first, then Your trips), Preferences, Account (with Reset all progress one screen down); the backup's times and the sync code sit under Test Lab; signed out, the row is a plain Account row. The group names are Code's drafts, on the ledger.
 //   "profile-no-title": no experience title at the top of Profile. The five names and tiers.js are KEPT (his word: might bring them back later).
+  "dim-still": "After an answer, the options you did not pick fade without moving (Tom 12/29, a recording: when I press the right selection, right after it the other two buttons shake). Measured from his recording: for the 0.3 seconds of the fade both buttons sat one point higher, then dropped back. The fade was done by making the whole button see-through, which an iPhone draws on a separate layer for as long as it lasts. Now the button's own colours fade instead, so it never leaves the page.",
   "review-shapes": "A review you choose has a shape of its own (chat 12/29, docs/rulings-1229-review-shapes.md; Tom 12/28: we might need to determine session/exercise structure for review by section). By place is a visit: eight met lines, at most two weak words first, then the sentences in the pack's order, each said once and answered straight after, no taking turns. By ask is a drill: up to eight sentences on one ask, no more than three from one place, built or typed (never hear and pick), with up to three answers from different places and an answer to end on; it runs from three met lines. The daily pick on a trip takes the visit's shape across the places picked.",
   "sounds-cards": "Sounds you'll say gains Read the cards, like every other session: the nine sounds, each with its example word, how it is said, its rule and a speaker (chat 12/29: the Sounds reference is that session's cards sheet; Code found the session had none). This is where the nine live now they are out of the Phrases list.",
   "review-sheet": "Home's Review sheet, re-cut (Tom 12/28: it still shows machine shop which is outdated; by place should be similar to the places tab; i think we need a back button; a way to review just the asks in different forms). One recommended review, then two of the learner's own: By place (the six tiles, as on Learn's Places) and By ask (the eight asks, each reviewing the sentences met on it at any place). The machine shop row is gone: the pack holds no machines. A back arrow returns from either list.",
@@ -154,7 +155,7 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692.)
-const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title", "sub-bar": "look-sub-bar" };
+const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title", "sub-bar": "look-sub-bar", "dim-still": "look-dim-still" };
 function applyLook() {
   const cl = document.documentElement.classList;
   // a SHIPPED look stays in the map and reads on for everyone (isStaged is true for a key no longer in STAGED): its CSS keeps the class it
