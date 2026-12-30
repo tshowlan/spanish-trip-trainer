@@ -558,6 +558,17 @@ function screensBox() {
   box.appendChild(el(`<div class="set-d" style="margin-top:14px">Settled and waiting for chapter 3, so no longer in the box above: the new intake, BY TODAY at one session a day, and the Known screen. Their switches are in the staging list near the bottom of this page.</div>`));
   return box;
 }
+/* GOOD TO GO, TICKED IN THE APP (Tom 12/30: "can we add a way for me to checkmark in the app which one is good to go instead of typing it
+   out here each time?"). Every entry in the What changed box has a tick. The ticks are kept on this phone only: the app has no way to
+   tell Code by itself, so the box has one button that copies the ticked list as a line to paste. A tick ships nothing; it is his word,
+   written down. A tick for a switch that has since shipped or gone is dropped. */
+const _TICK_KEY = "sts_ship_ticks";
+function shipTicks() { let t = {}; try { t = JSON.parse(localStorage.getItem(_TICK_KEY) || "{}") || {}; } catch (e) { t = {}; } Object.keys(t).forEach(k => { if (!(k in STAGED)) delete t[k]; }); return t; }
+function shipTickSet(k, on) { const t = shipTicks(); if (on) t[k] = true; else delete t[k]; try { localStorage.setItem(_TICK_KEY, JSON.stringify(t)); } catch (e) { console.warn("tick not kept", e); } }
+function shipTickLine() {
+  const t = shipTicks(), secs = LOOK_SECTIONS.filter(sec => sec.f in STAGED && t[sec.f]);
+  return secs.length ? `Good to go (${APP_BUILD}): ` + secs.map(sec => `${sec.title.replace(/\s*\(settled\)\s*$/, "")} [${sec.f}]`).join("; ") : "";
+}
 function lookFixesBox() {
   const box = el(`<div class="lab-row" id="look-box" style="border:1px solid var(--accent);border-radius:10px;padding:10px;display:block;margin-bottom:8px"></div>`);
   const head = t => el(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px"><span style="font-weight:700">${t}</span></div>`);
@@ -570,9 +581,14 @@ function lookFixesBox() {
     box.appendChild(el(`<div style="font-weight:700">What changed, to look at · ${APP_BUILD}</div>`));
     if (!sections.length) { box.appendChild(el(`<div class="set-d" style="margin-top:4px">Nothing to look at right now.</div>`)); return; }
     if (!stagingOn()) { box.appendChild(el(`<div class="set-d" style="margin-top:4px">Turn staging on, just below, and the changes show here.</div>`)); return; }
-    box.appendChild(el(`<div class="set-d" style="margin-top:4px">Each change has a place to see it. Before and After flip it on the spot.</div>`));
+    box.appendChild(el(`<div class="set-d" style="margin-top:4px">Each change has a place to see it. Before and After flip it on the spot. Tick Good to go on the ones you want shipped, then copy your ticks and paste them to Code.</div>`));
+    const ticks = shipTicks(), copyRow = el(`<div class="set-d" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap"><span id="tick-count"></span><button style="${_LOOK_BTN};flex:none">Copy my ticks</button></div>`);
+    const count = () => { const n = Object.keys(shipTicks()).length; copyRow.firstElementChild.textContent = n ? `${n} ticked good to go` : "Nothing ticked yet"; };
+    copyRow.lastElementChild.addEventListener("click", () => { const line = shipTickLine(); if (!line) return toast("Tick an entry first."); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(line).then(() => toast("Copied. Paste it to Code."), () => toast("Could not copy. " + line)); else toast(line); });
+    count(); box.appendChild(copyRow);
     sections.forEach(sec => {
       const h = head(sec.title); h.appendChild(sec.seg ? sec.seg(draw) : _lookSeg(sec.f, draw)); box.appendChild(h);
+      if (sec.f in STAGED) { const tk = el(`<label class="set-d" style="display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer;min-height:32px"><input type="checkbox" style="width:20px;height:20px;flex:none;accent-color:var(--accent)" ${ticks[sec.f] ? "checked" : ""}><span>Good to go</span></label>`); tk.firstElementChild.addEventListener("change", e => { shipTickSet(sec.f, e.target.checked); count(); }); box.appendChild(tk); }
       sec.rows({
         show: (t, o) => { const r = line(t), b = el(`<button style="${_LOOK_BTN};flex:none">Show me</button>`); b.addEventListener("click", () => lookShow(Object.assign({ f: sec.f, seg: sec.seg }, o))); r.appendChild(b); box.appendChild(r); },
         note: t => box.appendChild(el(`<div class="set-d" style="margin-top:8px">${t}</div>`)),
@@ -776,7 +792,7 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("The sheet, straight in. A tile starts a real review, as it does from Home.", [["Open the Review sheet", () => practiceChooser()], ["By place", () => { practiceChooser(); if (isStaged("review-sheet")) reviewSheet("place"); }], ["By ask", () => { practiceChooser(); if (isStaged("review-sheet")) reviewSheet("ask"); }]]));
   } },
   { f: "review-shapes", title: "2. Review: by place is a visit, by ask is a drill", rows: add => {
-    add.note("Why: your note, \u201cWe might need to determine session/exercise structure for review by section. Like by ask, maybe by place too\u201d, and chat's ruling of 12/29. Before: both were the general review over a different pile, the lines taking turns. After, by place: a visit. Up to two words that are slipping come first, then that place's sentences in the order a visit runs; you say each one once and the answer follows straight after. After, by ask: a drill. Up to eight sentences on one ask from different places (never more than three from one place while another has some), built or typed, never the pick-the-meaning kind; three of them are answered, and it ends on an answer. An ask needs three met lines to start; under that its tile shows the count and waits. The app never recommends a drill: it is your own door. The daily pick on a trip takes the visit's shape too.");
+    add.note("Why: your note, \u201cWe might need to determine session/exercise structure for review by section. Like by ask, maybe by place too\u201d, and chat's ruling of 12/29. Before: both were the general review over a different pile, the lines taking turns. After, by place: a visit. Up to two words that are slipping come first, once each, then that place's sentences in the order a visit runs; you build or type each one and the answer follows straight after. Changed on your play of 12/30: a word no longer comes twice in a row, and a sentence is never the listen-and-pick kind, since that sat oddly right before the answer. After, by ask: a drill. Up to eight sentences on one ask from different places (never more than three from one place while another has some), built or typed, never the pick-the-meaning kind; three of them are answered, and it ends on an answer. An ask needs three met lines to start; under that its tile shows the count and waits. The app never recommends a drill: it is your own door. The daily pick on a trip takes the visit's shape too.");
     add.node(_btnRow("A visit, straight in, on your own record. Nothing is recorded.", (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).map(pl => [pl.name, () => { const met = statsPlace(pl).met.map(m => m.it); if (!met.length) return toast("Nothing is met there yet."); labReviewShape(met, { shape: "place" }, "That is the visit. Nothing was recorded."); }])));
     add.node(_btnRow("A drill, straight in, on your own record. Nothing is recorded.", reviewAsks().map(a => [a.es, () => labReviewShape(a.met, { shape: "ask" }, "That is the drill. Nothing was recorded.")])));
   } },

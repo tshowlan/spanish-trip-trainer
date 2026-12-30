@@ -1162,8 +1162,9 @@ function composeReview() { return _composeDepth(null); }
    need to determine session/exercise structure for review by section. Like by ask, maybe by place too". Until now both were the general
    set over a different pile, the lines taking turns.
    BY PLACE IS A VISIT: eight met lines, the engine's pick (weakest and most overdue first). At most two are words, and only words that
-   are not holding; they play first, in chapter 1's shapes (a solid word is reviewed inside its sentence, 11/3). The sentences then play
-   in the pack's order, the way a visit runs. Each is said once, in one form by its strength, and its exchange follows straight after.
+   are not holding; they play first, one form each (a solid word is reviewed inside its sentence, 11/3). The sentences then play
+   in the pack's order, the way a visit runs. Each is said once (built with the hint, or typed once it holds; never picked by ear, Tom
+   12/30), and its exchange follows straight after.
    No turns. It ends on the last sentence's exchange. The daily pick on a trip is the same shape, the eight shared across the places
    picked, in the order picked.
    BY ASK IS A DRILL, and the learner's own door: the app never recommends it. Up to eight met sentences on one ask, weakest first, no
@@ -1195,11 +1196,19 @@ function _composeVisit(groups) {   // groups: one pile of met lines per place, i
   let seats = SHAPE_SIZE - words.length; const take = per.map(() => 0);
   for (let pass = 0; seats > 0 && pass < SHAPE_SIZE; pass++) per.forEach((c, i) => { if (seats > 0 && take[i] < sentOf(c).length) { take[i]++; seats--; } });
   const order = it => (ALL_ITEMS || []).indexOf(it), picked = words.slice(), qs = [];
-  words.forEach(w => _practiceForms(w.it, w.st, {}).forEach(f => qs.push(f)));
+  /* ONE FORM A WORD (Tom's play 12/30: "i got two exit sign questions in a row, then two entrada questions which is very duplicative and
+     easy"; and at the Table "build the sentence for a glass of wine then following it i had fill in the blank for a glass of wine (not
+     ideal)"). A word's review forms were made to be spread through a set that takes turns; a visit has no turns, so they landed back to
+     back on the same line. A visit says each thing once: the word's last form, which is the one that asks most of the learner. */
+  words.forEach(w => { const fs = _practiceForms(w.it, w.st, {}); if (fs.length) qs.push(fs[fs.length - 1]); });
   per.forEach((c, i) => sentOf(c).slice(0, take[i]).sort((a, b) => order(a.it) - order(b.it)).forEach(x => {
     picked.push(x);
-    const weak = x.strength < SHAPE_WEAK && (x.it.near || []).length >= 2;
-    qs.push(weak ? { type: "hear_pick", item: x.it, es: x.it.es, en: x.it.en, place: x.it.place, options: [x.it.en].concat(x.it.near.slice(0, 2)) } : x.strength >= SHAPE_HOLDS ? _shapeTyped(x.it) : _shapeBuild(x.it));
+    /* SAID, NEVER PICKED (Tom's play 12/30: "are we sure we want to do in the review section the listen to and select the correct phrase u
+       heard and then do the response directly after it? in review it feels odd, almost duplicative again. it felt better for at the table
+       when i had to cold produce the full translation and then did the response"). Hear and pick followed by the exchange was two
+       listen-and-choose beats on one line. A visit's sentence is always produced: built with the hint until it holds, typed after.
+       This sets aside the first step of chat's 12/29 table (hear and pick while weak), on Tom's ear; on the ledger. */
+    qs.push(x.strength >= SHAPE_HOLDS ? _shapeTyped(x.it) : _shapeBuild(x.it));
     const ex = _shapeExchange(x.it); if (ex) qs.push(ex);
   }));
   state.practiceLine = practicePickLine(picked);

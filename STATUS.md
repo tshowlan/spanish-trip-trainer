@@ -2080,6 +2080,36 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v777 (2026-12-30): Good to go ticks in the Test Lab (live); a visit says each thing once and never picks by ear (inside staged `review-shapes`)
+Tom 12/30: "homes review sheet is good though can we add a way for me to checkmark in the app which one is good to go instead of
+typing it out here each time? ALso for review by place, i got two exit sign questions in a row, then two entrada questions which is
+very duplicative and easy. Then i got a lot of where is the train station and metro station and pharmacy though i thought we decided
+that with a smartphone thats not super necessary? ... are we sure we want to do in the review section the listen to and select the
+correct phrase u heard and then do the response directly after it? in review it feels odd, almost duplicative again. it felt better
+for at the table when i had to cold produce the full translation and then did the response. but then also at the table i got build
+the sentence for a glass of wine then following it i had fill in the blank for a glass of wine (not ideal). Is that something that
+needs to differentiate learning a normal session vs review?"
+- **Test Lab, live (his tool):** every entry in the What changed box has a "Good to go" tick, kept on his phone
+  (`sts_ship_ticks`; a tick for a switch no longer staged is dropped). "Copy my ticks" copies one line naming the ticked entries and
+  their switches for him to paste to Code. The app cannot tell Code anything by itself, so a tick ships nothing.
+  "homes review sheet is good" was NOT taken as a ship word (the 12/19 rule): he can tick it.
+- **Inside `review-shapes`, the visit, on his play:**
+  - ONE FORM A WORD. `_composeVisit` pushed every review form of a leading word (two, for a weak word) and, with no turns, they
+    landed back to back on the same line: his two exit signs, two entradas, and the glass of wine built then filled in. Now the
+    word's last form only, the one that asks most.
+  - SAID, NEVER PICKED. A weak sentence got hear and pick and then its exchange: two listen-and-choose beats on one line. A visit's
+    sentence is now always produced: the build with the hint under 55, typed from 55. This sets aside the first step of chat's
+    12/29 table, on Tom's ear; on the ledger.
+  - His question, answered: yes, a session and a review differ. A session brings one line back in several forms on purpose, with
+    other lines between. A review should meet each line once. The visit put a word's forms together, which was the composer's fault.
+- **The Street lines (where is the station, the metro, the pharmacy):** his memory is right and the record agrees. Trip-notes
+  batch 6, "The Street, for a phone in your hand" (notes 1, 23, 28, 29, 30), premise ruled 11/21: three cuts, pointing lines, the
+  driver's line, the ride pick-up line. It is NOTED, not built: it stands after the numbers in the queue. The old lines stay until
+  then. Nothing changed here.
+- Checks (preview, a made-up user): visits to Street, Table and Counter: 8 lines, 14 exercises, each leading word once, no line
+  twice running, no hear and pick; on a made-up strong record every sentence is typed. The ticks: 8 entries, 8 ticks, inside the
+  box at 375 wide, kept across a redraw, the copied line names the two ticked. Joined check passes.
+
 ## v776 (2026-12-29): `dim-still` SHIPPED
 Tom 12/29: "yes ship the fix for shake and sounds good on timing thanks for checking". On his phone the fix held ("Great that works
 now").
