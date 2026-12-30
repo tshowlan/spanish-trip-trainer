@@ -559,3 +559,5 @@ luminous law.)
 - 2026-12-29 — Requirements: the floor, the place's own words, and numbers said or tapped in. A word carded at another place rides the hint; cross-place rows are struck (amends 12/28).
 - 2026-12-29 — The Journey guard is advice ("Play it anyway", Tom). A place's page still offers the one right session.
 - 2026-12-29 — No pronunciation section. The Sounds reference is that session's cards sheet.
+- 2026-12-29 — Review thresholds: weak is under 40, holding is 55 and over. A daily pick shares its seats round the places and plays them one place at a time.
+- 2026-12-29 — Measured: a free user's Readiness tops out at 78 (Coverage 45 on chapter 1 alone).

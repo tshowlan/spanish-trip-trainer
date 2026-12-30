@@ -2080,6 +2080,19 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v774 (2026-12-29): chat's replies applied (inside the staged switches)
+2026-12-29 — Chat: v773's four readings passed; the place page's words passed with one change ("1 due" on the tile); the guard stays
+one sentence (Tom). Free ceiling noted at 78, which reads Strong: with Tom for when the pass switch is built. The audit report's five
+asks closed, no ruling changed. Still owed to chat: nothing. Next: chapter 3's brief. (docs/rulings-1229c-ledger-replies.md)
+- The place tile's line reads "13 of 50 met · 1 due" on Learn's Places and on Home's By place list (it said "1 to review").
+- The two words that may lead a visit are WEAK ones, under 40 (I had under 55). A word between 40 and 55 is reviewed inside its
+  sentence.
+- Chat's condition on the daily pick, "one place at a time, in the order picked, not interleaved", is how it was already built:
+  the composer takes each place's sentences in turn. Read back: Table then Counter gives every Table line before any Counter line.
+- No change from the audit report: the cross-place rows stay struck, no card moves, no row keyed to the profile.
+- Checks (preview, a made-up user): the tile line on both screens; a visit's leading words all under 40; a two-place pick in
+  order. Joined check passes.
+
 ## v773 (2026-12-29): chat's review shapes built (STAGED `review-shapes`, `sounds-cards`); cross-place requirement rows struck; chat's words applied
 2026-12-29 — Chat: review shapes ruled (docs/rulings-1229-review-shapes.md): by place as a visit, by ask as a learner's drill, scenes
 retired, cross-place requirement rows struck, the guard as advice accepted, voice pass on the review sheet, Stats sheet, guard, and

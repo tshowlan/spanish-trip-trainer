@@ -973,7 +973,7 @@ function practiceButton(o) {   // o.count === false: the row with no count (Home
    WHAT IT IS: one sheet, three views drawn inside it (so going in and back never slides the sheet away): the doors; By place; By ask.
    - RECOMMENDED STAYS ONE. The tile is the app's voice and this button is the learner's own door (Tom 10/3); a recommendation that is a
      list is a menu. Its one line says what today's pick is (lines that are fading, or a scene when one is ready).
-   - BY PLACE wears Learn's place tiles (icon, name, "N of M met, K to review") and the dietary row. A tap reviews what is met there.
+   - BY PLACE wears Learn's place tiles (icon, name, "N of M met, K due") and the dietary row. A tap reviews what is met there.
    - BY ASK is new: the eight asks of The asks sessions, each reviewing the sentences met on it, at any place (every sentence carries its
      ask as `frame`). Met lines only, so it stays inside the 12/28 rule. This is "the asks in different forms" with nothing new to build.
    - THE MACHINE SHOP ROW IS GONE: the pack holds no machine (machineShopLessons() is empty for every learner), so the row was dead.
@@ -1007,7 +1007,7 @@ function reviewSheet(view) {
     head("By place");
     (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).forEach(pl => {
       const st = statsPlace(pl), met = (st.met || []).map(m => m.it), dueN = met.filter(it => dueIds.has(it.id)).length;
-      tile(pl.icon, pl.name, st.known ? "Marked Known" : !met.length ? "Not started" : `${st.metN} of ${st.total} met${dueN ? ` \u00b7 ${dueN} to review` : ""}`, st.known ? [] : met, pl.name, null, "place");
+      tile(pl.icon, pl.name, st.known ? "Marked Known" : !met.length ? "Not started" : `${st.metN} of ${st.total} met${dueN ? ` \u00b7 ${dueN} due` : ""}`, st.known ? [] : met, pl.name, null, "place");
     });
     const diet = (ALL_ITEMS || []).filter(it => it.diet && !it.card);
     if (diet.length) { const met = diet.filter(it => { const s = learnPeek(it); return s && s.exposures >= 1; }); tile("loaf", "Your dietary lines", met.length ? `${met.length} of ${diet.length} met` : "None met yet", met, "Your dietary lines"); }

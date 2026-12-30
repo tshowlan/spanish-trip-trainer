@@ -462,7 +462,7 @@ function _placesTiles(scroll) {
   const dueIds = new Set((typeof dueForReview === "function" ? dueForReview() : []).map(i => i.id));
   (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).forEach(pl => {
     const st = statsPlace(pl), dueN = (st.met || []).filter(m => dueIds.has(m.it.id)).length;
-    const line = st.known ? "Marked Known" : !st.metN ? "Not started" : `${st.metN} of ${st.total} met${dueN ? ` \u00b7 ${dueN} to review` : ""}`;
+    const line = st.known ? "Marked Known" : !st.metN ? "Not started" : `${st.metN} of ${st.total} met${dueN ? ` \u00b7 ${dueN} due` : ""}`;   // "due", as the Review row on the place's page says it (chat 12/29c: one word for one thing)
     const row = el(`<div class="topic place-tile" role="button"><span class="place-ic">${icon(pl.icon, 24)}</span><div class="tmain"><div class="tname">${pl.name}</div><div class="tsub">${line}</div></div><span class="chev">${icon("caret-right", 15)}</span></div>`);
     row.addEventListener("click", () => renderPlacePage(pl.key));
     scroll.appendChild(row);

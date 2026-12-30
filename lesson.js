@@ -1171,7 +1171,9 @@ function composeReview() { return _composeDepth(null); }
    weak line; typed once it holds. No hear and pick (with the ask fixed, a near miss that turns on the frame gives itself away) and no
    situation pick (the learner already chose). An exchange on up to three lines, from different places where that can be, each straight
    after its line; it ends on one. It runs from three met lines.
-   Code's reading of chat's three steps, both shapes: weak is under SHAPE_WEAK, "holds" is SHAPE_HOLDS and over (the review's own 55). */
+   The three steps, both shapes (Code's reading, passed by chat 12/29c): weak is under SHAPE_WEAK (40), "holds" is SHAPE_HOLDS (55) and
+   over. The two words that may lead a visit are weak ones. A daily pick shares its seats round the places and plays them one place at
+   a time, in the order picked, never mixed. */
 const SHAPE_SIZE = 8, SHAPE_WEAK = 40, SHAPE_HOLDS = 55, VISIT_WORDS = 2, ASK_MIN = 3, ASK_PER_PLACE = 3, ASK_EXCHANGES = 3;
 function _shapeBuild(it) { const pool = (ALL_ITEMS || []).filter(x => x.sentence && x.place === it.place && x.hint); return Object.assign(_sentenceBuild(it, pool.length > 1 ? pool : [it]), { place: it.place, arc: false }); }
 function _shapeTyped(it) { return Object.assign(_shapeBuild(it), { inputForm: "typed", cueRole: "Say it in Spanish", hint: null }); }
@@ -1187,7 +1189,7 @@ function _composeVisit(groups) {   // groups: one pile of met lines per place, i
   const per = groups.map(g => (g && g.length) ? _practicePick(g, { all: true }) : []);   // an empty pile stays empty: _practicePick reads "no pile" as "everything"
   const sentOf = c => c.filter(x => x.it.sentence && x.it.hint);
   if (!per.some(c => sentOf(c).length)) return [];   // no sentence met there yet: the caller serves the general set over its words
-  const words = per.flatMap(c => c.filter(x => !x.it.sentence && !(x.it.sits && x.it.sits.length) && x.strength < SHAPE_HOLDS))
+  const words = per.flatMap(c => c.filter(x => !x.it.sentence && !(x.it.sits && x.it.sits.length) && x.strength < SHAPE_WEAK))   // weak ones only (chat 12/29c): a word between 40 and 55 is reviewed inside its sentence
     .sort((a, b) => b.score - a.score).slice(0, VISIT_WORDS);
   // the sentences' seats, shared across the places in order; a place with fewer than its share hands the rest on
   let seats = SHAPE_SIZE - words.length; const take = per.map(() => 0);
