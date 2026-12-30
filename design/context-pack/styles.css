@@ -3279,3 +3279,13 @@ html.look-sub-bar #app > .profile-edit.pe-look { padding-top: calc(env(safe-area
 .rv-sheet .pf-k { margin: 18px 4px 8px; }
 .rv-sheet .topic.place-tile[aria-disabled="true"] { opacity: .5; }
 .rv-sheet .ask-tile .tname { font-size: var(--type-3); }
+/* v773, the Sounds session's cards (STAGED "sounds-cards") */
+.cs-sound .cs-key { color: var(--accent-2); margin-bottom: 8px; }
+.cs-snd-row { display: flex; align-items: center; gap: 12px; }
+.cs-snd-row .cs-es { flex: none; }
+.cs-snd-row .cs-say { font-size: var(--type-2); color: var(--text-dim); letter-spacing: .02em; }
+.cs-sound .cs-en { margin-top: 8px; }
+.cs-sound .cs-note { font-size: var(--type-3); line-height: 1.45; color: var(--text); margin-top: 8px; }
+.cs-sound .cs-more-en { color: var(--text-dim); }
+.cs-sound .cs-es .g, .cs-sound .cs-ctx .g { color: var(--accent-2); }   /* the sound's own letter, gold as in the session */
+.cs-sound .cs-ctx .es { display: inline; }

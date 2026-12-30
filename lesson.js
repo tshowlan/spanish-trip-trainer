@@ -1133,6 +1133,8 @@ function practicePickLine(picked) {
   if (fades) bits.push(`${fades} fading`);
   if (machines) bits.push(`${machines} machine phrase${machines === 1 ? "" : "s"}`);
   if (!bits.length) bits.push("your weakest");
+  // chat's voice pass 12/29 (rides the re-cut sheet): the app counts phrases and joins with the dot; "machine phrase" had nothing behind it
+  if (typeof isStaged === "function" && isStaged("review-sheet")) return `${picked.length} phrase${picked.length === 1 ? "" : "s"} \u00b7 ${bits.join(" \u00b7 ").replace(/machine phrase/g, "sentence")}`;
   return `${picked.length} items: ${bits.join(" + ")}`;
 }
 let _reviewHeard = null;   // the replies heard in this review's composition: never the same one twice in a play (Tom 11/4: Ahora mismo twice running)
@@ -1156,6 +1158,99 @@ function _composeDepth(pool, opts) {
   return qs;
 }
 function composeReview() { return _composeDepth(null); }
+/* A REVIEW YOU CHOOSE HAS A SHAPE (chat 12/29, docs/rulings-1229-review-shapes.md §1 and §2; STAGED "review-shapes"). Tom 12/28: "We might
+   need to determine session/exercise structure for review by section. Like by ask, maybe by place too". Until now both were the general
+   set over a different pile, the lines taking turns.
+   BY PLACE IS A VISIT: eight met lines, the engine's pick (weakest and most overdue first). At most two are words, and only words that
+   are not holding; they play first, in chapter 1's shapes (a solid word is reviewed inside its sentence, 11/3). The sentences then play
+   in the pack's order, the way a visit runs. Each is said once, in one form by its strength, and its exchange follows straight after.
+   No turns. It ends on the last sentence's exchange. The daily pick on a trip is the same shape, the eight shared across the places
+   picked, in the order picked.
+   BY ASK IS A DRILL, and the learner's own door: the app never recommends it. Up to eight met sentences on one ask, weakest first, no
+   more than three from one place while another place has met lines. Built from the English with the place named; the ear build for a
+   weak line; typed once it holds. No hear and pick (with the ask fixed, a near miss that turns on the frame gives itself away) and no
+   situation pick (the learner already chose). An exchange on up to three lines, from different places where that can be, each straight
+   after its line; it ends on one. It runs from three met lines.
+   Code's reading of chat's three steps, both shapes: weak is under SHAPE_WEAK, "holds" is SHAPE_HOLDS and over (the review's own 55). */
+const SHAPE_SIZE = 8, SHAPE_WEAK = 40, SHAPE_HOLDS = 55, VISIT_WORDS = 2, ASK_MIN = 3, ASK_PER_PLACE = 3, ASK_EXCHANGES = 3;
+function _shapeBuild(it) { const pool = (ALL_ITEMS || []).filter(x => x.sentence && x.place === it.place && x.hint); return Object.assign(_sentenceBuild(it, pool.length > 1 ? pool : [it]), { place: it.place, arc: false }); }
+function _shapeTyped(it) { return Object.assign(_shapeBuild(it), { inputForm: "typed", cueRole: "Say it in Spanish", hint: null }); }
+function _shapeExchange(it) {
+  if (!(it.replies || []).length) return null;
+  const rc = _replyCtx((ALL_ITEMS || []).filter(x => x.sentence && x.place === it.place), 1); if (_reviewHeard) rc.heard = _reviewHeard;
+  const r = _pickReply(it, rc);
+  return { type: "reply_hear", item: it, es: r[0], en: r[1], set: { ask: it.es, line: it.es, place: it.place, replies: it.replies.map(x => x[0]) }, options: it.replies.map(x => x[1]) };
+}
+function _composeVisit(groups) {   // groups: one pile of met lines per place, in the order the visit takes them
+  state.sessionSeq = (state.sessionSeq || 0) + 1; save();
+  _reviewHeard = new Set();
+  const per = groups.map(g => (g && g.length) ? _practicePick(g, { all: true }) : []);   // an empty pile stays empty: _practicePick reads "no pile" as "everything"
+  const sentOf = c => c.filter(x => x.it.sentence && x.it.hint);
+  if (!per.some(c => sentOf(c).length)) return [];   // no sentence met there yet: the caller serves the general set over its words
+  const words = per.flatMap(c => c.filter(x => !x.it.sentence && !(x.it.sits && x.it.sits.length) && x.strength < SHAPE_HOLDS))
+    .sort((a, b) => b.score - a.score).slice(0, VISIT_WORDS);
+  // the sentences' seats, shared across the places in order; a place with fewer than its share hands the rest on
+  let seats = SHAPE_SIZE - words.length; const take = per.map(() => 0);
+  for (let pass = 0; seats > 0 && pass < SHAPE_SIZE; pass++) per.forEach((c, i) => { if (seats > 0 && take[i] < sentOf(c).length) { take[i]++; seats--; } });
+  const order = it => (ALL_ITEMS || []).indexOf(it), picked = words.slice(), qs = [];
+  words.forEach(w => _practiceForms(w.it, w.st, {}).forEach(f => qs.push(f)));
+  per.forEach((c, i) => sentOf(c).slice(0, take[i]).sort((a, b) => order(a.it) - order(b.it)).forEach(x => {
+    picked.push(x);
+    const weak = x.strength < SHAPE_WEAK && (x.it.near || []).length >= 2;
+    qs.push(weak ? { type: "hear_pick", item: x.it, es: x.it.es, en: x.it.en, place: x.it.place, options: [x.it.en].concat(x.it.near.slice(0, 2)) } : x.strength >= SHAPE_HOLDS ? _shapeTyped(x.it) : _shapeBuild(x.it));
+    const ex = _shapeExchange(x.it); if (ex) qs.push(ex);
+  }));
+  state.practiceLine = practicePickLine(picked);
+  return qs;
+}
+function askDrillPick(pool) {   // which lines a drill takes: weakest first, a place capped while another still has lines to give
+  if (!pool || !pool.length) return [];   // no met line on this ask: nothing, never "everything"
+  const cands = _practicePick(pool, { all: true }).filter(x => x.it.sentence && x.it.hint), out = [], n = {};
+  const more = () => cands.filter(x => !out.includes(x));
+  while (out.length < SHAPE_SIZE && more().length) {
+    const open = more().filter(x => (n[x.it.place] || 0) < ASK_PER_PLACE), x = (open.length ? open : more())[0];
+    out.push(x); n[x.it.place] = (n[x.it.place] || 0) + 1;
+  }
+  return out;
+}
+function _composeAskDrill(pool) {
+  const lines = askDrillPick(pool);
+  if (lines.length < ASK_MIN) return [];
+  state.sessionSeq = (state.sessionSeq || 0) + 1; save();
+  _reviewHeard = new Set();
+  // it ends on an exchange: the last line with a reply to give goes last
+  const li = lines.map(x => (x.it.replies || []).length > 0).lastIndexOf(true);
+  if (li >= 0 && li !== lines.length - 1) lines.push(lines.splice(li, 1)[0]);
+  // up to three exchanges: the last line, then the earliest lines from places not yet answered, then any
+  const ex = new Set(), places = new Set(), can = x => (x.it.replies || []).length > 0;
+  const give = x => { ex.add(x); places.add(x.it.place); };
+  if (lines.length && can(lines[lines.length - 1])) give(lines[lines.length - 1]);
+  lines.forEach(x => { if (ex.size < ASK_EXCHANGES && can(x) && !ex.has(x) && !places.has(x.it.place)) give(x); });
+  lines.forEach(x => { if (ex.size < ASK_EXCHANGES && can(x) && !ex.has(x)) give(x); });
+  const qs = [];
+  lines.forEach(x => {
+    qs.push(x.strength < SHAPE_WEAK ? Object.assign(_shapeBuild(x.it), { heard: x.it.es, listenBuild: true, cueRole: "Listen, then build it", cueMeaning: "", hint: null, noEn: false, noAudio: true, resNote: null })
+      : x.strength >= SHAPE_HOLDS ? _shapeTyped(x.it) : _shapeBuild(x.it));
+    if (ex.has(x)) { const e = _shapeExchange(x.it); if (e) qs.push(e); }
+  });
+  state.practiceLine = practicePickLine(lines);
+  return qs;
+}
+// which composer a chosen review gets: its shape when it has one and can fill it, the general set otherwise
+function _composeChosen(items, opts) {
+  if (isStaged("review-shapes") && items && items.length && opts) {
+    const qs = opts.shape === "place" ? _composeVisit(opts.groups || [items]) : opts.shape === "ask" ? _composeAskDrill(items) : [];
+    if (qs.length) return qs;
+  }
+  return _composeDepth(items && items.length ? items : null, opts);
+}
+// a Test Lab look at a shape: the run as it would be composed, played as a lab run (nothing recorded, the variety clock put back)
+function labReviewShape(items, opts, end) {
+  const seq = state.sessionSeq, line = state.practiceLine; let qs = [];
+  try { qs = opts.shape === "place" ? _composeVisit(opts.groups || [items]) : _composeAskDrill(items); } finally { state.sessionSeq = seq; state.practiceLine = line; save(); }
+  if (!qs.length) { toast(opts.shape === "ask" ? "That ask needs three met lines." : "No sentence is met at that place yet."); return; }
+  _labStart({ id: "__review__", topic: "Review", items }, qs, end || "That is the review. Nothing was recorded.");
+}
 
 
 let run = null;
@@ -1386,7 +1481,7 @@ function startReview(items, opts) {
     const sc = pickSceneForReview();
     if (sc && sceneDueMass(sc) >= sceneMassMin()) return startScene(sc);
   }
-  const body = _composeDepth(items && items.length ? items : null, opts);   // depth ruling 4: 5-8 at depth, from the pool or the world
+  const body = _composeChosen(items, opts);   // depth ruling 4: 5-8 at depth, from the pool or the world; a chosen review may have its own shape (12/29)
   if (!body.length) { toast("Nothing to review yet. Finish a lesson first."); return; }
   const label = opts.label || "CIRCUIT: FADING PHRASES";
   const straight = isStaged("review-straight-in");   // Tom 10/21: no Start card, no END CIRCUIT; the first exercise is the start and the ceremony is the end

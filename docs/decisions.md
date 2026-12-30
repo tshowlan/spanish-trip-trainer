@@ -553,3 +553,9 @@ luminous law.)
 - 2026-12-29 — Passes: week $10 (7 days), trip $25 (90 days), year $65. Week and trip are one-time. A pass is extended for a trip that runs past it, by up to 3 days (week) or 7 (trip), fixed at purchase.
 - 2026-12-29 — With no live pass, review by place runs on chapter 1 words only.
 - 2026-12-29 — Build order: account and privacy pieces with the intake; the pass switch with hand grants before any payment; purchase last.
+- 2026-12-29 — Review by place is a visit: eight met lines, weakest picked, at most two weak words first, sentences in pack order, each followed by its exchange, no turns.
+- 2026-12-29 — Review by ask is the learner's drill: met sentences on one of the eight asks across places, builds and typed, no hear and pick, no situation, up to three exchanges. The app never recommends it.
+- 2026-12-29 — The four August scenes are retired and not rewritten. Review by place is the composed visit of 11/21. Authored exchanges are chapter 4's question.
+- 2026-12-29 — Requirements: the floor, the place's own words, and numbers said or tapped in. A word carded at another place rides the hint; cross-place rows are struck (amends 12/28).
+- 2026-12-29 — The Journey guard is advice ("Play it anyway", Tom). A place's page still offers the one right session.
+- 2026-12-29 — No pronunciation section. The Sounds reference is that session's cards sheet.

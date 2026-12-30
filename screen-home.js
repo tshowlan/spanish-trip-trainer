@@ -889,7 +889,8 @@ function pickStart(keys) {
   const seen = new Set(), items = [];
   ps.forEach(x => x.met.forEach(it => { if (!seen.has(it.id)) { seen.add(it.id); items.push(it); } }));
   if (state.profile && !(typeof tripSim === "function" && tripSim())) { state.profile.pick = { day: todayStr(), at: new Date().toISOString(), keys: ps.map(x => x.pl.key) }; save(); }   // a Test Lab look marks nothing
-  startReview(items, { label: ps.map(x => x.pl.name).join(", ") });
+  const inOrder = keys.map(k => ps.find(x => x.pl.key === k)).filter(Boolean);   // the visit takes the places in the order picked (chat 12/29)
+  startReview(items, { label: ps.map(x => x.pl.name).join(", "), shape: "place", groups: inOrder.map(x => x.met) });
 }
 // the places as toggles: up to three; with three on, the rest wait. onChange gets the keys picked.
 function _pickToggles(cls, onChange) {
@@ -996,17 +997,17 @@ function reviewSheet(view) {
   const start = (b, run) => { if (isStaged("enter-bloom")) enterWith(b, () => { closeSheet(); run(); }); else { closeSheet(); run(); } };
   const head = title => { const h = el(`<div class="sheet-title rv-head"><button class="rv-back" aria-label="Back to Review">${icon("caret-left", 22)}</button><span></span></div>`); h.lastElementChild.textContent = title; h.firstElementChild.addEventListener("click", () => reviewSheet()); sheet.appendChild(h); };
   const dueIds = new Set((typeof dueForReview === "function" ? dueForReview() : []).map(i => i.id));
-  const tile = (mark, name, line, met, label, cls) => {
+  const tile = (mark, name, line, met, label, cls, shape) => {
     const t = el(`<div class="topic place-tile${cls ? " " + cls : ""}" role="button"${met.length ? "" : ` aria-disabled="true"`}>${mark ? `<span class="place-ic">${icon(mark, 24)}</span>` : ""}<div class="tmain"><div class="tname"></div><div class="tsub"></div></div><span class="chev">${icon("caret-right", 15)}</span></div>`);
     t.querySelector(".tname").textContent = name; t.querySelector(".tsub").textContent = line;
-    if (met.length) t.addEventListener("click", () => start(t, () => startReview(met, { label })));
+    if (met.length) t.addEventListener("click", () => start(t, () => startReview(met, { label, shape })));
     sheet.appendChild(t);
   };
   if (view === "place") {
     head("By place");
     (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).forEach(pl => {
       const st = statsPlace(pl), met = (st.met || []).map(m => m.it), dueN = met.filter(it => dueIds.has(it.id)).length;
-      tile(pl.icon, pl.name, st.known ? "Marked Known" : !met.length ? "Not started" : `${st.metN} of ${st.total} met${dueN ? ` \u00b7 ${dueN} to review` : ""}`, st.known ? [] : met, pl.name);
+      tile(pl.icon, pl.name, st.known ? "Marked Known" : !met.length ? "Not started" : `${st.metN} of ${st.total} met${dueN ? ` \u00b7 ${dueN} to review` : ""}`, st.known ? [] : met, pl.name, null, "place");
     });
     const diet = (ALL_ITEMS || []).filter(it => it.diet && !it.card);
     if (diet.length) { const met = diet.filter(it => { const s = learnPeek(it); return s && s.exposures >= 1; }); tile("loaf", "Your dietary lines", met.length ? `${met.length} of ${diet.length} met` : "None met yet", met, "Your dietary lines"); }
@@ -1014,7 +1015,8 @@ function reviewSheet(view) {
   }
   if (view === "ask") {
     head("By ask");
-    reviewAsks().forEach(a => tile(null, a.es, a.met.length ? `${a.en} \u00b7 ${a.met.length} of ${a.total} met` : `${a.en} \u00b7 not met yet`, a.met, a.es, "ask-tile"));
+    const min = isStaged("review-shapes") && typeof ASK_MIN !== "undefined" ? ASK_MIN : 1;   // a drill runs from three met lines; under that the tile shows its count and does not start (chat 12/29)
+    reviewAsks().forEach(a => tile(null, a.es, a.met.length ? `${a.en} \u00b7 ${a.met.length} of ${a.total} met` : `${a.en} \u00b7 not met yet`, a.met.length >= min ? a.met : [], a.es, "ask-tile", "ask"));
     return;
   }
   // the doors

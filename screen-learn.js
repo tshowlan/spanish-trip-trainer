@@ -76,7 +76,7 @@ function _togglePeek(row, l) {
 // the session's cards: a word session's cards are its words; a sentence session's are its frame cards (sentences are not cards, chat 11/6);
 // a sounds session has none here (its sounds are not read this way)
 function _sessionCards(l) {
-  if (l.sounds) return [];
+  if (l.sounds) return isStaged("sounds-cards") ? (l.items || []) : [];   // 12/29: the nine sounds are cards too (chat §7); until then the session had no sheet
   const items = (l.items || []).concat((l.machines || []).flatMap(m => m.items || []));
   return l.sentences ? items.filter(it => it.card) : items;
 }
@@ -99,15 +99,28 @@ function openCardsSheet(l) {
     const all = _sessionCards(l), order = ["Word", "Phrase", "Sign"], plural = { Word: "Words", Phrase: "Phrases", Sign: "Signs" };
     return order.map(k => { const list = all.filter(it => kind(it) === k); return list.length ? `<div class="present-label cs-sec">${plural[k]}</div>${list.map(card).join("")}` : ""; }).join("");
   };
+  /* THE SOUNDS' CARDS (chat 12/29 §7, STAGED "sounds-cards"; Tom 12/28, when the nine left the Phrases list: "Should that live somewhere
+     else? or should we have a more elaborate pronunciation section too"). Chat: no new section, the reference is this session's own
+     sheet, "nine sounds, each with its example word and a speaker". The session had no sheet (_sessionCards returned nothing for it), so
+     this is it: the sound's letters, the example word with its letter in gold beside a speaker, how it is said, its meaning, the rule,
+     and the two more words the session uses, each tappable. Everything is the pack's own; no word is written here. */
+  const sound = it => `<div class="cs-card cs-sound">
+      <div class="cue-label cs-label cs-key">${esc(it.key)}</div>
+      <div class="cs-snd-row"><span class="cs-spk" data-say="${esc(it.es)}"></span><div class="cs-es" data-es="${esc(it.es)}">${typeof goldHtml === "function" ? goldHtml(it.es, it.gold) : esc(it.es)}</div><span class="cs-say">${esc(it.say)}</span></div>
+      <div class="cs-en">${esc(it.en)}</div>
+      ${it.rule ? `<div class="cs-note">${esc(it.rule)}</div>` : ""}
+      ${(it.more || []).length ? `<div class="cs-ctx">${it.more.map(m => `<span class="es" data-es="${esc(m[0])}">${typeof goldHtml === "function" ? goldHtml(m[0], m[1]) : esc(m[0])}</span> <span class="cs-more-en">${esc(m[2])}</span>`).join(" \u00b7 ")}</div>` : ""}
+    </div>`;
   const wrap = el(`<div class="sheet-wrap">
     <div class="sheet-backdrop"></div>
     <div class="sheet cards-sheet">
       <div class="sheet-grab"></div>
       <div class="sheet-title">${esc(l.title)}</div>
       ${known ? `<div class="sheet-role">The cards. Marked Known, so they are not taught or reviewed.</div>` : ""}
-      <div class="cs-list">${groups()}</div>
+      <div class="cs-list">${l.sounds ? _sessionCards(l).map(sound).join("") : groups()}</div>
     </div>
   </div>`);
+  wrap.querySelectorAll(".cs-spk").forEach(n => n.replaceWith(audioControl(() => speak(n.dataset.say))));
   wrap.querySelectorAll("[data-es]").forEach(n => n.addEventListener("click", () => {
     speak(n.dataset.es);
     n.classList.add("playing"); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove("playing"), 1200);
@@ -431,8 +444,9 @@ function requiresSheet(l, need, demo) {
   // Should we be bolding the session names? ... it looks off graphically". Three session names with their dots ran together in one grey
   // paragraph. Now: one sentence, the session's name bold and bright in it; the first session needed is named once, on the button.
   const bold = t => { const e = document.createElement("b"); e.textContent = t; return e; }, body = wrap.querySelector(".confirm-body");
-  if (need.length > 1) body.append(bold(l.title), ` uses words taught in ${need.length} sessions you have not played.`);
-  else body.append(bold(l.title), " uses words taught in ", bold(need[0].title), ", which you have not played.");
+  // chat's voice pass 12/29: "uses words from N sessions you haven't played". Its second sentence ("The first is ...") stays off, on Tom's ear (v771).
+  if (need.length > 1) body.append(bold(l.title), ` uses words from ${need.length} sessions you haven't played.`);
+  else body.append(bold(l.title), " uses words from ", bold(need[0].title), ", which you haven't played.");
   wrap.querySelector("#rq-play").textContent = `Play ${need[0].title}`;
   const close = () => { wrap.classList.remove("show"); setTimeout(() => wrap.remove(), 260); };
   document.body.appendChild(wrap);
@@ -483,7 +497,7 @@ function renderPlacePage(key, opts) {
   if (met.length) {
     const dueIds = new Set((typeof dueForReview === "function" ? dueForReview() : []).map(i => i.id)), dueN = met.filter(it => dueIds.has(it.id)).length;
     const r = el(`<div class="set-row place-review" role="button" style="cursor:pointer"><div><div class="set-t">Review</div><div class="set-d">${met.length} met here${dueN ? `, ${dueN} due` : ""}</div></div><span class="chev">${icon("caret-right", 20)}</span></div>`);
-    r.addEventListener("click", () => startReview(met, { label: pl.name }));
+    r.addEventListener("click", () => startReview(met, { label: pl.name, shape: "place" }));
     body.appendChild(r);
   }
   // Go further: one session, the first unplayed in the chain

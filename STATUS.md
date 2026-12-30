@@ -2080,6 +2080,48 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v773 (2026-12-29): chat's review shapes built (STAGED `review-shapes`, `sounds-cards`); cross-place requirement rows struck; chat's words applied
+2026-12-29 — Chat: review shapes ruled (docs/rulings-1229-review-shapes.md): by place as a visit, by ask as a learner's drill, scenes
+retired, cross-place requirement rows struck, the guard as advice accepted, voice pass on the review sheet, Stats sheet, guard, and
+Profile words, Sounds reference is its cards sheet. With Tom: the account step (now settled by rulings-1229b: optional, "Not now").
+Owed to chat: docs/report-1228-requires-audit.md, for its five asks. Back from Code: whether Sounds you'll say has Read the cards.
+- **STAGED `review-shapes`** (lesson.js: `_composeVisit`, `_composeAskDrill`, `askDrillPick`, `_composeChosen`; `startReview` takes
+  `opts.shape`). BY PLACE, a visit: the engine's pick over the place's met lines; at most two words under 55 first, in chapter 1's
+  shapes; then sentences in pack order, each in ONE form by its strength (hear and pick under 40, the build with the hint from 40,
+  typed from 55) with its exchange straight after; no turns, no closing board; eight lines. BY ASK, a drill: up to eight met
+  sentences on the ask, weakest first, three from one place at most while another has some; the ear build under 40, the build with
+  the place named from 40, typed from 55; no hear and pick; exchanges on up to three lines from different places, the last line
+  always one of them; an ask with fewer than three met lines shows its count and does not start. The DAILY PICK passes its places in
+  the order picked and takes the visit's shape (words first, then the seats shared round the places). Called from Home's sheet (both
+  lists), Learn's place page and the daily pick.
+  Code's readings, back to chat: "weak" is under 40 and "holds" is 55 and over (the review's own lines); a place with no sentence met
+  yet gets the general set over its words (a visit needs a sentence); across several places the two words lead the whole run.
+- **STAGED `sounds-cards`**: BACK FROM CODE, the answer is NO: Sounds you'll say was the one session with no Read the cards
+  (`_sessionCards` returned nothing for a sounds session). Per chat's "if it does not, it gets one": its drawer ends in Read the
+  cards and the sheet has the nine sounds, each with its letters, its example word (the letter in gold) beside a speaker, how it is
+  said, its meaning, its rule and its two more words. All from the pack; nothing written.
+- **LIVE, pack data (chat §4):** `PACK_REQUIRES` now holds chat's table only. Every AUDIT row naming another place's session is
+  struck; Help is Help words alone; Paying keeps its number rows. The shipped guard therefore fires for less.
+- **LIVE, chat's words on the shipped guard:** "uses words from N sessions you haven't played" (and "from X, which you haven't
+  played"). Chat's second sentence ("The first is ...") is left off, on Tom's 12/28 ear; the button names it.
+- **Inside staged `review-sheet`:** Recommended's line reads "8 phrases · 7 fading"; "machine phrase" becomes "sentence".
+- **Scenes:** chat retired the four for good. `scenes-rest` stays staged for Tom's word; when it ships, the scene data, the runner,
+  the door and the Test Lab's scenes row are to be deleted.
+- **The two v708 calls ("both yes") are already how it works:** the tile is the plan's own again once a session is finished after
+  the pick (`pickState().done`), and a pick started and left has no finished session, so it is not spent.
+- The box is 1 to 8: the Review sheet, the review shapes, the Sounds cards, the scenes, places, Phrases tidied, Phrases plain, numbers.
+- A fault my own test caught and I fixed before it went out: an ask with nothing met composed a drill from EVERYTHING (the picker
+  reads an empty pile as "no pile"). Both composers now return nothing for an empty pile.
+- Checks (preview only, 393x852, a made-up user at 90% whose lines are all weak; no motion seen): a visit to the Table read back:
+  two weak words first, six sentences in pack order, one form each, every one answered straight after, ending on an exchange, 16
+  exercises, no board; a drill on ¿Tiene ___?: 8 of 12 lines, 3/3/1/1 by place, no hear and pick, three exchanges at three places,
+  ending on one, 11 exercises, the place on every build; Necesito (none met) gives nothing and its tile waits; the daily pick on
+  two places in the visit's shape; with the switch on Before the same tap gives the general set taking turns (24); a tile on Home's
+  sheet starts the shaped run; a lab visit from the box starts and records nothing. The Sounds sheet: nine cards, nine speakers.
+  NOT seen: the typed and build forms inside a shape (this record had no line strong enough), and none of it on a phone.
+  Staging OFF after a reload: the general set, the old Recommended line, no Sounds sheet; the struck requirements and the guard's
+  new sentence are live. Joined check (30 files) passes. Console: only the old errors.
+
 ## 2026-12-29 (no build): accounts, passes and the paywall decided in outline
 2026-12-29 — Chat with Tom: accounts, passes, and the paywall decided in outline (docs/rulings-1229b-accounts-and-passes.md). Nothing
 built; the paywall is not being implemented yet. Passes confirmed (week, trip, year; free trip days). Open: whether the year renews.

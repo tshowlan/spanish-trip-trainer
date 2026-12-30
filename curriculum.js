@@ -1390,8 +1390,11 @@ const TRANSPORT_OPTIONS = [
    `any` comes before every later session; `sentence` before every sentence session; `by` is the session's own list. A list need not
    repeat what its own entries require: the reader follows the chain. An id the learner's deck does not hold is passed over (the number
    sessions exist only where prices-hour is on).
-   Chat's table is here as ruled. The lines marked AUDIT are what the test found beyond it on 12/28 (Code's run over the pack, reported
-   in docs/report-1228-requires-audit.md): they are IN, because the test is the rule, and chat may strike any of them. */
+   THE TEST, AMENDED (chat 12/29, docs/rulings-1229-review-shapes.md §4): a session comes first if it is the floor (First words, Numbers,
+   The asks), or the place's own word session, or a number session whose numbers the learner must say OR TAP IN. A word first carded at
+   another place rides the hint, as croquetas and pedir already do, so it makes no row. Code's 12/28 audit had added a row for every such
+   word (mesa at the Counter, vino at the Table, farmacia at Help): all struck. Why it matters: the guard on Journey is advice, and advice
+   that fires for one borrowed word is noise. Kept: Paying's number rows (its totals are heard and tapped in). */
 const PACK_REQUIRES = {
   spain: {
     any: ["sp0-first-words-1", "sp0-first-words-2"],
@@ -1402,21 +1405,14 @@ const PACK_REQUIRES = {
       "w-counter-2": ["w-counter-1"],
       "w-table-2": ["w-table"],
       "asks-2": ["asks-1"],
-      "sent-counter": ["w-counter-1", "w-counter-2",
-        "w-table", "w-paying"],                       // AUDIT: gas, mesa, dentro (Table words 1); tarjeta, efectivo (Paying words)
-      "sent-table": ["w-table", "w-table-2", "w-bathroom",
-        "w-counter-1", "w-counter-2"],                // AUDIT: copa (Counter words 1); vino, agua (Counter words 2)
-      "sent-table-p2": ["sent-table",
-        "w-paying"],                                  // AUDIT: la cuenta (Paying words)
+      "sent-counter": ["w-counter-1", "w-counter-2"],
+      "sent-table": ["w-table", "w-table-2", "w-bathroom"],
+      "sent-table-p2": ["sent-table"],
       "sent-table-2": ["sent-table", "sent-table-p2"],
-      "sent-street": ["w-street",
-        "w-signs", "w-bathroom", "w-paying"],         // AUDIT: entrada, libre (Signs); bano (Bathroom words); cuanto (Paying words)
-      "sent-shop": ["w-signs", "w-days",
-        "w-paying", "w-counter-2"],                   // AUDIT: cuanto, tarjeta (Paying words); para llevar (Counter words 2)
-      "sent-help": ["w-help",
-        "w-street"],                                  // the Help row, named by the test: Help words; AUDIT: farmacia, cerca (Street words)
-      "sent-paying": ["w-paying", "num-past-ten", "num-prices-1", "num-prices-2",
-        "w-counter-1", "w-street"],                   // AUDIT: cafe (Counter words 1); todo (Street words)
+      "sent-street": ["w-street"],
+      "sent-shop": ["w-signs", "w-days"],
+      "sent-help": ["w-help"],
+      "sent-paying": ["w-paying", "num-past-ten", "num-prices-1", "num-prices-2"],
       "num-past-ten": ["sp0-numbers", "sp0-numbers-ear"],
       "num-prices-1": ["num-past-ten"],
       "num-hour": ["num-past-ten"],
