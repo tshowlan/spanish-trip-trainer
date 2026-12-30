@@ -561,3 +561,4 @@ luminous law.)
 - 2026-12-29 — No pronunciation section. The Sounds reference is that session's cards sheet.
 - 2026-12-29 — Review thresholds: weak is under 40, holding is 55 and over. A daily pick shares its seats round the places and plays them one place at a time.
 - 2026-12-29 — Measured: a free user's Readiness tops out at 78 (Coverage 45 on chapter 1 alone).
+- 2026-12-29 — SHIPPED v776 (Tom: "yes ship the fix for shake"): the options not picked fade by their own colours; a button's opacity is not animated. RULE: a thing that must hold still on an iPhone is never faded by animating its opacity.

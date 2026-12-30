@@ -3290,7 +3290,7 @@ html.look-sub-bar #app > .profile-edit.pe-look { padding-top: calc(env(safe-area
 .cs-sound .cs-es .g, .cs-sound .cs-ctx .g { color: var(--accent-2); }   /* the sound's own letter, gold as in the session */
 .cs-sound .cs-ctx .es { display: inline; }
 
-/* ===== THE OPTIONS NOT PICKED FADE WHERE THEY STAND (v775, STAGED "dim-still") =====
+/* ===== THE OPTIONS NOT PICKED FADE WHERE THEY STAND (v775; SHIPPED v776, "dim-still") =====
    Tom 12/29, a recording of They answer: "when I press the right selection, right after it the other two buttons shake".
    MEASURED from the recording, frame by frame at 60 a second (docs/STATUS v775): the text of both unpicked options sat 3 device pixels
    (one point) higher from the frame the fade began to the frame it ended, 0.30 s later, then dropped back. 0.30 s is this rule's own

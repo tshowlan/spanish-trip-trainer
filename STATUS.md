@@ -2080,6 +2080,18 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v776 (2026-12-29): `dim-still` SHIPPED
+Tom 12/29: "yes ship the fix for shake and sounds good on timing thanks for checking". On his phone the fix held ("Great that works
+now").
+- `dim-still` leaves STAGED; its look stays in LOOK_CLASSES, so the class is on for everyone. Its Test Lab entry and `labTheyAnswer`
+  are deleted. The box is 1 to 8.
+- **His timing question, answered with no build:** does the reply in They answer always wait the same after the first voice? In the
+  code: your line, the voice's end event, a fixed 700 ms, then the reply; one path for sessions, visits and drills. Measured from the
+  sound of his second recording, five exchanges: 0.98, 1.01, 0.96, 0.99, 0.97 s of silence between the voices. About one second
+  every time; the 0.3 s over the 700 ms is the phone's own.
+- Checks: staging OFF after a reload, the class is on <html> and a dimmed option reads opacity 1 with its colours at 40%. Joined
+  check passes.
+
 ## v775 (2026-12-29): the options not picked fade where they stand (STAGED `dim-still`)
 Tom 12/29, a 4 s recording of They answer: "I noticed that when I press the right selection, right after it the other two buttons
 shake. Can we fix that".
