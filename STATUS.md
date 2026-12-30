@@ -2080,6 +2080,30 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v779 (2026-12-30): SEVEN SHIPPED on Tom's ticks
+Tom pasted the line the Test Lab copies (its first use): "Good to go (v778): 1. Home: the Review sheet, re-cut [review-sheet]; 3. Learn: Sounds
+you'll say gets Read the cards [sounds-cards]; 5. Places on Learn, and a place on Stats [places-page]; 6. Learn: the Phrases list, tidied
+[phrases-tidy]; 7. Phrases: an open group, drawn plain [phrases-rows]; 9. Which sign?: the signs not picked hold still [plates-still]; 11. Signs:
+a voice button after a right answer too [sign-voice]". On the green and red after a wrong pick: "i think its fine then" (no change).
+
+**Shipped (keys out of STAGED, a SHIPPED line each in config.js; code still reads `isStaged`, which is true for a key not in the map):**
+`review-sheet`, `sounds-cards`, `places-page`, `phrases-tidy`, `phrases-rows`, `plates-still` (keeps its look class), `sign-voice`.
+
+**NOT ticked, still staged:** `review-shapes`, `scenes-rest`, `prices-hour`, `mean-anchored`. The What changed box is renumbered 1 to 4 in that
+order. Consequences on the live build, both as they were before today: (a) a By place or By ask tile on the new sheet starts the ordinary review
+of those lines, not a visit or a drill; an ask starts from one met line; (b) Recommended can still name an August scene (in the preview's made-up
+record it reads "Scene: Café Paloma · 6 asks"), because `scenes-rest` was not ticked. Asked Tom whether that was meant.
+
+**Checked (preview only, staging OFF, 393 wide):** the seven read on and the four read off; Home's Review opens the new sheet with its three
+doors, By place shows seven tiles with a back arrow; Learn's segment says Places and draws seven tiles; an open Phrases group is plain; Sounds
+you'll say has nine cards; Read the sign carries the speaker row; the plate class is on; What does this mean? still draws the old way (not
+ticked). `startReview` on Table's met lines and on the first ask composes a review with the shapes off. The preview cannot play the tap on a tile
+(the opening animation never ends there), so that tap is not proven by me. Staging on: four entries, every button inside the box, and Copy my
+ticks reads right. Joined check passed.
+
+**Owed housekeeping (a quiet build):** the old sides of the seven (Topics rows, old place chooser and machine shop chooser, the old Phrases
+drawing, the unshaped Stats place list as a first view).
+
 ## v778 (2026-12-30): three staged changes from Tom's play of the general review (signs)
 Tom 12/30, two recordings and two screenshots of a general review: (1) a wrong answer's sheet has a voice button, a right answer on the same
 exercise has none, "Should we change that?"; (2) after a wrong pick "why does the other option show as selecting and is highlighted green and the

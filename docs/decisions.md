@@ -565,3 +565,5 @@ luminous law.)
 - 2026-12-30 — (Tom, on his play) In a review by place each thing is met once: a leading word gets one form, and a sentence is always produced (built, or typed once it holds), never hear and pick before its exchange. Amends chat's 12/29 table. Staged.
 - 2026-12-30 — (Tom) The Test Lab's entries carry a Good to go tick; he copies his ticks to Code in place of typing them.
 - 2026-12-30 — STAGED v778 (Tom's play): an exercise's drawing is decided by the word's HOME session, not by the run that serves it (a review used to fall back to the old template). A sign plate that fades keeps its own layer from the first frame (a drawing cannot be faded colour by colour).
+- 2026-12-30 — SHIPPED v779 on Tom's ticks: review-sheet, sounds-cards, places-page, phrases-tidy, phrases-rows, plates-still, sign-voice. A wrong pick keeps today's showing (right answer green, his pick red then faded): "i think its fine then".
+- 2026-12-30 — The pasted line "Good to go (vNNN): ... [switch]" is Tom's ship word for exactly the switches in its brackets.

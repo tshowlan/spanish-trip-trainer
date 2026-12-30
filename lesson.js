@@ -3772,7 +3772,7 @@ function renderSignAct(q) {
   top.appendChild(plate);
   top.appendChild(el(`<div class="act-sit">${a.sit}</div>`));
   body.appendChild(top);
-  q.grownBelow = true; q.esOnStage = true; q.noEn = true; q.noAudioRow = !isStaged("sign-voice");   // STAGED sign-voice (Tom 12/30): the speaker a wrong answer's sheet has, after a right one too
+  q.grownBelow = true; q.esOnStage = true; q.noEn = true; q.noAudioRow = !isStaged("sign-voice");   // sign-voice (Tom 12/30, SHIPPED v779): the speaker a wrong answer's sheet has, after a right one too
   const answers = el(`<div class="answers at63"></div>`);
   answers.appendChild(_signChoices(a.opts, a.ok, item, ok => { if (ok) plate.querySelector(".plate").classList.add("confirmed"); }));
   body.appendChild(answers);
