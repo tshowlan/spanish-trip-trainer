@@ -2080,6 +2080,23 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## 2026-12-29 (no build): accounts, passes and the paywall decided in outline
+2026-12-29 — Chat with Tom: accounts, passes, and the paywall decided in outline (docs/rulings-1229b-accounts-and-passes.md). Nothing
+built; the paywall is not being implemented yet. Passes confirmed (week, trip, year; free trip days). Open: whether the year renews.
+Next when called: the pass switch with grants by account, so the free and lapsed states can be played.
+- **Changes what Code was holding:** accounts are OPTIONAL (Tom's 12/28 "everyone should have to create an account" is withdrawn):
+  asked last in the intake with "Not now", again at the end of chapter 1 and at purchase. So Home's Back up card and Profile's plain
+  Account row stay as they are. The account step, its consent box, the dietary consent line, in-app deletion, the policy and a real
+  sign-up sender all travel with the intake, which still waits on chapter 3.
+- **Measured for chat's open item 3** (the ceiling for a free user), in the preview on a made-up record with every chapter 1 line at
+  full strength, nothing else met, place weights on, the number sessions on: Coverage reads **45** (46 with The asks · Part 1). With
+  Retention and Recency both perfect that is Readiness **78, Strong**. Tripfluent starts at 85 and needs Coverage of 62.5, as chat
+  worked out (the formula is 0.40 coverage + 0.40 retention + 0.20 recency in scoring.js). Everything met reads 97 and 99.
+- **Found while reading it:** the app has no account deletion today. Profile's Reset all progress clears this phone and never
+  touches the server copy. Compliance item 3 is a real piece of work (a server function as well as a button).
+- **NOT RECEIVED:** this file says it supersedes §8 of docs/rulings-1229-review-shapes.md. That file is not on the Desktop and not
+  in the repo, so the review shapes (by ask, by place, the scenes) are still unbuilt and unread by Code.
+
 ## v772 (2026-12-28): the previous-sessions pop-up SHIPPED; the August scenes rest (STAGED `scenes-rest`)
 Tom 12/28: "Recommended is currently recommending some sessions that are old scenes with old exercises and all. Let's remove. Didn't
 we build new scenes that should be showing up. The previous sessions recommended pop up is good to go now. We might need to determine

@@ -546,3 +546,10 @@ luminous law.)
 - 2026-12-28 — (Tom) The previous-sessions pop-up: a banner with one caution mark and the words as large as the line allows. The dietary row's icon is a loaf of bread. Staged.
 - 2026-12-28 — SHIPPED v772 (Tom: "The previous sessions recommended pop up is good to go now"): the pop-up on Learn for a session with unplayed earlier sessions. It recommends and offers Play it anyway.
 - 2026-12-28 — (Tom) The four August scenes are no longer offered anywhere ("old scenes with old exercises ... Let's remove"). Staged. New scenes, the 11/21 "composed visits inside review", are still to be written.
+- 2026-12-29 — Accounts are optional: asked last in the intake with "Not now", again at the end of chapter 1 and at purchase. Marketing consent is collected at sign-up. (Withdraws Tom's 12/28 "everyone should have to create an account".)
+- 2026-12-29 — Free: chapter 1 and its review, Known, the dials, Stats, and The asks · Part 1 as a taste. Paid: the rest of chapter 2 (dietary sentences included) and later chapters.
+- 2026-12-29 — A paid line is active only while a pass is live: met, reviewed, and counted in the dials and the medal. After a pass ends, finished paid sessions stay replayable and nothing else does.
+- 2026-12-29 — Replay is earned by finishing a session with a pass live. Pausing, opening, and Known earn nothing.
+- 2026-12-29 — Passes: week $10 (7 days), trip $25 (90 days), year $65. Week and trip are one-time. A pass is extended for a trip that runs past it, by up to 3 days (week) or 7 (trip), fixed at purchase.
+- 2026-12-29 — With no live pass, review by place runs on chapter 1 words only.
+- 2026-12-29 — Build order: account and privacy pieces with the intake; the pass switch with hand grants before any payment; purchase last.
