@@ -564,3 +564,4 @@ luminous law.)
 - 2026-12-29 — SHIPPED v776 (Tom: "yes ship the fix for shake"): the options not picked fade by their own colours; a button's opacity is not animated. RULE: a thing that must hold still on an iPhone is never faded by animating its opacity.
 - 2026-12-30 — (Tom, on his play) In a review by place each thing is met once: a leading word gets one form, and a sentence is always produced (built, or typed once it holds), never hear and pick before its exchange. Amends chat's 12/29 table. Staged.
 - 2026-12-30 — (Tom) The Test Lab's entries carry a Good to go tick; he copies his ticks to Code in place of typing them.
+- 2026-12-30 — STAGED v778 (Tom's play): an exercise's drawing is decided by the word's HOME session, not by the run that serves it (a review used to fall back to the old template). A sign plate that fades keeps its own layer from the first frame (a drawing cannot be faded colour by colour).

@@ -2080,6 +2080,36 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v778 (2026-12-30): three staged changes from Tom's play of the general review (signs)
+Tom 12/30, two recordings and two screenshots of a general review: (1) a wrong answer's sheet has a voice button, a right answer on the same
+exercise has none, "Should we change that?"; (2) after a wrong pick "why does the other option show as selecting and is highlighted green and the
+red button fades"; (3) "the shaking issue we fixed is happening on the sign exercise too"; (4) "old exercise design within review too for tirar
+and cerrado". Nothing live changed.
+
+**Measured first (the Swift frame tools in the scratchpad; 60 frames a second):**
+- Which sign? (second recording, tap at 3.20 s): the words on BOTH unpicked plates sat high (top 1501 to 1500, foot 1541 to 1538 device pixels)
+  from 3.200 s to 3.383 s, then back. 0.2 s is `.plate`'s own opacity transition. Same cause as v775, and v776's comment had named the plates as
+  not covered.
+- Read the sign (first recording, Yes / No worded buttons, right answer at 7.95 s): the unpicked "No" did not move by one pixel. dim-still holds.
+- The picked button's own press settles 1 pt high for four frames on release in both recordings. Not what Tom reported; not touched.
+
+**Built, all STAGED (three switches, entries 9 to 11 in the What changed box, each with a straight-in button via the new `labSigns`):**
+- `plates-still` (a look class): `.choices.plates .plate { will-change: opacity }`. The plate keeps its own layer from the first frame, so the
+  fade never swaps page drawing for layer drawing. A plate is drawn with stacked shadows, so dim-still's colour-by-colour fade cannot be copied.
+  UNPROVEN until his phone (the preview shows no animation).
+- `mean-anchored`: `renderMC` asked whether THIS RUN is a word session; a review never is, so chapter-1 words fell back to the pre-chapter-1
+  template (the two screenshots). Now the word's home session decides (`_ch1LessonOf(item)`), plate included.
+- `sign-voice`: `renderSignAct` and `renderSignWhich` set `noAudioRow` only when the switch is off, so a right answer's reveal carries the
+  speaker and "Tap to hear it again". The timetable exercise keeps none (no Spanish to say).
+
+**Answered, not built (2):** by design since the summer: on a wrong pick the right answer turns green (shown, not selected), the pick turns red
+for 0.9 s and then fades so an error is not left glowing; the sheet carries the correction. Offered Tom a staged "red stays until Continue".
+
+**Checked (preview only, 393 and 375 wide, made-up user):** Tirar in a review draws as a plate with choices on the lower line and one reveal;
+the speaker row shows after a right answer on both sign exercises and fits above the answers with a three-line situation at 375; plates carry
+will-change with the switch on; the three Test Lab buttons sit inside the box and open the right exercises as lab runs; with staging off all
+three read off (old template, no speaker row, no class); the joined check passed.
+
 ## v777 (2026-12-30): Good to go ticks in the Test Lab (live); a visit says each thing once and never picks by ear (inside staged `review-shapes`)
 Tom 12/30: "homes review sheet is good though can we add a way for me to checkmark in the app which one is good to go instead of
 typing it out here each time? ALso for review by place, i got two exit sign questions in a row, then two entrada questions which is

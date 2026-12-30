@@ -823,4 +823,16 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
+  { f: "plates-still", title: "9. Which sign?: the signs not picked hold still", rows: add => {
+    add.note("Why: your recording, \u201cthe shaking issue we fixed is happening on the sign exercise too\u201d. Measured from it: the words on the two signs you did not pick sat one point high for the 0.2 seconds their fade ran, then dropped back. The earlier fix covered worded buttons only (your Yes and No in the same recording did not move). After: a sign keeps its own drawing layer from the start, so nothing swaps when the fade runs. The look is the same. Not proven until your phone: this only shows on an iPhone.");
+    add.node(_btnRow("Three Which sign? in a row, straight in. Pick the right one and watch the other two. Nothing is recorded.", [["Which sign?", () => labSigns([["sign_which", "Salida"], ["sign_which", "Entrada"], ["sign_which", "Abierto"]])]]));
+  } },
+  { f: "mean-anchored", title: "10. Review: What does this mean? in today's design", rows: add => {
+    add.note("Why: your two screenshots, \u201cI also got some old exercise design within review too for tirar and cerrado\u201d. The cause: this exercise drew the new way only inside a word session, and a review is never one, so it fell back to the design from before chapter 1 was rebuilt. After: a chapter 1 word draws in a review as it does in its own session: the sign as a plate, the speaker under it, the choices on the lower line, and one reveal (no second Tirar and Pull under the buttons).");
+    add.node(_btnRow("Tirar and Cerrado as a review serves them, straight in. Nothing is recorded.", [["Tirar, Cerrado", () => labSigns([["mc_es2en", "Tirar"], ["mc_es2en", "Cerrado"]])]]));
+  } },
+  { f: "sign-voice", title: "11. Signs: a voice button after a right answer too", rows: add => {
+    add.note("Why: your note, \u201cwhen i got something wrong i got a pop up ... the voice button was there ... though if they get it right they cant press any voice button. Should we change that?\u201d. I think yes: the sign exercises (Read the sign, Which sign?) were the only ones with no speaker anywhere after a right answer. After: the speaker and Tap to hear it again sit with the reveal. Only shows after a RIGHT answer on those two exercises. When the screen is short of room the grey note (This one was fading) gives way first.");
+    add.node(_btnRow("One of each, straight in. Answer right to see it. Nothing is recorded.", [["Read the sign, Which sign?", () => labSigns([["sign_act", "Tirar"], ["sign_which", "Salida"], ["sign_act", "Cerrado"]])]]));
+  } },
 ];

@@ -1256,6 +1256,15 @@ function _composeChosen(items, opts) {
   return _composeDepth(items && items.length ? items : null, opts);
 }
 // a Test Lab look at a shape: the run as it would be composed, played as a lab run (nothing recorded, the variety clock put back)
+// the sign exercises as a review serves them (a lab run: nothing recorded). kinds: one exercise type a sign, in order.
+function labSigns(kinds, end) {
+  const L = (DECK ? DECK.stages : []).flatMap(st => st.lessons).find(l => l.plates && !l.tables);
+  if (!L) { toast("The signs session is not in the deck."); return; }
+  const qs = [];
+  kinds.forEach(([type, es]) => { const it = L.items.find(x => x.es === es); if (it && (type !== "sign_act" || it.act) && (type !== "sign_which" || it.need)) qs.push({ type, item: it, pool: L.items, arc: true }); });
+  if (!qs.length) { toast("Those signs are not in the deck."); return; }
+  _labStart({ id: "__review__", topic: "Review", items: qs.map(q => q.item) }, qs, end || "That is all of it. Nothing was recorded.");
+}
 function labReviewShape(items, opts, end) {
   const seq = state.sessionSeq, line = state.practiceLine; let qs = [];
   try { qs = opts.shape === "place" ? _composeVisit(opts.groups || [items]) : _composeAskDrill(items); } finally { state.sessionSeq = seq; state.practiceLine = line; save(); }
@@ -2682,12 +2691,15 @@ function renderMC(q) {
   const item = q.item;
   const { answer, options } = mcOptions(item, true, q.pool && q.pool.length ? q.pool : run.lesson.items);
   const body = $("#qbody");
-  if (earOn() && run.lesson && run.lesson.wordsSession) {   // chapter 1's word sessions: the anchored layout, choices on the 63% line (Tom 9/26: the old template showed on the read rung)
+  // STAGED mean-anchored (Tom 12/30): a review is never a word session, so a chapter-1 word fell back to the old template there. The
+  // word's HOME session decides the drawing, whichever run serves it.
+  const home = (run.lesson && run.lesson.wordsSession) ? run.lesson : (isStaged("mean-anchored") ? _ch1LessonOf(item) : null);
+  if (earOn() && home && home.wordsSession) {   // chapter 1's word sessions: the anchored layout, choices on the 63% line (Tom 9/26: the old template showed on the read rung)
     _anchor(body);
     const top = el(`<div class="top"></div>`);
     top.appendChild(el(`<div class="direction">What does this mean?</div>`));
     const pe = presentEs(item);
-    const plated = platesOn(run.lesson);
+    const plated = platesOn(home);
     const prompt = plated ? el(`<div class="plate-stage">${plateHtml(pe.text)}</div>`) : el(`<div class="prompt es-phrase mc-word">${pe.text}</div>`);
     top.appendChild(prompt);
     const arow = el(`<div class="res-audio-row"></div>`);
@@ -3760,7 +3772,7 @@ function renderSignAct(q) {
   top.appendChild(plate);
   top.appendChild(el(`<div class="act-sit">${a.sit}</div>`));
   body.appendChild(top);
-  q.grownBelow = true; q.esOnStage = true; q.noEn = true; q.noAudioRow = true;
+  q.grownBelow = true; q.esOnStage = true; q.noEn = true; q.noAudioRow = !isStaged("sign-voice");   // STAGED sign-voice (Tom 12/30): the speaker a wrong answer's sheet has, after a right one too
   const answers = el(`<div class="answers at63"></div>`);
   answers.appendChild(_signChoices(a.opts, a.ok, item, ok => { if (ok) plate.querySelector(".plate").classList.add("confirmed"); }));
   body.appendChild(answers);
@@ -3772,7 +3784,7 @@ function renderSignWhich(q) {
   top.appendChild(el(`<div class="direction">Which sign?</div>`));
   top.appendChild(el(`<div class="act-sit need">${item.need}</div>`));
   body.appendChild(top);
-  q.grownBelow = true; q.esOnStage = true; q.noEn = true; q.noAudioRow = true;
+  q.grownBelow = true; q.esOnStage = true; q.noEn = true; q.noAudioRow = !isStaged("sign-voice");
   const pool = (q.pool && q.pool.length ? q.pool : run.lesson.items).filter(x => x !== item && norm(x.es) !== norm(item.es));
   const opts = shuffle([item, ...sample(pool, Math.min(2, pool.length))]);
   const choices = el(`<div class="choices plates"></div>`);

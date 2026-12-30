@@ -3308,3 +3308,13 @@ html.look-dim-still .choices:not(.plates):not(.plates-grid) .choice:not(.odd4 .c
 html.look-dim-still .choices:not(.plates):not(.plates-grid) .choice.dim:not(.odd4 .choice) {
   opacity: 1; color: color-mix(in srgb, var(--text) 40%, transparent); border-color: color-mix(in srgb, var(--border) 40%, transparent);
   background: color-mix(in srgb, var(--solid-card) 40%, transparent); box-shadow: var(--shadow-dim); }
+
+/* ===== THE SIGNS NOT PICKED FADE WHERE THEY STAND (STAGED v778, "plates-still") =====
+   Tom 12/30, a recording of Which sign?: "the shaking issue we fixed is happening on the sign exercise too".
+   MEASURED from the recording at 60 frames a second: the words of both unpicked plates sat high (top 1 device pixel, foot 3) from the
+   frame the fade began to the frame it ended 0.20 s later, then dropped back. 0.20 s is .plate's own opacity transition. The worded
+   Yes / No buttons in the same recording did not move at all (dim-still holds).
+   A plate is a drawing (two rings and a ground laid as shadows), so the colour-by-colour fade of dim-still cannot be copied here.
+   THE FIX is the other half of the same rule: the plate keeps a layer of its own from the first frame, so there is no moment when the
+   phone swaps page drawing for layer drawing. The look and the 0.2 s fade are unchanged. Unproven until his phone. */
+html.look-plates-still .choices.plates .plate { will-change: opacity; }
