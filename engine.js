@@ -266,38 +266,7 @@ function _chapterFlowDeck(deck, rooms) {
   if (typeof isStaged === "function" && isStaged("old-chapters-off")) deck.stages = deck.stages.filter(st => st.pass <= 1);
 }
 // ("S\u00ed, d\u00edgame" = "Yes, tell me": SHIPPED v787 in the pack's own lines; the switch's helper left with it.)
-/* A PRICE SAYS ITS EUROS, WHERE NOTHING ELSE HAS SAID IT IS A PRICE (STAGED "price-euros"). Tom 12/31, on The shop: he asked for two
-   croissants, heard "Son cuatro", read "That's four", and asked "Why is the answer to this question that's four?". v801 added the euros
-   to every whole-number price reply; his steer the same day set the real rule: "in cuanto es, its in the context that you are asking for
-   how much does it cost and the currency is inferred. In the response related to you wanting 2 croissants ... the euro in that back and
-   forth is needed". So: a reply to a line that ASKS how much (the line has "cuánto") is left alone; a price said after any other line
-   (I want ..., Will you charge me ...) gains its euros. A price with cents (Son doce con cincuenta) is never touched.
-   While this is staged the pack file is left alone and the words are changed here, in place, so two versions can be compared on the
-   entry's picker: "both" = Son cuatro euros / That's four euros (chapter 1 teaches that form on a card), "en" = the English only.
-   When it ships, the words go into curriculum.js itself and this function is deleted (as the gloss fix was). A reply's memory key
-   ignores the added word (_replyKey), so what a learner has already heard stays heard, and the stock replies still match. */
-let _priceCells = null;
-function applyPriceEuros() {
-  try {
-    const C = (typeof CURRICULUM !== "undefined") && CURRICULUM; if (!C) return;
-    const isPrice = s => typeof s === "string" && /^Son [a-z\u00e1\u00e9\u00ed\u00f3\u00fa]+( y [a-z\u00e1\u00e9\u00ed\u00f3\u00fa]+)?$/.test(s);   // a whole number: "cuatro", "sesenta y cuatro"; never "doce con cincuenta"
-    if (!_priceCells) {
-      _priceCells = { pairs: [] };
-      const seen = new Set();
-      const walk = v => {
-        if (!v || typeof v !== "object" || seen.has(v)) return; seen.add(v);
-        if (!Array.isArray(v) && typeof v.es === "string" && (v.replies || v.replies2) && !/cu[a\u00e1]nto/i.test(v.es))
-          [].concat(v.replies || [], v.replies2 || []).forEach(r => { if (Array.isArray(r) && isPrice(r[0]) && typeof r[1] === "string" && /^That's [a-z-]+$/.test(r[1])) _priceCells.pairs.push({ a: r, es: r[0], en: r[1], of: v.es }); });
-        (Array.isArray(v) ? v : Object.values(v)).forEach(walk);
-      };
-      walk(C);
-    }
-    const mode = !isStaged("price-euros") ? "off" : (typeof labPick === "function" ? labPick("priceeuros", "both") : "both");
-    _priceCells.pairs.forEach(c => { c.a[0] = c.es + (mode === "both" ? " euros" : ""); c.a[1] = c.en + (mode === "off" ? "" : " euros"); });
-  } catch (e) { console.warn("price-euros not applied", e); }
-}
 function rebuildDeck() {
-  applyPriceEuros();
   const p = state.profile;
   DECK = { stages: [] };
   activePack().stages.forEach(st => {

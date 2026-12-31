@@ -380,7 +380,7 @@ let _replyFreq = null;
 // THE FLOOR (chat 11/1, STAGED "reply-sets"): rarest-first stands, but a stock reply (the pack's list of eleven) owed to a place is heard
 // once there, through the first sentence that carries it. Code's deviation: a play spends at most half its exchanges on owed stock replies
 // (a place carries up to seven and has five to seven exchanges), the rest are owed to review. Memory = `heard` keys on the sentence's record.
-function _replyKey(es) { return norm(es).replace(/^(si|no)\s+/, "").replace(/^(son \S+(?: y \S+)?) euros$/, "$1"); }   // a price with its euros said is the same reply (price-euros): what was heard stays heard
+function _replyKey(es) { return norm(es).replace(/^(si|no)\s+/, "").replace(/^(son \S+(?: y \S+)?) euros$/, "$1"); }   // a price with its euros said is the same reply (price-euros, shipped v804: eight replies gained the word): what was heard before stays heard
 function _placeHeard(items) { const h = new Set(); (items || []).forEach(x => { const st = state.learn && state.learn[itemId(x)]; ((st && st.heard) || []).forEach(k => h.add(k)); }); return h; }
 function _replyCtx(items, stockLeft) { const p = (typeof activePack === "function" && activePack()) || {}; return { heard: new Set(), placeHeard: _placeHeard(items), stockLeft, stock: new Set((p.stockReplies || []).map(_replyKey)) }; }
 function _pickReply(it, ctx) {
@@ -472,7 +472,7 @@ function composeReplies(lesson) {
   if (b.length >= 3) qs.push({ type: "pairs", items: b, arc: true, lap: true });
   return qs;
 }
-/* A HEARD PRICE IS PICKED FROM AMONG NUMBERS (STAGED "price-near"). Tom's two screenshots 12/31 (That's four euros beside Right away and
+/* A HEARD PRICE IS PICKED FROM AMONG NUMBERS ("price-near", SHIPPED v804). Tom's two screenshots 12/31 (That's four euros beside Right away and
    And the tapa?): "when the response is a number and euros its obviously not options like right away ... especially when you are hearing
    it. we should make it harder. have two? okay is a step in the right direction". When the reply played is a whole-number price, the
    choices become: the price; any reply of the sentence's own that carries a number (Two? Okay, another price); and, to fill three, other
@@ -1474,7 +1474,7 @@ function _composeDepth(pool, opts) {
   return qs;
 }
 function composeReview() { return _composeDepth(null); }
-/* A REVIEW YOU CHOOSE HAS A SHAPE (chat 12/29, docs/rulings-1229-review-shapes.md §1 and §2; STAGED "review-shapes"). Tom 12/28: "We might
+/* A REVIEW YOU CHOOSE HAS A SHAPE (chat 12/29, docs/rulings-1229-review-shapes.md §1 and §2; "review-shapes", SHIPPED v804). Tom 12/28: "We might
    need to determine session/exercise structure for review by section. Like by ask, maybe by place too". Until now both were the general
    set over a different pile, the lines taking turns.
    BY PLACE IS A VISIT: eight met lines, the engine's pick (weakest and most overdue first). At most two are words, and only words that

@@ -777,42 +777,16 @@ const _tuneSeg = after => _optSeg(
   () => isStaged("pairs-tune") ? labPick("pairstune", "steps") : "live",
   v => { _lookSet("pairs-tune", v !== "live"); if (v !== "live") _keepPick("pairstune", v); },
   [["live", "Before"], ["steps", "Steps"], ["bounce", "Bounce"]])(after);
-const _euroSeg = after => _optSeg(
-  () => isStaged("price-euros") ? labPick("priceeuros", "both") : "live",
-  v => { _lookSet("price-euros", v !== "live"); if (v !== "live") _keepPick("priceeuros", v); applyPriceEuros(); },
-  [["live", "Before"], ["en", "English only"], ["both", "Both"]])(after);
-function labPrice(ofEs, start) {   // one price reply, straight in, in whichever wording the picker is on
-  applyPriceEuros();
-  const it = (ALL_ITEMS || []).find(x => x.sentence && x.es === ofEs);
-  const r = it && (it.replies || []).concat(it.replies2 || []).find(x => x[0].indexOf(start) === 0);
-  if (!r) { toast("That line is not in the deck."); return; }
-  labReply(r[0], null, it.es);
-}
 const LOOK_SECTIONS = [
-  { f: "review-shapes", title: "1. Review: by place is a visit, by ask is a drill", rows: add => {
-    add.note("Why: your note, \u201cWe might need to determine session/exercise structure for review by section. Like by ask, maybe by place too\u201d, and chat's ruling of 12/29. Before: both were the general review over a different pile, the lines taking turns. After, by place: a visit. Up to two words that are slipping come first, once each, then that place's sentences in the order a visit runs; you build or type each one and the answer follows straight after. Changed on your play of 12/30: a word no longer comes twice in a row, and a sentence is never the listen-and-pick kind, since that sat oddly right before the answer. After, by ask: a drill. Up to eight sentences on one ask from different places (never more than three from one place while another has some), built or typed, never the pick-the-meaning kind; three of them are answered, and it ends on an answer. An ask needs three met lines to start; under that its tile shows the count and waits. The app never recommends a drill: it is your own door. The daily pick on a trip takes the visit's shape too.");
-    add.node(_btnRow("A visit, straight in, on your own record. Nothing is recorded.", (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).map(pl => [pl.name, () => { const met = statsPlace(pl).met.map(m => m.it); if (!met.length) return toast("Nothing is met there yet."); labReviewShape(met, { shape: "place" }, "That is the visit. Nothing was recorded."); }])));
-    add.node(_btnRow("A drill, straight in, on your own record. Nothing is recorded.", reviewAsks().map(a => [a.es, () => labReviewShape(a.met, { shape: "ask" }, "That is the drill. Nothing was recorded.")])));
-  } },
-  { f: "prices-hour", title: "2. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+  { f: "prices-hour", title: "1. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
-  { f: "pairs-tune", title: "3. Matched pairs: a small tune, not a climb", seg: _tuneSeg, rows: add => {
+  { f: "pairs-tune", title: "2. Matched pairs: a small tune, not a climb", seg: _tuneSeg, rows: add => {
     add.note("Why: your note, \u201cDo we need to go straight up in notes for matched pairs? Can we more so have it build a rhythm of some sorts instead. I can see it going up 8 notes being somewhat annoying but more so a jingle may not be\u201d. One limit first: a note plays when you make a match, so the app cannot set the rhythm; you do. What it can set is the shape of the tune. Two to hear, both ending on the top note: Steps goes two up and one back (six pairs: do mi re fa sol do). Bounce leaps and falls (do sol mi la sol do). Before is the straight climb. I cannot hear them, so this one is all yours: tell me the one you want, or that neither works.");
     add.node(_btnRow("Hear six pairs. Sound on.", [["The climb", () => labTune(6, "climb")], ["Steps", () => labTune(6, "steps")], ["Bounce", () => labTune(6, "bounce")]]));
     add.node(_btnRow("Hear eight pairs, the longest board.", [["The climb", () => labTune(8, "climb")], ["Steps", () => labTune(8, "steps")], ["Bounce", () => labTune(8, "bounce")]]));
     add.node(_btnRow("A real board with the tune the row above is set to. Nothing is recorded.", [["Play a board", () => labBoard(["Libre", "Ocupado", "a la izquierda"])]]));
-  } },
-  { f: "price-euros", title: "4. A price says its euros, where it is not already clear", seg: _euroSeg, rows: add => {
-    add.note("Why: your question on The shop, \u201cWhy is the answer to this question that\u2019s four?\u201d, and then your rule: \u201cin cuanto es, its in the context that you are asking for how much does it cost and the currency is inferred. In the response related to you wanting 2 croissants and the cashier replies thats four euro, the euro in that back and forth is needed\u201d. So v801\u2019s blanket change is narrowed. A price said after a line that ASKS how much (How much is it? How much is the map?) stays as it is: That\u2019s ten. A price said after any other line gains its euros: I want two croissants, I want this, I want a coffee with milk, and the three Will you charge me lines. You agreed the three Will you charge me lines belong with them (\u201ci agree with your logic on where to include the euros like with charge me for the beers\u201d). The picker compares Both (Son cuatro euros, That\u2019s four euros) with English only (Son cuatro, That\u2019s four euros).");
-    add.node(_btnRow("Lines that change, straight in, in the wording the picker is on. Nothing is recorded.", [["Two croissants", () => labPrice("Quiero dos croissants para llevar.", "Son ")], ["Charge me for the two beers", () => labPrice("\u00bfMe cobra las dos ca\u00f1as?", "Son ")]]));
-    add.node(_btnRow("A line that does not change, to compare.", [["How much is the map?", () => labPrice("\u00bfCu\u00e1nto cuesta el mapa?", "Son ")]]));
-  } },
-  { f: "price-near", title: "5. A heard price: the other choices are numbers too", rows: add => {
-    add.note("Why: your two screenshots, That\u2019s four euros beside Right away and And the tapa?, and your words: \u201cwhen the response is a number and euros its obviously not options like right away and and the tapa? especially when you are hearing it. we should make it harder. have two? okay is a step in the right direction\u201d. With this on, when the reply played is a price, all three choices carry a number. A reply of the line\u2019s own that has a number in it stays (Two? Okay). The rest are other prices, picked to be the ones an ear mixes up: first a number your own line just said (the two beers: That\u2019s two euros), then the sound-alikes (four against fourteen and forty, once chapter 2\u2019s numbers are in your deck), then the numbers next door. Only numbers you have met are used. It applies on every line with a price, and nothing changes when the reply played is not a price.");
-    add.node(_btnRow("The two lines from your screenshots, straight in. Nothing is recorded.", [["Two croissants", () => labPrice("Quiero dos croissants para llevar.", "Son ")], ["Charge me for the two beers", () => labPrice("\u00bfMe cobra las dos ca\u00f1as?", "Son ")]]));
-    add.node(_btnRow("A line whose choices were already all prices: only the numbers offered change.", [["How much is the map?", () => labPrice("\u00bfCu\u00e1nto cuesta el mapa?", "Son ")]]));
   } },
 ];

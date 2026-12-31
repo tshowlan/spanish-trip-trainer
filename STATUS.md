@@ -2080,6 +2080,22 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v804 (2026-12-31): `review-shapes`, `price-euros`, `price-near` SHIPPED
+Tom: "Good to go (v803): 1. Review: by place is a visit, by ask is a drill [review-shapes]; 4. A price says its euros, where it is not already clear [price-euros]; 5. A heard price: the other choices are numbers too [price-near]". The tick did not say which wording for entry 4, so it was asked (one question): "Both".
+
+- **`review-shapes`:** key out of STAGED; a chosen review by place is a visit, by ask a drill, for everyone. Home's ask tiles need three
+  met lines (ASK_MIN).
+- **`price-euros`:** the words are now in curriculum.js itself (eight replies on six lines: Quiero un café con leche, Quiero esto,
+  Quiero dos croissants, and the three Me cobra lines). `applyPriceEuros` and its picker are deleted. `_replyKey` keeps ignoring the
+  word, so replies heard before the change stay heard.
+- **`price-near`:** key out of STAGED; `_priceChoices` runs for everyone.
+- **The box now:** 1 prices-hour, 2 pairs-tune.
+
+**Checked (preview only, 393 wide, staging off):** all three read on; the croissant line plays "Son cuatro euros" and offers Two? Okay /
+That's four euros / That's five euros; the two beers offer four / five / two euros; the map line plays "Son tres" and offers three /
+five / two with no euros; no reply to a how-much line carries the word; `_replyKey("Son cuatro euros")` is "son cuatro"; a drill by ask
+composes (a board, then builds and replies). The pack audit: 0 hard errors. Two entries in the box. Joined check passed.
+
 ## v803 (2026-12-31): a heard price is picked from among numbers (STAGED, `price-near`, entry 5)
 Tom, two screenshots (That's four euros beside Right away / And the tapa?): "i agree with your logic on where to include the euros like
 with charge me for the beers. Though ... when the response is a number and euros its obviously not options like right away and and the
