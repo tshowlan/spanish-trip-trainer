@@ -1281,6 +1281,29 @@ function _replyNoteFor(rq, miss) {   // a reply's Word for word note: first hear
   if (!seen[k] && !lab) { seen[k] = 1; state.replyNotes = seen; save(); }
   return note;
 }
+/* THE COMBINED EXERCISE ANNOUNCES ITSELF (inside STAGED exchange-one; pick "exchangelook"). Tom 12/31: "the combo exercises need to give
+   an idea that they are combo ones. Like we shouldnt surprise someone with the pop up response. The format is there from the beginning,
+   the title calls it both. Maybe we show the 3 selections to be made later but without words until the first section is answered.
+   Especially as it seems the response starts before you know the second part of the exercise exists. build a few options to consider".
+   Four to compare: plain (as v790) · title (the title names both parts) · steps (a 1 and 2 marker over the title, the second lighting when
+   it is its turn) · slots (the title, and three empty choices waiting under the tiles or the typed line). In all four, the second part
+   now SHOWS the moment the first is right, and their reply still waits for your line to finish. The words are Code's drafts. */
+function _comboLook(q, anchored) {
+  if (!anchored || !q || !q.joinNext || !run || !run.review || !isStaged("exchange-one")) return null;
+  const nx = run.qs[run.idx + 1];
+  if (!(nx && nx.type === "reply_hear" && nx.set && nx.item && itemId(nx.item) === itemId(q.item))) return null;
+  return labPick("exchangelook", "plain");
+}
+function _comboDress(q, look) {
+  const qb = $("#qbody"); if (!qb || !run || run.qs[run.idx] !== q || qb.querySelector(".combo-steps, .combo-slots")) return;
+  const top = qb.querySelector(".top");
+  qb.classList.add("combo");
+  if (look === "steps" && top) top.insertBefore(el(`<div class="combo-steps"><span class="cs on"><b>1</b>Your line</span><span class="cs"><b>2</b>Their answer</span></div>`), top.firstChild);
+  if (look === "slots") {
+    const s = el(`<div class="combo-slots"><div class="csl-label">Then they answer</div><div class="csl-row"><i></i><i></i><i></i></div></div>`);
+    if (qb.classList.contains("typed-lap") && top) top.appendChild(s); else { s.classList.add("at-foot"); qb.appendChild(s); }
+  }
+}
 function _joinReply(q, rq, goNext) {
   const qb = $("#qbody"), item = q.item; if (!qb) return goNext();
   const silent = run.soundOff || state.sound === false || !("speechSynthesis" in window);
@@ -1300,7 +1323,8 @@ function _joinReply(q, rq, goNext) {
   if (silent) { text.textContent = said; text.classList.remove("jr-wait"); }
   if (!rq._shuffled) { rq.options = shuffle(rq.options.slice()); rq._shuffled = true; }
   const okIndex = rq.options.indexOf(meaning), choices = el(`<div class="choices join-choices"></div>`);
-  let done = false, shown = false;
+  let done = false, shown = false, themSaid = false;
+  const themOnce = () => { if (themSaid || done || !live()) return; themSaid = true; sayThem(); };
   rq.options.forEach((lab, i) => {
     const c = el(`<button class="choice"></button>`); c.textContent = lab;
     c.addEventListener("click", () => {
@@ -1328,20 +1352,25 @@ function _joinReply(q, rq, goNext) {
     let answers = qb.querySelector(":scope > .answers");
     if (!answers) { answers = el(`<div class="answers at63"></div>`); qb.appendChild(answers); }
     answers.className = "answers at63"; answers.innerHTML = ""; answers.appendChild(choices);
+    const slots = qb.querySelector(".combo-slots"); if (slots) slots.remove();   // the waiting slots give way to the real choices
+    const st = qb.querySelectorAll(".combo-steps .cs"); if (st.length === 2) { st[0].classList.remove("on"); st[0].classList.add("done"); st[1].classList.add("on"); }
     if (typed && top) top.appendChild(row);
-    else {   // under the built sentence, clear of the choices
-      qb.appendChild(row); row.classList.add("at-line");
-      const ans = qb.querySelector(".build-answer"), q0 = qb.getBoundingClientRect().top;
-      row.style.top = Math.round(ans ? ans.getBoundingClientRect().bottom - q0 + 22 : 0) + "px";
-    }
-    fit(); setTimeout(fit, 450);
+    else { qb.appendChild(row); row.classList.add("at-line"); }   // under the built sentence, clear of the choices
+    const place = () => {   // the sentence is still growing into its final size for half a second: placed now, and again once it has settled
+      if (!live()) return;
+      if (row.classList.contains("at-line")) { const ans = qb.querySelector(".build-answer"), q0 = qb.getBoundingClientRect().top; row.style.top = Math.round(ans ? ans.getBoundingClientRect().bottom - q0 + 22 : 0) + "px"; }
+      fit();
+    };
+    place(); setTimeout(place, 450); setTimeout(place, 800);
     setTimeout(() => row.classList.add("show"), 20);
-    if (!silent) sayThem();
   };
-  const them = () => setTimeout(go, 700);   // the same 0.7 s after your line's end that They answer keeps
-  if (silent) setTimeout(go, 600);
-  else if (q.noAudio) setTimeout(go, 900);   // a listen-and-build: the line was just heard, it is not said again
-  else { setTimeout(() => { if (live()) speak(item.es, undefined, { onend: them }); }, 250); setTimeout(go, 6000); }   // the timer is the net if the voice never reports its end
+  // THE SECOND PART SHOWS AT ONCE; THEIR REPLY WAITS FOR YOUR LINE (Tom 12/31: "it seems the response starts before you know the second
+  // part of the exercise exists"). Before, their row and the choices arrived together with their voice. Now they arrive as the build
+  // resolves, your line is said, and theirs follows 0.7 s after it ends, as on They answer.
+  setTimeout(go, 250);
+  if (silent) return;
+  if (q.noAudio) setTimeout(themOnce, 1100);   // a listen-and-build: the line was just heard, it is not said again
+  else { setTimeout(() => { if (live()) speak(item.es, undefined, { onend: () => setTimeout(themOnce, 700) }); }, 250); setTimeout(themOnce, 6000); }   // the timer is the net if the voice never reports its end
 }
 let _reviewHeard = null;   // the replies heard in this review's composition: never the same one twice in a play (Tom 11/4: Ahora mismo twice running)
 function _composeDepth(pool, opts) {
@@ -3382,7 +3411,11 @@ function renderWeld(q) {
   const narr = narrLine ? `<span class="cue-narr">${narrLine}</span> · ` : "";
   // scene welds carry their authored cue verbatim (label + meaning); everything else composes
   const placeTag = anchored && (q.place || (q.item && q.item.place)) ? ` <span class="at">\u00b7 ${q.place || q.item.place}</span>` : "";   // where you are, on every sentence rung (Tom 10/27: the context, in the session and in review)
-  cueBlock.appendChild(el(`<div class="${anchored ? "direction" : "cue-label"}">${q.cueRole ? q.cueRole : (q.cueLabel ? `<span class="cue-narr">${q.cueLabel}</span>` : (q.ves ? "Another way to ask for" : narr + (outOfLesson ? (_inputClimbed(q.item) ? "Type it in Spanish" : "Say it in Spanish") : "Ask for")))}${placeTag}</div>`));
+  // exchange-one: the exercise says from its first frame that it has two parts (Tom 12/31; _comboLook, _comboDress)
+  const combo = _comboLook(q, anchored);
+  const comboRole = (combo === "title" || combo === "slots") ? (q.inputForm === "typed" ? "Say it, then they answer" : "Build it, then they answer") : null;
+  if (combo) setTimeout(() => _comboDress(q, combo), 0);
+  cueBlock.appendChild(el(`<div class="${anchored ? "direction" : "cue-label"}">${comboRole ? comboRole : q.cueRole ? q.cueRole : (q.cueLabel ? `<span class="cue-narr">${q.cueLabel}</span>` : (q.ves ? "Another way to ask for" : narr + (outOfLesson ? (_inputClimbed(q.item) ? "Type it in Spanish" : "Say it in Spanish") : "Ask for")))}${placeTag}</div>`));
   let heardRow = null;
   if (q.heard) {                                                  // role-inversion: hear their ask first
     const play = audioControl(slow => { slow ? speak(q.heard, 0.55) : speak(q.heard); }, { speed: true });

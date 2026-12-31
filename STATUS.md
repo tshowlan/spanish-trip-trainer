@@ -2080,6 +2080,28 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v791 (2026-12-31): the combined exercise announces itself: four to compare (inside staged `exchange-one`, pick `exchangelook`)
+Tom: "i feel like the combo exercises need to give an idea that they are combo ones. Like we shouldnt surprise someone with the pop up
+response. The format is there from the beginning, the title calls it both. Maybe we show the 3 selections to be made later but without
+words until the first section is answered. Especially as it seems the response starts before you know the second part of the exercise
+exists. build a few options to consider". Nothing live changed; the box is unchanged (six entries).
+
+- **Four on the entry's own row** (`_comboLook`, `_comboDress` in lesson.js): Plain (as v790) · Title ("Build it, then they answer" /
+  "Say it, then they answer", the place kept whole on a second line when it wraps) · Steps (a "1 Your line  2 Their answer" marker over
+  the title; 1 gold at the start, then 1 green and 2 gold) · Slots (the title, and a "Then they answer" strip of three empty slots under
+  the tiles, or under the typed line). "Two screens" on the same row turns the switch off.
+- **Why the slots are a strip and not three full blank buttons:** the tiles hold the place where the choices will go; three full-size
+  blanks do not fit beside them. The strip sits under the tiles (84% down) and gives way to the real choices.
+- **Timing, all four:** their row and the choices now show as soon as the build resolves; their voice still waits for the learner's line
+  to end, plus 0.7 s. Before, the second part arrived together with their voice, which is what he noticed.
+- The words are Code's drafts (the two titles, "Your line", "Their answer", "Then they answer"); chat's when the form is ruled.
+
+**Checked (preview only, 393 and 375 wide; the voice stood in by a stub that takes 0.4 s):** Slots on the longest sentence in the pack
+(three rows of tiles): tiles end 692, strip 716 to 767. Steps: classes on/off at the start and done/on after the build; the voices run
+you then them; their row ends 450 and the choices start 472. Typed: "Say it, then they answer", the strip 18 under the field. The row
+of five buttons sits in its box at 375 and each one sets the switch and the pick. Staging off: the plain title, no marker, two screens.
+Joined check passed. Not judged: motion, sound, and whether the marker reads at a glance.
+
 ## v790 (2026-12-31): the one-screen exchange uncrowded; numbers come back on the keypad in review (staged); two pair tunes to hear (staged); the numbers sessions mapped
 Tom, two screenshots and four notes: the pair notes going "straight up" (a jingle instead?); "Can I also understand the chapter 2 numbers
 format? I don't think we've mapped it out ... more dynamic than it should be in the learning/installing phase ... maybe we need to build

@@ -3361,3 +3361,16 @@ html.look-rq-clean .rq-whisper { margin: 0 auto 26px; max-width: 300px; font-siz
 #qbody.anchored .top > .join-row { margin: 16px 0 0; }   /* the typed form: their line sits clear of the reveal above it */
 .join-row .jr-wait { font-family: var(--font-text); font-size: var(--type-1); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
 #qbody.anchored.joined > .lines { border-color: transparent; }   /* the ruled band steps back once the reply takes the screen: its second line ran behind the first choice (Tom's screenshot 12/31) */
+
+/* exchange-one: how the combined exercise announces itself (pick "exchangelook": steps, slots) */
+.combo-steps { display: flex; align-items: center; gap: 16px; margin: 0 0 10px; font-family: var(--font-text); font-size: var(--type-1); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--text-dim) 60%, transparent); }
+.combo-steps .cs { display: inline-flex; align-items: center; gap: 7px; }
+.combo-steps .cs b { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid currentColor; font-size: 11px; letter-spacing: 0; }
+.combo-steps .cs.on { color: var(--accent-2); }
+.combo-steps .cs.done { color: var(--green); }
+.combo-slots .csl-label { font-family: var(--font-text); font-size: var(--type-1); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+.combo-slots .csl-row { display: flex; gap: 8px; margin-top: 8px; }
+.combo-slots .csl-row i { flex: 1; height: 30px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--text-dim) 55%, transparent); background: color-mix(in srgb, var(--solid-card) 55%, transparent); }
+#qbody.combo .direction .at { white-space: nowrap; }   /* a longer title: the place moves to the second line whole, never split */
+#qbody.anchored > .combo-slots.at-foot { position: absolute; left: 0; right: 0; top: calc(84dvh - var(--qtop, 90px)); }
+#qbody.anchored .top > .combo-slots { margin-top: 18px; }
