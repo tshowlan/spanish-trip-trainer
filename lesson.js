@@ -1185,6 +1185,15 @@ function _boardFill(words) {
   for (let i = 0, idle = 0; out.length < BOARD_FULL && idle < lists.length; i++) { const it = lists[i % lists.length].shift(); if (it && ok(it)) { take(it); idle = 0; } else idle++; }
   return out;
 }
+// a real matching board of exactly n pairs, as a lab run (nothing recorded): chapter 1's plain words, in deck order. For hearing the
+// board's tune at every size the app shows (Tom 12/31: "select all the different amounts of matched pairs we show users").
+function labBoardN(n) {
+  const all = (DECK ? DECK.stages : []).flatMap(st => st.lessons).filter(l => !l.sounds && chapterOf(l) === 0).flatMap(l => l.items || []);
+  const seen = new Set(), items = [];
+  for (const it of all) { if (items.length >= n) break; if (it.card || it.frame || it.sentence || it.num != null || (it.sits && it.sits.length) || seen.has(it.en) || seen.has(it.es)) continue; seen.add(it.en); seen.add(it.es); items.push(it); }
+  if (items.length < n) { toast("The deck does not hold that many plain words."); return; }
+  _labStart({ id: "__review__", topic: "Review", items }, [{ type: "pairs", items, arc: true, lap: true }], "That is the board. Nothing was recorded.");
+}
 // the closing board for a made-up pick of three, as a lab run (nothing recorded)
 function labBoard(names) {
   const all = (DECK ? DECK.stages : []).flatMap(st => st.lessons).filter(l => !l.sounds && chapterOf(l) === 0).flatMap(l => l.items || []);

@@ -2080,6 +2080,21 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v807 (2026-12-31): the tune entry plays every board size (Test Lab only, entry 2)
+Tom: "can u add the ability for me to select all the different amounts of matched pairs we show users. I want to ensure all of them sound
+good".
+
+- **Measured** (preview, v806, staging on; all 30 sessions composed as a returning learner and again with an empty record, the record put
+  back after): boards of 4 (6 times), 5 (12), 6 (18), 7 (20) and 8 (12) pairs. A review's board is six, or 3 to 5 when a set is short
+  (`_boardFill`, the visit's `words.length >= 3`). Nothing above 8 (`boardsOf` splits).
+- **Built:** entry 2 has a size row (3 to 8, kept as `sts_pick_tunesize`), one row of tune buttons for that size, and "Play a board"
+  for a real board of that size (`labBoardN(n)`, chapter 1's plain words, a lab run). The three fixed rows it replaces are gone.
+- Nothing outside the Test Lab changed.
+
+**Checked (preview only, 393 and 375 wide):** the size row shows 3 to 8, keeps the pick and marks it; at each size Chords played the
+expected order (3: Em C home ... 8: Em C G D C G D home) and Steps played that many notes; a real board drew at every size with every
+card on screen (eight pairs fits at 375 by 812). The entry's rows draw without error. Joined check passed.
+
 ## v806 (2026-12-31): Chords re-voiced to the shape Tom hears (still staged inside `pairs-tune`, entry 2)
 Tom, with a second recording (v805's chords played in the Test Lab, then ten seconds of the song): "It doesn't sound the same to me a
 few of the notes sound the same in succession. Where I feel like it should be 3 chords stepping up then down, then up again".

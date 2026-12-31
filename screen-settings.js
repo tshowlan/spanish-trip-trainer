@@ -777,6 +777,19 @@ const _tuneSeg = after => _optSeg(
   () => isStaged("pairs-tune") ? labPick("pairstune", "steps") : "live",
   v => { _lookSet("pairs-tune", v !== "live"); if (v !== "live") _keepPick("pairstune", v); if (v === "chords") ensureChordClips(); },
   [["live", "Before"], ["steps", "Steps"], ["bounce", "Bounce"], ["chords", "Chords"]])(after);
+/* EVERY BOARD SIZE THE APP SHOWS (Tom 12/31: "can u add the ability for me to select all the different amounts of matched pairs we show
+   users. I want to ensure all of them sound good"). Measured from the engine at v806 (all 30 sessions composed twice, as a new learner
+   and as a returning one): sessions show boards of 4, 5, 6, 7 and 8 pairs; a review's board is six, or as few as three when a set is
+   short. So: 3 to 8. The size picked here is kept, and the rows under it play that size. */
+const TUNE_SIZES = [3, 4, 5, 6, 7, 8];
+const _tuneSize = () => { const n = parseInt(labPick("tunesize", "6"), 10); return TUNE_SIZES.includes(n) ? n : 6; };
+function _tuneSizeRow() {
+  const row = el(`<div class="set-d" style="margin-top:8px"><div>Board size, in pairs. The two rows under this play the size you pick.</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div></div>`);
+  const paint = () => [...row.lastElementChild.children].forEach(b => { b.style.cssText = Number(b.textContent) === _tuneSize() ? _LOOK_HOT : _LOOK_BTN; });
+  TUNE_SIZES.forEach(n => { const b = el(`<button></button>`); b.textContent = String(n); b.addEventListener("click", () => { _keepPick("tunesize", String(n)); paint(); }); row.lastElementChild.appendChild(b); });
+  paint();
+  return row;
+}
 const LOOK_SECTIONS = [
   { f: "prices-hour", title: "1. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
@@ -787,9 +800,9 @@ const LOOK_SECTIONS = [
     add.note("CHANGED in v806, Chords re-voiced. Why: \u201cIt doesn\u2019t sound the same to me a few of the notes sound the same in succession. Where I feel like it should be 3 chords stepping up then down, then up again\u201d. You heard right: I had kept the top note on the same G through three chords. Now every note of a chord moves and the whole chord moves as you describe: E minor, up to C, up to G, down to D, then up to home. On a long board it does not drop back to the low E minor after D; it takes C, G, D again (eight pairs: up up down, up up down, home). It will not sound like the song itself, since none of its melody or instruments are used; the movement of the chords is what should now match.");
     add.note("From v805, Chords. Why: \u201ci was thinking something that was more of a jingle or like a chord progression. Is it possible to use the beginning of this song\u2019s chord progression as an option\u201d. Yes. I measured your recording: its opening goes E minor, C, G, then D, about two seconds each (the fourth is the least sure, the recording stops a second into it). That is the well-known four-chord loop, free for anyone to use. Only the order of the chords is taken; no melody, beat or sound from the song. With Chords on, each match plays one full chord in that order, and the last pair always lands home on a higher G. Five pairs is the full turn and home: Em, C, G, D, G. As before, you set the rhythm by when you match. The earlier note follows.");
     add.note("Why: your note, \u201cDo we need to go straight up in notes for matched pairs? Can we more so have it build a rhythm of some sorts instead. I can see it going up 8 notes being somewhat annoying but more so a jingle may not be\u201d. One limit first: a note plays when you make a match, so the app cannot set the rhythm; you do. What it can set is the shape of the tune. Two to hear, both ending on the top note: Steps goes two up and one back (six pairs: do mi re fa sol do). Bounce leaps and falls (do sol mi la sol do). Before is the straight climb. I cannot hear them, so this one is all yours: tell me the one you want, or that neither works.");
-    add.node(_btnRow("Hear six pairs. Sound on.", [["The climb", () => labTune(6, "climb")], ["Steps", () => labTune(6, "steps")], ["Bounce", () => labTune(6, "bounce")], ["Chords", () => labTune(6, "chords")]]));
-    add.node(_btnRow("Hear eight pairs, the longest board.", [["The climb", () => labTune(8, "climb")], ["Steps", () => labTune(8, "steps")], ["Bounce", () => labTune(8, "bounce")], ["Chords", () => labTune(8, "chords")]]));
-    add.node(_btnRow("Chords on five pairs: the full turn, then home.", [["Chords, five pairs", () => labTune(5, "chords")]]));
-    add.node(_btnRow("A real board with the tune the row above is set to. Nothing is recorded.", [["Play a board", () => labBoard(["Libre", "Ocupado", "a la izquierda"])]]));
+    add.note("NEW in v807: every board size. Why: \u201ccan u add the ability for me to select all the different amounts of matched pairs we show users. I want to ensure all of them sound good\u201d. I measured the sizes from the app itself: sessions show boards of 4, 5, 6, 7 and 8 pairs, and a review\u2019s board is six, or as few as three when a set is short. Pick a size, then hear any tune at that size, or play a real board of that size.");
+    add.node(_tuneSizeRow());
+    add.node(_btnRow("Hear that size. Sound on.", [["The climb", () => labTune(_tuneSize(), "climb")], ["Steps", () => labTune(_tuneSize(), "steps")], ["Bounce", () => labTune(_tuneSize(), "bounce")], ["Chords", () => labTune(_tuneSize(), "chords")]]));
+    add.node(_btnRow("A real board of that size, at your own pace, with the tune the picker at the top of this entry is set to. Nothing is recorded.", [["Play a board", () => labBoardN(_tuneSize())]]));
   } },
 ];
