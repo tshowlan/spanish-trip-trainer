@@ -3360,3 +3360,4 @@ html.look-rq-clean .rq-whisper { margin: 0 auto 26px; max-width: 300px; font-siz
 #qbody.anchored > .join-row.at-line { position: absolute; left: 0; right: 0; margin: 0; }
 #qbody.anchored .top > .join-row { margin: 16px 0 0; }   /* the typed form: their line sits clear of the reveal above it */
 .join-row .jr-wait { font-family: var(--font-text); font-size: var(--type-1); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
+#qbody.anchored.joined > .lines { border-color: transparent; }   /* the ruled band steps back once the reply takes the screen: its second line ran behind the first choice (Tom's screenshot 12/31) */

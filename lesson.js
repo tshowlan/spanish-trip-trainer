@@ -1187,7 +1187,15 @@ function _lawSentence(x) {
   return q;
 }
 function _lawOther(x, sentIds) {   // a word, an ask, or anything that is not a place sentence: one form
-  const it = x.it, fs = _practiceForms(it, x.st, {});
+  const it = x.it;
+  // STAGED review-numbers (Tom 12/31: "The old once exercise was still in the recommended option"): a number came back as a general
+  // pick or a typed answer in the template from before the rebuild, because it has no sentence to ride. It now comes back as it was
+  // taught: heard, and keyed in (chapter 2's numbers on the plain keypad, chapter 1's on theirs).
+  if (it.num != null && isStaged("review-numbers") && typeof _numSay === "function") {
+    return it.price ? { type: "num_entry", kind: "plain", arc: true, say: _numSay(it.num), expected: String(it.num).split(""), shown: String(it.num), item: it }
+                    : { type: "num_pad", item: it, arc: true };
+  }
+  const fs = _practiceForms(it, x.st, {});
   if (!fs.length) return null;
   let q;
   if (it.sits && it.sits.length) q = (x.strength >= SHAPE_HOLDS && fs[1]) ? fs[1] : fs[0];
@@ -1281,7 +1289,13 @@ function _joinReply(q, rq, goNext) {
   const sayThem = () => speak(said, undefined, voices ? { who: "them" } : undefined);
   // their line: the replay and, once picked, the words
   const row = el(`<div class="played-line join-row"></div>`);
-  row.appendChild(audioControl(sayThem));
+  // the replay is the exchange's, as on They answer: your line, then theirs
+  const hearBoth = () => { if (silent) return; speak(item.es, undefined, { onend: () => setTimeout(() => { if (live()) sayThem(); }, 700) }); };
+  row.appendChild(audioControl(hearBoth));
+  // THE CHOICES KEEP CLEAR OF THEIR LINE (Tom's two screenshots 12/31: "The built and typed design is clipping into each other"). The
+  // choices are centred on a fixed line, and their row sat wherever the sentence or the reveal ended, so the two met. The row now
+  // takes its place first, and the choices are pushed down by exactly what it needs (18 points of air), again after a pick or a note.
+  const fit = () => { const ch = qb.querySelector(".join-choices"), an = qb.querySelector(":scope > .answers"); if (!ch || !an) return; const need = Math.round(row.getBoundingClientRect().bottom + 18 - ch.getBoundingClientRect().top); if (need > 0) an.style.marginTop = ((parseFloat(an.style.marginTop) || 0) + need) + "px"; };
   const text = el(`<span class="jr-text jr-wait">They answer</span>`); row.appendChild(text);
   if (silent) { text.textContent = said; text.classList.remove("jr-wait"); }
   if (!rq._shuffled) { rq.options = shuffle(rq.options.slice()); rq._shuffled = true; }
@@ -1302,6 +1316,7 @@ function _joinReply(q, rq, goNext) {
       const note = _replyNoteFor(rq, !ok), grown = qb.querySelector(".res-grown");
       if (note && grown && !grown.querySelector(".res-note.gtk")) { const n = el(`<div class="res-note gtk"><span class="cue-label note-label">Good to know</span></div>`); n.appendChild(document.createTextNode(note)); grown.appendChild(n); }
       rq._joinedDone = true;
+      fit();
       const cf = footer(`<button class="btn" id="cont">Continue</button>`); cf.querySelector("#cont").addEventListener("click", goNext);
     });
     choices.appendChild(c);
@@ -1317,9 +1332,9 @@ function _joinReply(q, rq, goNext) {
     else {   // under the built sentence, clear of the choices
       qb.appendChild(row); row.classList.add("at-line");
       const ans = qb.querySelector(".build-answer"), q0 = qb.getBoundingClientRect().top;
-      const under = ans ? ans.getBoundingClientRect().bottom - q0 + 18 : 0, cap = answers.getBoundingClientRect().top - q0 - 48;
-      row.style.top = Math.round(Math.max(0, Math.min(under, cap))) + "px";
+      row.style.top = Math.round(ans ? ans.getBoundingClientRect().bottom - q0 + 22 : 0) + "px";
     }
+    fit(); setTimeout(fit, 450);
     setTimeout(() => row.classList.add("show"), 20);
     if (!silent) sayThem();
   };
@@ -1468,6 +1483,24 @@ function labRecommended(end) {
   if (!qs.length) { toast("Nothing is met yet."); return; }
   _labStart({ id: "__review__", topic: "Review", items: qs.filter(q => q.item).map(q => q.item) }, qs, end || "That is the review. Nothing was recorded.");
 }
+/* THE BOARD'S TUNE (STAGED "pairs-tune", pick "pairstune"). Tom 12/31: "Do we need to go straight up in notes for matched pairs? Can we
+   more so have it build a rhythm of some sorts instead. I can see it going up 8 notes being somewhat annoying but more so a jingle may
+   not be". The notes land when the learner matches, so the app cannot set a rhythm; what it can set is the SHAPE of the tune. Two to
+   hear, each one note a match and each ending on the top note: "steps" goes two up and one back and takes sol before the top (six pairs:
+   do mi re fa sol do); "bounce" leaps and falls on the five-note scale (do sol mi la sol do). Semitones above the first note. */
+function pairsTune(n, kind) {
+  if (n <= 1) return [12];
+  if (kind === "climb") { const S = [0, 2, 4, 5, 7, 9, 11, 12]; return Array.from({ length: n }, (_, i) => S[Math.round(i * 7 / (n - 1))]); }   // the scale as it is today
+  if (kind === "bounce") { const P = [0, 7, 4, 9, 7, 4, 9, 7]; return Array.from({ length: n - 1 }, (_, i) => P[i % P.length]).concat(12); }
+  const S = [0, 2, 4, 5, 7, 9, 11], Z = [0, 2, 1, 3, 2, 4, 3, 5, 4, 6], d = Z.slice(0, n - 1);
+  if (n >= 4) { d[n - 2] = 4; if (d[n - 3] === 4) d[n - 3] = 5; }
+  return d.map(x => S[x]).concat(12);
+}
+function labTune(n, kind) {   // the tune of a board of n pairs, a note every 0.45 s (the first inside the tap, so the phone lets it sound)
+  const t = pairsTune(n, kind); let i = 0;
+  const step = () => { playSound("correct", { rate: Math.pow(2, t[i] / 12) }); if (++i < t.length) setTimeout(step, 450); };
+  step();
+}
 // one exchange on one screen, straight in (a lab run): a sentence's build, then its reply. typed: the typed form.
 function labExchange(es, typed) {
   const it = (ALL_ITEMS || []).find(x => x.sentence && x.hint && x.es === es) || (ALL_ITEMS || []).find(x => x.sentence && x.hint && (x.replies || []).length);
@@ -1475,6 +1508,13 @@ function labExchange(es, typed) {
   const b = typed ? _shapeTyped(it) : _shapeBuild(it), ex = _shapeExchange(it);
   b.resNote = null; if (ex) b.joinNext = true;
   _labStart({ id: "__review__", topic: "Review", items: [it] }, ex ? [b, ex] : [b], "That is the exchange. Nothing was recorded.");
+}
+// numbers as a review serves them, straight in (a lab run)
+function labNumbers(names) {
+  const its = names.map(n => (ALL_ITEMS || []).find(x => x.es === n && x.num != null)).filter(Boolean);
+  if (!its.length) { toast("Those numbers are not in the deck."); return; }
+  const qs = its.map(it => _lawOther({ it, st: learnPeek(it) || {}, strength: 0 }, new Set())).filter(Boolean);
+  _labStart({ id: "__review__", topic: "Review", items: its }, qs, "That is all of it. Nothing was recorded.");
 }
 // What did you hear? on one word, straight in (a lab run): the exercise redrawn in today's layout (listen-anchored)
 function labListen(es) {
@@ -4731,7 +4771,8 @@ function renderPairs(q) {
       // the seventh match, every match past it holding the same note (a ten-pair board ended on four of them)
       const SCALE = [0, 2, 4, 5, 7, 9, 11, 12], n = items.length;
       const fitRate = n <= 1 ? 2 : Math.pow(2, SCALE[Math.round(Math.min(matched, n - 1) * 7 / (n - 1))] / 12);   // matched counts up after the ding: 0 on the first match, n-1 on the last
-      playSound("correct", { rate: isStaged("board-split") ? fitRate : isStaged("pairs-chain") ? Math.pow(2, (Math.min(matched, 7) - 1) / 6) : Math.pow(2, Math.min(matched, 6) / 6) });   // the tune: whole tones, one per match. Staged (Tom 9/20): EIGHT notes, starting a tone lower, the octave on the 8th; boards past eight hold the octave
+      const tuneRate = isStaged("pairs-tune") ? Math.pow(2, pairsTune(n, labPick("pairstune", "steps"))[Math.min(matched, n - 1)] / 12) : 0;   // STAGED (Tom 12/31): a small tune, not a straight climb
+      playSound("correct", { rate: tuneRate || (isStaged("board-split") ? fitRate : isStaged("pairs-chain") ? Math.pow(2, (Math.min(matched, 7) - 1) / 6) : Math.pow(2, Math.min(matched, 6) / 6)) });   // the tune: whole tones, one per match. Staged (Tom 9/20): EIGHT notes, starting a tone lower, the octave on the 8th; boards past eight hold the octave
       // a clean pair is a real review rep; a missed one records at low weight [tune]:
       // exposure only, so the slip neither advances nor resets the item (§5, artifact caption)
       const id = itemId(mi);
@@ -5355,6 +5396,11 @@ function resolveCorrect(item, q, info) {
   if (!info.miss) qb.classList.add("qcorrect");                      // base layer: wash on input-style exercises (never on a graceful miss)
   clearFooter();                                                     // the resolution owns the exit
   if (q && q.onResolve) try { q.onResolve(); } catch (_) {}          // §7.1 exercise-specific settle (fill the blank, settle the card)
+  // STAGED exchange-one: a right build that is followed by its own exchange keeps the screen, and the reply plays here (see _joinReply).
+  // Decided before the reveal is drawn: the joined screen leaves out the build's own replay row (their row replays the whole exchange).
+  const joinQ = (q && q.joinNext && !info.miss && run && run.review && isStaged("exchange-one") && qb.classList.contains("anchored")) ? run.qs[run.idx + 1] : null;
+  const joined = !!(joinQ && joinQ.type === "reply_hear" && joinQ.set && joinQ.item && itemId(joinQ.item) === itemId(q.item));
+  if (joined) { q.noAudioRow = true; qb.classList.add("joined"); }
   const barEl = document.querySelector(".pbar > i");                 // progress advances
   if (barEl) { run.pct = Math.max(run.pct || 0, Math.round((run.idx + 1) / run.qs.length * 100)); barEl.style.width = run.pct + "%"; }
 
@@ -5401,9 +5447,6 @@ function resolveCorrect(item, q, info) {
   if (isStaged("reveal-still")) grown.classList.add("held");        // STAGED (Tom's recordings 12/13, 12/14): the reveal keeps its layer and fades in where it rests, with no rise (styles.css)
   let advanced = false;
   const goNext = () => { if (advanced) return; advanced = true; slideOut(next); };
-  // STAGED exchange-one: a right build that is followed by its own exchange keeps the screen, and the reply plays here (see _joinReply)
-  const joinQ = (q && q.joinNext && !info.miss && run && run.review && isStaged("exchange-one") && qb.classList.contains("anchored")) ? run.qs[run.idx + 1] : null;
-  const joined = !!(joinQ && joinQ.type === "reply_hear" && joinQ.set && joinQ.item && itemId(joinQ.item) === itemId(q.item));
   if (isStaged("journey-1") && !joined) {                          // Continue lives at the bottom of the screen, every exercise (Tom 9/13)
     const cf = footer(`<button class="btn" id="cont">Continue</button>`);
     cf.querySelector("#cont").addEventListener("click", goNext);

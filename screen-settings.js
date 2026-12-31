@@ -772,6 +772,11 @@ function labWalkBar(screen, rerender, leave, ctx) {
 const _toPlaces = () => { if (typeof _learnView !== "undefined") { _learnView = "topics"; renderLearn(); } };
 const _toPhrases = () => { if (typeof _learnView !== "undefined") { _learnView = "phrases"; renderLearn(); } };
 const _learnSeg = (f, redraw) => after => _lookSeg(f, () => { redraw(); if (_lookCur) _lookCur.ring(true); after(); });
+// the board's tune: Before (the climb) and the two tunes, one row (staged pairs-tune, pick "pairstune")
+const _tuneSeg = after => _optSeg(
+  () => isStaged("pairs-tune") ? labPick("pairstune", "steps") : "live",
+  v => { _lookSet("pairs-tune", v !== "live"); if (v !== "live") _keepPick("pairstune", v); },
+  [["live", "Before"], ["steps", "Steps"], ["bounce", "Bounce"]])(after);
 const LOOK_SECTIONS = [
   { f: "review-shapes", title: "1. Review: by place is a visit, by ask is a drill", rows: add => {
     add.note("Why: your note, \u201cWe might need to determine session/exercise structure for review by section. Like by ask, maybe by place too\u201d, and chat's ruling of 12/29. Before: both were the general review over a different pile, the lines taking turns. After, by place: a visit. Up to two words that are slipping come first, once each, then that place's sentences in the order a visit runs; you build or type each one and the answer follows straight after. Changed on your play of 12/30: a word no longer comes twice in a row, and a sentence is never the listen-and-pick kind, since that sat oddly right before the answer. After, by ask: a drill. Up to eight sentences on one ask from different places (never more than three from one place while another has some), built or typed, never the pick-the-meaning kind; three of them are answered, and it ends on an answer. An ask needs three met lines to start; under that its tile shows the count and waits. The app never recommends a drill: it is your own door. The daily pick on a trip takes the visit's shape too.");
@@ -790,5 +795,15 @@ const LOOK_SECTIONS = [
   { f: "quepasa-note", title: "4. \u00bfQu\u00e9 pasa?: a Good to know when you hear it", rows: add => {
     add.note("Why: your note, \u201cFor que pasa do we have the literal and multiple translation? It doesn\u2019t look like it\u2019s taught so if we do include it we should have the good to know come up saying it means what happens. so it could mean what\u2019s up, whats going on, or what\u2019s wrong\u201d. You are right that it is not taught: it is only ever heard, as a reply to I need help, please, glossed What\u2019s wrong? After: the first time you hear it, and again after a miss, the line under the right answer reads Word for word: what happens? It can mean what\u2019s up, what\u2019s going on, or what\u2019s wrong. The sentence is my draft from your words; chat has the last word on wording, and on whether it should also be taught in Help words.");
     add.node(_btnRow("The Help exchange with \u00bfQu\u00e9 pasa?, straight in. Pick What\u2019s wrong? to see the note. Nothing is recorded.", [["\u00bfQu\u00e9 pasa?", () => labReply("\u00bfQu\u00e9 pasa?")]]));
+  } },
+  { f: "review-numbers", title: "5. Review: a number comes back on the keypad", rows: add => {
+    add.note("Why: your note, \u201cThe old once exercise was still in the recommended option for entry 3\u201d. The cause: a number has no sentence to ride, so a review served it as a general pick or a typed answer, in the layout from before the rebuild. After: a number comes back the way you learned it: you hear it and key it in. Numbers past ten use the plain keypad from their session; one to ten, twenty, fifty and a hundred use chapter 1\u2019s.");
+    add.node(_btnRow("Two numbers as a review serves them, straight in. Nothing is recorded.", [["once, treinta", () => labNumbers(["once", "treinta"])], ["siete, cincuenta", () => labNumbers(["siete", "cincuenta"])]]));
+  } },
+  { f: "pairs-tune", title: "6. Matched pairs: a small tune, not a climb", seg: _tuneSeg, rows: add => {
+    add.note("Why: your note, \u201cDo we need to go straight up in notes for matched pairs? Can we more so have it build a rhythm of some sorts instead. I can see it going up 8 notes being somewhat annoying but more so a jingle may not be\u201d. One limit first: a note plays when you make a match, so the app cannot set the rhythm; you do. What it can set is the shape of the tune. Two to hear, both ending on the top note: Steps goes two up and one back (six pairs: do mi re fa sol do). Bounce leaps and falls (do sol mi la sol do). Before is the straight climb. I cannot hear them, so this one is all yours: tell me the one you want, or that neither works.");
+    add.node(_btnRow("Hear six pairs. Sound on.", [["The climb", () => labTune(6, "climb")], ["Steps", () => labTune(6, "steps")], ["Bounce", () => labTune(6, "bounce")]]));
+    add.node(_btnRow("Hear eight pairs, the longest board.", [["The climb", () => labTune(8, "climb")], ["Steps", () => labTune(8, "steps")], ["Bounce", () => labTune(8, "bounce")]]));
+    add.node(_btnRow("A real board with the tune the row above is set to. Nothing is recorded.", [["Play a board", () => labBoard(["Libre", "Ocupado", "a la izquierda"])]]));
   } },
 ];

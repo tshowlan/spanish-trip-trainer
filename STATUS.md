@@ -2080,6 +2080,36 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v790 (2026-12-31): the one-screen exchange uncrowded; numbers come back on the keypad in review (staged); two pair tunes to hear (staged); the numbers sessions mapped
+Tom, two screenshots and four notes: the pair notes going "straight up" (a jingle instead?); "Can I also understand the chapter 2 numbers
+format? I don't think we've mapped it out ... more dynamic than it should be in the learning/installing phase ... maybe we need to build
+somewhere to work on numbers in different ways"; "The old once exercise was still in the recommended option for entry 3"; "The built and
+typed design is clipping into each other". Nothing live changed. The box: 1 `review-shapes`, 2 `prices-hour`, 3 `exchange-one`,
+4 `quepasa-note`, 5 `review-numbers`, 6 `pairs-tune`.
+
+- **exchange-one, the crowding (his screenshots):** the choices are centred on a fixed line and their row sat wherever the sentence or the
+  reveal ended, so the two met (typed: the reply's words over the first choice; built: the row wedged between the ruled lines and the
+  first choice). Now: the joined screen is decided before the reveal is drawn, so the build's own replay row is left out (their row
+  replays the whole exchange, as on They answer); the ruled band is hidden once the reply takes the screen; the row takes its place
+  22 points under the sentence and `fit()` pushes the choices down by exactly what it needs to leave 18, again after a pick or a note.
+- **STAGED `review-numbers`:** in `_lawOther` a number returns one keypad exercise (num_entry plain for chapter 2's numbers, num_pad for
+  chapter 1's). Cause of what he saw: "once" is a chapter-2 word session's item, no sentence carries it, so the law gave it the general
+  ladder's first rung (the pre-rebuild pick). No return-on-miss for these (the keypad has its own exit).
+- **STAGED `pairs-tune`** (pick `pairstune`): `pairsTune(n, kind)`; steps = two up, one back, sol before the top (6: 0 4 2 5 7 12);
+  bounce = leaps on the five-note scale (6: 0 7 4 9 7 12). The Test Lab plays each for six and eight pairs (`labTune`). The app cannot set
+  a rhythm (a note lands when the learner matches), only the tune's shape. Not judged by Code: sound.
+- **The numbers sessions, read from the engine (fresh learner; a slide added to the teaching deck):** Ch 1 Numbers Part 1 = 17 (set, 5
+  heard and keyed, numeral board, 5 say-side, 2 bills, 3 in a sentence); Part 2 = 18 (8 runs, 3 bills, 6 in sentences); Ch 2 Numbers past
+  ten = 21 (set, 7 tens, board, 5 teens, board, 6 sound-alikes); Prices 1 = 15 (set + 14 heard prices mixing y, con and euros); The hour =
+  12 (set, board, 10 heard times); Prices 2 = 15 heard prices. Chapter 2's four = 63 exercises, 59 of them hear-and-key; nothing past ten
+  is produced by the learner.
+
+**Checked (preview only, 393 and 375 wide; the voice stood in by a stub):** built: sentence ends 392, their row 414 to 450, choices 472 to
+649, Continue at 788, the same after the pick; typed: row 351 to 387, choices from 449; no replay row for the learner's own line in
+either; the ruled lines are transparent. once and treinta open the plain keypad in a review run, 1-1 is graded right and Continue
+appears; siete and cincuenta open chapter 1's keypad. The tune's notes for 3 to 8 pairs read as designed, and the three-way row flips the
+switch and the pick. Six entries, every button inside the box. Staging off: the four new switches read off. Joined check passed.
+
 ## v789 (2026-12-31): `rq-clean` SHIPPED; one exchange on one screen, a first cut (staged `exchange-one`); a note for ¿Qué pasa? (staged `quepasa-note`)
 Tom: the pasted line "Good to go (v788): 3. ... [rq-clean]", and three notes: (1) a They answer where you type what they said, or type
 the translation? (2) "Should we make an exercise that combines answering the first question and then has the response come next? ... it can
