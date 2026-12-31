@@ -2080,6 +2080,30 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v782 (2026-12-30): TWO SHIPPED on Tom's ticks; the closing pairs board filled (staged `pairs-fill`)
+Tom: the pasted line "Good to go (v781): 2. ... [scenes-rest]; 4. ... [sheet-bloom]", and two notes on a general review.
+
+**Shipped:** `scenes-rest` (the four August scenes are offered nowhere; `scenesOn()` is now always false) and `sheet-bloom`. The Test Lab's
+"Scenes: due-mass vs the bar" row is deleted with them. OWED, a quiet build: delete the scene data, the runner and the door code, and the old
+sides of the ten switches shipped today.
+
+**His note 2, the pairs board:** "For review I only got libre, ocupado and a la izquierda in matched pairs to finish. This was odd because I
+feel like there should be more and was relatively easy because they were from different contexts". Read in `_composeDepth`: the closing
+board is made from the chapter-1 words among that review's eight picks, three or more, six at most. Three words came back, so three pairs.
+STAGED `pairs-fill` (`_boardFill`): a board under six is filled to six from the same sessions as those words: each word's opposite first
+(its card's `wrong`: a la izquierda brings a la derecha), then that session's other met words, weakest first, a session at a time. For his
+three words in the preview's record: Libre, Ocupado, a la izquierda, a la derecha, Salida, cerca. Entry 3 has the board straight in
+(`labBoard`). A matched pair records as before, so up to three words outside the review's picks are recorded as answered.
+
+**His note 1, "Sí, dígame" glossed "Yes, go ahead":** answered in the reply (a real and very common answer in Spain; the English gloss is
+what reads oddly). On the ledger for chat; not changed.
+
+**Still staged, box:** 1 `review-shapes`, 2 `prices-hour`, 3 `pairs-fill`.
+
+**Checked (preview only, 393 wide):** staging on: the board for his three words has six, opens as a lab run, the button sits in its box,
+no scenes row in the Test Lab; staging off: the same button gives three (live unchanged), Recommended reads "8 phrases · 8 fading" with no
+scene, a tile on the Review sheet holds the sheet (bloom-hold) and lands in its review with no sheet left. Joined check passed.
+
 ## v781 (2026-12-30): THREE SHIPPED on Tom's ticks; the row that would not fade (inside staged `sheet-bloom`)
 Tom, with two recordings of the staged Review sheet: "paying on review because it wasnt started seems to not be fading down ... the row is
 prevalent in the animation"; "for 7. Places i like #2"; and the pasted line "Good to go (v780): 4. ... [mean-anchored]; 6. ... [places-enter];

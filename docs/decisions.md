@@ -570,3 +570,5 @@ luminous law.)
 - 2026-12-30 — RULE (seen in Tom's recording): never animate the opacity of a sheet's wrap. The sheet is glass, and an ancestor's opacity cuts its blur off from the page, so the screen behind shows sharp through it. Fade the sheet's contents and remove the sheet whole (STAGED v780, sheet-bloom).
 - 2026-12-30 — PINNED (Tom): which sounds the app should have (loading, a session's start, others). Today: correct, wrong, win.
 - 2026-12-30 — SHIPPED v781 on Tom's ticks: mean-anchored, places-enter, places-words (his pick: drawing 2, a small heading over his line).
+- 2026-12-30 — SHIPPED v782 on Tom's ticks: scenes-rest (the August scenes are offered nowhere; chat retired them 12/29) and sheet-bloom.
+- 2026-12-30 — STAGED v782 (Tom's play): the pairs board that closes a review is filled to six from the same sessions as its words, opposites first.

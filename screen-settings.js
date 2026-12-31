@@ -173,28 +173,7 @@ function renderProfile() {
     dietRow.appendChild(el(`<div class="lab-lbl" style="margin-top:8px;line-height:1.45">${line("Generated sessions:", gen.length ? gen.join("<br>") : "none")}${line("Table words adds:", tw.length ? tw.join(", ") : "nothing")}${line(`Dietary sentences (${diet.length}):`, diet.length ? diet.join(" \u00b7 ") : "none")}</div>`));
   })();
   wrap.appendChild(dietRow);
-  // scene readiness readout (never trust self-reported success): each scene's due-mass vs the
-  // bar it must clear today, plus a "Make ready" that puts its phrases due so the door can show
-  const scRow = el(`<div class="lab-row"><div class="lab-lbl">Scenes: due-mass vs the bar (${sceneMassMin().toFixed(1)} today, tilt ${tiltShare().toFixed(2)}, staging ${stagingOn() ? "ON" : "off"})</div><div id="lab-scenes"></div></div>`);
-  (typeof sceneList === "function" ? sceneList() : []).forEach(sc => {
-    const mass = sceneDueMass(sc);
-    const known = (sc.dueMass || []).filter(es => { const it = (ALL_ITEMS || []).find(x => norm(x.es) === norm(es)); return it && exposuresOf(it) >= 1; }).length;
-    const line = el(`<div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap"><span class="set-d" style="flex:1">${sc.title}: ${mass.toFixed(1)} ${mass >= sceneMassMin() ? "READY" : "not ready"} · ${known} of ${(sc.dueMass || []).length} phrases known</span></div>`);
-    const play = el(`<button class="btn-quiet">Play</button>`);
-    play.addEventListener("click", () => startScene(sc));
-    const ready = el(`<button class="btn-quiet">Make ready</button>`);
-    ready.addEventListener("click", () => {
-      // the scene's phrases become seen, weak, and overdue - the honest way a scene earns the tile
-      (sc.dueMass || []).forEach(es => {
-        const it = (ALL_ITEMS || []).find(x => norm(x.es) === norm(es)); if (!it) return;
-        state.learn[it.id] = Object.assign(state.learn[it.id] || { exposures: 0, streak: 0, lapses: 0 }, { exposures: Math.max(3, (state.learn[it.id] || {}).exposures || 0), interval: 2, lastSeen: daysAgoStr(7), lastCorrect: daysAgoStr(7), due: daysAgoStr(4) });
-      });
-      save(); toast(`${sc.title} is ready: its phrases are due`); renderProfile();
-    });
-    line.appendChild(play); line.appendChild(ready);
-    scRow.querySelector("#lab-scenes").appendChild(line);
-  });
-  wrap.appendChild(scRow);
+  // (the scenes row left with the scenes: SHIPPED scenes-rest, v782)
   wrap.appendChild(ver);
   // build version — the SW cache name (sts-vNN) is the single source of truth, read at runtime
   if (window.caches && caches.keys) {
@@ -792,17 +771,13 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("A visit, straight in, on your own record. Nothing is recorded.", (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).map(pl => [pl.name, () => { const met = statsPlace(pl).met.map(m => m.it); if (!met.length) return toast("Nothing is met there yet."); labReviewShape(met, { shape: "place" }, "That is the visit. Nothing was recorded."); }])));
     add.node(_btnRow("A drill, straight in, on your own record. Nothing is recorded.", reviewAsks().map(a => [a.es, () => labReviewShape(a.met, { shape: "ask" }, "That is the drill. Nothing was recorded.")])));
   } },
-  { f: "scenes-rest", title: "2. Review: the old scenes are no longer offered", rows: add => {
-    add.note("Why: your note, \u201cRecommended is currently recommending some sessions that are old scenes with old exercises and all. Let's remove\u201d. What they are: four scenes written in August, before the chapters (Caf\u00e9 Paloma, Rosa's, The Corner, Toni's Bar), with the old exercise kinds and lines the chapters do not teach. No newer scene was ever built: what was built since is the sentence review (hear it, build it, hear the reply). After: nothing offers a scene. Recommended, Home's tile and the Review button all serve lines to review. Before: a scene is offered when enough of its lines are due, as it is live. Chat ruled on 12/29 that the four are retired for good and not rewritten: review by place, as a visit, is the scene. The Test Lab's own scenes row, lower on this page, can still play one until this ships.");
-    add.node(_btnRow("What Recommended would serve right now, read from your record.", [["What is Recommended?", () => { const sc = (typeof sceneReady === "function") ? sceneReady() : null, raw = (typeof pickSceneForReview === "function") ? pickSceneForReview() : null, due = raw && sceneDueMass(raw) >= sceneMassMin(); toast(sc ? `Before: Recommended gives you the old scene ${sc.title}. Set this to After and it will not.` : due ? `After: Recommended gives you lines to review. The old scene ${raw.title} is switched off and will not come up.` : "Recommended gives you lines to review. No old scene would come up today either way."); }]]));
-  } },
-  { f: "prices-hour", title: "3. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
+  { f: "prices-hour", title: "2. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
-  { f: "sheet-bloom", title: "4. Starting from the Review sheet: Home no longer shows through", rows: add => {
-    add.note("Why: your note and recording, \u201cif u start a session from the review button and the screen is up it\u2019s odd because it more clearly shows the dial behind it then the review screen\u201d. Seen in the recording frame by frame: for about 0.15 seconds after your tap the sheet faded together with Home, so the dial, the session tile and the tab bar showed through it, stronger than the sheet\u2019s own rows; then a strip of the sheet showed at the foot of the session for a moment. After: the sheet stays solid while the light grows, its rows let go, and it is gone when the session appears. This is motion, so only your phone can judge it. v781, from your two recordings of this: the Paying row (not started) held its half strength while every other row faded, so it stood out in the light. It now fades with the rest.");
-    add.node(_btnRow("The sheet. A tile starts a REAL review, as it does from Home.", [["Open the Review sheet", () => practiceChooser()]]));
+  { f: "pairs-fill", title: "3. Review: the matched pairs at the end are a full board", rows: add => {
+    add.note("Why: your note, \u201cFor review I only got libre, ocupado and a la izquierda in matched pairs to finish. This was odd because I feel like there should be more and was relatively easy because they were from different contexts\u201d. The cause: the board was made only from the chapter 1 words that happened to be among that review\u2019s eight picks. Three words came back, so three pairs. After: a board under six is filled to six from the same sessions those words came from, each word\u2019s opposite first (Libre with Ocupado), then that session\u2019s other words you have met, weakest first. So the board holds words that can be mistaken for each other. Only shows when a general review ends on matched pairs, which needs three chapter 1 words in it.");
+    add.node(_btnRow("The board for your three words, straight in. Flip Before and After to compare. Nothing is recorded.", [["Libre, Ocupado, A la izquierda", () => labBoard(["Libre", "Ocupado", "a la izquierda"])]]));
   } },
 ];

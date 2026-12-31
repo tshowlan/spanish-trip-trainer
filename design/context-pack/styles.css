@@ -3319,7 +3319,7 @@ html.look-dim-still .choices:not(.plates):not(.plates-grid) .choice.dim:not(.odd
    phone swaps page drawing for layer drawing. The look and the 0.2 s fade are unchanged. Tom ticked it Good to go after playing it on his phone (12/30). */
 html.look-plates-still .choices.plates .plate { will-change: opacity; }
 
-/* ===== A SHEET UNDER THE OPENING LIGHT HOLDS SOLID (STAGED v780, "sheet-bloom") =====
+/* ===== A SHEET UNDER THE OPENING LIGHT HOLDS SOLID (v780; SHIPPED v782, "sheet-bloom") =====
    Tom 12/30, with a recording of Home's Review sheet, By place, a tap on Street: "it more clearly shows the dial behind it then the review
    screen". SEEN in the recording, frame by frame: from 2.95 s to 3.10 s the sheet faded together with Home, so Home's dial, its session
    tile and the tab bar showed THROUGH the sheet, stronger than the sheet's own rows; at 3.35 s the top of the sheet showed again at the

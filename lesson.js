@@ -1137,6 +1137,33 @@ function practicePickLine(picked) {
   if (typeof isStaged === "function" && isStaged("review-sheet")) return `${picked.length} phrase${picked.length === 1 ? "" : "s"} \u00b7 ${bits.join(" \u00b7 ").replace(/machine phrase/g, "sentence")}`;
   return `${picked.length} items: ${bits.join(" + ")}`;
 }
+/* THE CLOSING BOARD IS A FULL ONE (STAGED "pairs-fill"). Tom 12/30, of a general review: "I only got libre, ocupado and a la izquierda in
+   matched pairs to finish. This was odd because I feel like there should be more and was relatively easy because they were from different
+   contexts". The board was made only from the chapter-1 words that happened to be among the review's eight picks: three words, three pairs,
+   and nothing on it that could be mistaken for anything else. Now a board of under six is filled to six from the SAME sessions those words
+   came from: first each word's own opposite (the wrong option its card shows: Libre with Ocupado, Tirar with Empujar), then that session's
+   other met words, weakest first, a session at a time. Only words already met; a matched pair records as it always did. */
+const BOARD_FULL = 6;
+function _boardFill(words) {
+  if (words.length >= BOARD_FULL) return words.slice(0, BOARD_FULL);
+  const out = words.slice(), has = new Set(out.map(itemId));
+  const ok = it => !has.has(itemId(it)) && !it.card && !it.frame && !it.sentence && !(it.sits && it.sits.length) && contextChoiceFeasible(it) && exposuresOf(it) >= 1;
+  const take = it => { out.push(it); has.add(itemId(it)); };
+  const homes = []; words.forEach(w => { const l = _ch1LessonOf(w); if (l && !homes.includes(l)) homes.push(l); });
+  words.forEach(w => { if (out.length >= BOARD_FULL || !w.wrong) return; const l = _ch1LessonOf(w), p = l && (l.items || []).find(x => x.en === w.wrong && ok(x)); if (p) take(p); });
+  const str = it => { const s = learnPeek(it); return s ? itemStrength(s) : 0; };
+  const lists = homes.map(l => (l.items || []).filter(ok).sort((a, b) => str(a) - str(b)));
+  for (let i = 0, idle = 0; out.length < BOARD_FULL && idle < lists.length; i++) { const it = lists[i % lists.length].shift(); if (it && ok(it)) { take(it); idle = 0; } else idle++; }
+  return out;
+}
+// the closing board for a made-up pick of three, as a lab run (nothing recorded)
+function labBoard(names) {
+  const all = (DECK ? DECK.stages : []).flatMap(st => st.lessons).filter(l => !l.sounds && chapterOf(l) === 0).flatMap(l => l.items || []);
+  const words = names.map(n => all.find(x => x.es === n)).filter(Boolean);
+  if (words.length < 3) { toast("Those words are not in the deck."); return; }
+  const items = isStaged("pairs-fill") ? _boardFill(words) : words;
+  _labStart({ id: "__review__", topic: "Review", items }, [{ type: "pairs", items, arc: true, lap: true }], "That is the board. Nothing was recorded.");
+}
 let _reviewHeard = null;   // the replies heard in this review's composition: never the same one twice in a play (Tom 11/4: Ahora mismo twice running)
 function _composeDepth(pool, opts) {
   state.sessionSeq = (state.sessionSeq || 0) + 1; save();
@@ -1153,7 +1180,7 @@ function _composeDepth(pool, opts) {
   }
   if (isStaged("replay")) {   // chapter one's closing form: the listening board over the words that came back (three or more)
     const words = picked.map(p => p.it).filter(it => !it.frame && !it.sentence && !(it.sits && it.sits.length) && contextChoiceFeasible(it));
-    if (words.length >= 3) qs.push({ type: "pairs", items: words.slice(0, 6), arc: true, lap: true });
+    if (words.length >= 3) qs.push({ type: "pairs", items: isStaged("pairs-fill") ? _boardFill(words) : words.slice(0, 6), arc: true, lap: true });
   }
   return qs;
 }
