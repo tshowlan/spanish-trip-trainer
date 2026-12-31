@@ -1312,30 +1312,44 @@ function _joinReply(q, rq, goNext) {
   const silent = run.soundOff || state.sound === false || !("speechSynthesis" in window);
   const voices = isStaged("exchange-voices"), said = rq.es, meaning = rq.en;
   const live = () => !!(run && run.qs && run.qs[run.idx] === q && document.body.contains(qb));
-  const sayThem = () => speak(said, undefined, voices ? { who: "them" } : undefined);
-  // their line: the replay and, once picked, the words
-  const row = el(`<div class="played-line join-row"></div>`);
-  // the replay is the exchange's, as on They answer: your line, then theirs
-  const hearBoth = () => { if (silent) return; speak(item.es, undefined, { onend: () => setTimeout(() => { if (live()) sayThem(); }, 700) }); };
-  row.appendChild(audioControl(hearBoth));
-  // THE CHOICES KEEP CLEAR OF THEIR LINE (Tom's two screenshots 12/31: "The built and typed design is clipping into each other"). The
-  // choices are centred on a fixed line, and their row sat wherever the sentence or the reveal ended, so the two met. The row now
-  // takes its place first, and the choices are pushed down by exactly what it needs (18 points of air), again after a pick or a note.
-  const fit = () => { const ch = qb.querySelector(".join-choices"), an = qb.querySelector(":scope > .answers"); if (!ch || !an) return; const need = Math.round(row.getBoundingClientRect().bottom + 18 - ch.getBoundingClientRect().top); if (need > 0) an.style.marginTop = ((parseFloat(an.style.marginTop) || 0) + need) + "px"; };
-  const text = el(`<span class="jr-text jr-wait">They answer</span>`); row.appendChild(text);
-  if (silent) { text.textContent = said; text.classList.remove("jr-wait"); }
+  const sayThem = slow => speak(said, slow ? 0.55 : undefined, voices ? { who: "them" } : undefined);
+  const pulseMs = Math.min(4000, 700 + said.length * 75);   // the speaker shows it is playing for about as long as their line takes
+  /* THEIR STAGE (Tom 12/31, on v792: "we need the sound icon to be visually showing its playing the response like the other exercises and
+     should it also be bigger and in the middle like the other exercise too? And they answer on the left of the icon"). The same control
+     They answer has: the large speaker with its speed pill, in the middle, turning to moving bars while their reply plays; "They answer"
+     on its left. A tap replays the exchange, your line then theirs. After the pick it gives way to their words with a small replay, as
+     on They answer. The holder keeps its height through that change, so the choices under it never move. */
+  const holder = el(`<div class="join-stage"></div>`);
+  let ctl = null;
+  const hearBoth = slow => { if (silent) return; speak(item.es, undefined, { onend: () => setTimeout(() => { if (live()) { if (ctl) ctl._pulse(pulseMs); sayThem(slow); } }, 700) }); };
+  const toldLine = () => {   // their words, and a replay of their line alone
+    const pl = el(`<div class="played-line"></div>`);
+    if (!silent) pl.appendChild(audioControl(() => sayThem()));
+    const t = el(`<span></span>`); t.textContent = said; pl.appendChild(t);
+    holder.innerHTML = ""; holder.appendChild(pl); setTimeout(() => pl.classList.add("show"), 20);
+  };
+  if (silent) toldLine();
+  else {
+    const stage = el(`<div class="js-row"><span class="js-label">They answer</span></div>`);
+    ctl = audioControl(hearBoth, { speed: true });
+    stage.appendChild(ctl);   // the speaker takes the middle column and its speed pill the third (styles.css), so the speaker itself is centred
+    holder.appendChild(stage);
+  }
+  // THE CHOICES KEEP CLEAR OF THEIR LINE (Tom's two screenshots 12/31: "The built and typed design is clipping into each other"): the
+  // stage takes its place first, and the choices are pushed down by exactly what it needs (18 points of air), again after a note.
+  const fit = () => { const ch = qb.querySelector(".join-choices"), an = qb.querySelector(":scope > .answers"); if (!ch || !an) return; const need = Math.round(holder.getBoundingClientRect().bottom + 18 - ch.getBoundingClientRect().top); if (need > 0) an.style.marginTop = ((parseFloat(an.style.marginTop) || 0) + need) + "px"; };
   if (!rq._shuffled) { rq.options = shuffle(rq.options.slice()); rq._shuffled = true; }
   const okIndex = rq.options.indexOf(meaning), choices = el(`<div class="choices join-choices"></div>`);
   let done = false, shown = false, themSaid = false;
-  const themOnce = () => { if (themSaid || done || !live()) return; themSaid = true; sayThem(); };
+  const themOnce = () => { if (themSaid || done || !live()) return; themSaid = true; if (ctl) ctl._pulse(pulseMs); sayThem(); };
   rq.options.forEach((lab, i) => {
     const c = el(`<button class="choice"></button>`); c.textContent = lab;
     c.addEventListener("click", () => {
-      if (done || !live()) return; done = true;
+      if (done || !live() || !choices.classList.contains("show")) return; done = true;
       const ok = i === okIndex, id = itemId(item);
       [...choices.children].forEach((ch, j) => ch.classList.add(j === okIndex ? "correct" : (ch === c ? "wrong" : "dim")));
       if (!ok) setTimeout(() => { c.classList.remove("wrong"); c.classList.add("dim"); }, 900);
-      text.textContent = said; text.classList.remove("jr-wait");
+      if (!silent) toldLine();
       if (!ok) { run.wrong++; if (run.missed) run.missed.set(id, item); }
       recordAnswer(id, ok, { mode: "reply_hear" });
       if (typeof _replyKey === "function" && !run.lab) { const sr = id && state.learn && state.learn[id]; if (sr) { const h = sr.heard || [], k = _replyKey(said); if (!h.includes(k)) sr.heard = h.concat(k).slice(-12); } }
@@ -1348,31 +1362,38 @@ function _joinReply(q, rq, goNext) {
     });
     choices.appendChild(c);
   });
+  /* THE SECOND PART ARRIVES, IT DOES NOT POP (Tom 12/31: "we need a way for the 3 buttons to show up more cleanly ... right now they appear
+     abruptly"). The tiles and the dotted block fade out over 0.18 s; then their stage and the three choices fade in where they will stay,
+     over 0.3 s. Fades only, on layers that are kept, so nothing shifts when a fade ends. */
   const go = () => {
     if (shown || !live()) return; shown = true;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // a typed line: the keyboard steps down for the choices
     const typed = qb.classList.contains("typed-lap"), top = qb.querySelector(".top");
-    let answers = qb.querySelector(":scope > .answers");
-    if (!answers) { answers = el(`<div class="answers at63"></div>`); qb.appendChild(answers); }
-    answers.className = "answers at63"; answers.innerHTML = ""; answers.appendChild(choices);
-    const nextBlock = qb.querySelector(".combo-next"); if (nextBlock) nextBlock.remove();   // the waiting block gives way to their line and the choices
+    const bank = qb.querySelector(".bank"), nextBlock = qb.querySelector(".combo-next");
+    [bank, nextBlock].forEach(n => { if (n) { n.style.transition = "opacity 180ms ease"; n.style.opacity = "0"; } });
     const st = qb.querySelectorAll(".combo-steps .cs"); if (st.length === 2) { st[0].classList.remove("on"); st[0].classList.add("done"); st[1].classList.add("on"); }
-    if (typed && top) top.appendChild(row);
-    else { qb.appendChild(row); row.classList.add("at-line"); }   // under the built sentence, clear of the choices
-    const place = () => {   // the sentence is still growing into its final size for half a second: placed now, and again once it has settled
+    const place = () => {
       if (!live()) return;
-      if (row.classList.contains("at-line")) { const ans = qb.querySelector(".build-answer"), q0 = qb.getBoundingClientRect().top; row.style.top = Math.round(ans ? ans.getBoundingClientRect().bottom - q0 + 22 : 0) + "px"; }
+      if (holder.classList.contains("at-line")) { const ans = qb.querySelector(".build-answer"), q0 = qb.getBoundingClientRect().top; holder.style.top = Math.round(ans ? ans.getBoundingClientRect().bottom - q0 + 22 : 0) + "px"; }
       fit();
     };
-    place(); setTimeout(place, 450); setTimeout(place, 800);
-    setTimeout(() => row.classList.add("show"), 20);
+    setTimeout(() => {
+      if (!live()) return;
+      if (nextBlock) nextBlock.remove();
+      let answers = qb.querySelector(":scope > .answers");
+      if (!answers) { answers = el(`<div class="answers at63"></div>`); qb.appendChild(answers); }
+      answers.className = "answers at63"; answers.innerHTML = ""; answers.appendChild(choices);
+      if (typed && top) top.appendChild(holder); else { qb.appendChild(holder); holder.classList.add("at-line"); }   // under the built sentence, clear of the choices
+      place();
+      setTimeout(() => { holder.classList.add("show"); choices.classList.add("show"); }, 30);
+      setTimeout(place, 500);
+    }, 200);
   };
-  // THE SECOND PART SHOWS AT ONCE; THEIR REPLY WAITS FOR YOUR LINE (Tom 12/31: "it seems the response starts before you know the second
-  // part of the exercise exists"). Before, their row and the choices arrived together with their voice. Now they arrive as the build
-  // resolves, your line is said, and theirs follows 0.7 s after it ends, as on They answer.
+  // THE SECOND PART SHOWS FIRST; THEIR REPLY WAITS FOR YOUR LINE (Tom 12/31: "it seems the response starts before you know the second
+  // part of the exercise exists"). It arrives as the build resolves, your line is said, and theirs follows 0.7 s after it ends.
   setTimeout(go, 250);
   if (silent) return;
-  if (q.noAudio) setTimeout(themOnce, 1100);   // a listen-and-build: the line was just heard, it is not said again
+  if (q.noAudio) setTimeout(themOnce, 1300);   // a listen-and-build: the line was just heard, it is not said again
   else { setTimeout(() => { if (live()) speak(item.es, undefined, { onend: () => setTimeout(themOnce, 700) }); }, 250); setTimeout(themOnce, 6000); }   // the timer is the net if the voice never reports its end
 }
 let _reviewHeard = null;   // the replies heard in this review's composition: never the same one twice in a play (Tom 11/4: Ahora mismo twice running)

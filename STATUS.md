@@ -2080,6 +2080,28 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v793 (2026-12-31): the combined exercise's second half: the large speaker that shows it is playing, and a fade for the choices (inside staged `exchange-one`)
+Tom, on v792: "i like it but i think we need the sound icon to be visually showing its playing the response like the other exercises and
+should it also be bigger and in the middle like the other exercise too? And they answer on the left of the icon. and we need a way for the
+3 buttons to show up more cleanly. I dont know if the right way is if they materialize from the dotted block or materialize where they are
+but right now they appear abruptly". Nothing live changed.
+
+- **Their stage** (`_joinReply` rewritten; `.join-stage` in styles.css): the control They answer uses, 64 points, exactly centred (its
+  group is `display: contents`, so the speaker is the row's middle column and the speed pill sits beside it), "They answer" at the
+  left. It turns to moving bars while their reply plays (`_pulse`, for about the length of their line). A tap replays the exchange.
+  After the pick it gives way to their words with a small replay, as on They answer; the holder keeps 64 points, so the choices do
+  not move.
+- **The arrival:** the tiles and the dotted block fade out over 0.18 s; then the stage and the three choices fade in where they stay,
+  over 0.3 s, on kept layers (`will-change: opacity`). I chose "where they are" over "from the block": the block sits low under the
+  tiles and the choices sit higher, so growing one into the other would be a move across the screen. A choice cannot be tapped until
+  it has arrived.
+
+**Checked (preview only, 393 and 375 wide; the voice stood in by a stub):** built: sentence ends 392, stage 414 to 478, choices 496 to
+673, Continue 788; typed: stage 379 to 443, choices 461 to 638; the speaker's centre is the screen's (197 of 393) and it carries the
+playing class while their line is out; the voices run you then them; after the pick the stage reads their words and neither it nor the
+choices moved; everything inside the screen at 375. Staging off: unchanged. Joined check passed. Not judged: the fades and the bars in
+motion, which the preview cannot show.
+
 ## v792 (2026-12-31): the combined exercise: Steps kept, one dotted block for what is next (inside staged `exchange-one`)
 Tom: "i like the steps design but then for slots i like how we are showing something coming up but the three blocks dont directly indicate
 the exercise despite its attempt. I think just one block of dotted lines showing that something is next might be better". Nothing live
