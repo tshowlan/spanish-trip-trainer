@@ -1613,15 +1613,19 @@ function pairsTune(n, kind) {
   if (n >= 4) { d[n - 2] = 4; if (d[n - 3] === 4) d[n - 3] = 5; }
   return d.map(x => S[x]).concat(12);
 }
-// THE BOARD'S CHORDS (pick "chords", audio.js): E minor, then C, G, D, one a match; the last pair always lands home on the higher G.
-// The shape is Tom's (v806): up, up, down, then up again. So a long board does not go back to the low E minor after D (that would be
-// down twice); it takes C, G, D again, and five pairs is the full turn and home (Em C G D G); eight is Em C G D C G D G.
-function pairsChord(n, i) { const TURN = ["ch_IV", "ch_I", "ch_V"]; return i >= n - 1 ? "ch_home" : i === 0 ? "ch_vi" : TURN[(i - 1) % TURN.length]; }
+// THE BOARD'S CHORDS (pick "chords", audio.js): the song's own order, one chord a match: E minor, C, G, D, then E minor, C, G again,
+// each a shape higher the second time (v808, Tom: the seventh of eight went down, "odd"; the song has G there). The last pair always
+// lands home on G: five pairs is Em C G D G; eight is Em C G D Em C G and a last, highest G. Every move but G to D goes up.
+function pairsChord(n, i) {
+  const at = k => k < 4 ? ["ch_vi", "ch_IV", "ch_I", "ch_V"][k] : ["ch_vi2", "ch_IV2", "ch_home"][(k - 4) % 3];
+  if (i < n - 1) return at(i);
+  return n >= 2 && at(n - 2) === "ch_home" ? "ch_top" : "ch_home";   // home, or one higher when the chord before it is already home's
+}
 function labTune(n, kind) {   // the tune of a board of n pairs, a note every 0.45 s (the first inside the tap, so the phone lets it sound)
   if (kind === "chords") {   // a chord every 0.6 s; if the clips are still being baked (the first press), a short wait first
     ensureChordClips(); let i = 0;
     const step = () => { playSound("correct", { clip: pairsChord(n, i) }); if (++i < n) setTimeout(step, 600); };
-    if (_clips.ch_home) step(); else setTimeout(step, 250);
+    if (_clips.ch_top) step(); else setTimeout(step, 250);
     return;
   }
   const t = pairsTune(n, kind); let i = 0;

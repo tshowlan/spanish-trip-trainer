@@ -2080,6 +2080,19 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v808 (2026-12-31): Chords follow the song's own order the second time round (still staged, entry 2)
+Tom: "Is the 7th note in the match 8 correct or consistent with the song ? I feel like it's odd for it to go down there".
+
+- **Answer:** no. The song loops E minor, C, G, D; its seventh chord is G. v806's rule (after D take C, G, D again) was Code's own,
+  made to avoid falling back to the low E minor, and it put D seventh.
+- **Now:** `pairsChord`: Em C G D, then Em C G in a higher shape (`ch_vi2` G4 B4 E5, `ch_IV2` C5 E5 G5, and `ch_home` D5 G5 B5 as the
+  second G), the last pair home; on eight, where the seventh is already home's shape, the last is `ch_top` (G5 B5 D6). Tops: B4 E5 G5
+  D5 | E5 G5 B5 | D6. Three, four and five pairs are as v806.
+
+**Checked (preview only):** eight chord clips made; the three new ones read back G4 B4 E5 / C5 E5 G5 / G5 B5 D6. The lab played six as
+Em C G D Em' home, seven as Em C G D Em' C' home, eight as Em C G D Em' C' G(home's shape) top. By the top notes every move goes up
+except G to D, at every size from three to eight, and no two neighbours share a top note. His ear on his phone decides. Joined check passed.
+
 ## v807 (2026-12-31): the tune entry plays every board size (Test Lab only, entry 2)
 Tom: "can u add the ability for me to select all the different amounts of matched pairs we show users. I want to ensure all of them sound
 good".

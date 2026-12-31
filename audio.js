@@ -136,7 +136,14 @@ const CHORD_NOTES = {
   ch_IV:   [392.00, 523.25, 659.25],   // C:        G4 C5 E5   (up)
   ch_I:    [493.88, 587.33, 783.99],   // G:        B4 D5 G5   (up)
   ch_V:    [369.99, 440.00, 587.33],   // D:        F#4 A4 D5  (down)
-  ch_home: [587.33, 783.99, 987.77],   // G, higher: D5 G5 B5  (up, and the highest: the chime's own top note)
+  ch_home: [587.33, 783.99, 987.77],   // G, higher: D5 G5 B5  (up: the chime's own top note)
+  // THE SECOND TIME ROUND (v808). Tom, on eight pairs: "Is the 7th note in the match 8 correct or consistent with the song? I feel like
+  // it's odd for it to go down there". It was not: v806 put D seventh (Code's rule, to avoid dropping back to E minor), where the song
+  // has G. The order is now the song's own, E minor C G D, E minor C G, and the second time round each chord sits one shape higher, so
+  // it keeps climbing after the D: E minor again is a step UP from D, and the seventh (G) goes up into home.
+  ch_vi2:  [392.00, 493.88, 659.25],   // E minor, higher: G4 B4 E5
+  ch_IV2:  [523.25, 659.25, 783.99],   // C, higher:       C5 E5 G5
+  ch_top:  [783.99, 987.77, 1174.66],  // G, highest:      G5 B5 D6  (only the last pair of an eight, whose seventh is already ch_home)
 };
 let _chordsAsked = false;
 function ensureChordClips() {
