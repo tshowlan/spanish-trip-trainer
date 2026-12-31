@@ -2080,6 +2080,25 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v805 (2026-12-31): the board's tune gains Chords (STAGED, inside `pairs-tune`, entry 2, a fourth picker setting)
+Tom, with a ten-second screen recording of a pop song's opening: "for the tunes, i was thinking something that was more of a jingle or
+like a chord progression. Is it possible to use the beginning of this song's chord progression as an option."
+
+- **Measured** (the recording's sound track, note strengths every 0.1 s, a pure-Python Goertzel over 54 semitones): E minor from 1.9 s,
+  C from 3.8, G from 5.7, D from 7.6 (the last the least sure: the sound stops at 8.6). About 1.9 s a chord. The common vi, IV, I, V.
+- **Taken:** the ORDER of the chords only. No melody, rhythm or sound of the recording. Voicings are Code's.
+- **Built:** `CHORD_NOTES` + `ensureChordClips()` (audio.js): five clips baked with `_renderClip` like the chime (three sine notes,
+  strummed 40 ms apart, peak 0.95), only when the pick is "chords". `playSound(kind, { clip })` plays another baked clip in the sound's
+  place, the plain one if it is not ready. `pairsChord(n, i)` (lesson.js): Em, C, G, D round again, the last pair `ch_home` (G higher).
+  The board's match handler and `labTune` take the pick. Entry 2: picker Before / Steps / Bounce / Chords, and Chords buttons.
+- One clip a chord, on the media lane: nothing new is asked of the phone (no two sounds at once).
+
+**Checked (preview only):** with another pick, no chord clip is made (correct, wrong, win only). With Chords: five clips, each 0.6 s at
+peak 0.95, and each clip's sound read back note by note: B4 E5 G5 / C5 E5 G5 / B4 D5 G5 / A4 D5 F#5 / D5 G5 B5, as written. Orders:
+three pairs Em C home; five Em C G D home; six Em C G D Em home; eight Em C G D Em C G home. A real board of six, matched by clicks,
+played exactly that order at rate 1, then the board's usual finishing chime. Steps still plays the plain chime at its six pitches.
+Sound itself cannot be judged in the preview: his ear on his phone. Joined check passed.
+
 ## v804 (2026-12-31): `review-shapes`, `price-euros`, `price-near` SHIPPED
 Tom: "Good to go (v803): 1. Review: by place is a visit, by ask is a drill [review-shapes]; 4. A price says its euros, where it is not already clear [price-euros]; 5. A heard price: the other choices are numbers too [price-near]". The tick did not say which wording for entry 4, so it was asked (one question): "Both".
 

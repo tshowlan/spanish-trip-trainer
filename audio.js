@@ -118,6 +118,30 @@ try {
   _renderClip([523.25, 659.25, 783.99, 1046.5].map((f, i) => [f, i * 0.11, 0.22, "sine", 0.4]), 0.8).then(el => _clips.win = el);
   _renderClip([[196, 0, 0.22, "triangle", 0.18]], 0.4).then(el => _clips.wrong = el);
 } catch (e) { /* no offline audio: dings degrade to silence, the app is unaffected */ }
+/* THE BOARD'S CHORDS (STAGED "pairs-tune", pick "chords"). Tom 12/31, with a ten-second recording of a pop song's opening: "i was thinking
+   something that was more of a jingle or like a chord progression. Is it possible to use the beginning of this song's chord
+   progression as an option". Measured from his recording (note strengths every tenth of a second): E minor, C, G, then D, about 1.9 s
+   each, the fourth the least sure as the recording stops a second into it. That is the common four-chord loop (vi, IV, I, V in G), free
+   to anyone; ONLY the order of the chords is taken. No melody, rhythm or sound of the recording is used: the voicings below are Code's.
+   Each chord is baked once as its own clip, like the chime (three sine notes, strummed low to high 40 ms apart, the chime's loudness), so
+   a chord is ONE clip on the media lane and needs nothing new of the phone. "home" is G again, voiced higher, for the board's last pair.
+   Baked only when the pick asks for them, so nothing is added for anyone else. */
+const CHORD_NOTES = {
+  ch_vi:   [493.88, 659.25, 783.99],   // E minor:  B4 E5 G5
+  ch_IV:   [523.25, 659.25, 783.99],   // C:        C5 E5 G5
+  ch_I:    [493.88, 587.33, 783.99],   // G:        B4 D5 G5
+  ch_V:    [440.00, 587.33, 739.99],   // D:        A4 D5 F#5
+  ch_home: [587.33, 783.99, 987.77],   // G, higher: D5 G5 B5 (the chime's own top note)
+};
+let _chordsAsked = false;
+function ensureChordClips() {
+  if (_chordsAsked) return; _chordsAsked = true;
+  try {
+    Object.keys(CHORD_NOTES).forEach(k => _renderClip(CHORD_NOTES[k].map((f, i) => [f, i * 0.04, 0.36, "sine", 0.3]), 0.6, 0.95).then(el => { _clips[k] = el; }).catch(e => console.warn("chord clip not made", k, e)));
+  } catch (e) { console.warn("chord clips not made", e); }
+}
+// a learner whose pick is Chords has them baked shortly after the app opens, so the first match of a board already plays a chord
+setTimeout(() => { try { if (typeof isStaged === "function" && isStaged("pairs-tune") && typeof labPick === "function" && labPick("pairstune", "steps") === "chords") ensureChordClips(); } catch (e) { console.warn("chord clips not asked for", e); } }, 1500);
 // NO background keeper loop here, ever: a playing media element stomps on iOS
 // speechSynthesis, and the voice outranks the ding (learned v210, reverted v211).
 // SINCE v727 the page asks for the ambient mode, so what follows describes the playback mode it used until then; in the ambient mode the
@@ -138,7 +162,7 @@ document.addEventListener("pointerdown", () => {
 }, { capture: true, passive: true });
 function playSound(kind, opts) {
   if (!state.sound) return;
-  const el = _clips[kind]; if (!el) return;
+  const el = (opts && opts.clip && _clips[opts.clip]) || _clips[kind]; if (!el) return;   // opts.clip: another baked clip in this sound's place (the board's chords); the plain one if it is not ready
   // iOS swallows the clip when it lands too close to active/ending TTS (Tom, 8/18: ding
   // plays if he waits, dies if he answers near the voice's end). A GRADE ding always means
   // the exercise is answered, so the phrase has done its job: cancel speech first, freeing

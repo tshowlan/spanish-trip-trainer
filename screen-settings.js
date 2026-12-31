@@ -775,8 +775,8 @@ const _learnSeg = (f, redraw) => after => _lookSeg(f, () => { redraw(); if (_loo
 // the board's tune: Before (the climb) and the two tunes, one row (staged pairs-tune, pick "pairstune")
 const _tuneSeg = after => _optSeg(
   () => isStaged("pairs-tune") ? labPick("pairstune", "steps") : "live",
-  v => { _lookSet("pairs-tune", v !== "live"); if (v !== "live") _keepPick("pairstune", v); },
-  [["live", "Before"], ["steps", "Steps"], ["bounce", "Bounce"]])(after);
+  v => { _lookSet("pairs-tune", v !== "live"); if (v !== "live") _keepPick("pairstune", v); if (v === "chords") ensureChordClips(); },
+  [["live", "Before"], ["steps", "Steps"], ["bounce", "Bounce"], ["chords", "Chords"]])(after);
 const LOOK_SECTIONS = [
   { f: "prices-hour", title: "1. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
@@ -784,9 +784,11 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
   { f: "pairs-tune", title: "2. Matched pairs: a small tune, not a climb", seg: _tuneSeg, rows: add => {
+    add.note("NEW in v805, Chords. Why: \u201ci was thinking something that was more of a jingle or like a chord progression. Is it possible to use the beginning of this song\u2019s chord progression as an option\u201d. Yes. I measured your recording: its opening goes E minor, C, G, then D, about two seconds each (the fourth is the least sure, the recording stops a second into it). That is the well-known four-chord loop, free for anyone to use. Only the order of the chords is taken; no melody, beat or sound from the song. With Chords on, each match plays one full chord in that order, and the last pair always lands home on a higher G. Five pairs is the full turn and home: Em, C, G, D, G. As before, you set the rhythm by when you match. The earlier note follows.");
     add.note("Why: your note, \u201cDo we need to go straight up in notes for matched pairs? Can we more so have it build a rhythm of some sorts instead. I can see it going up 8 notes being somewhat annoying but more so a jingle may not be\u201d. One limit first: a note plays when you make a match, so the app cannot set the rhythm; you do. What it can set is the shape of the tune. Two to hear, both ending on the top note: Steps goes two up and one back (six pairs: do mi re fa sol do). Bounce leaps and falls (do sol mi la sol do). Before is the straight climb. I cannot hear them, so this one is all yours: tell me the one you want, or that neither works.");
-    add.node(_btnRow("Hear six pairs. Sound on.", [["The climb", () => labTune(6, "climb")], ["Steps", () => labTune(6, "steps")], ["Bounce", () => labTune(6, "bounce")]]));
-    add.node(_btnRow("Hear eight pairs, the longest board.", [["The climb", () => labTune(8, "climb")], ["Steps", () => labTune(8, "steps")], ["Bounce", () => labTune(8, "bounce")]]));
+    add.node(_btnRow("Hear six pairs. Sound on.", [["The climb", () => labTune(6, "climb")], ["Steps", () => labTune(6, "steps")], ["Bounce", () => labTune(6, "bounce")], ["Chords", () => labTune(6, "chords")]]));
+    add.node(_btnRow("Hear eight pairs, the longest board.", [["The climb", () => labTune(8, "climb")], ["Steps", () => labTune(8, "steps")], ["Bounce", () => labTune(8, "bounce")], ["Chords", () => labTune(8, "chords")]]));
+    add.node(_btnRow("Chords on five pairs: the full turn, then home.", [["Chords, five pairs", () => labTune(5, "chords")]]));
     add.node(_btnRow("A real board with the tune the row above is set to. Nothing is recorded.", [["Play a board", () => labBoard(["Libre", "Ocupado", "a la izquierda"])]]));
   } },
 ];
