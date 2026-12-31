@@ -265,22 +265,8 @@ function _chapterFlowDeck(deck, rooms) {
   // deck: not on Learn, not in Coverage or Retention. A learner's history on their words keeps (state.learn is untouched).
   if (typeof isStaged === "function" && isStaged("old-chapters-off")) deck.stages = deck.stages.filter(st => st.pass <= 1);
 }
-/* A REPLY'S GLOSS, RE-WORDED (chat 12/31 §4: where the literal meaning reads as plain English, it is the gloss). STAGED "digame-gloss":
-   "Sí, dígame" is "Yes, tell me" everywhere it is a reply (Help and the Table), in place of "Yes, go ahead", which Tom stopped on
-   ("Is yes go ahead a real response you would get?"). The pack's words are set from the switch each time the deck is built, in both
-   directions, so a flip in the Test Lab shows at once. When it ships, the pack's own line changes and this leaves. */
-const GLOSS_FIXES = [{ f: "digame-gloss", es: "S\u00ed, d\u00edgame", was: "Yes, go ahead", now: "Yes, tell me" }];
-function applyGlossFixes() {
-  const seen = new WeakSet();
-  const walk = n => {
-    if (!n || typeof n !== "object" || seen.has(n)) return; seen.add(n);
-    if (Array.isArray(n) && typeof n[0] === "string" && typeof n[1] === "string") { GLOSS_FIXES.forEach(g => { if (n[0] === g.es && (n[1] === g.was || n[1] === g.now)) n[1] = (typeof isStaged === "function" && isStaged(g.f)) ? g.now : g.was; }); return; }
-    (Array.isArray(n) ? n : Object.values(n)).forEach(walk);
-  };
-  try { walk(typeof CONTENT !== "undefined" ? CONTENT : null); } catch (e) { console.warn("gloss fixes not applied", e); }
-}
+// ("S\u00ed, d\u00edgame" = "Yes, tell me": SHIPPED v787 in the pack's own lines; the switch's helper left with it.)
 function rebuildDeck() {
-  applyGlossFixes();
   const p = state.profile;
   DECK = { stages: [] };
   activePack().stages.forEach(st => {

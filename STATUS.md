@@ -2080,6 +2080,25 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v787 (2026-12-31): SEVEN SHIPPED on Tom's ticks: review's law is live
+Tom pasted "Good to go (v786)" for `pairs-fill`, `review-law`, `review-board`, `review-miss-back`, `reply-note`, `digame-gloss`,
+`listen-anchored`. Shipped exactly those (keys out of STAGED, a SHIPPED line each). Still staged, box renumbered: 1 `review-shapes`,
+2 `prices-hour`.
+
+- **Recommended is now the law's:** a board of six first, eight lines each produced once, a reply after every sentence, the last
+  exercise a reply; a miss returns once at the end with the hint open.
+- **By place and By ask on the live sheet** still hand their lines to the same composer (the visit and the drill are `review-shapes`,
+  not ticked), so they too open on a board and play each line once, over that place's or that ask's lines.
+- **"Sí, dígame" = "Yes, tell me"** is now in curriculum.js itself (two replies); `applyGlossFixes` and its list are deleted from engine.js.
+- **A reply's note** is live as a mechanism; no line carries one until the four Word for word drafts are settled.
+- OWED: the teaching deck's recipe slides (done the same hour, see below); housekeeping of the old sides of today's and yesterday's
+  switches; chat's answers to the six readings (ledger, v784).
+
+**Checked (preview only, staging OFF):** the seven read on, the two read off; Recommended composes 11 exercises for 8 lines, board of six
+first, a reply last, each line once, no hear and pick; a By place pile composes the same way; the pack holds "Yes, tell me" twice and
+"Yes, go ahead" nowhere; What did you hear? draws in the pinned layout. Staging on: two entries, every button inside the box.
+Joined check passed.
+
 ## v786 (2026-12-31): `played-still` WITHDRAWN (a wrong reading); What did you hear? for a word redrawn in today's layout (staged `listen-anchored`, entry 9)
 Tom, two more recordings: "Was this once exercise just an old design in general? Why do they selections jump up like that and why doesn't
 this one have the pop up vs the other ones we reviewed earlier. Also the slide up does exist in other exercises like this esta libre
