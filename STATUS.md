@@ -2080,6 +2080,25 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v810 (2026-12-31): two voices between Chords and Plucked; Steps and Bounce taken out (STAGED, `pairs-tune`, entry 2)
+Tom: "plucked is a little too far. Lets create an option in the middle that uses the decay from plucked and the sound of chords. and
+Maybe another option that could use a sound thats in the middle of those two if thats possible".
+
+- **Withdrawn, same build** (Tom, while it was being checked: "u can take out step and bounce"): the Steps and Bounce picks, their
+  buttons and their code. `pairsVoice()` reads the pick; an old pick of Steps or Bounce reads as Chords. `pairsTune` keeps only the
+  climb, for the lab's compare button. Entry title: "Matched pairs: chords, not a climb".
+- **Built:** `CHORD_VOICES` (audio.js) replaces the two special cases: `chords` (ch_, as before), `ring` (rg_: one pure tone a note,
+  Plucked's 1.8 s ring, the beep's 20 ms rise and 40 ms strum), `mid` (md_: the ring, Plucked's twin and harmonics at half loudness, a
+  12 ms rise, 32 ms strum), `pluck` (pk_, as v809). `ensureChordClips(kind)` bakes any of them, only for its own pick; lesson.js reads
+  the voice's prefix. Picker: Before / Chords / Chords, ringing / Halfway / Plucked; the same four on the hear row, with The climb.
+
+**Checked (preview only; the clips' own samples read back, the E minor chord of each voice):** all four at peak 0.95, none clipped.
+Still sounding at half a second, as a share of the loudest: Chords 0, Ringing 16, Halfway 10, Plucked 6. Brightness (2nd harmonic of
+the low note): Chords 2, Ringing 1, Halfway 17, Plucked 27. Strength in the first 20 ms: 26, 16, 48, 56. So Ringing is the beep's tone
+with the long ring, and Halfway sits between on tone and strike. The lab played four pairs in each new voice from its own clips; The
+climb still plays the plain chime. An old pick of Steps reads as Chords; a non-chord pick bakes nothing. Picker and rows draw as listed.
+How they SOUND is his ear's call. Joined check passed.
+
 ## v809 (2026-12-31): Plucked, the chords in a voice nearer the song's instrument (STAGED, a fifth setting of `pairs-tune`, entry 2)
 Tom: "also is there a way to make the beeps more similar to the instrument? i guess its giving me metallic guitar or something. I know
 we dont want to change the sound completely to that but something closer. and def make this a separate option to compare".

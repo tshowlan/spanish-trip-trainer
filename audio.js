@@ -153,25 +153,33 @@ const CHORD_NOTES = {
    So each note here is built from parts, as a plucked string is: the note; a twin a hair sharp (the shimmer); its 2nd, 3rd and 4th
    harmonics, each quieter and dying sooner; a short glint of the 6th. Struck in 6 ms, strummed 25 ms apart, ringing about a second (first cut rang 1.3; the recording's rings longer, so 1.8).
    Same chords, same order as "chords"; only the voice differs. Not a copy of the instrument: a beep moved toward it. */
-const PLUCK_PARTS = [   // [times the note, loudness, seconds it rings]
-  [1, 0.30, 1.80], [1.003, 0.12, 1.80], [2, 0.15, 0.95], [3, 0.08, 0.55], [4, 0.045, 0.32], [6, 0.03, 0.14],
-];
+/* FOUR VOICES FOR THE SAME CHORDS (v810). Tom, on Plucked: "plucked is a little too far. Lets create an option in the middle that uses the
+   decay from plucked and the sound of chords. and Maybe another option that could use a sound thats in the middle of those two if thats
+   possible". So, from plain to plucked, each its own pick and its own set of baked clips:
+     chords  the beep: one pure tone a note, gone in a third of a second                          (clips ch_*)
+     ring    the beep's pure tone, with Plucked's long ring: the sound of Chords, the decay of Plucked  (rg_*)
+     mid     halfway in tone as well: the long ring, and Plucked's brightness and shimmer at half strength, a strike halfway  (md_*)
+     pluck   the full plucked string                                                             (pk_*)
+   A part is [times the note, loudness, seconds it rings]; atk = seconds to full loudness; strum = seconds between a chord's notes. */
+const CHORD_VOICES = {
+  chords: { pre: "ch_", len: 0.6,  atk: 0.02,  strum: 0.04,  parts: [[1, 0.30, 0.36]] },
+  ring:   { pre: "rg_", len: 1.45, atk: 0.02,  strum: 0.04,  parts: [[1, 0.30, 1.80]] },
+  mid:    { pre: "md_", len: 1.45, atk: 0.012, strum: 0.032, parts: [[1, 0.30, 1.80], [1.003, 0.06, 1.80], [2, 0.075, 0.95], [3, 0.04, 0.55], [4, 0.022, 0.32], [6, 0.015, 0.14]] },
+  pluck:  { pre: "pk_", len: 1.45, atk: 0.006, strum: 0.025, parts: [[1, 0.30, 1.80], [1.003, 0.12, 1.80], [2, 0.15, 0.95], [3, 0.08, 0.55], [4, 0.045, 0.32], [6, 0.03, 0.14]] },
+};
 const _chordsAsked = {};
-function ensureChordClips(kind) {   // kind: "chords" (the beeps, clips ch_*) or "pluck" (clips pk_*)
-  kind = kind === "pluck" ? "pluck" : "chords";
-  if (_chordsAsked[kind]) return; _chordsAsked[kind] = true;
+function ensureChordClips(kind) {   // bakes one voice's eight clips, once; nothing for a pick that is not a chord voice
+  const v = CHORD_VOICES[kind]; if (!v || _chordsAsked[kind]) return; _chordsAsked[kind] = true;
   try {
     Object.keys(CHORD_NOTES).forEach(k => {
-      const notes = kind === "pluck"
-        ? CHORD_NOTES[k].flatMap((f, i) => PLUCK_PARTS.map(([mul, gain, ring]) => [f * mul, i * 0.025, ring, "sine", gain, 0.006]))
-        : CHORD_NOTES[k].map((f, i) => [f, i * 0.04, 0.36, "sine", 0.3]);
-      const name = kind === "pluck" ? k.replace("ch_", "pk_") : k;
-      _renderClip(notes, kind === "pluck" ? 1.45 : 0.6, 0.95).then(el => { _clips[name] = el; }).catch(e => console.warn("chord clip not made", name, e));
+      const name = k.replace("ch_", v.pre);
+      const notes = CHORD_NOTES[k].flatMap((f, i) => v.parts.map(([mul, gain, ring]) => [f * mul, i * v.strum, ring, "sine", gain, v.atk]));
+      _renderClip(notes, v.len, 0.95).then(el => { _clips[name] = el; }).catch(e => console.warn("chord clip not made", name, e));
     });
   } catch (e) { console.warn("chord clips not made", e); }
 }
-// a learner whose pick is one of the chord tunes has them baked shortly after the app opens, so the first match of a board already plays a chord
-setTimeout(() => { try { const k = typeof isStaged === "function" && isStaged("pairs-tune") && typeof labPick === "function" ? labPick("pairstune", "steps") : ""; if (k === "chords" || k === "pluck") ensureChordClips(k); } catch (e) { console.warn("chord clips not asked for", e); } }, 1500);
+// a learner whose pick is one of the chord voices has them baked shortly after the app opens, so the first match of a board already plays a chord
+setTimeout(() => { try { if (typeof isStaged === "function" && isStaged("pairs-tune") && typeof labPick === "function") ensureChordClips(typeof pairsVoice === "function" ? pairsVoice() : labPick("pairstune", "chords")); } catch (e) { console.warn("chord clips not asked for", e); } }, 1500);
 // NO background keeper loop here, ever: a playing media element stomps on iOS
 // speechSynthesis, and the voice outranks the ding (learned v210, reverted v211).
 // SINCE v727 the page asks for the ambient mode, so what follows describes the playback mode it used until then; in the ambient mode the
