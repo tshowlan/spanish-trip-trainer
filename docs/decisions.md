@@ -584,3 +584,4 @@ luminous law.)
 - 2026-12-31 — SHIPPED v787 on Tom's ticks: review's law (review-law, review-board, review-miss-back), pairs-fill, reply-note, digame-gloss (now the pack's own words), listen-anchored.
 - 2026-12-31 — SHIPPED v789 on Tom's tick: rq-clean (the Previous sessions recommended pop-up, drawn clean). His taste for a pop-up: a mark, a big centred title, one centred paragraph, one wide button, air.
 - 2026-12-31 — SHIPPED v794 on Tom's ticks: exchange-one as Steps + block (a right build in a review keeps its screen and their answer plays there) and the Word for word note on ¿Qué pasa?.
+- 2026-12-31 — MEASURED on Tom's iPhone (the eight-box test): AutoFill Contact is offered on every text field, whatever the words near it; type=search, a meaningless name, an aria-label, autocomplete one-time-code and a textarea do not remove it. The search-style fix (v794) is withdrawn.

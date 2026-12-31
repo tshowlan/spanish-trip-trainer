@@ -1290,19 +1290,9 @@ function _replyNoteFor(rq, miss) {   // a reply's Word for word note: first hear
    the pick: steps (the 1 and 2 marker over the title, the 2 lighting when it is its turn) and block (the marker, and ONE dotted block
    under the tiles or the typed line, carrying the same 2 Their answer). The second part shows the moment the first is right, and their
    reply still waits for your line to finish. The words are Code's drafts. */
-/* THE TYPING FIELDS ARE NOT A FORM (STAGED "no-autofill"). Tom 12/31: "the type the answer question is giving my phone the option to autofill
-   my contact (my address). Is that something we can turn off?". Every field already carried autocomplete="off", which the iPhone's
-   keyboard does not always honour: it guesses what a field is for from its type, its name and the words near it (a guess of Code's: the
-   place line "ON THE STREET" sits right above the field). The known remedies, applied together: a search-style field (the phone offers
-   no contact details there), a name that means nothing, and a plain Done key. The look is held by styles.css. UNPROVEN until his phone. */
-function _noAutofill(input) {
-  if (!input || !isStaged("no-autofill")) return;
-  try {
-    input.type = "search"; input.name = "tf" + Math.random().toString(36).slice(2, 9);
-    input.setAttribute("autocomplete", "off"); input.setAttribute("enterkeyhint", "done"); input.setAttribute("inputmode", "text");
-    input.setAttribute("aria-autocomplete", "none"); input.setAttribute("data-form-type", "other");
-  } catch (e) { console.warn("no-autofill not applied", e); }
-}
+/* (no-autofill, v794: WITHDRAWN at v798. Marking the typing fields as search-style with a meaningless name did not stop the iPhone offering
+   Tom's contact, and his run of the Test Lab's eight boxes showed the option on EVERY box, whatever the words near it. Nothing page-side
+   has worked yet; the Test Lab holds a second test.) */
 function _comboLook(q, anchored) {
   if (!anchored || !q || !q.joinNext || !run || !run.review || !isStaged("exchange-one")) return null;
   const nx = run.qs[run.idx + 1];
@@ -1389,7 +1379,14 @@ function _joinReply(q, rq, goNext) {
     const st = qb.querySelectorAll(".combo-steps .cs"); if (st.length === 2) { st[0].classList.remove("on"); st[0].classList.add("done"); st[1].classList.add("on"); }
     const place = () => {
       if (!live()) return;
-      if (holder.classList.contains("at-line")) { const ans = qb.querySelector(".build-answer"), q0 = qb.getBoundingClientRect().top; holder.style.top = Math.round(ans ? ans.getBoundingClientRect().bottom - q0 + 22 - room : 0) + "px"; }
+      if (holder.classList.contains("at-line")) {
+        // THE SENTENCE'S FINAL FOOT, NOT ITS FOOT RIGHT NOW (found in the preview, v798): while the built words grow into the sentence the
+        // row can stand two rows tall for a moment, and a stage placed then stayed 54 points too low. The finished height is read from a
+        // hidden copy already in its final shape (the fuse's own method), so the stage is right whenever this runs.
+        const ans = qb.querySelector(".build-answer"), q0 = qb.getBoundingClientRect().top; let foot = 0;
+        if (ans) { const c = ans.cloneNode(true); c.classList.add("fused", "snap"); c.style.cssText += ";visibility:hidden;pointer-events:none;transition:none"; ans.parentElement.appendChild(c); foot = ans.getBoundingClientRect().top + c.getBoundingClientRect().height - q0; c.remove(); }
+        holder.style.top = Math.round(ans ? foot + 22 - room : 0) + "px";
+      }
       fit();
     };
     setTimeout(() => {
@@ -3360,7 +3357,7 @@ function renderMachineDrill(q) {
       // THE INPUT CLIMB: a climbed filler is TYPED into the slot; tiles serve the rest
       if (q.inputForm ? q.inputForm === "typed" : _inputClimbed(current.item)) {
         tray.style.display = "none";
-        const inp = el(`<input class="slot-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the word">`); _noAutofill(inp);
+        const inp = el(`<input class="slot-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the word">`);
         inp.style.width = Math.max(6, current.p.filler.length + 2) + "ch";   // sized to the answer, sentence stays one line
         slotEl.innerHTML = "";
         slotEl.appendChild(inp);
@@ -3476,7 +3473,7 @@ function renderWeld(q) {
   if (q.inputForm ? q.inputForm === "typed" : _inputClimbed(item)) {   // ruling 7: the form was fixed at composition when staged
     // the climb: tiles retire, the keyboard serves (typed weld; typo/accent tolerance,
     // standard resolution + correction). The cue chrome stays - the task is unchanged.
-    const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`); _noAutofill(input);
+    const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`);
     stage.appendChild(input);
     if (anchored) { q.esOnStage = true; q.onResolve = () => {   // the right answer shown in full, wrapping (an input cannot wrap: Tom 11/4, the Table line cut off)
       input.value = target; input.readOnly = true; input.blur();
@@ -3724,7 +3721,7 @@ function renderType(q) {
   coldEffortNote(body);                                // §4c.5 one-time cold-production framing
   body.appendChild(el(`<div class="prompt">${item.en}</div>`));
   body.appendChild(el(`<div class="prompt-sub">Accents and capitals don't matter.</div>`));
-  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`); _noAutofill(input);
+  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`);
   body.appendChild(input);
   setTimeout(() => input.focus(), 50);
   const f = footer(`<button class="btn" id="check" disabled>Check</button>`);
@@ -3750,7 +3747,7 @@ function renderListen(q) {
   stage.appendChild(hint);
   body.appendChild(stage);
   setTimeout(() => play._fire(), 350);                 // [tune] autoplay-on-entry
-  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe en español…">`); _noAutofill(input);
+  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe en español…">`);
   body.appendChild(input);
   setTimeout(() => input.focus(), 50);
   // resolution: the typed input MATURES to canonical es in place (forgiveness silent);
@@ -4915,7 +4912,7 @@ function renderClose(q) {
   body.appendChild(el(`<div class="close-prompt">${q.type === "close" ? `Say it in Spanish: “${item.en}”` : q.prompt}</div>`));
   if (q.swapHtml) body.appendChild(el(`<div class="swap-line">${q.swapHtml}</div>`));
   const wrap = el(`<div class="tiwrap es-stage"><span class="sweep3"></span></div>`);
-  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`); _noAutofill(input);
+  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`);
   wrap.insertBefore(input, wrap.firstChild);
   body.appendChild(wrap);
   setTimeout(() => input.focus(), 50);
@@ -5043,7 +5040,7 @@ function renderAudioCloze(q) {
   setTimeout(() => play._fire(), 350);
   const shown = words.map((w, i) => i === idx ? `${lead}<span class="blank sc-blank" id="sc-blank">---</span>${trail}` : w).join(" ");
   body.appendChild(el(`<div class="prompt es-stage-line">${shown}</div>`));
-  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="La palabra que falta…">`); _noAutofill(input);
+  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="La palabra que falta…">`);
   body.appendChild(input);
   setTimeout(() => input.focus(), 50);
   q.esOnStage = true;                              // the completed sentence is the es reveal (no-repeat §3.7)
@@ -5567,6 +5564,18 @@ function resolveCorrect(item, q, info) {
     const fits = () => topEl.getBoundingClientRect().bottom <= ansEl.getBoundingClientRect().top - 6;
     if (!fits()) { const nt = grown.querySelector(".res-note"); if (nt) nt.remove(); }
     if (!fits()) { grown.classList.add("grown-below"); qb.appendChild(grown); }
+  }
+  /* THE TRANSLATION SITS BY ITS SENTENCE (inside STAGED combo-clear; Tom's screenshot 12/31, the listening form on the combined screen:
+     "Shouldn't the translation be closer to the Spanish words?"). v797 let the English be born under the title, a long way above the
+     sentence it translates. It now sits just above the built sentence (8 points over the row), and fades in there. Only the listening
+     form reveals English after the answer; the built and typed forms show it from the start as the line you translate. */
+  if (joined && isStaged("combo-clear")) {
+    const en0 = grown.querySelector(".res-en"), ansRow = qb.querySelector(":scope > .build-answer");
+    if (en0 && ansRow) {
+      const je = el(`<div class="res-en join-en"></div>`); je.textContent = en0.textContent; en0.remove(); qb.appendChild(je);
+      je.style.top = Math.round(ansRow.offsetTop - je.offsetHeight - 8) + "px";
+      setTimeout(() => je.classList.add("show"), 30);
+    }
   }
   requestAnimationFrame(() => requestAnimationFrame(() => grown.classList.add("show")));
   // the exit is the learner's tap (Pacing Rule) — so the tap must be ON SCREEN: tall

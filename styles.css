@@ -3390,13 +3390,9 @@ html.look-rq-clean .rq-whisper { margin: 0 auto 26px; max-width: 300px; font-siz
 #qbody.anchored > .combo-next.at-foot { position: absolute; left: 0; right: 0; top: calc(84dvh - var(--qtop, 90px)); }
 #qbody.anchored .top > .combo-next { margin-top: 18px; }
 
-/* no-autofill (staged v794): a search-style field keeps the look of the text field it replaces */
-.text-input[type="search"], .slot-input[type="search"] { -webkit-appearance: none; appearance: none; }
-.text-input[type="search"]::-webkit-search-cancel-button, .slot-input[type="search"]::-webkit-search-cancel-button,
-.text-input[type="search"]::-webkit-search-decoration, .slot-input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .probe-css::after { content: attr(data-t); }   /* the Test Lab's autofill test: words drawn by the stylesheet, absent from the page's text */
 
-/* ===== THEIR SPEAKER IS NOT CUT AT THE TOP (STAGED v796, "stage-room") =====
+/* ===== THEIR SPEAKER IS NOT CUT AT THE TOP (v796; SHIPPED v798, "stage-room") =====
    Tom 12/31, a screenshot of the typed exchange: "There's some slight clipping at the top of the Audio button". In the picture the top of
    the 64-point circle is flat for about a quarter of its width, which is what a cut of a point or so makes. The stage is exactly as
    tall as the speaker, and it is drawn on its own layer for the fade (will-change: opacity): on the phone that layer ends where the
@@ -3413,3 +3409,5 @@ html.look-stage-room #qbody.anchored .top > .join-stage { margin: 10px 0 0; }
    sentence, which is pinned at 47%. The marker now sits just above the column and takes no room in it, so every form's title is back
    where it is in any other exercise. (The top speaker leaving once their part arrives is the other half: lesson.js.) */
 html.look-combo-clear #qbody.anchored .top > .combo-steps { position: absolute; left: 0; top: -28px; margin: 0; white-space: nowrap; }
+#qbody.anchored > .join-en { position: absolute; left: 0; right: 0; margin: 0; opacity: 0; transition: opacity 300ms ease; will-change: opacity; }   /* combo-clear: the English just above its sentence, fading in where it stays */
+#qbody.anchored > .join-en.show { opacity: 1; }

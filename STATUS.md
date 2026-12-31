@@ -2080,6 +2080,31 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v798 (2026-12-31): `stage-room` SHIPPED; the English by its sentence (inside staged `combo-clear`); the autofill fix WITHDRAWN and a second test; a placement fault found and fixed
+Tom: "Good to go (v797): 6. ... [stage-room]"; a screenshot of the listening form with `combo-clear` on: "Shouldn't the translation be
+closer to the Spanish words?"; and the autofill test: "c, g, and h have my address show up for autofill contact but all the fields give the
+option to press autofill contact".
+
+- **Shipped:** `stage-room`.
+- **Inside staged `combo-clear`:** on the joined listening form the English is taken out of the reveal and set as `.join-en`, 8 points
+  above the built sentence (330 to 346; the sentence starts 354), fading in there.
+- **The autofill, what his letters prove:** AutoFill Contact is offered on ALL eight boxes, including D (no words near the box) and E
+  (At the table). So "On the street" is NOT the cause (his guess and mine, both wrong), and none of type=search, a meaningless name,
+  an aria-label, one-time-code or a textarea removes it; C, G and H are worse (his address shown outright). WITHDRAWN: v794's
+  `_noAutofill` (function, six calls, CSS). The switch `no-autofill` now changes nothing and only holds the test. Round two
+  (`autofillProbe` rewritten): A for comparison, I contenteditable, J inside a form with autocomplete off, K a bare box with no words
+  at all, L named and marked as a search box, M the search keyboard. Told him the phone's own switch (Settings, Safari, AutoFill, Use
+  Contact Info), which fixes it for him only.
+- **FOUND while checking, fixed directly (live code, no switch):** `_joinReply`'s `place()` read the built row's foot while the words
+  were still growing into the sentence; the row can stand two rows tall for a moment (446 against 392), and the stage placed then stayed
+  54 points low (seen in 2 of 3 preview runs, where frozen transitions hold that moment; on a phone the second placement usually
+  corrected it, as a jump). It now reads the finished height from a hidden copy in its final shape, as the fuse itself does. Four runs
+  after: 408 every time.
+
+**Checked (preview only, 393 wide):** the English at 330 to 346, 8 over the sentence, none left in the reveal; six test boxes A, I to M,
+all 58 tall and inside the screen; the stage at 408 and the first choice at 496 on four runs across the listening and built forms, no
+copy of the row left behind. Six entries in the box. Joined check passed.
+
 ## v797 (2026-12-31): the combined screen cleared: the marker out of the flow, one speaker (staged `combo-clear`, entry 7)
 Tom, a screenshot of a drill's Listen, then build it on the combined screen: "We have some clipping going on in this exercise in the
 drill. We also need to think which sound icon to keep or the role of both. I imagine we don't need both though". Nothing live changed.
