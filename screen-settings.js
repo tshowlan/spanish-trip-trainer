@@ -36,6 +36,13 @@ function renderProfile() {
     acctRows.push(acct);
     const detail = tidy ? labAcct : acctRows;
     if (tidy) { const bl = el(`<div class="set-d" style="margin:2px 0 8px"></div>`); bl.textContent = "Your backup: " + backupLine; labAcct.push(bl); }
+    // the record of failed backups (Tom 12/31; cloud.js): the last ten on this phone, newest first, so a "backup FAILED" that has cleared can still be read
+    { const fails = (typeof failedPushes === "function" ? failedPushes() : []).slice().reverse();
+      const fl = el(`<div class="set-d" style="margin:2px 0 8px"></div>`);
+      const when = t => { const d = new Date(t); return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ", " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); };
+      if (!fails.length) fl.textContent = "Backups that failed on this phone: none recorded (kept from v783 on).";
+      else { fl.appendChild(el(`<div>Backups that failed on this phone, newest first (the last ${fails.length}):</div>`)); fails.forEach(f => { const r = el(`<div></div>`); r.textContent = `${when(f.t)}: ${f.m}${f.on === false ? " (the phone was offline)" : ""}`; fl.appendChild(r); }); fl.appendChild(el(`<div>A later backup that works clears the warning on the Account row. This list stays.</div>`)); }
+      (tidy ? labAcct : acctRows).push(fl); }
     if (state.restoreDebug) {
       const rd = state.restoreDebug;
       const mins = Math.round((Date.now() - rd.at) / 60000);

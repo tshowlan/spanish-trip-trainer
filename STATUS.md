@@ -2080,6 +2080,21 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v783 (2026-12-31): a record of failed backups (live, beside the Test Lab)
+Tom: "yes add a record of failed backups". He had seen "backup FAILED" under Account on Profile and it was gone when he looked again; the
+error line is cleared by the next push that succeeds, and nothing kept what had failed or when.
+
+- cloud.js: the push's catch calls `_noteFailedPush(message)` after it sets `cloudLastPushError`. One line per failure: time, the error's
+  text (160 characters at most), whether the phone reported being online, the build. The last ten, in localStorage `sts_push_fails`, OUTSIDE
+  `sts_state_v1`: nothing is added to the progress record, the push's signature and payload are untouched, and a failure to write the line
+  is logged to the console and never thrown. The push's own behaviour (set the error, rethrow) is unchanged.
+- Profile, beside the Test Lab under "Your backup:": "Backups that failed on this phone", newest first, or "none recorded (kept from v783 on)".
+- Not recorded, as before: a push skipped because the vault could not be read first this session (that is a skip by design, not a failure).
+
+**Checked (preview only):** two made-up failures are kept and read back with time, text and the online flag; the list caps at ten; the
+progress record's bytes are identical before and after; with a made-up signed-in account the list draws inside the page at 393 wide, and
+reads "none recorded" when empty. The real catch was not exercised (the preview has no account). Joined check passed.
+
 ## 2026-12-31 (no build): a page on how the app teaches; two discussions put to chat
 Tom: wants "a ppt slide/visual of the differences between chapter 1, chapter 2, and review" (and chapter 3) "showing the exercise sequence
 and logic because I feel like I need to be able to rationalize or explain that better"; wants the logic of what a user keeps after payment

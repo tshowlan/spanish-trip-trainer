@@ -78,10 +78,24 @@ async function cloudSync(opts) {
     state.cloudLastPush = Date.now(); state.cloudLastPushError = null; save();
   } catch (e) {
     state.cloudLastPushError = (e && e.message) || "push failed"; save();
+    _noteFailedPush(state.cloudLastPushError);
     throw e;
   }
 }
 let _lastPushSig = null;
+/* A RECORD OF FAILED BACKUPS (Tom 12/31: he saw "backup FAILED" under Account on Profile, it was gone the next time he looked, and
+   nothing could say what had failed or when: the error line is cleared by the next push that succeeds). Each failed push now leaves a
+   line on THIS PHONE: when, what the error said, and whether the phone reported being online. The last ten, in their own storage key,
+   outside the progress record, so it adds nothing to what is backed up and can never change a push. Read beside the Test Lab on Profile. */
+const _PUSH_FAILS_KEY = "sts_push_fails";
+function failedPushes() { try { const a = JSON.parse(localStorage.getItem(_PUSH_FAILS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { console.warn("failed backups: the record could not be read", e); return []; } }
+function _noteFailedPush(msg) {
+  try {
+    const a = failedPushes();
+    a.push({ t: Date.now(), m: String(msg || "push failed").slice(0, 160), on: !(typeof navigator !== "undefined" && navigator.onLine === false), b: (typeof APP_BUILD !== "undefined" ? APP_BUILD : "") });
+    localStorage.setItem(_PUSH_FAILS_KEY, JSON.stringify(a.slice(-10)));
+  } catch (e) { console.warn("failed backups: this one could not be recorded", e); }
+}
 async function _syncPlayerRpc(opts, sc, scoreBundle) {
   await rpc("sync_player", {
     p_id: state.cloud.playerId, p_secret: state.cloud.secret,

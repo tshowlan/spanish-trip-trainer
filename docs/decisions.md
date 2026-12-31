@@ -572,3 +572,4 @@ luminous law.)
 - 2026-12-30 — SHIPPED v781 on Tom's ticks: mean-anchored, places-enter, places-words (his pick: drawing 2, a small heading over his line).
 - 2026-12-30 — SHIPPED v782 on Tom's ticks: scenes-rest (the August scenes are offered nowhere; chat retired them 12/29) and sheet-bloom.
 - 2026-12-30 — STAGED v782 (Tom's play): the pairs board that closes a review is filled to six from the same sessions as its words, opposites first.
+- 2026-12-31 — (Tom) A failed backup leaves a line on the phone (the last ten, outside the progress record), read beside the Test Lab; the Account row's warning still clears on the next backup that works.
