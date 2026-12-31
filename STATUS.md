@@ -2080,6 +2080,20 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v800 (2026-12-31): `review-numbers` and `no-autofill` SHIPPED; the autofill test screen deleted
+Tom: "Good to go (v799): 3. ... [review-numbers]; 5. ... [no-autofill]" and, on a screenshot of The shop (Quiero dos croissants para
+llevar, reply Son cuatro / That's four): "Why is the answer to this question that's four?"
+
+- **Shipped:** `review-numbers` (a number in review is heard and keyed in); `no-autofill` (typing fields marked as a search box; he
+  confirmed it on a real typed answer). `autofillProbe` and its `.probe-css` rule are deleted: the question is settled.
+- **His question, answered, nothing changed:** "Son cuatro" is the price (four euros), glossed "That's four" with the euros left out;
+  after asking for TWO croissants it reads as a count. Nineteen "Son N" / "That's N" replies in the pack; chapter 1 teaches "Son tres
+  euros / That's three euros". Copy is chat's: on the ledger with Code's lean (say the euros).
+- **The box now:** 1 review-shapes, 2 prices-hour, 3 pairs-tune.
+
+**Checked (preview only):** staging off: a typed field carries the search marking; a number composed by the law is a keypad form;
+no test screen; three entries in the box. Joined check passed.
+
 ## v799 (2026-12-31): `combo-clear` SHIPPED; the autofill fix that his own test picked (staged, `no-autofill`)
 Tom: "Only A has my addresses pop up then I shows just autofill option but the rest don't show any autofill! Good to go (v798): 6. ...
 [combo-clear]".

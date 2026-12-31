@@ -3390,7 +3390,6 @@ html.look-rq-clean .rq-whisper { margin: 0 auto 26px; max-width: 300px; font-siz
 #qbody.anchored > .combo-next.at-foot { position: absolute; left: 0; right: 0; top: calc(84dvh - var(--qtop, 90px)); }
 #qbody.anchored .top > .combo-next { margin-top: 18px; }
 
-.probe-css::after { content: attr(data-t); }   /* the Test Lab's autofill test: words drawn by the stylesheet, absent from the page's text */
 
 /* ===== THEIR SPEAKER IS NOT CUT AT THE TOP (v796; SHIPPED v798, "stage-room") =====
    Tom 12/31, a screenshot of the typed exchange: "There's some slight clipping at the top of the Audio button". In the picture the top of

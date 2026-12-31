@@ -1188,7 +1188,7 @@ function _lawSentence(x) {
 }
 function _lawOther(x, sentIds) {   // a word, an ask, or anything that is not a place sentence: one form
   const it = x.it;
-  // STAGED review-numbers (Tom 12/31: "The old once exercise was still in the recommended option"): a number came back as a general
+  // review-numbers (SHIPPED v800; Tom 12/31: "The old once exercise was still in the recommended option"): a number came back as a general
   // pick or a typed answer in the template from before the rebuild, because it has no sentence to ride. It now comes back as it was
   // taught: heard, and keyed in (chapter 2's numbers on the plain keypad, chapter 1's on theirs).
   if (it.num != null && isStaged("review-numbers") && typeof _numSay === "function") {
@@ -1290,7 +1290,7 @@ function _replyNoteFor(rq, miss) {   // a reply's Word for word note: first hear
    the pick: steps (the 1 and 2 marker over the title, the 2 lighting when it is its turn) and block (the marker, and ONE dotted block
    under the tiles or the typed line, carrying the same 2 Their answer). The second part shows the moment the first is right, and their
    reply still waits for your line to finish. The words are Code's drafts. */
-/* THE PHONE DOES NOT OFFER YOUR CONTACT ON A TYPING FIELD (STAGED "no-autofill", third cut, the first one chosen by measurement).
+/* THE PHONE DOES NOT OFFER YOUR CONTACT ON A TYPING FIELD ("no-autofill", SHIPPED v800; third cut, the first one chosen by measurement).
    Tom 12/31: "the type the answer question is giving my phone the option to autofill my contact (my address)". Two guesses of Code's
    failed (v794's search-TYPE field; the words "On the street" near the box). His two rounds of the Test Lab's lettered boxes then
    settled it on his own iPhone: A (the live box) showed his address; I (contenteditable) still showed the AutoFill option; J (a form with

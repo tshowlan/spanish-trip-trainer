@@ -201,37 +201,6 @@ function renderProfile() {
 
 /* RESET, ONE SCREEN DOWN (Tom 12/28, STAGED "profile-sections": "Make reset all progress deeper in the settings"). The row on Profile opens
    this screen; the red button here opens the same confirm as before. The sentence is the confirm's own, so no new words are made. */
-/* THE AUTOFILL TEST (v795). Tom 12/31, after no-autofill (a search-style field) changed nothing: "the autofill contact still shows up
-   under are you free. Im guessing it could be because it says on the street nearby the box". A guess of mine had already failed, so
-   this is the instrument, not a third guess: eight copies of the same typing box, each changing ONE thing. He taps each and reports the
-   letters where the bar above the keyboard offers his contact. A is the live box; B is the staged one; C to E test the words near the
-   box; F to H test three other known remedies. Nothing here is saved or graded. */
-function autofillProbe() {
-  hideTabbar(); clearFooter();
-  const app = $("#app"); app.innerHTML = ""; window.scrollTo(0, 0);
-  const wrap = el(`<div class="settings"></div>`);
-  wrap.appendChild(el(`<div class="set-head"><button class="close-btn" id="back">${icon('caret-left', 26)}</button><h2>Autofill test</h2></div>`));
-  wrap.appendChild(el(`<p class="set-d" style="margin:0 0 6px">Round two. The first eight all offered AutoFill Contact, so the words near the box are not the cause. Six boxes here: A is the live one, for comparison; I to M each try something new. Tap each and tell Code the letters where the bar offers AutoFill Contact, and the letters where it does not.</p>`));
-  const base = `autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aqu\u00ed\u2026"`;
-  const head = place => `<div class="direction" style="margin:0 0 4px">Say it in Spanish${place}</div><div style="font-family:var(--font-title);font-weight:700;font-size:22px;margin:0 0 10px">Are you free?</div>`;
-  const STREET = ` <span class="at">\u00b7 On the street</span>`;
-  const rows = [
-    ["A", "As it is live: a plain text box. (For comparison: you already know this one offers it.)", head(STREET) + `<input class="text-input" type="text" autocomplete="off" ${base}>`],
-    ["I", "Not a form box at all: a plain piece of the page you can type into.", head(STREET) + `<div class="text-input" contenteditable="true" role="textbox" aria-label="Your answer" autocapitalize="off" autocorrect="off" spellcheck="false" style="min-height:58px;box-sizing:border-box;outline:none"></div>`],
-    ["J", "The box inside a form that tells the phone to fill nothing in.", head(STREET) + `<form autocomplete="off" action="" onsubmit="return false" role="search"><input class="text-input" type="text" autocomplete="off" ${base}></form>`],
-    ["K", "A bare box: no words inside it and none above it.", `<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`],
-    ["L", "The box named and marked as a search box.", head(STREET) + `<input class="text-input" type="text" name="search" id="probe-search" role="searchbox" autocomplete="off" ${base}>`],
-    ["M", "The box asking for the search keyboard.", head(STREET) + `<input class="text-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" ${base}>`],
-  ];
-  rows.forEach(([k, what, html]) => {
-    const b = el(`<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin:12px 0"><div style="display:flex;gap:10px;align-items:baseline;margin-bottom:10px"><b style="font-family:var(--font-title);font-size:22px;color:var(--accent-2)">${k}</b><span class="set-d" style="margin:0"></span></div><div class="probe-body"></div></div>`);
-    b.querySelector(".set-d").textContent = what; b.querySelector(".probe-body").innerHTML = html;
-    wrap.appendChild(b);
-  });
-  wrap.appendChild(el(`<p class="set-d">If none of these is clean, the option is the phone's own and a page cannot remove it. On your own phone it can be turned off in Settings, under Safari, AutoFill, Use Contact Info.</p>`));
-  app.appendChild(wrap);
-  wrap.querySelector("#back").addEventListener("click", () => { showTabbar(); renderProfile(); });
-}
 function renderResetScreen() {
   hideTabbar(); clearFooter();
   const app = $("#app"); app.innerHTML = ""; window.scrollTo(0, 0);
@@ -819,18 +788,10 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
-  { f: "review-numbers", title: "3. Review: a number comes back on the keypad", rows: add => {
-    add.note("Why: your note, \u201cThe old once exercise was still in the recommended option for entry 3\u201d. The cause: a number has no sentence to ride, so a review served it as a general pick or a typed answer, in the layout from before the rebuild. After: a number comes back the way you learned it: you hear it and key it in. Numbers past ten use the plain keypad from their session; one to ten, twenty, fifty and a hundred use chapter 1\u2019s.");
-    add.node(_btnRow("Two numbers as a review serves them, straight in. Nothing is recorded.", [["once, treinta", () => labNumbers(["once", "treinta"])], ["siete, cincuenta", () => labNumbers(["siete", "cincuenta"])]]));
-  } },
-  { f: "pairs-tune", title: "4. Matched pairs: a small tune, not a climb", seg: _tuneSeg, rows: add => {
+  { f: "pairs-tune", title: "3. Matched pairs: a small tune, not a climb", seg: _tuneSeg, rows: add => {
     add.note("Why: your note, \u201cDo we need to go straight up in notes for matched pairs? Can we more so have it build a rhythm of some sorts instead. I can see it going up 8 notes being somewhat annoying but more so a jingle may not be\u201d. One limit first: a note plays when you make a match, so the app cannot set the rhythm; you do. What it can set is the shape of the tune. Two to hear, both ending on the top note: Steps goes two up and one back (six pairs: do mi re fa sol do). Bounce leaps and falls (do sol mi la sol do). Before is the straight climb. I cannot hear them, so this one is all yours: tell me the one you want, or that neither works.");
     add.node(_btnRow("Hear six pairs. Sound on.", [["The climb", () => labTune(6, "climb")], ["Steps", () => labTune(6, "steps")], ["Bounce", () => labTune(6, "bounce")]]));
     add.node(_btnRow("Hear eight pairs, the longest board.", [["The climb", () => labTune(8, "climb")], ["Steps", () => labTune(8, "steps")], ["Bounce", () => labTune(8, "bounce")]]));
     add.node(_btnRow("A real board with the tune the row above is set to. Nothing is recorded.", [["Play a board", () => labBoard(["Libre", "Ocupado", "a la izquierda"])]]));
-  } },
-  { f: "no-autofill", title: "5. Typing fields: the phone stops offering your contact details", rows: add => {
-    add.note("Your second round settled it: \u201cOnly A has my addresses pop up then I shows just autofill option but the rest don\u2019t show any autofill!\u201d So J, K, L and M all work on your phone. I applied L to every typing field in the exercises, because it is the one that changes nothing you can see: the field is named and marked as a search box, and the keyboard and its return key stay as they are. (M would have relabelled the return key; J would have wrapped every field in a form.) Now check it where it matters, in a real typed answer. The test screen stays until you have: if the real field still offers it, the boxes are there to compare.");
-    add.node(_btnRow("A typed answer, straight in. Tap the field and look at the bar above the keyboard. Nothing is recorded.", [["Typed, on the street", () => labExchange("\u00bfEst\u00e1 libre?", true)], ["The test boxes again", () => autofillProbe()]]));
   } },
 ];
