@@ -2080,6 +2080,28 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v794 (2026-12-31): TWO SHIPPED on Tom's ticks (the combined exchange, the ¿Qué pasa? note); the contact autofill on typing fields (staged `no-autofill`)
+Tom: "Good to go (v793): 3. ... [exchange-one]; 4. ... [quepasa-note]", then "by i like it i meant step + blocks", and: "the type the
+answer question is giving my phone the option to autofill my contact (my address). Is that something we can turn off?". He stopped a web
+search I had started for the autofill; none was run again.
+
+- **Shipped `exchange-one` as Steps + block** (his word): `_comboLook` returns "block"; the marker-only drawing, the pick `exchangelook`
+  and the Test Lab's picker are deleted. Live in every review: a right build keeps its screen and their answer plays there.
+- **Shipped `quepasa-note`:** the note is the reply's third field in curriculum.js, on both sentences that hear ¿Qué pasa? (Necesito
+  ayuda; Llame a la policía). `STAGED_REPLY_NOTES` is deleted. Chat's pass on the sentence is still owed (ledger).
+- **STAGED `no-autofill` (entry 5):** the six typing fields in lesson.js (five `.text-input`, one `.slot-input`) go through
+  `_noAutofill`: type search, a random meaningless name, enterkeyhint done, inputmode text; styles.css strips the search field's own
+  dressing. From Code's knowledge, NOT looked up and NOT tested: only an iPhone shows the offer. Code's guess at the trigger, unproven:
+  the place line "ON THE STREET" right above the field.
+- Still staged, box: 1 `review-shapes`, 2 `prices-hour`, 3 `review-numbers`, 4 `pairs-tune`, 5 `no-autofill`.
+- A slip on the way: the ship script stopped half-way on a wrong count (two ¿Qué pasa? replies, not one) after config.js and sw.js were
+  written; finished by a second pass, and the result checked as a whole below.
+
+**Checked (preview only):** staging off: both shipped switches read on, the five staged read off; a typed exchange shows the marker and
+the block; ¿Qué pasa? serves its note; the field is type text. Staging on: the field is type search with a "tf" name, and a text field
+and a search field with the app's class compute the same radius, padding, size, border, colours and height (58); a typed answer is still
+graded. Five entries, no button outside the box. Joined check passed.
+
 ## v793 (2026-12-31): the combined exercise's second half: the large speaker that shows it is playing, and a fade for the choices (inside staged `exchange-one`)
 Tom, on v792: "i like it but i think we need the sound icon to be visually showing its playing the response like the other exercises and
 should it also be bigger and in the middle like the other exercise too? And they answer on the left of the icon. and we need a way for the

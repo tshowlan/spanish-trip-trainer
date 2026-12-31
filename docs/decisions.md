@@ -583,3 +583,4 @@ luminous law.)
 - 2026-12-31 — CORRECTION to the line above (played-still): the slide is NOT the cause by itself. Measured in They answer, the same line rises and rests with no step; the step is in the old template of What did you hear? only. played-still is withdrawn unshipped; the template is redrawn instead (STAGED v786, listen-anchored). Compare a working sibling before naming a cause.
 - 2026-12-31 — SHIPPED v787 on Tom's ticks: review's law (review-law, review-board, review-miss-back), pairs-fill, reply-note, digame-gloss (now the pack's own words), listen-anchored.
 - 2026-12-31 — SHIPPED v789 on Tom's tick: rq-clean (the Previous sessions recommended pop-up, drawn clean). His taste for a pop-up: a mark, a big centred title, one centred paragraph, one wide button, air.
+- 2026-12-31 — SHIPPED v794 on Tom's ticks: exchange-one as Steps + block (a right build in a review keeps its screen and their answer plays there) and the Word for word note on ¿Qué pasa?.
