@@ -1570,10 +1570,11 @@ function labTune(n, kind) {   // the tune of a board of n pairs, a note every 0.
   step();
 }
 // one exchange on one screen, straight in (a lab run): a sentence's build, then its reply. typed: the typed form.
-function labExchange(es, typed) {
+function labExchange(es, typed) {   // typed: true = the typed form, "ear" = Listen, then build it (the drill's form for a weak line)
   const it = (ALL_ITEMS || []).find(x => x.sentence && x.hint && x.es === es) || (ALL_ITEMS || []).find(x => x.sentence && x.hint && (x.replies || []).length);
   if (!it) { toast("No sentence with a reply is in the deck."); return; }
-  const b = typed ? _shapeTyped(it) : _shapeBuild(it), ex = _shapeExchange(it);
+  const b = typed === "ear" ? Object.assign(_shapeBuild(it), { heard: it.es, listenBuild: true, cueRole: "Listen, then build it", cueMeaning: "", hint: null, noEn: false, noAudio: true })
+          : typed ? _shapeTyped(it) : _shapeBuild(it), ex = _shapeExchange(it);
   b.resNote = null; if (ex) b.joinNext = true;
   _labStart({ id: "__review__", topic: "Review", items: [it] }, ex ? [b, ex] : [b], "That is the exchange. Nothing was recorded.");
 }
@@ -5471,7 +5472,21 @@ function resolveCorrect(item, q, info) {
   // Decided before the reveal is drawn: the joined screen leaves out the build's own replay row (their row replays the whole exchange).
   const joinQ = (q && q.joinNext && !info.miss && run && run.review && isStaged("exchange-one") && qb.classList.contains("anchored")) ? run.qs[run.idx + 1] : null;
   const joined = !!(joinQ && joinQ.type === "reply_hear" && joinQ.set && joinQ.item && itemId(joinQ.item) === itemId(q.item));
-  if (joined) { q.noAudioRow = true; qb.classList.add("joined"); }
+  if (joined) {
+    q.noAudioRow = true; qb.classList.add("joined");
+    /* ONE SPEAKER ONCE THE SECOND PART IS HERE (STAGED "combo-clear"; Tom's screenshot 12/31 of a drill's Listen, then build it: "We also
+       need to think which sound icon to keep or the role of both. I imagine we don't need both though"). The top speaker is how you
+       hear the sentence in order to build it; once it is built that job is done, and their speaker replays the whole exchange, your
+       line then theirs. So the top one fades out where it stands. It is lifted out of the column's flow first, without moving, so the
+       English line is born in its final place under the title and nothing shifts. */
+    if (isStaged("combo-clear")) {
+      const hs = qb.querySelector(".top .listen-stage"), op = hs && hs.offsetParent;
+      if (hs && op) {
+        const y = hs.getBoundingClientRect().top - op.getBoundingClientRect().top;
+        Object.assign(hs.style, { position: "absolute", left: "0", right: "0", top: Math.round(y) + "px", transition: "opacity 200ms ease", opacity: "0", pointerEvents: "none" });
+      }
+    }
+  }
   const barEl = document.querySelector(".pbar > i");                 // progress advances
   if (barEl) { run.pct = Math.max(run.pct || 0, Math.round((run.idx + 1) / run.qs.length * 100)); barEl.style.width = run.pct + "%"; }
 

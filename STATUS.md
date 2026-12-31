@@ -2080,6 +2080,23 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v797 (2026-12-31): the combined screen cleared: the marker out of the flow, one speaker (staged `combo-clear`, entry 7)
+Tom, a screenshot of a drill's Listen, then build it on the combined screen: "We have some clipping going on in this exercise in the
+drill. We also need to think which sound icon to keep or the role of both. I imagine we don't need both though". Nothing live changed.
+
+- **The overlap, reproduced in the preview before fixing:** with the switch off the English line sits 344 to 360 and the built sentence
+  starts at 354. Cause: the 1 and 2 marker (v792, now live) was inside the top column and pushed the title from 136 to 164; the
+  listening form's column is the tallest, so its last line met the sentence pinned at 47%. MY FAULT, shipped at v794.
+- **Fix 1:** the marker is positioned 28 points above the column (`top: -28px`) and takes no room. Titles are back at 136.
+- **Fix 2, the two speakers:** in `resolveCorrect`, when the second part is coming, the top speaker (the listening build's own) is lifted
+  out of the flow where it stands and faded out over 0.2 s. Their speaker replays the whole exchange. The English line is born under
+  the title (170 to 186), in its final place.
+
+**Checked (preview only, 393 wide):** with the switch on: marker 108 to 126, title 136, English 170 to 186, sentence 354 to 392, no
+overlap, the top speaker at opacity 0 and out of the flow, their stage 408 to 484, first choice 496. With it off: the overlap, as in
+his screenshot. Seven entries, no button outside the box. Joined check passed. Not judged: the fade, and the marker's distance from
+the top bar on a phone with a notch (the preview has none; by his screenshot's numbers it should clear the bar by about 12 points).
+
 ## v796 (2026-12-31): their speaker gets room so its top is not cut (staged `stage-room`, entry 6)
 Tom, a screenshot of the typed exchange at the Table: "There's some slight clipping at the top of the Audio button here. And just to
 confirm we intentionally don't have the response said again after the right answer is given." Nothing live changed.

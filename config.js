@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v796";
+const APP_BUILD = "v797";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -85,6 +85,7 @@ const STAGED = {
   "review-numbers": "In a review a number comes back as it was taught: heard, then keyed in on the keypad (Tom 12/31: The old once exercise was still in the recommended option). Before, a number came back as a general pick or a typed answer in the layout from before the rebuild.",
 // SHIPPED (Tom, 2026-12-31, v794, his ticks: "Good to go (v793): ... [exchange-one]"): "exchange-one", in a review a right build keeps its screen and their answer plays there: the 1 Your line, 2 Their answer marker and one dotted block from the first frame (Tom: \u201cby i like it i meant step + blocks\u201d), their stage with the large centred speaker, the choices fading in; the separate They answer screen is skipped.
 // SHIPPED (Tom, 2026-12-31, v794, his ticks: "Good to go (v793): ... [quepasa-note]"): "quepasa-note", \u00bfQu\u00e9 pasa? as a reply carries its Word for word Good to know (now the reply's own third field in the pack).
+  "combo-clear": "The combined screen, cleared up (Tom 12/31, a screenshot of a drill: We have some clipping going on in this exercise ... which sound icon to keep ... I imagine we don\u2019t need both). The 1 and 2 marker sits just above the title and no longer pushes the screen down, so the English line stops running into the Spanish on Listen, then build it. And once their part arrives, the top speaker fades away: their speaker replays the whole exchange, your line then theirs.",
   "stage-room": "On the combined screen, their speaker is no longer cut at the top (Tom 12/31, a screenshot: There\u2019s some slight clipping at the top of the Audio button). The speaker gets a few points of room inside its own area; nothing else moves. Only shows on an iPhone.",
   "no-autofill": "The typing fields in the exercises tell the phone they are not a form, so the keyboard stops offering to fill in your contact details (Tom 12/31: the type the answer question is giving my phone the option to autofill my contact (my address). Is that something we can turn off?). The field is marked as a search-style field with a meaningless name; it looks the same. Unproven until his phone: only an iPhone shows the offer.",
   "review-shapes": "A review you choose has a shape of its own (chat 12/29, docs/rulings-1229-review-shapes.md; Tom 12/28: we might need to determine session/exercise structure for review by section). By place is a visit: eight met lines, at most two weak words first, then the sentences in the pack's order, each said once and answered straight after, no taking turns. By ask is a drill: up to eight sentences on one ask, no more than three from one place, built or typed (never hear and pick), with up to three answers from different places and an answer to end on; it runs from three met lines. The daily pick on a trip takes the visit's shape across the places picked.",
@@ -175,7 +176,7 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692.)
-const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title", "sub-bar": "look-sub-bar", "dim-still": "look-dim-still", "plates-still": "look-plates-still", "rq-clean": "look-rq-clean", "stage-room": "look-stage-room" };
+const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title", "sub-bar": "look-sub-bar", "dim-still": "look-dim-still", "plates-still": "look-plates-still", "rq-clean": "look-rq-clean", "stage-room": "look-stage-room", "combo-clear": "look-combo-clear" };
 function applyLook() {
   const cl = document.documentElement.classList;
   // a SHIPPED look stays in the map and reads on for everyone (isStaged is true for a key no longer in STAGED): its CSS keeps the class it
