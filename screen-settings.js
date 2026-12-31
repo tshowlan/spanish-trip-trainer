@@ -808,4 +808,8 @@ const LOOK_SECTIONS = [
     add.note("Why: your question, \u201cIs yes go ahead a real response you would get? What\u2019s the context there\u201d. The Spanish was right; the English was a loose one. Chat\u2019s rule 12/31: where the literal meaning reads as plain English, it is the gloss. After: Yes, tell me, in both places it is a reply (Help: I need help, please; the Table: can I order). Its own card in Words you\u2019ll hear still reads Go ahead / Tell me; I asked chat whether that follows.");
     add.node(_btnRow("The Help exchange, straight in. Nothing is recorded.", [["I need help, please", () => labReply("S\u00ed, d\u00edgame", null, "Necesito ayuda, por favor.")]]));
   } },
+  { f: "played-still", title: "9. What did you hear?: the word no longer steps up", rows: add => {
+    add.note("Why: your recording, \u201cat 2.2 seconds once shifts up which I think is a bug since it happens after it initially settles\u201d. Measured from it: the word slid up 4 points as it faded in, came to rest one point low for eight frames, then stepped up one point at 2.18 seconds, the moment its slide ended. After: no slide. The word fades in where it will stay, the same fix as the English line under a right answer in December. What you lose is the small rise. Not proven until your phone: this only shows on an iPhone.");
+    add.node(_btnRow("What did you hear? on once, twice in a row, straight in. Answer right and watch the word. Nothing is recorded.", [["once", () => labListen("once")]]));
+  } },
 ];

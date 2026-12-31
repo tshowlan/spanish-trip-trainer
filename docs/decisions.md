@@ -579,3 +579,4 @@ luminous law.)
 - 2026-12-31 — A literal meaning is the gloss where it reads as English, else one "Word for word:" line on the card or under a reply. "Sí, dígame" is "Yes, tell me".
 - 2026-12-31 — When a pass ends the person keeps the phrasebook of what they met and practice stops; no paid session plays (Tom; replaces 12/29's replay right). The pass is time, not a trip. The asks · Part 1 stays a free taste.
 - 2026-12-31 — STAGED v784: chat's 12/31 build list in five switches (review-law, review-board, review-miss-back, reply-note, digame-gloss). The miss that returns is review only and has its own switch, because Tom retired the second chance inside a session on 11/4.
+- 2026-12-31 — RULE (measured from Tom's recording): a small slide on something that then holds still ends in a one-point step on an iPhone, even on a kept layer. A reveal fades in where it rests; it does not rise (STAGED v785, played-still; the same as reveal-still).

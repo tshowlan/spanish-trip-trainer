@@ -1393,6 +1393,12 @@ function labRecommended(end) {
   if (!qs.length) { toast("Nothing is met yet."); return; }
   _labStart({ id: "__review__", topic: "Review", items: qs.filter(q => q.item).map(q => q.item) }, qs, end || "That is the review. Nothing was recorded.");
 }
+// What did you hear? on one word, straight in (a lab run): the exercise whose heard word steps after it settles (played-still)
+function labListen(es) {
+  const it = (ALL_ITEMS || []).find(x => x.es === es);
+  if (!it) { toast("That word is not in the deck."); return; }
+  _labStart({ id: "__review__", topic: "Review", items: [it] }, [{ type: "listen_choice", item: it, pool: ALL_ITEMS }, { type: "listen_choice", item: it, pool: ALL_ITEMS }], "That is all of it. Nothing was recorded.");
+}
 // one exchange, straight in: the sentence that owns this reply, then the reply (a lab run). note: a made-up Word for word line to show.
 function labReply(esReply, note, ofEs) {   // ofEs: the sentence to use, when more than one owns the reply
   const owns = x => x.sentence && (x.replies || []).concat(x.replies2 || []).some(r => r[0] === esReply);

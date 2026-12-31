@@ -2080,6 +2080,30 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v785 (2026-12-31): the heard word fades in where it rests (staged `played-still`, entry 9)
+Tom, a recording of What did you hear? on "once": "at 2.2 seconds once shifts up which I think is a bug since it happens after it initially
+settles". Nothing live changed.
+
+**MEASURED (the Swift frame tool, 60 frames a second, the word's bright pixels inside x 175-420, y 500-600):**
+- 1.883 s: the word appears, top edge at 539 device pixels, and rises as it brightens: 537, 536, 534, 533, 533, 532, 532, 532, 531.
+- 2.033 to 2.167 s: it rests at 531 to 564 for eight frames, still brightening a little.
+- 2.183 s: it steps to 528 to 561, three device pixels (one point) higher, and stays there to the end of the clip.
+- 2.183 s is 300 ms after it appeared: `.played-line`'s own transition (20 ms timeout, then 280 ms of opacity and a 4-point translateY).
+  The slide travelled 11 device pixels where 12 were asked, and the last point arrived as one step at the transition's end. The line already
+  had `will-change: opacity` (kept layer), so the fade was not the cause: the SLIDE ending was.
+- The option "eleven" in the same frames did not move (1158 to 1163 throughout).
+
+**The fix (staged look `played-still`):** `html.look-played-still .played-line { transform: none; transition: opacity 280ms ... }`. No slide;
+the line fades in at rest and keeps its layer. The same answer as `reveal-still` (v729). Lost: the 4-point rise. UNPROVEN until his phone.
+Test Lab entry 9 opens What did you hear? on "once" twice (`labListen`).
+
+**Seen in the same recording, not asked about and not touched:** when the answer is tapped the three options jump up about 90 points
+(the big speaker row gives way to the short line). This is the exercise's pre-rebuild layout, served in a review for a number word.
+
+**Checked (preview only):** with the switch on the line's computed transform is none from its first frame and it transitions opacity
+alone; with the class off it starts 4 px low and transitions both, as live. The entry's button sits in its box and opens the lab run.
+Joined check passed. The preview shows no animation, so the motion itself is his to judge.
+
 ## v784 (2026-12-31): chat's 12/31 build list, STAGED in five switches (review's law, the opening board, the miss that returns, a reply's note, "Yes, tell me")
 Tom pasted the whole exchange with chat, both "For Code" blocks included. Nothing live changed. The box is now 1 `review-shapes`,
 2 `prices-hour`, 3 `pairs-fill`, 4 `review-law`, 5 `review-board`, 6 `review-miss-back`, 7 `reply-note`, 8 `digame-gloss`.
