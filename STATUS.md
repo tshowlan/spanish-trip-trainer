@@ -2080,6 +2080,22 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v796 (2026-12-31): their speaker gets room so its top is not cut (staged `stage-room`, entry 6)
+Tom, a screenshot of the typed exchange at the Table: "There's some slight clipping at the top of the Audio button here. And just to
+confirm we intentionally don't have the response said again after the right answer is given." Nothing live changed.
+
+- **Read from his screenshot:** the 64-point speaker's top edge is flat for about a quarter of its width (about a point lost). The
+  stage (`.join-stage`) was exactly as tall as the speaker and is drawn on its own layer for the fade, so the layer's edge is the
+  circle's edge. Code's reading, not measured further; unproven until his phone.
+- **Staged `stage-room`** (a look class + `room` in `_joinReply`): the stage is 76 points with 6 above and below the speaker; the two
+  spacings that place it give the 6 back.
+- **His question, answered yes:** after the pick their line is not said again by itself, on purpose, exactly as on They answer; their
+  words appear with a small speaker to replay it.
+
+**Checked (preview only, 393 wide, both forms, the switch on and off):** typed: speaker 379 to 443 and the first choice at 461 either
+way; built: 414 to 478 and 496 either way; the stage is 64 tall with it off and 76 with it on, starting 6 higher. Six entries, no
+button outside the box. Joined check passed.
+
 ## v795 (2026-12-31): the autofill test (Test Lab only): eight boxes, to find the cause before a second fix
 Tom: "the autofill contact still shows up under are you free. Im guessing it could be because it says on the street nearby the box".
 So v794's `no-autofill` (a search-style field with a meaningless name) did NOT work on his iPhone. Nothing live changed; the switch is

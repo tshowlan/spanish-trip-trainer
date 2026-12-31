@@ -1349,7 +1349,10 @@ function _joinReply(q, rq, goNext) {
   }
   // THE CHOICES KEEP CLEAR OF THEIR LINE (Tom's two screenshots 12/31: "The built and typed design is clipping into each other"): the
   // stage takes its place first, and the choices are pushed down by exactly what it needs (18 points of air), again after a note.
-  const fit = () => { const ch = qb.querySelector(".join-choices"), an = qb.querySelector(":scope > .answers"); if (!ch || !an) return; const need = Math.round(holder.getBoundingClientRect().bottom + 18 - ch.getBoundingClientRect().top); if (need > 0) an.style.marginTop = ((parseFloat(an.style.marginTop) || 0) + need) + "px"; };
+  // STAGED stage-room (Tom's screenshot 12/31: "some slight clipping at the top of the Audio button"): the stage carries 6 points of room
+  // above and below the speaker (styles.css), and the two spacings here give those 6 back, so nothing sits anywhere new.
+  const room = isStaged("stage-room") ? 6 : 0;
+  const fit = () => { const ch = qb.querySelector(".join-choices"), an = qb.querySelector(":scope > .answers"); if (!ch || !an) return; const need = Math.round(holder.getBoundingClientRect().bottom + 18 - room - ch.getBoundingClientRect().top); if (need > 0) an.style.marginTop = ((parseFloat(an.style.marginTop) || 0) + need) + "px"; };
   if (!rq._shuffled) { rq.options = shuffle(rq.options.slice()); rq._shuffled = true; }
   const okIndex = rq.options.indexOf(meaning), choices = el(`<div class="choices join-choices"></div>`);
   let done = false, shown = false, themSaid = false;
@@ -1386,7 +1389,7 @@ function _joinReply(q, rq, goNext) {
     const st = qb.querySelectorAll(".combo-steps .cs"); if (st.length === 2) { st[0].classList.remove("on"); st[0].classList.add("done"); st[1].classList.add("on"); }
     const place = () => {
       if (!live()) return;
-      if (holder.classList.contains("at-line")) { const ans = qb.querySelector(".build-answer"), q0 = qb.getBoundingClientRect().top; holder.style.top = Math.round(ans ? ans.getBoundingClientRect().bottom - q0 + 22 : 0) + "px"; }
+      if (holder.classList.contains("at-line")) { const ans = qb.querySelector(".build-answer"), q0 = qb.getBoundingClientRect().top; holder.style.top = Math.round(ans ? ans.getBoundingClientRect().bottom - q0 + 22 - room : 0) + "px"; }
       fit();
     };
     setTimeout(() => {

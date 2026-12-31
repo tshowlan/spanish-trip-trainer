@@ -835,4 +835,8 @@ const LOOK_SECTIONS = [
     add.note("Where this stands: v794\u2019s fix did not work on your phone (\u201cthe autofill contact still shows up under are you free. Im guessing it could be because it says on the street nearby the box\u201d). That was my guess too, and a guess has already failed once, so here is a test in place of another guess. The screen below shows the same typing box eight ways, lettered A to H, each changing one thing: the words near the box, or the kind of box. Tap each and tell me the letters where the bar above the keyboard offers your contact, and the letters where it does not. Two minutes on your phone, and I will know both the cause and the cure.");
     add.node(_btnRow("Eight boxes on one screen. Nothing is saved.", [["Open the autofill test", () => autofillProbe()]]));
   } },
+  { f: "stage-room", title: "6. Their speaker: no longer cut at the top", rows: add => {
+    add.note("Why: your screenshot, \u201cThere\u2019s some slight clipping at the top of the Audio button\u201d. In it the top of the big speaker is flat for a little way, which is what losing about a point looks like. My reading: the speaker\u2019s area was exactly as tall as the speaker, so on the phone its top row could fall off the edge. After: the speaker has six points of room above and below inside its area, and the spacing round it gives those back, so nothing sits anywhere new. Only your phone can show whether the cut is gone.");
+    add.node(_btnRow("The combined screen, straight in. Answer right and look at the speaker. Nothing is recorded.", [["Typed", () => labExchange("\u00bfEst\u00e1 libre?", true)], ["Built", () => labExchange("\u00bfEst\u00e1 libre?")]]));
+  } },
 ];

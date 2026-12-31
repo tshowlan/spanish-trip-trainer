@@ -3395,3 +3395,12 @@ html.look-rq-clean .rq-whisper { margin: 0 auto 26px; max-width: 300px; font-siz
 .text-input[type="search"]::-webkit-search-cancel-button, .slot-input[type="search"]::-webkit-search-cancel-button,
 .text-input[type="search"]::-webkit-search-decoration, .slot-input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 .probe-css::after { content: attr(data-t); }   /* the Test Lab's autofill test: words drawn by the stylesheet, absent from the page's text */
+
+/* ===== THEIR SPEAKER IS NOT CUT AT THE TOP (STAGED v796, "stage-room") =====
+   Tom 12/31, a screenshot of the typed exchange: "There's some slight clipping at the top of the Audio button". In the picture the top of
+   the 64-point circle is flat for about a quarter of its width, which is what a cut of a point or so makes. The stage is exactly as
+   tall as the speaker, and it is drawn on its own layer for the fade (will-change: opacity): on the phone that layer ends where the
+   stage ends, so a circle resting on a part point loses its top row. Code's reading from the picture; unproven until his phone.
+   THE FIX gives the layer room: 6 points above and below the speaker, taken back out of the spacing in lesson.js, so nothing moves. */
+html.look-stage-room .join-stage { min-height: 76px; padding: 6px 0; box-sizing: border-box; }
+html.look-stage-room #qbody.anchored .top > .join-stage { margin: 10px 0 0; }
