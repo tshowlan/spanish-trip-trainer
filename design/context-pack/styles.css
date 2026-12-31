@@ -3401,7 +3401,7 @@ html.look-rq-clean .rq-whisper { margin: 0 auto 26px; max-width: 300px; font-siz
 html.look-stage-room .join-stage { min-height: 76px; padding: 6px 0; box-sizing: border-box; }
 html.look-stage-room #qbody.anchored .top > .join-stage { margin: 10px 0 0; }
 
-/* ===== THE COMBINED SCREEN, CLEAR (STAGED v797, "combo-clear") =====
+/* ===== THE COMBINED SCREEN, CLEAR (v797; SHIPPED v799, "combo-clear") =====
    Tom 12/31, a screenshot of a drill's Listen, then build it: "We have some clipping going on in this exercise in the drill". In the
    picture the English line ("Are there taxis at the train station?") lies across the top of the built Spanish. CAUSE, read from the
    layout: the 1 and 2 marker (v792) was added INSIDE the top column, pushing everything under it down by its own 28 points, and the

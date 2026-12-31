@@ -1290,9 +1290,24 @@ function _replyNoteFor(rq, miss) {   // a reply's Word for word note: first hear
    the pick: steps (the 1 and 2 marker over the title, the 2 lighting when it is its turn) and block (the marker, and ONE dotted block
    under the tiles or the typed line, carrying the same 2 Their answer). The second part shows the moment the first is right, and their
    reply still waits for your line to finish. The words are Code's drafts. */
-/* (no-autofill, v794: WITHDRAWN at v798. Marking the typing fields as search-style with a meaningless name did not stop the iPhone offering
-   Tom's contact, and his run of the Test Lab's eight boxes showed the option on EVERY box, whatever the words near it. Nothing page-side
-   has worked yet; the Test Lab holds a second test.) */
+/* THE PHONE DOES NOT OFFER YOUR CONTACT ON A TYPING FIELD (STAGED "no-autofill", third cut, the first one chosen by measurement).
+   Tom 12/31: "the type the answer question is giving my phone the option to autofill my contact (my address)". Two guesses of Code's
+   failed (v794's search-TYPE field; the words "On the street" near the box). His two rounds of the Test Lab's lettered boxes then
+   settled it on his own iPhone: A (the live box) showed his address; I (contenteditable) still showed the AutoFill option; J (a form with
+   autocomplete off), K (a bare box), L (named and marked as a search box) and M (the search keyboard) showed NO autofill at all.
+   L is applied here because it changes nothing the learner can see or type on: name and id beginning "search", role searchbox. (M
+   would relabel the keyboard's return key; J would wrap every field in a form.) The label keeps a screen reader honest about what the
+   field is for. */
+let _noAfN = 0;
+function _noAutofill(input) {
+  if (!input || !isStaged("no-autofill")) return;
+  try {
+    _noAfN++;
+    input.name = "search"; input.id = "search-" + _noAfN; input.setAttribute("role", "searchbox");
+    input.setAttribute("autocomplete", "off");
+    if (!input.getAttribute("aria-label")) input.setAttribute("aria-label", "Your answer");
+  } catch (e) { console.warn("no-autofill not applied", e); }
+}
 function _comboLook(q, anchored) {
   if (!anchored || !q || !q.joinNext || !run || !run.review || !isStaged("exchange-one")) return null;
   const nx = run.qs[run.idx + 1];
@@ -3357,7 +3372,7 @@ function renderMachineDrill(q) {
       // THE INPUT CLIMB: a climbed filler is TYPED into the slot; tiles serve the rest
       if (q.inputForm ? q.inputForm === "typed" : _inputClimbed(current.item)) {
         tray.style.display = "none";
-        const inp = el(`<input class="slot-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the word">`);
+        const inp = el(`<input class="slot-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the word">`); _noAutofill(inp);
         inp.style.width = Math.max(6, current.p.filler.length + 2) + "ch";   // sized to the answer, sentence stays one line
         slotEl.innerHTML = "";
         slotEl.appendChild(inp);
@@ -3473,7 +3488,7 @@ function renderWeld(q) {
   if (q.inputForm ? q.inputForm === "typed" : _inputClimbed(item)) {   // ruling 7: the form was fixed at composition when staged
     // the climb: tiles retire, the keyboard serves (typed weld; typo/accent tolerance,
     // standard resolution + correction). The cue chrome stays - the task is unchanged.
-    const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`);
+    const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`); _noAutofill(input);
     stage.appendChild(input);
     if (anchored) { q.esOnStage = true; q.onResolve = () => {   // the right answer shown in full, wrapping (an input cannot wrap: Tom 11/4, the Table line cut off)
       input.value = target; input.readOnly = true; input.blur();
@@ -3721,7 +3736,7 @@ function renderType(q) {
   coldEffortNote(body);                                // §4c.5 one-time cold-production framing
   body.appendChild(el(`<div class="prompt">${item.en}</div>`));
   body.appendChild(el(`<div class="prompt-sub">Accents and capitals don't matter.</div>`));
-  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`);
+  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`); _noAutofill(input);
   body.appendChild(input);
   setTimeout(() => input.focus(), 50);
   const f = footer(`<button class="btn" id="check" disabled>Check</button>`);
@@ -3747,7 +3762,7 @@ function renderListen(q) {
   stage.appendChild(hint);
   body.appendChild(stage);
   setTimeout(() => play._fire(), 350);                 // [tune] autoplay-on-entry
-  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe en español…">`);
+  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe en español…">`); _noAutofill(input);
   body.appendChild(input);
   setTimeout(() => input.focus(), 50);
   // resolution: the typed input MATURES to canonical es in place (forgiveness silent);
@@ -4912,7 +4927,7 @@ function renderClose(q) {
   body.appendChild(el(`<div class="close-prompt">${q.type === "close" ? `Say it in Spanish: “${item.en}”` : q.prompt}</div>`));
   if (q.swapHtml) body.appendChild(el(`<div class="swap-line">${q.swapHtml}</div>`));
   const wrap = el(`<div class="tiwrap es-stage"><span class="sweep3"></span></div>`);
-  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`);
+  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…">`); _noAutofill(input);
   wrap.insertBefore(input, wrap.firstChild);
   body.appendChild(wrap);
   setTimeout(() => input.focus(), 50);
@@ -5040,7 +5055,7 @@ function renderAudioCloze(q) {
   setTimeout(() => play._fire(), 350);
   const shown = words.map((w, i) => i === idx ? `${lead}<span class="blank sc-blank" id="sc-blank">---</span>${trail}` : w).join(" ");
   body.appendChild(el(`<div class="prompt es-stage-line">${shown}</div>`));
-  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="La palabra que falta…">`);
+  const input = el(`<input class="text-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="La palabra que falta…">`); _noAutofill(input);
   body.appendChild(input);
   setTimeout(() => input.focus(), 50);
   q.esOnStage = true;                              // the completed sentence is the es reveal (no-repeat §3.7)

@@ -2080,6 +2080,25 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v799 (2026-12-31): `combo-clear` SHIPPED; the autofill fix that his own test picked (staged, `no-autofill`)
+Tom: "Only A has my addresses pop up then I shows just autofill option but the rest don't show any autofill! Good to go (v798): 6. ...
+[combo-clear]".
+
+- **Shipped:** `combo-clear` (the marker out of the flow, one speaker, the English just above the Spanish on the listening form).
+- **The autofill, round two, MEASURED on his iPhone:** A (live box) shows his address; I (contenteditable) shows the AutoFill option;
+  J (form with autocomplete off), K (bare box), L (name/id "search" + role searchbox), M (inputmode search) show NO autofill.
+  Note K: a box with no placeholder and no heading is clean, so the phone reads the words in and around the field after all, and
+  naming the field a search box overrides them.
+- **Built (staged, `no-autofill`, entry 5):** `_noAutofill(input)` is back with box L's marking: `name="search"`, `id="search-N"`,
+  `role="searchbox"`, `autocomplete="off"`, an aria-label if none. Applied at the same six typing fields. L was chosen because nothing
+  the learner sees changes (M relabels the return key; J wraps each field in a form). The entry has a straight-in typed answer and
+  keeps the test boxes until he confirms it on the real field.
+
+**Checked (preview only, 393 wide):** staging on, the typed field carries name search / id search-1 / role searchbox, same size (357 by
+59), the typed answer still checks and the combined screen follows (3 choices). Staging off: the field is unmarked; the listening form
+reads as shipped (English 330 to 346 over the sentence at 354, marker absolute at 108, top speaker faded, stage 408). Five entries in the
+box. Joined check passed. The preview cannot show the phone's keyboard bar: only his phone can say the real field is clean.
+
 ## v798 (2026-12-31): `stage-room` SHIPPED; the English by its sentence (inside staged `combo-clear`); the autofill fix WITHDRAWN and a second test; a placement fault found and fixed
 Tom: "Good to go (v797): 6. ... [stage-room]"; a screenshot of the listening form with `combo-clear` on: "Shouldn't the translation be
 closer to the Spanish words?"; and the autofill test: "c, g, and h have my address show up for autofill contact but all the fields give the
