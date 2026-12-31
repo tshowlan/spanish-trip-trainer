@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v802";
+const APP_BUILD = "v803";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -81,6 +81,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-31, v787, his ticks: "Good to go (v786): ... [digame-gloss]"): "digame-gloss", \u201cS\u00ed, d\u00edgame\u201d is glossed Yes, tell me in both replies; the pack's own lines now say so and the switch's helper is gone.
 // SHIPPED (Tom, 2026-12-31, v787, his ticks: "Good to go (v786): ... [pairs-fill]"): "pairs-fill", a match board in review is filled to six from the same sessions as its words, opposites first.
 // SHIPPED (Tom, 2026-12-31, v789, his tick: "Good to go (v788): 3. Previous sessions recommended: drawn clean [rq-clean]"): "rq-clean", the Previous sessions recommended pop-up drawn clean (no banner box; the triangle and a 28-point title centred; the sentence and the whisper centred; the same buttons and words).
+  "price-near": "When the reply you hear is a price, the choices are all numbers: the price, any reply of the line\u2019s own that carries a number (Two? Okay), and other prices an ear could confuse with it (Tom 12/31, on That\u2019s four euros beside Right away and And the tapa?: its obviously not options like right away, especially when you are hearing it. we should make it harder).",
   "price-euros": "A price says its euros where nothing else has said it is a price: after I want two croissants to go, Son cuatro euros, That\u2019s four euros (Tom 12/31: Why is the answer to this question that\u2019s four?). A reply to a line that asks how much is left as it is, on his steer: there the currency is inferred. A picker on the entry compares the Spanish and English both changed against the English only.",
   "pairs-tune": "The notes of a matching board make a small tune, not a straight climb up the scale (Tom 12/31: Do we need to go straight up in notes for matched pairs? ... I can see it going up 8 notes being somewhat annoying but more so a jingle may not be). Two tunes to hear on the Test Lab\u2019s row: steps (two up, one back) and bounce (leaps and falls). The app cannot set a rhythm, since a note lands when you match; it sets the shape.",
 // SHIPPED (Tom, 2026-12-31, v800, his ticks: "Good to go (v799): 3. Review: a number comes back on the keypad [review-numbers]; 5. Typing fields: the phone stops offering your contact details [no-autofill]"): "review-numbers", in a review a number comes back heard and keyed in on the keypad, as it was taught, not as a pick or a typed word.

@@ -472,6 +472,34 @@ function composeReplies(lesson) {
   if (b.length >= 3) qs.push({ type: "pairs", items: b, arc: true, lap: true });
   return qs;
 }
+/* A HEARD PRICE IS PICKED FROM AMONG NUMBERS (STAGED "price-near"). Tom's two screenshots 12/31 (That's four euros beside Right away and
+   And the tapa?): "when the response is a number and euros its obviously not options like right away ... especially when you are hearing
+   it. we should make it harder. have two? okay is a step in the right direction". When the reply played is a whole-number price, the
+   choices become: the price; any reply of the sentence's own that carries a number (Two? Okay, another price); and, to fill three, other
+   prices in the same wording. The other prices are chosen to be the ones an ear confuses: first a number the learner's own line just
+   said (las dos ca\u00f1as: That's two euros), then the sound-alikes (cuatro: catorce, cuarenta), then the neighbours. Only numbers the
+   learner's deck holds are used, so nothing unmet is shown. A price the deck cannot name (veintitr\u00e9s, or one with cents) is left alone. */
+function _priceChoices(q) {
+  try {
+    if (!isStaged("price-near") || !q || !q.set || !q.item || !q.es || !q.en || !Array.isArray(q.options)) return;
+    const m = norm(q.es).match(/^son (.+?)( euros)?$/); if (!m) return;
+    const nums = (ALL_ITEMS || []).filter(x => x.num != null && x.en && !x.price), byWord = new Map(nums.map(x => [norm(x.es), x])), byNum = new Map(nums.map(x => [x.num, x]));
+    const ans = byWord.get(m[1]); if (!ans) return;
+    const tail = / euros$/.test(q.en) ? " euros" : "", price = it => "That's " + it.en + tail;
+    if (price(ans) !== q.en) return;                                    // the wording is not the one this rule knows: leave the choices alone
+    const said = es => norm(es).split(/\s+/).map(w => byWord.get(w)).filter(Boolean);   // the numbers a line says
+    const pairs = (q.item.replies || []).concat(q.item.replies2 || []);
+    const kept = [], taken = new Set([ans.num]);
+    q.options.forEach(o => { if (o === q.en || kept.includes(o)) return; const p = pairs.find(r => r[1] === o), ns = p ? said(p[0]) : []; if (ns.length && !ns.some(x => x.num === ans.num)) { kept.push(o); ns.forEach(x => taken.add(x.num)); } });
+    const n = ans.num, order = [];
+    said(q.set.line || "").forEach(x => order.push(x.num));
+    [n + 10, n * 10, n % 10 === 0 ? n / 10 : null, n > 10 ? n - 10 : null, n + 1, n - 1].forEach(v => { if (v != null) order.push(v); });
+    nums.slice().sort((a, b) => Math.abs(a.num - n) - Math.abs(b.num - n)).forEach(x => order.push(x.num));
+    const out = [q.en].concat(kept.slice(0, 2));
+    for (const v of order) { if (out.length >= 3) break; const it = byNum.get(v); if (!it || taken.has(v)) continue; taken.add(v); out.push(price(it)); }
+    if (out.length === 3 && new Set(out).size === 3) q.options = out;
+  } catch (e) { console.warn("price-near not applied", e); }
+}
 function renderReplyHear(q) {
   const item = q.item, set = q.set, body = $("#qbody");
   _anchor(body);
@@ -496,7 +524,7 @@ function renderReplyHear(q) {
   body.appendChild(top);
   if (!silent) setTimeout(() => { if (!run.answered) play._fire(); }, 350);   /* [tune] autoplay-on-entry */
   q.esOnStage = true; q.noEn = true; q.noAudio = true; q.earReveal = true;
-  if (!q._shuffled) { q.options = shuffle(q.options.slice()); q._shuffled = true; }   // the right meaning never sits in the same seat
+  if (!q._shuffled) { _priceChoices(q); q.options = shuffle(q.options.slice()); q._shuffled = true; }   // the right meaning never sits in the same seat
   const okIndex = q.options.indexOf(meaning);
   const answers = el(`<div class="answers at63"></div>`);
   const choices = _signChoices(q.options, okIndex, item, () => {
@@ -1358,7 +1386,7 @@ function _joinReply(q, rq, goNext) {
   // above and below the speaker (styles.css), and the two spacings here give those 6 back, so nothing sits anywhere new.
   const room = isStaged("stage-room") ? 6 : 0;
   const fit = () => { const ch = qb.querySelector(".join-choices"), an = qb.querySelector(":scope > .answers"); if (!ch || !an) return; const need = Math.round(holder.getBoundingClientRect().bottom + 18 - room - ch.getBoundingClientRect().top); if (need > 0) an.style.marginTop = ((parseFloat(an.style.marginTop) || 0) + need) + "px"; };
-  if (!rq._shuffled) { rq.options = shuffle(rq.options.slice()); rq._shuffled = true; }
+  if (!rq._shuffled) { _priceChoices(rq); rq.options = shuffle(rq.options.slice()); rq._shuffled = true; }
   const okIndex = rq.options.indexOf(meaning), choices = el(`<div class="choices join-choices"></div>`);
   let done = false, shown = false, themSaid = false;
   const themOnce = () => { if (themSaid || done || !live()) return; themSaid = true; if (ctl) ctl._pulse(pulseMs); sayThem(); };

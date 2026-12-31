@@ -2080,6 +2080,24 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v803 (2026-12-31): a heard price is picked from among numbers (STAGED, `price-near`, entry 5)
+Tom, two screenshots (That's four euros beside Right away / And the tapa?): "i agree with your logic on where to include the euros like
+with charge me for the beers. Though ... when the response is a number and euros its obviously not options like right away and and the
+tapa? especially when you are hearing it. we should make it harder. have two? okay is a step in the right direction."
+
+- **Staged:** `_priceChoices(q)` (lesson.js), called before the shuffle at both places a reply's choices are drawn (`renderReplyHear`,
+  `_joinReply`). When the played reply is a whole-number price the deck can name: choices = the price + the set's own replies that say
+  a number + generated prices ("That's " + the number's gloss + the same tail), ordered: numbers in the learner's own line, n+10, n*10,
+  n/10, n-10, n+1, n-1, then nearest. Deck numbers only. Anything it cannot place is left untouched (try/catch, warn).
+- His agreement on the Me cobra lines is recorded in entry 4; `price-euros` is NOT shipped (no ship line; Both or English only unpicked).
+
+**Checked (preview only, 393 wide):** every sentence's every reply run through the rule: 373 non-price replies untouched; the
+croissant line gives four / Two? Okay / five; the two beers give four / two (the line's own number) / five; coffee with milk gives
+two / twenty / three; sets already written as three prices keep their own three (the map: two / three / five). Always three distinct
+choices with the right one among them. With price-euros off or on English only the generated prices follow the same wording. With
+price-near off the choices are the pack's. NOT covered, left as they are: a price with cents or one the deck cannot name (Me pone una
+caña: Small or large? / That's two fifty / Coming right up; Cuánto es; Cuánto es todo). Joined check passed.
+
 ## v802 (2026-12-31): `price-euros` narrowed to Tom's rule (still staged, entry 4)
 Tom: "to be fair in cuanto es, its in the context that you are asking for how much does it cost and the currency [euros] is inferred.
 In the response related to you wanting 2 croissants and the cashier replies thats four euro, the euro in that back and forth is needed".
