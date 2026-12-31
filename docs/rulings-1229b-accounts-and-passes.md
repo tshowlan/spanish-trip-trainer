@@ -1,5 +1,7 @@
 # Tripfluent — Accounts, passes, and the paywall: what is decided (chat with Tom, 2026-12-29)
 
+*Amended 2026-12-31 on Tom's word (docs/rulings-1231-review-and-passes.md): "keep what you played" is replaced by the phrasebook, and the pass is time, not a trip. This file is edited to match and is the current statement.*
+
 *A strategy session, not a build order. Nothing here is built and the paywall is not being implemented yet. It records Tom's decisions so the next session does not rediscover them. Supersedes §8 of docs/rulings-1229-review-shapes.md (the account step). Not legal advice: Code reads Apple's current guidelines in full before building, and a privacy lawyer reviews once before the App Store launch.*
 
 ## 1. DECIDED
@@ -22,15 +24,18 @@ One switch: **a pass is live or it is not.** While it is live, paid lines are ac
 - is served by review (Recommended, by place, by ask, the daily pick);
 - counts toward the dials and the medal.
 
-When the pass ends:
-- **A paid session you finished stays yours to replay.** Nothing else on a paid line stays active.
-- Paid lines keep fading on the clock and their records stay true. They are not served, not counted as due, and not counted in the dials.
-- The dials read on free lines alone, the same ceiling as a free user, with a plain mark saying so. Tripfluent and a gold medal need a live pass at departure (Tom).
+**The sentence a buyer can repeat (Tom, 12/31):** Chapter 1 is free for good. A pass opens everything else. When a pass ends, you keep your phrasebook, and the practice stops.
 
-### What earns replay
-- **Finishing.** The right is recorded when a paid session's end is reached with a pass live. Opening, pausing, or leaving earns nothing.
-- A paused paid session locks when the pass ends and resumes on the next pass.
-- **Known earns nothing.** A paid session marked Known is locked when the pass ends, like an unplayed one.
+When the pass ends:
+- **No paid session plays, finished or not.** There is no replay right.
+- **The phrasebook stays.** A line or card shows in Phrases and in Read the cards if it is free, or met, or the pass is live. A met paid line keeps its sound. "Met" is the app's existing meaning: shown at least once in play. Marking a session Known does not meet its lines.
+- A locked session shows its name, count, one-line summary, and six example words. No cards, no line list.
+- Review runs on chapter 1. Paid lines keep fading on the clock and their records stay true. They are not served, not counted as due, and not counted in the dials.
+- The dials read on free lines alone, the same ceiling as a free user, with a plain mark saying so. Tripfluent and a gold medal need a live pass at departure (Tom).
+- Stats, medals, and the trip record are kept.
+
+### The pass is time, not a trip (Tom, 12/31)
+- While a pass is live, any trip the person sets is covered, a second one included. There is no lock on a second trip.
 - A pass is checked against the server's clock when online.
 
 ### Compliance, built with the account step
@@ -61,7 +66,7 @@ When the pass ends:
 
 ## 3. THE SECOND TRIP
 
-- A new trip with no live pass starts as the free tier, plus replay of paid sessions already finished in that pack.
+- A new trip with no live pass starts as the free tier, plus the phrasebook of paid lines already met.
 - What brings a return buyer back, in Tom's order: chapter 3 and later content with the app's review holding it; the refresher plan that serves only what faded; the score. A second medal is the weakest pull.
 - "Where to next?" is the selling moment: the head start shows what faded.
 
@@ -78,7 +83,7 @@ When the pass ends:
 **Reasons worth keeping**
 - **No monthly price.** Chapter 2 is about fifteen sessions, so a $10 month would finish it and undercut the $25 pass. $15 for two weeks fails the same way. $10 for one week does not: the pass costs two and a half weeks and lasts thirteen.
 - **The week is sold as the pass for cramming.** Its description says so.
-- **Finishing fast is allowed.** Someone who plays fifteen sessions in a day on a week pass has played them and keeps replay.
+- **Rushing earns nothing.** With no replay right, there is no reason to race through sessions before a pass ends.
 - **Why review follows the pass.** Once the sessions are played, the app holding them is what the pass sells. It cannot stop for free users, because review of chapter 1 is the free product.
 - **A free user cannot reach Tripfluent.** Readiness is 40% coverage, 40% retention, 20% recency, and Tripfluent starts at 85, so it takes coverage of 62.5% or more even with the other two perfect.
 - **Purchases.** On iPhone, Apple's in-app purchase is the route for unlocking content. Whether a web checkout link may stand alone on the US storefront was not clear from chat's reading.
@@ -90,7 +95,7 @@ What chapter 1 gave them; what chapters 2 and 3 add, in the intake's checkmarks;
 
 **Open**
 1. Whether the year pass renews.
-2. Whether sessions finished before the paywall exists (beta testers, Tom) keep replay. Chat's lean: yes.
+2. Closed 12/31: with no replay right, beta testers keep the phrasebook of what they met, like anyone else.
 3. Back from Code when this is built: chapter 1's share of coverage, to confirm the ceiling above.
 4. The words: the lock on chapter 2's rows, the mark on a dial that reads on chapter 1 alone, the purchase screen, the end of chapter 1.
 
@@ -98,8 +103,7 @@ What chapter 1 gave them; what chapters 2 and 3 add, in the intake's checkmarks;
 
 - 2026-12-29 — Accounts are optional: asked last in the intake with "Not now", again at the end of chapter 1 and at purchase. Marketing consent is collected at sign-up.
 - 2026-12-29 — Free: chapter 1 and its review, Known, the dials, Stats, and The asks · Part 1 as a taste. Paid: the rest of chapter 2 (dietary sentences included) and later chapters.
-- 2026-12-29 — A paid line is active only while a pass is live: met, reviewed, and counted in the dials and the medal. After a pass ends, finished paid sessions stay replayable and nothing else does.
-- 2026-12-29 — Replay is earned by finishing a session with a pass live. Pausing, opening, and Known earn nothing.
+- 2026-12-29 — A paid line is active only while a pass is live: met, reviewed, and counted in the dials and the medal. After a pass ends, no paid session plays; the person keeps the phrasebook of what they met (amended 12/31).
 - 2026-12-29 — Passes: week $10 (7 days), trip $25 (90 days), year $65. Week and trip are one-time. A pass is extended for a trip that runs past it, by up to 3 days (week) or 7 (trip), fixed at purchase.
 - 2026-12-29 — With no live pass, review by place runs on chapter 1 words only.
 - 2026-12-29 — Build order: account and privacy pieces with the intake; the pass switch with hand grants before any payment; purchase last.

@@ -573,3 +573,8 @@ luminous law.)
 - 2026-12-30 — SHIPPED v782 on Tom's ticks: scenes-rest (the August scenes are offered nowhere; chat retired them 12/29) and sheet-bloom.
 - 2026-12-30 — STAGED v782 (Tom's play): the pairs board that closes a review is filled to six from the same sessions as its words, opposites first.
 - 2026-12-31 — (Tom) A failed backup leaves a line on the phone (the last ten, outside the progress record), read beside the Test Lab; the Account row's warning still clears on the next backup that works.
+- 2026-12-31 — A review produces each line once, in the hardest form its strength carries, then its reply. A sentence is never heard and picked in a review. A missed line returns once at the end, a step easier.
+- 2026-12-31 — Recommended opens on one match board built from the words its sentences carry, and ends on a reply. No closing board.
+- 2026-12-31 — Recombination in review is written variations only. The engine generates no sentences.
+- 2026-12-31 — A literal meaning is the gloss where it reads as English, else one "Word for word:" line on the card or under a reply. "Sí, dígame" is "Yes, tell me".
+- 2026-12-31 — When a pass ends the person keeps the phrasebook of what they met and practice stops; no paid session plays (Tom; replaces 12/29's replay right). The pass is time, not a trip. The asks · Part 1 stays a free taste.

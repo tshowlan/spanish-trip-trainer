@@ -2080,6 +2080,36 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## 2026-12-31 (no build): chat's rulings filed; the deck compared with them; the four cards reported
+2026-12-31 — Chat: review's law ruled (docs/rulings-1231-review-and-passes.md): one form a line, reply after, board first, written variations only; literal meanings ruled; "Sí, dígame" re-glossed. Tom confirmed the phrasebook, the pass as time, the free taste, and the opening board for Recommended. Open with Tom: whether the visit gets a board. Back from Code: the four cards' current notes. Next: chapter 3's brief.
+
+- Filed: `docs/rulings-1231-review-and-passes.md` (new) and `docs/rulings-1229b-accounts-and-passes.md` (replaced by chat's amended copy; the diff
+  is the replay rules out, the phrasebook rule and the pass-as-time section in, as chat described). Five lines added to decisions.md.
+- **NOT BUILT YET, and why:** chat's note to Tom says "The For Code blocks from my last two replies still stand as the build instructions".
+  Those blocks were not in what Tom pasted. Asked him for them before building §6's five.
+- **Tom asked where the teaching deck differs from chat's rulings.** The deck states the app AS BUILT (v782). Against §3's law:
+  1. Recommended repeats a line in two or three forms, in rounds. Law: each line produced once.
+  2. Recommended serves "What did you hear?" for a sentence under 55 (`_sentenceReviewForms`). Law: never heard and picked in a review.
+  3. Recommended ends on a match board made of the chapter-1 words among its eight picks, and only when there are three. Law: it OPENS on
+     a board of six built from the words its sentences carry, and ends on a reply.
+  4. The hint: the visit and the drill show it on every build under 55. Law: free under 40 only; from 40 it opens after a miss.
+  5. A missed line: the law says it returns once at the end, a step easier, hint open. Not built in the visit or the drill as a rule
+     (the general requeue is what runs today), and the deck does not mention misses.
+  6. A word in Recommended gets two forms. Law: one chapter 1 shape for a weak word; a holding word only inside its sentence.
+  7. Open reading for chat: the drill's "Listen, then build it" for a line under 40 (chat's 12/29 table). The law says a sentence is
+     built until it holds and the hint is free under 40; it does not say whether the ear build stays.
+  The visit's lines, order, one form a word and reply after each sentence already match. The pass rulings are not in the deck.
+- Two deck lines were out of date and are corrected: chapter 3's "not decided: where new combinations belong" (ruled: written variations,
+  first served in review) and the review slide's "that question is with chat" (ruled).
+- **The four candidate lines, as the live pack holds them (chat's §4 asks before any change):**
+  - Aquí tiene: a card in Words you'll hear, glossed "Here you go", context "Aquí tiene. Gracias." / "Here you go. Thanks.", NO note.
+  - ¿Qué le pongo?: a card in Counter words, glossed "what'll it be?" (not "What can I get you?"), wrong option "anything else?", NO note.
+  - Que aproveche: a card in Counter words, glossed "enjoy your meal", wrong option "cheers", NO note.
+  - Marchando: NO card in the live pack. It is only heard, as a reply glossed "Coming right up", on eight Counter, Table and Shop
+    sentences, and it is one of the eleven stock replies.
+  - Beside these: Dígame has its own card in Words you'll hear, glossed "Go ahead / Tell me", context "¿Sí? Dígame." / "Yes? Go ahead.".
+    "Sí, dígame" is a reply in two places (Help's Necesito ayuda; the Table's le-pedir line), both glossed "Yes, go ahead".
+
 ## v783 (2026-12-31): a record of failed backups (live, beside the Test Lab)
 Tom: "yes add a record of failed backups". He had seen "backup FAILED" under Account on Profile and it was gone when he looked again; the
 error line is cleared by the next push that succeeds, and nothing kept what had failed or when.
