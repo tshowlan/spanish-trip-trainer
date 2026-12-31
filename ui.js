@@ -403,8 +403,12 @@ function enterWith(fromEl, go) {
   fromEl.style.visibility = "hidden";                                  // the original steps aside; the clone stands in its place
   const app = document.getElementById("app");
   const sheet = document.querySelector(".sheet-wrap");
+  // STAGED sheet-bloom (Tom's recording 12/30): a sheet that faded with the page let Home show THROUGH it (the dial, the session tile and
+  // the tab bar read more strongly than the sheet's own rows for 0.15 s), and its slide away then showed at the foot of the session. Now
+  // the sheet's card stays solid while its contents let go, and the sheet is taken away whole at the paint, under the cover.
+  const hold = !!(sheet && typeof isStaged === "function" && isStaged("sheet-bloom"));
   let went = false;
-  const paint = () => { if (went) return; went = true; try { go(); } catch (e) { console.error(e); } };
+  const paint = () => { if (went) return; went = true; try { go(); } catch (e) { console.error(e); } if (hold) sheet.remove(); };
   const cx0 = r.left + r.width / 2, cy0 = r.top + r.height / 2;
   const s0 = Math.max((2 * Math.max(cx0, innerWidth - cx0)) / r.width, (2 * Math.max(cy0, innerHeight - cy0)) / r.height) * 1.12;
   const reach0 = Math.hypot(Math.max(cx0, innerWidth - cx0), Math.max(cy0, innerHeight - cy0));
@@ -422,7 +426,7 @@ function enterWith(fromEl, go) {
       // the light is the first cut's (v306, Tom's recording): a circle from the tile's center that reaches the farthest corner and
       // no further, so the edges stay grey. It rides the cover's scale, so its resting size is the reach divided by that scale.
       // the light was sized before the breathe; it rides this scale (centered by the stylesheet, never by left/top: Safari dropped those)
-      if (app) app.classList.add("bloom-fade"); if (sheet) sheet.classList.add("bloom-fade");
+      if (app) app.classList.add("bloom-fade"); if (sheet) sheet.classList.add(hold ? "bloom-hold" : "bloom-fade");
       document.querySelectorAll("#tabbar, .topbar, .home-atmo, .tab-candle").forEach(n => n.classList.add("bloom-fade"));   // the bars and the home photo go too: the screen greys to the bare ground
     }, 190);
     if (white) setTimeout(() => cover.classList.add("day"), 360);      // white: once the gold has bloomed, the daybreak comes up over it (as the splash: lantern, then day)

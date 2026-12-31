@@ -2080,6 +2080,37 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v780 (2026-12-30): three staged from Tom's eight notes; the Review sheet's fade seen in his recording
+Tom's notes 12/30 (eight), with a recording of Home's Review sheet. Nothing live changed. Disposition, one line each:
+1. scenes-rest left unticked because the Test Lab toast "sounded like the old scene was coming up after review": the toast was mine and
+   misleading ("is due but rests"). Reworded to say plainly what Recommended gives with the switch on and off. His tick is still his.
+2. Review against sessions, "think through the rationale": POV given in the reply and put to chat on the ledger. Nothing built.
+3. Places heading: STAGED `places-words`, three drawings on the screen's bar (pick `placeshead`: a his words as one line, b heading + his
+   line, c heading + a shorter line).
+4. Adjective screen: the closing line under Neutral takes the hints' style and their 7-point gap (inside staged `intake-short`; words kept).
+5. A transition from the Places tab: STAGED `places-enter`. The place page's session rows already bloomed; the Review row and the two buttons
+   of Previous sessions recommended started with a cut. Play it anyway has no surface, so the pop-up's card is what grows.
+6. The dial behind the Review sheet: STAGED `sheet-bloom` (below).
+7. A trip pass and a second trip: POV in the reply, on the ledger for chat (it touches rulings-1229b §2 and §3). Nothing built.
+8. Sounds on loading and at a session's start: PINNED. Today the app plays three sounds: correct (24 call sites), wrong (5), win (1).
+
+**The Review sheet, SEEN in the recording** (ScreenRecording 12-30 10-37-29, By place, a tap on Street; frames every 0.05 s):
+- 2.95 to 3.10 s: the sheet fades with Home and Home shows THROUGH it: the dial's 18, the Next session tile, the Review row, the tab bar,
+  stronger than the sheet's own rows.
+- 3.35 s: the session is in, and the top of the By place sheet shows at the foot of the screen (its slide away, visible again once the
+  fade class is lifted at 540 ms while the sheet is still leaving until 710 ms).
+- Why so clear: `.sheet` is glass (card at 72% over `backdrop-filter`). `.sheet-wrap.bloom-fade` animates the WRAP's opacity, and an
+  ancestor with opacity under 1 cuts the blur off from the page behind, so Home shows sharp through the glass.
+- The fix (`enterWith` in ui.js): with the switch on, the wrap gets `bloom-hold` in place of `bloom-fade` (only the sheet's children fade;
+  the wrap's opacity is never touched), and the sheet is removed whole right after the paint, under the cover.
+
+**Checked (preview only; requestAnimationFrame stood in by a timer so the transition's steps run; motion itself is not visible there):**
+the Review row, a By place tile, and both pop-up buttons each run the transition and land in their review or session, with no sheet and no
+cover left behind; with the switch on the wrap carries bloom-hold and opacity 1 mid-way; the three headings draw and all four bar buttons
+work at 375 and 393; the adjective line matches the two hints (Lato 13, same grey, same left edge, 7 under its pill); seven entries in the
+box, every button inside it; staging off: the live line, the live fade, and a live tile still starts its review (this also closes v779's
+gap, where the tap could not be played). Joined check passed.
+
 ## v779 (2026-12-30): SEVEN SHIPPED on Tom's ticks
 Tom pasted the line the Test Lab copies (its first use): "Good to go (v778): 1. Home: the Review sheet, re-cut [review-sheet]; 3. Learn: Sounds
 you'll say gets Read the cards [sounds-cards]; 5. Places on Learn, and a place on Stats [places-page]; 6. Learn: the Phrases list, tidied

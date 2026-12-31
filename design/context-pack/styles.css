@@ -3318,3 +3318,18 @@ html.look-dim-still .choices:not(.plates):not(.plates-grid) .choice.dim:not(.odd
    THE FIX is the other half of the same rule: the plate keeps a layer of its own from the first frame, so there is no moment when the
    phone swaps page drawing for layer drawing. The look and the 0.2 s fade are unchanged. Tom ticked it Good to go after playing it on his phone (12/30). */
 html.look-plates-still .choices.plates .plate { will-change: opacity; }
+
+/* ===== A SHEET UNDER THE OPENING LIGHT HOLDS SOLID (STAGED v780, "sheet-bloom") =====
+   Tom 12/30, with a recording of Home's Review sheet, By place, a tap on Street: "it more clearly shows the dial behind it then the review
+   screen". SEEN in the recording, frame by frame: from 2.95 s to 3.10 s the sheet faded together with Home, so Home's dial, its session
+   tile and the tab bar showed THROUGH the sheet, stronger than the sheet's own rows; at 3.35 s the top of the sheet showed again at the
+   foot of the session, sliding away. WHY IT WAS SO CLEAR: the sheet is glass (72% card over a blur of the page). While the wrap's own opacity is
+   animating, the blur behind it is lost, so Home shows sharp through the glass. The wrap's opacity is now never touched: the sheet keeps
+   its blur, its contents let go as a Learn row's do, and ui.js takes the sheet away whole at the paint. Motion: unproven until his phone. */
+.sheet-wrap.bloom-hold .sheet > * { transition: opacity 200ms ease; opacity: 0; }
+
+/* ===== THE PLACES HEADING (STAGED v780, "places-words", pick "placeshead") ===== */
+.places-h { font-family: var(--font-text); font-size: var(--type-3); font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 4px; }
+
+/* the adjective screen's closing line, in the hints' own style (inside staged intake-short; Tom 12/30) */
+.gr-hint.gr-hint-foot { margin: 7px 0 0 6px; }   /* the same 7 under its pill as the other two */

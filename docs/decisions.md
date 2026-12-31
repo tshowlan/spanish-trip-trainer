@@ -567,3 +567,5 @@ luminous law.)
 - 2026-12-30 — STAGED v778 (Tom's play): an exercise's drawing is decided by the word's HOME session, not by the run that serves it (a review used to fall back to the old template). A sign plate that fades keeps its own layer from the first frame (a drawing cannot be faded colour by colour).
 - 2026-12-30 — SHIPPED v779 on Tom's ticks: review-sheet, sounds-cards, places-page, phrases-tidy, phrases-rows, plates-still, sign-voice. A wrong pick keeps today's showing (right answer green, his pick red then faded): "i think its fine then".
 - 2026-12-30 — The pasted line "Good to go (vNNN): ... [switch]" is Tom's ship word for exactly the switches in its brackets.
+- 2026-12-30 — RULE (seen in Tom's recording): never animate the opacity of a sheet's wrap. The sheet is glass, and an ancestor's opacity cuts its blur off from the page, so the screen behind shows sharp through it. Fade the sheet's contents and remove the sheet whole (STAGED v780, sheet-bloom).
+- 2026-12-30 — PINNED (Tom): which sounds the app should have (loading, a session's start, others). Today: correct, wrong, win.

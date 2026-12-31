@@ -505,7 +505,10 @@ function renderOnboarding(opts) {
       });
       wrap.appendChild(chips);
       }
-      wrap.appendChild(el(`<div class="onb-sub" style="margin-top:12px">This only affects how a few phrases are worded. Neutral forms are understood everywhere.</div>`));
+      // Tom 12/30: "the words below neutral should look like the ones below o and a forms". On the settled screen this line sat right under
+      // Neutral in the page's grey (another face, size and edge); it now takes the hints' own style and their left edge. Words unchanged.
+      wrap.appendChild(el((intakeShort() && formsPlain()) ? `<div class="gr-hint gr-hint-foot">This only affects how a few phrases are worded. Neutral forms are understood everywhere.</div>`
+        : `<div class="onb-sub" style="margin-top:12px">This only affects how a few phrases are worded. Neutral forms are understood everywhere.</div>`));
       const next = el(`<button class="btn" style="margin-top:18px" ${draft.grammar ? "" : "disabled"}>Continue</button>`);
       next.addEventListener("click", () => go(isStaged("intake-known") ? "known" : "placement"));   // the level quiz retires for the Known screen (chat 11/1, STAGED intake-known)
       wrap.appendChild(next);
