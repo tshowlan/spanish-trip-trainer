@@ -74,11 +74,11 @@ function speak(text, rate, opts) {
 function _renderClip(notes, seconds, normTo) {
   const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   const ctx = new OAC(1, Math.ceil(44100 * seconds), 44100);
-  for (const [freq, start, dur, type, gain] of notes) {
+  for (const [freq, start, dur, type, gain, atk] of notes) {   // atk: seconds to full loudness (0.02 unless given; a pluck is quicker)
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = type || "sine"; o.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, start);
-    g.gain.exponentialRampToValueAtTime(gain || 0.18, start + 0.02);
+    g.gain.exponentialRampToValueAtTime(gain || 0.18, start + (atk || 0.02));
     g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
     o.connect(g).connect(ctx.destination); o.start(start); o.stop(start + dur + 0.03);
   }
@@ -145,15 +145,33 @@ const CHORD_NOTES = {
   ch_IV2:  [523.25, 659.25, 783.99],   // C, higher:       C5 E5 G5
   ch_top:  [783.99, 987.77, 1174.66],  // G, highest:      G5 B5 D6  (only the last pair of an eight, whose seventh is already ch_home)
 };
-let _chordsAsked = false;
-function ensureChordClips() {
-  if (_chordsAsked) return; _chordsAsked = true;
+/* THE SAME CHORDS, PLUCKED (pick "pluck", v809). Tom 12/31: "is there a way to make the beeps more similar to the instrument? i guess its
+   giving me metallic guitar or something. I know we dont want to change the sound completely to that but something closer. and def make
+   this a separate option to compare". Measured from his recording's first chord: the sound is at full strength inside 20 ms (a strike,
+   not a swell); it rings on, about half as loud after half a second; and it is bright, the low notes carrying a second and third
+   harmonic nearly as strong as the note itself, with some sixth and seventh on top (the metallic edge). A plain beep has none of that.
+   So each note here is built from parts, as a plucked string is: the note; a twin a hair sharp (the shimmer); its 2nd, 3rd and 4th
+   harmonics, each quieter and dying sooner; a short glint of the 6th. Struck in 6 ms, strummed 25 ms apart, ringing about a second (first cut rang 1.3; the recording's rings longer, so 1.8).
+   Same chords, same order as "chords"; only the voice differs. Not a copy of the instrument: a beep moved toward it. */
+const PLUCK_PARTS = [   // [times the note, loudness, seconds it rings]
+  [1, 0.30, 1.80], [1.003, 0.12, 1.80], [2, 0.15, 0.95], [3, 0.08, 0.55], [4, 0.045, 0.32], [6, 0.03, 0.14],
+];
+const _chordsAsked = {};
+function ensureChordClips(kind) {   // kind: "chords" (the beeps, clips ch_*) or "pluck" (clips pk_*)
+  kind = kind === "pluck" ? "pluck" : "chords";
+  if (_chordsAsked[kind]) return; _chordsAsked[kind] = true;
   try {
-    Object.keys(CHORD_NOTES).forEach(k => _renderClip(CHORD_NOTES[k].map((f, i) => [f, i * 0.04, 0.36, "sine", 0.3]), 0.6, 0.95).then(el => { _clips[k] = el; }).catch(e => console.warn("chord clip not made", k, e)));
+    Object.keys(CHORD_NOTES).forEach(k => {
+      const notes = kind === "pluck"
+        ? CHORD_NOTES[k].flatMap((f, i) => PLUCK_PARTS.map(([mul, gain, ring]) => [f * mul, i * 0.025, ring, "sine", gain, 0.006]))
+        : CHORD_NOTES[k].map((f, i) => [f, i * 0.04, 0.36, "sine", 0.3]);
+      const name = kind === "pluck" ? k.replace("ch_", "pk_") : k;
+      _renderClip(notes, kind === "pluck" ? 1.45 : 0.6, 0.95).then(el => { _clips[name] = el; }).catch(e => console.warn("chord clip not made", name, e));
+    });
   } catch (e) { console.warn("chord clips not made", e); }
 }
-// a learner whose pick is Chords has them baked shortly after the app opens, so the first match of a board already plays a chord
-setTimeout(() => { try { if (typeof isStaged === "function" && isStaged("pairs-tune") && typeof labPick === "function" && labPick("pairstune", "steps") === "chords") ensureChordClips(); } catch (e) { console.warn("chord clips not asked for", e); } }, 1500);
+// a learner whose pick is one of the chord tunes has them baked shortly after the app opens, so the first match of a board already plays a chord
+setTimeout(() => { try { const k = typeof isStaged === "function" && isStaged("pairs-tune") && typeof labPick === "function" ? labPick("pairstune", "steps") : ""; if (k === "chords" || k === "pluck") ensureChordClips(k); } catch (e) { console.warn("chord clips not asked for", e); } }, 1500);
 // NO background keeper loop here, ever: a playing media element stomps on iOS
 // speechSynthesis, and the voice outranks the ding (learned v210, reverted v211).
 // SINCE v727 the page asks for the ambient mode, so what follows describes the playback mode it used until then; in the ambient mode the

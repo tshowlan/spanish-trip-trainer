@@ -1622,10 +1622,10 @@ function pairsChord(n, i) {
   return n >= 2 && at(n - 2) === "ch_home" ? "ch_top" : "ch_home";   // home, or one higher when the chord before it is already home's
 }
 function labTune(n, kind) {   // the tune of a board of n pairs, a note every 0.45 s (the first inside the tap, so the phone lets it sound)
-  if (kind === "chords") {   // a chord every 0.6 s; if the clips are still being baked (the first press), a short wait first
-    ensureChordClips(); let i = 0;
-    const step = () => { playSound("correct", { clip: pairsChord(n, i) }); if (++i < n) setTimeout(step, 600); };
-    if (_clips.ch_top) step(); else setTimeout(step, 250);
+  if (kind === "chords" || kind === "pluck") {   // a chord every 0.6 s; if the clips are still being baked (the first press), a short wait first
+    ensureChordClips(kind); let i = 0; const pre = kind === "pluck" ? "pk_" : "ch_";
+    const step = () => { playSound("correct", { clip: pairsChord(n, i).replace("ch_", pre) }); if (++i < n) setTimeout(step, 600); };
+    if (_clips[pre + "top"]) step(); else setTimeout(step, 300);
     return;
   }
   const t = pairsTune(n, kind); let i = 0;
@@ -4907,8 +4907,9 @@ function renderPairs(q) {
       const SCALE = [0, 2, 4, 5, 7, 9, 11, 12], n = items.length;
       const fitRate = n <= 1 ? 2 : Math.pow(2, SCALE[Math.round(Math.min(matched, n - 1) * 7 / (n - 1))] / 12);   // matched counts up after the ding: 0 on the first match, n-1 on the last
       const tuneKind = isStaged("pairs-tune") ? labPick("pairstune", "steps") : "";
-      const tuneRate = tuneKind && tuneKind !== "chords" ? Math.pow(2, pairsTune(n, tuneKind)[Math.min(matched, n - 1)] / 12) : 0;   // STAGED (Tom 12/31): a small tune, not a straight climb
-      if (tuneKind === "chords") { ensureChordClips(); playSound("correct", { clip: pairsChord(n, Math.min(matched, n - 1)) }); }   // STAGED (Tom 12/31): a chord a match; the plain chime if the clip is not baked yet
+      const chordTune = tuneKind === "chords" || tuneKind === "pluck";
+      const tuneRate = tuneKind && !chordTune ? Math.pow(2, pairsTune(n, tuneKind)[Math.min(matched, n - 1)] / 12) : 0;   // STAGED (Tom 12/31): a small tune, not a straight climb
+      if (chordTune) { ensureChordClips(tuneKind); playSound("correct", { clip: pairsChord(n, Math.min(matched, n - 1)).replace("ch_", tuneKind === "pluck" ? "pk_" : "ch_") }); }   // STAGED (Tom 12/31): a chord a match; the plain chime if the clip is not baked yet
       else playSound("correct", { rate: tuneRate || (isStaged("board-split") ? fitRate : isStaged("pairs-chain") ? Math.pow(2, (Math.min(matched, 7) - 1) / 6) : Math.pow(2, Math.min(matched, 6) / 6)) });   // the tune: whole tones, one per match. Staged (Tom 9/20): EIGHT notes, starting a tone lower, the octave on the 8th; boards past eight hold the octave
       // a clean pair is a real review rep; a missed one records at low weight [tune]:
       // exposure only, so the slip neither advances nor resets the item (§5, artifact caption)

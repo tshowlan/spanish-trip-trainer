@@ -2080,6 +2080,25 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v809 (2026-12-31): Plucked, the chords in a voice nearer the song's instrument (STAGED, a fifth setting of `pairs-tune`, entry 2)
+Tom: "also is there a way to make the beeps more similar to the instrument? i guess its giving me metallic guitar or something. I know
+we dont want to change the sound completely to that but something closer. and def make this a separate option to compare".
+
+- **Measured** (his second recording, the first chord at 15.3 to 16.8 s): loudness 693 to 2907 within one 20 ms step (a strike); G4
+  falls from 152 to about 50 over a second (a long ring, half in roughly half a second); the low notes carry h2 and h3 at 40 to 190
+  percent of the fundamental and some h6, h7 (bright, metallic); the mid notes are nearly pure.
+- **Built:** `PLUCK_PARTS` (audio.js): each note = the note, a twin 0.3 percent sharp, harmonics 2, 3, 4 quieter and shorter, a brief
+  6th; struck in 6 ms (`_renderClip` now takes an optional attack per note, default unchanged), strummed 25 ms apart, clip 1.45 s,
+  peak 0.95. Clips `pk_*`, baked only for the pick "pluck" (`ensureChordClips(kind)`). Same `pairsChord` order as Chords.
+- Picker: Before / Steps / Bounce / Chords / Plucked; a Plucked button on the "Hear that size" row.
+
+**Checked (preview only; the clips' own samples read back):** eight `pk_` clips, 1.45 s, peak 0.95, none clipped, ending in silence.
+Against the beep of the same chord: the strike is there from the first 20 ms (56 percent of its loudest, the beep 28); it still sounds
+at 0.5 s (6 to 12 percent, the beep 0) and is gone by 1.2 s; the low note carries a 2nd harmonic at about 27 percent and a 3rd at 20
+(the beep 2 and 1). The chime itself is unchanged (0.4 s, same rise). The lab played five as pk_vi pk_IV pk_I pk_V pk_home; Chords
+still plays the ch_ set. With another pick no chord clip is made. The entry's rows draw (a Plucked button). Whether it SOUNDS nearer
+the instrument is his ear's call. Joined check passed.
+
 ## v808 (2026-12-31): Chords follow the song's own order the second time round (still staged, entry 2)
 Tom: "Is the 7th note in the match 8 correct or consistent with the song ? I feel like it's odd for it to go down there".
 
