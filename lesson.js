@@ -576,13 +576,14 @@ function _attachHint(body, q) {
   dirEl.classList.add("split");
   dirEl.innerHTML = `<span>${dirEl.innerHTML}</span>`;
   const btn = el(`<button class="hint-btn" aria-pressed="false">Hint</button>`);
-  btn.addEventListener("click", () => {
-    const on = !btn.classList.contains("on");
+  const set = on => {
     btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on ? "true" : "false");
     cue.innerHTML = on ? paired : plain; cue.classList.toggle("hinting", on);
     if (on) q.peeked = true;
-  });
+  };
+  btn.addEventListener("click", () => set(!btn.classList.contains("on")));
   dirEl.appendChild(btn);
+  if (q.hintOpen) set(true);   // a line that came back after a miss opens with its hint showing (chat 12/31, staged review-miss-back). Set here, not by a click: a click in a screen's first moments is swallowed.
 }
 /* SOUNDS YOU'LL SAY (STAGED "sounds-1", Tom 10/6): nine Key Sound cards (introduction, a two-choice confirm) -> the wall in two rounds
    (one word at a time, the key part among decoys) -> the run of nine, said out loud -> the ending. Nothing here touches the SRS: the
@@ -1164,8 +1165,97 @@ function labBoard(names) {
   const items = isStaged("pairs-fill") ? _boardFill(words) : words;
   _labStart({ id: "__review__", topic: "Review", items }, [{ type: "pairs", items, arc: true, lap: true }], "That is the board. Nothing was recorded.");
 }
+/* ===== REVIEW'S LAW (chat 12/31, docs/rulings-1231-review-and-passes.md §3; STAGED "review-law", "review-board", "review-miss-back") =====
+   A session takes a line from unknown to said, with help. A review keeps a met line reachable. So, in all three reviews:
+   - EACH LINE IS PRODUCED ONCE, in the hardest form its strength carries, then its reply where it has one. A weak word plays in one
+     chapter 1 shape. A sentence is built until it holds (55) and typed after. A sentence is NEVER heard and picked in a review
+     (Tom's v777 changes to the visit, made the rule everywhere).
+   - THE HINT is free on a line under 40. From 40 it is not on screen; it opens after a miss.
+   - NOTES only after a miss. A set is still eight lines.
+   - (review-miss-back) A MISSED LINE RETURNS ONCE, at the end, one step easier, with the hint open. Tom retired the second chance
+     inside a SESSION on 11/4 (requeueMiss); this is review only, and has its own switch so he can judge it alone.
+   - (review-board) Recommended OPENS on one match board of six, built from the words this set's sentences carry, weakest first,
+     filled as pairs-fill fills (opposites, then the same session's met words). No closing board: a review ends on a reply.
+   Code's readings, on the ledger: a word that HOLDS is reviewed inside a met sentence that carries it (and not at all if that
+   sentence is already in the set: the sentence's build credits the word); an ask plays Which one do you say? until it holds and its
+   build after; a missed REPLY does not bring the line back (the line was said right); a returned line is not followed by a second reply. */
+function _lawOn(opts) { return isStaged("review-law") && !(opts && (opts.scaffoldFirst || opts.all)); }
+function _lawSentence(x) {
+  const q = x.strength >= SHAPE_HOLDS ? _shapeTyped(x.it) : _shapeBuild(x.it);
+  if (x.strength >= SHAPE_WEAK) q.hint = null;          // free under 40 only
+  q.resNote = null; q.lawBack = true;
+  return q;
+}
+function _lawOther(x, sentIds) {   // a word, an ask, or anything that is not a place sentence: one form
+  const it = x.it, fs = _practiceForms(it, x.st, {});
+  if (!fs.length) return null;
+  let q;
+  if (it.sits && it.sits.length) q = (x.strength >= SHAPE_HOLDS && fs[1]) ? fs[1] : fs[0];
+  else if (fs[0] && fs[0].credit) { if (sentIds && sentIds.has(itemId(fs[0].item))) return { credit: fs[0].item }; q = fs[0]; }   // a holding word, inside its sentence
+  else if (_ch1LessonOf(it) && contextChoiceFeasible(it)) q = fs[fs.length - 1];   // a chapter 1 word: its last shape (Tom 12/30)
+  else q = fs[x.strength < SHAPE_WEAK ? 0 : x.strength < SHAPE_HOLDS ? Math.min(1, fs.length - 1) : fs.length - 1];   // anything else (a number, a line outside the rebuilt chapters): the rung its strength carries, never typed cold while weak
+  if (q.type === "weld" && x.strength >= SHAPE_WEAK) q.hint = null;
+  q.resNote = null; q.lawBack = true;
+  return q;
+}
+function _lawBoard(picked) {
+  const known = (typeof knownItemIds === "function") ? knownItemIds() : new Set();
+  const sents = picked.filter(x => x.it.sentence).map(x => " " + norm(x.it.es) + " ");
+  const isWord = it => !it.card && !it.frame && !it.sentence && !(it.sits && it.sits.length) && exposuresOf(it) >= 1 && !known.has(it.id) && !PRACTICE_BASICS.has(norm(it.es)) && contextChoiceFeasible(it) && !!_ch1LessonOf(it);
+  const str = it => { const s = learnPeek(it); return s ? itemStrength(s) : 0; };
+  const seen = new Set(), cand = [];
+  (ALL_ITEMS || []).forEach(it => { const w = norm(it.es); if (!w || seen.has(w) || !isWord(it)) return; if (sents.some(s => s.includes(" " + w + " "))) { seen.add(w); cand.push(it); } });
+  picked.forEach(x => { const w = norm(x.it.es); if (cand.length < 3 && !seen.has(w) && isWord(x.it)) { seen.add(w); cand.push(x.it); } });   // a set with few carried words: its own words seed the board
+  if (!cand.length) return null;
+  cand.sort((a, b) => str(a) - str(b));
+  const items = _boardFill(cand.slice(0, BOARD_FULL));
+  return items.length >= 3 ? { type: "pairs", items, arc: true, lap: true, warm: true } : null;
+}
+function _composeLaw(pool, opts) {
+  state.sessionSeq = (state.sessionSeq || 0) + 1; save();
+  _reviewHeard = new Set();
+  const picked = _practicePick(pool, opts);
+  if (!picked.length) return [];
+  state.practiceLine = practicePickLine(picked);
+  const isSent = x => !!(x.it.sentence && x.it.hint);
+  const sentIds = new Set(picked.filter(isSent).map(x => itemId(x.it)));
+  const lines = [];   // one entry a line: its one form, and its reply
+  picked.forEach(x => {
+    if (isSent(x)) { lines.push({ x, q: _lawSentence(x), ex: _shapeExchange(x.it) }); return; }
+    const q = _lawOther(x, sentIds);
+    if (!q) return;
+    if (q.credit && !q.type) { const host = lines.find(l => itemId(l.x.it) === itemId(q.credit)); if (host) host.q.credit = x.it; else lines.push({ x, later: q.credit }); return; }
+    lines.push({ x, q, ex: null });
+  });
+  // a word whose sentence comes later in the set: credit it there
+  lines.filter(l => l.later).forEach(l => { const host = lines.find(h => h.q && itemId(h.x.it) === itemId(l.later)); if (host) host.q.credit = l.x.it; });
+  const play = lines.filter(l => l.q);
+  // it ends on a reply: the last line with one goes last
+  const li = play.map(l => !!l.ex).lastIndexOf(true);
+  if (li >= 0 && li !== play.length - 1) play.push(play.splice(li, 1)[0]);
+  const qs = [];
+  if (isStaged("review-board")) { const b = _lawBoard(picked); if (b) qs.push(b); }
+  play.forEach(l => { qs.push(l.q); if (l.ex) qs.push(l.ex); });
+  return qs;
+}
+/* A MISSED LINE COMES BACK ONCE, AT THE END, A STEP EASIER, WITH THE HINT OPEN (STAGED "review-miss-back"). Typed becomes a build;
+   a build keeps its tiles and gains the open hint; a word's build becomes its fill in the blank. The line's note rides the return. */
+function lawReturn(q) {
+  if (!run || !q || !q.item || q.returned) return;
+  const it = q.item; let back = null;
+  if (q.type === "weld" && it.sentence && it.hint) back = _shapeBuild(it);
+  else if (q.type === "weld" && q.credit && q.item.hint) back = Object.assign(_sentenceBuild(it, (ALL_ITEMS || []).filter(x => x.sentence && x.place === it.place && x.hint)), { credit: q.credit, place: it.place, arc: false });
+  else if (q.type === "weld" && it.sits && it.sits.length) back = Object.assign({}, q, { inputForm: "tiles", cueRole: "Build the sentence", hint: it.hint || q.hint || null });
+  else { const L = _ch1LessonOf(it); back = L ? kitRungFor(L, it, (L.items || []).filter(x => !x.card), 0) : Object.assign({}, q); }
+  if (!back) return;
+  Object.assign(back, { returned: true, requeued: true, lawBack: false, hintOpen: !!(back.hint && back.hint.length), arc: false });
+  if (back.type === "weld") back.resNote = it.note || null;
+  delete back._shuffled; delete back.peeked;
+  run.qs.push(back);
+}
 let _reviewHeard = null;   // the replies heard in this review's composition: never the same one twice in a play (Tom 11/4: Ahora mismo twice running)
 function _composeDepth(pool, opts) {
+  if (_lawOn(opts)) return _composeLaw(pool, opts);   // STAGED review-law (chat 12/31): one form a line, then its reply
   state.sessionSeq = (state.sessionSeq || 0) + 1; save();
   _reviewHeard = new Set();
   const picked = _practicePick(pool, opts);
@@ -1178,7 +1268,8 @@ function _composeDepth(pool, opts) {
     for (const forms of perItem) if (forms[round]) { qs.push(forms[round]); added = true; }
     if (!added) break;
   }
-  if (isStaged("replay")) {   // chapter one's closing form: the listening board over the words that came back (three or more)
+  if (isStaged("review-board") && !(opts && (opts.scaffoldFirst || opts.all))) { const b = _lawBoard(picked); if (b) qs.unshift(b); }   // STAGED review-board: the board opens the set, and nothing closes it
+  else if (isStaged("replay")) {   // chapter one's closing form: the listening board over the words that came back (three or more)
     const words = picked.map(p => p.it).filter(it => !it.frame && !it.sentence && !(it.sits && it.sits.length) && contextChoiceFeasible(it));
     if (words.length >= 3) qs.push({ type: "pairs", items: isStaged("pairs-fill") ? _boardFill(words) : words.slice(0, 6), arc: true, lap: true });
   }
@@ -1227,7 +1318,8 @@ function _composeVisit(groups) {   // groups: one pile of met lines per place, i
      easy"; and at the Table "build the sentence for a glass of wine then following it i had fill in the blank for a glass of wine (not
      ideal)"). A word's review forms were made to be spread through a set that takes turns; a visit has no turns, so they landed back to
      back on the same line. A visit says each thing once: the word's last form, which is the one that asks most of the learner. */
-  words.forEach(w => { const fs = _practiceForms(w.it, w.st, {}); if (fs.length) qs.push(fs[fs.length - 1]); });
+  const law = isStaged("review-law");   // chat 12/31: the hint is free under 40 only, notes wait for a miss, a miss may return (lawBack)
+  words.forEach(w => { const fs = _practiceForms(w.it, w.st, {}); if (fs.length) { const q = fs[fs.length - 1]; if (law) { q.resNote = null; q.lawBack = true; } qs.push(q); } });
   per.forEach((c, i) => sentOf(c).slice(0, take[i]).sort((a, b) => order(a.it) - order(b.it)).forEach(x => {
     picked.push(x);
     /* SAID, NEVER PICKED (Tom's play 12/30: "are we sure we want to do in the review section the listen to and select the correct phrase u
@@ -1235,7 +1327,7 @@ function _composeVisit(groups) {   // groups: one pile of met lines per place, i
        when i had to cold produce the full translation and then did the response"). Hear and pick followed by the exchange was two
        listen-and-choose beats on one line. A visit's sentence is always produced: built with the hint until it holds, typed after.
        This sets aside the first step of chat's 12/29 table (hear and pick while weak), on Tom's ear; on the ledger. */
-    qs.push(x.strength >= SHAPE_HOLDS ? _shapeTyped(x.it) : _shapeBuild(x.it));
+    qs.push(law ? _lawSentence(x) : x.strength >= SHAPE_HOLDS ? _shapeTyped(x.it) : _shapeBuild(x.it));
     const ex = _shapeExchange(x.it); if (ex) qs.push(ex);
   }));
   state.practiceLine = practicePickLine(picked);
@@ -1265,10 +1357,12 @@ function _composeAskDrill(pool) {
   if (lines.length && can(lines[lines.length - 1])) give(lines[lines.length - 1]);
   lines.forEach(x => { if (ex.size < ASK_EXCHANGES && can(x) && !ex.has(x) && !places.has(x.it.place)) give(x); });
   lines.forEach(x => { if (ex.size < ASK_EXCHANGES && can(x) && !ex.has(x)) give(x); });
-  const qs = [];
+  const qs = [], law = isStaged("review-law");   // chat 12/31. The ear build under 40 is 12/29's and stays until chat says (asked on the ledger).
   lines.forEach(x => {
-    qs.push(x.strength < SHAPE_WEAK ? Object.assign(_shapeBuild(x.it), { heard: x.it.es, listenBuild: true, cueRole: "Listen, then build it", cueMeaning: "", hint: null, noEn: false, noAudio: true, resNote: null })
-      : x.strength >= SHAPE_HOLDS ? _shapeTyped(x.it) : _shapeBuild(x.it));
+    const q = x.strength < SHAPE_WEAK ? Object.assign(_shapeBuild(x.it), { heard: x.it.es, listenBuild: true, cueRole: "Listen, then build it", cueMeaning: "", hint: null, noEn: false, noAudio: true, resNote: null })
+      : law ? _lawSentence(x) : x.strength >= SHAPE_HOLDS ? _shapeTyped(x.it) : _shapeBuild(x.it);
+    if (law) { q.resNote = null; q.lawBack = true; }
+    qs.push(q);
     if (ex.has(x)) { const e = _shapeExchange(x.it); if (e) qs.push(e); }
   });
   state.practiceLine = practicePickLine(lines);
@@ -1291,6 +1385,24 @@ function labSigns(kinds, end) {
   kinds.forEach(([type, es]) => { const it = L.items.find(x => x.es === es); if (it && (type !== "sign_act" || it.act) && (type !== "sign_which" || it.need)) qs.push({ type, item: it, pool: L.items, arc: true }); });
   if (!qs.length) { toast("Those signs are not in the deck."); return; }
   _labStart({ id: "__review__", topic: "Review", items: qs.map(q => q.item) }, qs, end || "That is all of it. Nothing was recorded.");
+}
+// Recommended, composed on the learner's own record and played as a lab run: nothing is recorded, and what composing touched is put back
+function labRecommended(end) {
+  const seq = state.sessionSeq, line = state.practiceLine, learn = JSON.stringify(state.learn || {}); let qs = [];
+  try { qs = _composeDepth(null, {}); } finally { state.sessionSeq = seq; state.practiceLine = line; state.learn = JSON.parse(learn); save(); }
+  if (!qs.length) { toast("Nothing is met yet."); return; }
+  _labStart({ id: "__review__", topic: "Review", items: qs.filter(q => q.item).map(q => q.item) }, qs, end || "That is the review. Nothing was recorded.");
+}
+// one exchange, straight in: the sentence that owns this reply, then the reply (a lab run). note: a made-up Word for word line to show.
+function labReply(esReply, note, ofEs) {   // ofEs: the sentence to use, when more than one owns the reply
+  const owns = x => x.sentence && (x.replies || []).concat(x.replies2 || []).some(r => r[0] === esReply);
+  const it = (ofEs && (ALL_ITEMS || []).find(x => owns(x) && x.es === ofEs)) || (ALL_ITEMS || []).find(owns);
+  if (!it) { toast("That reply is not in the deck."); return; }
+  const r = (it.replies || []).concat(it.replies2 || []).find(x => x[0] === esReply);
+  const set3 = [r].concat((it.replies || []).filter(x => x[0] !== esReply)).slice(0, 3);
+  const q = { type: "reply_hear", item: it, es: r[0], en: r[1], set: { ask: it.es, line: it.es, place: it.place, replies: set3.map(x => x[0]) }, options: set3.map(x => x[1]) };
+  if (note) q.replyNote = note;
+  _labStart({ id: "__review__", topic: "Review", items: [it] }, [q], "That is the exchange. Nothing was recorded.");
 }
 function labReviewShape(items, opts, end) {
   const seq = state.sessionSeq, line = state.practiceLine; let qs = [];
@@ -5089,6 +5201,7 @@ function finishGrade(ok, item, extra, wrong, words) {
   // are the retest; a missed summit is absorbed by the encore (served scaffolded, not cold)
   if (!ok && q && q.arc && q.type === "type_translation") (run.summitMissed = run.summitMissed || new Set()).add(itemId(item));
   if (!ok && q && q.item && !q.arc) requeueMiss(item, q.type);
+  if (!ok && q && q.lawBack && run.review && isStaged("review-miss-back")) lawReturn(q);   // STAGED (chat 12/31): once, at the end, a step easier, hint open
 
   // ONE CORRECTION SURFACE PER MISS (ruling 2026-07-24): where the resolution reveals the
   // answer in place (q.earReveal: the played-line + wrong-then-release + correct wash), the
@@ -5142,6 +5255,12 @@ function resolveCorrect(item, q, info) {
   // YOURS NOW rides silent (Tom, 2026-08-15): the kicker is the whole message, the
   // explaining sentence dignified the moment (voice law 4). RESTORED keeps its note: it
   // carries information the kicker alone does not (that the item had faded).
+  // A REPLY MAY CARRY A NOTE (chat 12/31 §4, STAGED "reply-note"): the reply's third field, shown under the right answer the first time
+  // that reply is heard, and again after a miss. Written as one line starting "Word for word:" where the natural English differs.
+  if (q && (q.type === "reply_hear") && isStaged("reply-note")) {
+    const rr = q.replyNote ? [0, 0, q.replyNote] : (q.item && (q.item.replies || []).concat(q.item.replies2 || []).find(r => r[0] === q.es));
+    if (rr && rr[2]) { const seen = state.replyNotes || {}, k = norm(q.es || ""); if (info.miss || !seen[k] || (run && run.lab)) { q.resNote = rr[2]; if (!seen[k] && !(run && run.lab)) { seen[k] = 1; state.replyNotes = seen; save(); } } }
+  }
   if (q && q.resNote && q.item && q.resNote === q.item.note) { const stn = learnPeek(q.item); if (stn) stn.noteShown = true; }   // seen once: the first-meeting note retires for this word (q.item, not the resolved stub)
   const note = (q && q.resNote) ? `<div class="res-note gtk"><span class="cue-label note-label">Good to know</span>${q.resNote}</div>`   // the aside's one dress: a label over the line (Tom 10/25, mock B)
     : kick === "restored" ? `<div class="res-note">This one was fading. You brought it back.</div>` : "";

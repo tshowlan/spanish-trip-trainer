@@ -2080,6 +2080,42 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v784 (2026-12-31): chat's 12/31 build list, STAGED in five switches (review's law, the opening board, the miss that returns, a reply's note, "Yes, tell me")
+Tom pasted the whole exchange with chat, both "For Code" blocks included. Nothing live changed. The box is now 1 `review-shapes`,
+2 `prices-hour`, 3 `pairs-fill`, 4 `review-law`, 5 `review-board`, 6 `review-miss-back`, 7 `reply-note`, 8 `digame-gloss`.
+
+**Built (lesson.js unless said):**
+- `review-law`: `_composeDepth` hands a real review to `_composeLaw` (not a session's rebuild: `scaffoldFirst` and `all` keep the old
+  composer). Eight picked lines as before (`_practicePick`). A place sentence: `_lawSentence` (build under 55, typed from 55; the hint
+  kept only under 40; note stripped), then `_shapeExchange`. Anything else: `_lawOther`, one form. The last line with a reply is moved to
+  the end. The visit and the drill take the same hint and note rules when the switch is on.
+- `review-board`: `_lawBoard`: the chapter-1 words the set's sentences carry (not Known, not the thirteen basics), weakest first, six at
+  most, filled by `_boardFill`; first in the set; no closing board. Works with the old composer too.
+- `review-miss-back`: `finishGrade` calls `lawReturn` on a missed law line: appended once at the end; typed becomes a build, a build
+  keeps its tiles, a word becomes its fill in the blank; the hint opens (`hintOpen`, set inside `_attachHint`), the line's note rides it,
+  the existing "Second chance, you missed this one" chip shows. A miss on the returned line does not return again.
+- `reply-note`: `resolveCorrect` reads a reply's third field (or a lab's `replyNote`) into the Good to know line under the right answer,
+  on first hearing (`state.replyNotes`) and after a miss. No reply in the pack carries a note yet.
+- `digame-gloss` (engine.js): `applyGlossFixes` sets the pack's two "Sí, dígame" glosses from the switch each time the deck is built.
+
+**Code's readings, put to chat on the ledger:** (1) an ask plays Which one do you say? until it holds, its build after; (2) a holding
+word is reviewed inside a met sentence that carries it, and not separately if that sentence is in the set (the sentence's build credits
+it); (3) a line outside the rebuilt chapters, and a number, plays the rung its strength carries (a weak number was coming out as a cold
+typed answer); (4) a missed REPLY does not bring the line back; (5) a returned line has no second reply, so a review with a miss ends on
+the returned line, not on a reply; (6) the drill keeps 12/29's ear build under 40 until chat says.
+**For Tom to know:** `review-miss-back` brings back, in review only, the second chance he retired inside a session on 11/4. Own switch.
+
+**Found on the way:** a click in a screen's first moments is swallowed, so a hint cannot be opened by clicking it from code; it is set
+directly. (This is also why a test click straight after a render does nothing in the preview.)
+
+**Checked (preview only, made-up record at 90%):** Recommended with all on: a board of six first, 8 lines, 11 exercises (19 or 20 before),
+each line once, no hear and pick, the last exercise a reply, the Hint only on lines under 40, no notes. A visit and a drill: a 43 and a
+45 line build with no Hint, weak ones with it. A forced miss on a build: one line appended, it draws with the chip and the hint open, a
+second miss adds nothing. The Marchando draft note draws under the right answer and fits above the answers. "Sí, dígame" reads Yes,
+tell me with the switch on and Yes, go ahead with it off, in both sentences. Eight entries, every button inside the box at 393 and 375,
+the three new buttons open lab runs. Staging off: the old composer (19 exercises, rounds, closes on pairs), Yes, go ahead, nothing marked
+to return. Joined check passed. Motion and sound were not judged.
+
 ## 2026-12-31 (no build): chat's rulings filed; the deck compared with them; the four cards reported
 2026-12-31 — Chat: review's law ruled (docs/rulings-1231-review-and-passes.md): one form a line, reply after, board first, written variations only; literal meanings ruled; "Sí, dígame" re-glossed. Tom confirmed the phrasebook, the pass as time, the free taste, and the opening board for Recommended. Open with Tom: whether the visit gets a board. Back from Code: the four cards' current notes. Next: chapter 3's brief.
 
