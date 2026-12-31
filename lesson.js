@@ -380,7 +380,7 @@ let _replyFreq = null;
 // THE FLOOR (chat 11/1, STAGED "reply-sets"): rarest-first stands, but a stock reply (the pack's list of eleven) owed to a place is heard
 // once there, through the first sentence that carries it. Code's deviation: a play spends at most half its exchanges on owed stock replies
 // (a place carries up to seven and has five to seven exchanges), the rest are owed to review. Memory = `heard` keys on the sentence's record.
-function _replyKey(es) { return norm(es).replace(/^(si|no)\s+/, ""); }
+function _replyKey(es) { return norm(es).replace(/^(si|no)\s+/, "").replace(/^(son \S+(?: y \S+)?) euros$/, "$1"); }   // a price with its euros said is the same reply (price-euros): what was heard stays heard
 function _placeHeard(items) { const h = new Set(); (items || []).forEach(x => { const st = state.learn && state.learn[itemId(x)]; ((st && st.heard) || []).forEach(k => h.add(k)); }); return h; }
 function _replyCtx(items, stockLeft) { const p = (typeof activePack === "function" && activePack()) || {}; return { heard: new Set(), placeHeard: _placeHeard(items), stockLeft, stock: new Set((p.stockReplies || []).map(_replyKey)) }; }
 function _pickReply(it, ctx) {

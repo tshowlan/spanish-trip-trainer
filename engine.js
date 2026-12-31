@@ -266,7 +266,38 @@ function _chapterFlowDeck(deck, rooms) {
   if (typeof isStaged === "function" && isStaged("old-chapters-off")) deck.stages = deck.stages.filter(st => st.pass <= 1);
 }
 // ("S\u00ed, d\u00edgame" = "Yes, tell me": SHIPPED v787 in the pack's own lines; the switch's helper left with it.)
+/* A PRICE SAYS ITS EUROS (STAGED "price-euros"). Tom 12/31, on The shop: he asked for two croissants, heard "Son cuatro", read "That's
+   four", and asked "Why is the answer to this question that's four?". It is the price; with the euros left out it reads as a count.
+   Thirty-four replies in Spain's pack have the shape ["Son N", "That's N"] with N a whole number (Code first said nineteen, a miscount),
+   every one a price (checked line by line), and two stock replies. A price with cents (Son doce con cincuenta, That's twelve fifty) is
+   left as it is: nobody reads twelve fifty as a count.
+   While this is staged the pack file is left alone and the words are changed here, in place, so the two versions can be compared on the
+   entry's picker: "both" = Son cuatro euros / That's four euros (chapter 1 teaches that form on a card), "en" = the English only.
+   When it ships, the words go into curriculum.js itself and this function is deleted (as the gloss fix was). A reply's memory key
+   ignores the added word (_replyKey), so what a learner has already heard stays heard. */
+let _priceCells = null;
+function applyPriceEuros() {
+  try {
+    const C = (typeof CURRICULUM !== "undefined") && CURRICULUM; if (!C) return;
+    const isPrice = s => typeof s === "string" && /^Son [a-z\u00e1\u00e9\u00ed\u00f3\u00fa]+( y [a-z\u00e1\u00e9\u00ed\u00f3\u00fa]+)?$/.test(s);   // a whole number: "cuatro", "sesenta y cuatro"; never "doce con cincuenta"
+    if (!_priceCells) {
+      _priceCells = { pairs: [], stock: [] };
+      const seen = new Set();
+      const walk = v => {
+        if (!v || typeof v !== "object" || seen.has(v)) return; seen.add(v);
+        if (Array.isArray(v) && v.length >= 2 && isPrice(v[0]) && typeof v[1] === "string" && /^That's [a-z-]+$/.test(v[1])) { _priceCells.pairs.push({ a: v, es: v[0], en: v[1] }); return; }
+        (Array.isArray(v) ? v : Object.values(v)).forEach(walk);
+      };
+      walk(C);
+      if (Array.isArray(C.stockReplies)) C.stockReplies.forEach((s, i) => { if (isPrice(s)) _priceCells.stock.push({ i, es: s }); });
+    }
+    const mode = !isStaged("price-euros") ? "off" : (typeof labPick === "function" ? labPick("priceeuros", "both") : "both");
+    _priceCells.pairs.forEach(c => { c.a[0] = c.es + (mode === "both" ? " euros" : ""); c.a[1] = c.en + (mode === "off" ? "" : " euros"); });
+    _priceCells.stock.forEach(c => { C.stockReplies[c.i] = c.es + (mode === "both" ? " euros" : ""); });
+  } catch (e) { console.warn("price-euros not applied", e); }
+}
 function rebuildDeck() {
+  applyPriceEuros();
   const p = state.profile;
   DECK = { stages: [] };
   activePack().stages.forEach(st => {

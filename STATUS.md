@@ -2080,6 +2080,22 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v801 (2026-12-31): a price says its euros (STAGED, `price-euros`, entry 4, a picker)
+Tom, after Code's answer on euro against euros: "I'll trust u on euros being the main way to say it in Spain. It also seems it doesn't
+even need a good to know for any language that euro is also an option". Ruled: plural "euros" in the English; no Good to know.
+
+- **Staged:** `applyPriceEuros()` (engine.js, called at the top of `rebuildDeck` and from the picker) changes the pack's price replies
+  in place while staged: 34 replies of the shape "Son N" / "That's N" with N a whole number, and the two stock replies. Picker
+  (`sts_pick_priceeuros`): Both (Son cuatro euros / That's four euros, the default) or English only (Son cuatro / That's four euros).
+  Prices with cents are untouched. `_replyKey` ignores the added word, so a heard reply stays heard and the stock set still matches.
+  On ship: write the words into curriculum.js and delete the function.
+- **Corrected:** the count is 34, not the 19 told to Tom and the ledger at v800 (the grep's lines were tallies; they were not added up).
+- **For his eye:** on "How much is it?" one choice can read "That's twelve fifty" beside "That's twenty-three euros". Natural, but mixed.
+
+**Checked (preview only, 393 wide):** staging off: all pairs and stock as in the pack. Staging on: Both and English only each change
+the pairs and stock as described, Before restores them; the croissant line shows "That's four euros"; the key of "Son cuatro euros"
+equals that of "Son cuatro". Four entries in the box. Joined check passed.
+
 ## v800 (2026-12-31): `review-numbers` and `no-autofill` SHIPPED; the autofill test screen deleted
 Tom: "Good to go (v799): 3. ... [review-numbers]; 5. ... [no-autofill]" and, on a screenshot of The shop (Quiero dos croissants para
 llevar, reply Son cuatro / That's four): "Why is the answer to this question that's four?"
@@ -2087,7 +2103,7 @@ llevar, reply Son cuatro / That's four): "Why is the answer to this question tha
 - **Shipped:** `review-numbers` (a number in review is heard and keyed in); `no-autofill` (typing fields marked as a search box; he
   confirmed it on a real typed answer). `autofillProbe` and its `.probe-css` rule are deleted: the question is settled.
 - **His question, answered, nothing changed:** "Son cuatro" is the price (four euros), glossed "That's four" with the euros left out;
-  after asking for TWO croissants it reads as a count. Nineteen "Son N" / "That's N" replies in the pack; chapter 1 teaches "Son tres
+  after asking for TWO croissants it reads as a count. Thirty-four "Son N" / "That's N" replies in the pack (first written here as nineteen, a miscount, corrected v801); chapter 1 teaches "Son tres
   euros / That's three euros". Copy is chat's: on the ledger with Code's lean (say the euros).
 - **The box now:** 1 review-shapes, 2 prices-hour, 3 pairs-tune.
 

@@ -777,6 +777,17 @@ const _tuneSeg = after => _optSeg(
   () => isStaged("pairs-tune") ? labPick("pairstune", "steps") : "live",
   v => { _lookSet("pairs-tune", v !== "live"); if (v !== "live") _keepPick("pairstune", v); },
   [["live", "Before"], ["steps", "Steps"], ["bounce", "Bounce"]])(after);
+const _euroSeg = after => _optSeg(
+  () => isStaged("price-euros") ? labPick("priceeuros", "both") : "live",
+  v => { _lookSet("price-euros", v !== "live"); if (v !== "live") _keepPick("priceeuros", v); applyPriceEuros(); },
+  [["live", "Before"], ["en", "English only"], ["both", "Both"]])(after);
+function labPrice(ofEs, start) {   // one price reply, straight in, in whichever wording the picker is on
+  applyPriceEuros();
+  const it = (ALL_ITEMS || []).find(x => x.sentence && x.es === ofEs);
+  const r = it && (it.replies || []).concat(it.replies2 || []).find(x => x[0].indexOf(start) === 0);
+  if (!r) { toast("That line is not in the deck."); return; }
+  labReply(r[0], null, it.es);
+}
 const LOOK_SECTIONS = [
   { f: "review-shapes", title: "1. Review: by place is a visit, by ask is a drill", rows: add => {
     add.note("Why: your note, \u201cWe might need to determine session/exercise structure for review by section. Like by ask, maybe by place too\u201d, and chat's ruling of 12/29. Before: both were the general review over a different pile, the lines taking turns. After, by place: a visit. Up to two words that are slipping come first, once each, then that place's sentences in the order a visit runs; you build or type each one and the answer follows straight after. Changed on your play of 12/30: a word no longer comes twice in a row, and a sentence is never the listen-and-pick kind, since that sat oddly right before the answer. After, by ask: a drill. Up to eight sentences on one ask from different places (never more than three from one place while another has some), built or typed, never the pick-the-meaning kind; three of them are answered, and it ends on an answer. An ask needs three met lines to start; under that its tile shows the count and waits. The app never recommends a drill: it is your own door. The daily pick on a trip takes the visit's shape too.");
@@ -793,5 +804,9 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("Hear six pairs. Sound on.", [["The climb", () => labTune(6, "climb")], ["Steps", () => labTune(6, "steps")], ["Bounce", () => labTune(6, "bounce")]]));
     add.node(_btnRow("Hear eight pairs, the longest board.", [["The climb", () => labTune(8, "climb")], ["Steps", () => labTune(8, "steps")], ["Bounce", () => labTune(8, "bounce")]]));
     add.node(_btnRow("A real board with the tune the row above is set to. Nothing is recorded.", [["Play a board", () => labBoard(["Libre", "Ocupado", "a la izquierda"])]]));
+  } },
+  { f: "price-euros", title: "4. A price says its euros", seg: _euroSeg, rows: add => {
+    add.note("Why: your question on The shop, \u201cWhy is the answer to this question that\u2019s four?\u201d You had asked for two croissants. The reply is the price, four euros, but the English left the euros out, so it read as a count. Thirty-four replies have this shape (I first told you nineteen; that was a miscount). A price with cents, like twelve fifty, is left alone. The picker on this entry compares two ways to fix it. Both: the Spanish says it too, Son cuatro euros, That\u2019s four euros (chapter 1 already teaches that form). English only: the Spanish stays short, as it is often said at a till, Son cuatro, That\u2019s four euros. Plural euros in the English, as you ruled, and no Good to know about euro. What you have already heard stays heard either way.");
+    add.node(_btnRow("The line from your screenshot, straight in, in the wording the picker is on. Nothing is recorded.", [["Two croissants", () => labPrice("Quiero dos croissants para llevar.", "Son cuatro")], ["How much is it?", () => labPrice("\u00bfCu\u00e1nto es?", "Son ")]]));
   } },
 ];
