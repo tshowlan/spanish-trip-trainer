@@ -3394,3 +3394,4 @@ html.look-rq-clean .rq-whisper { margin: 0 auto 26px; max-width: 300px; font-siz
 .text-input[type="search"], .slot-input[type="search"] { -webkit-appearance: none; appearance: none; }
 .text-input[type="search"]::-webkit-search-cancel-button, .slot-input[type="search"]::-webkit-search-cancel-button,
 .text-input[type="search"]::-webkit-search-decoration, .slot-input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.probe-css::after { content: attr(data-t); }   /* the Test Lab's autofill test: words drawn by the stylesheet, absent from the page's text */

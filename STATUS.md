@@ -2080,6 +2080,20 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v795 (2026-12-31): the autofill test (Test Lab only): eight boxes, to find the cause before a second fix
+Tom: "the autofill contact still shows up under are you free. Im guessing it could be because it says on the street nearby the box".
+So v794's `no-autofill` (a search-style field with a meaningless name) did NOT work on his iPhone. Nothing live changed; the switch is
+left as it is until his answer.
+
+- A guess had failed, so no second guess: `autofillProbe()` in screen-settings.js draws the same typing box eight ways, each changing one
+  thing. A the live box · B the staged box · C "On the street" drawn by the stylesheet, not in the page's text · D no place words ·
+  E "At the table" · F a label of its own on the box · G autocomplete one-time-code · H a one-line textarea. He reports the letters where
+  the bar offers his contact. A/C/D/E separate "the words near the box" from everything else; F/G/H are three other remedies.
+- Entry 5 is reworded as a test and opens it.
+
+**Checked (preview only, 375 wide):** eight fields of the kinds named, all 58 tall and inside the screen; the stylesheet's words draw and
+are absent from the element's text; Back returns to Profile. Joined check passed.
+
 ## v794 (2026-12-31): TWO SHIPPED on Tom's ticks (the combined exchange, the ¿Qué pasa? note); the contact autofill on typing fields (staged `no-autofill`)
 Tom: "Good to go (v793): 3. ... [exchange-one]; 4. ... [quepasa-note]", then "by i like it i meant step + blocks", and: "the type the
 answer question is giving my phone the option to autofill my contact (my address). Is that something we can turn off?". He stopped a web

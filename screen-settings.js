@@ -201,6 +201,39 @@ function renderProfile() {
 
 /* RESET, ONE SCREEN DOWN (Tom 12/28, STAGED "profile-sections": "Make reset all progress deeper in the settings"). The row on Profile opens
    this screen; the red button here opens the same confirm as before. The sentence is the confirm's own, so no new words are made. */
+/* THE AUTOFILL TEST (v795). Tom 12/31, after no-autofill (a search-style field) changed nothing: "the autofill contact still shows up
+   under are you free. Im guessing it could be because it says on the street nearby the box". A guess of mine had already failed, so
+   this is the instrument, not a third guess: eight copies of the same typing box, each changing ONE thing. He taps each and reports the
+   letters where the bar above the keyboard offers his contact. A is the live box; B is the staged one; C to E test the words near the
+   box; F to H test three other known remedies. Nothing here is saved or graded. */
+function autofillProbe() {
+  hideTabbar(); clearFooter();
+  const app = $("#app"); app.innerHTML = ""; window.scrollTo(0, 0);
+  const wrap = el(`<div class="settings"></div>`);
+  wrap.appendChild(el(`<div class="set-head"><button class="close-btn" id="back">${icon('caret-left', 26)}</button><h2>Autofill test</h2></div>`));
+  wrap.appendChild(el(`<p class="set-d" style="margin:0 0 6px">Tap each box in turn and look at the bar above the keyboard. Tell Code the letters where it offers your contact or address, and the letters where it does not.</p>`));
+  const base = `autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aqu\u00ed\u2026"`;
+  const head = place => `<div class="direction" style="margin:0 0 4px">Say it in Spanish${place}</div><div style="font-family:var(--font-title);font-weight:700;font-size:22px;margin:0 0 10px">Are you free?</div>`;
+  const STREET = ` <span class="at">\u00b7 On the street</span>`;
+  const rows = [
+    ["A", "As it is live: a plain text box.", head(STREET) + `<input class="text-input" type="text" autocomplete="off" ${base}>`],
+    ["B", "As staged in v794: a search-style box with a meaningless name.", head(STREET) + `<input class="text-input" type="search" name="tfq7x2k9" autocomplete="off" enterkeyhint="done" inputmode="text" ${base}>`],
+    ["C", "The words On the street are still drawn, but are not in the page's text for the phone to read.", head(` <span class="at probe-css" data-t="\u00b7 On the street"></span>`) + `<input class="text-input" type="text" autocomplete="off" ${base}>`],
+    ["D", "No place words at all.", head("") + `<input class="text-input" type="text" autocomplete="off" ${base}>`],
+    ["E", "A different place: At the table.", head(` <span class="at">\u00b7 At the table</span>`) + `<input class="text-input" type="text" autocomplete="off" ${base}>`],
+    ["F", "On the street, and the box carries its own label for the phone: Your answer in Spanish.", head(STREET) + `<input class="text-input" type="text" autocomplete="off" aria-label="Your answer in Spanish" title="Your answer in Spanish" ${base}>`],
+    ["G", "On the street, and the box says it expects a one-time code (a known way to quiet the bar).", head(STREET) + `<input class="text-input" type="text" autocomplete="one-time-code" ${base}>`],
+    ["H", "On the street, and a different kind of box altogether (a one-line note field).", head(STREET) + `<textarea class="text-input" rows="1" autocomplete="off" style="resize:none;display:block;overflow:hidden" ${base}></textarea>`],
+  ];
+  rows.forEach(([k, what, html]) => {
+    const b = el(`<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin:12px 0"><div style="display:flex;gap:10px;align-items:baseline;margin-bottom:10px"><b style="font-family:var(--font-title);font-size:22px;color:var(--accent-2)">${k}</b><span class="set-d" style="margin:0"></span></div><div class="probe-body"></div></div>`);
+    b.querySelector(".set-d").textContent = what; b.querySelector(".probe-body").innerHTML = html;
+    wrap.appendChild(b);
+  });
+  wrap.appendChild(el(`<p class="set-d">One more thing worth a look: in a real review, does the offer show on sentences that are not on the street?</p>`));
+  app.appendChild(wrap);
+  wrap.querySelector("#back").addEventListener("click", () => { showTabbar(); renderProfile(); });
+}
 function renderResetScreen() {
   hideTabbar(); clearFooter();
   const app = $("#app"); app.innerHTML = ""; window.scrollTo(0, 0);
@@ -798,8 +831,8 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("Hear eight pairs, the longest board.", [["The climb", () => labTune(8, "climb")], ["Steps", () => labTune(8, "steps")], ["Bounce", () => labTune(8, "bounce")]]));
     add.node(_btnRow("A real board with the tune the row above is set to. Nothing is recorded.", [["Play a board", () => labBoard(["Libre", "Ocupado", "a la izquierda"])]]));
   } },
-  { f: "no-autofill", title: "5. Typing fields: the phone stops offering your contact details", rows: add => {
-    add.note("Why: your note, \u201cthe type the answer question is giving my phone the option to autofill my contact (my address). Is that something we can turn off?\u201d. The fields already asked the phone not to, and an iPhone does not always listen: it guesses what a field is for from its kind, its name and the words near it. After: every typing field in the exercises is marked the way a search box is, which the phone does not fill in, with a name that means nothing to it. It looks the same. I could not test this: only an iPhone shows the offer. If it still appears, tell me which line you were on (my guess is that the words ON THE STREET above the field are what it reads as an address).");
-    add.node(_btnRow("A typed answer, straight in. Tap the field and look at the bar above the keyboard. Nothing is recorded.", [["Typed, on the street", () => labExchange("\u00bfEst\u00e1 libre?", true)]]));
+  { f: "no-autofill", title: "5. Typing fields: the contact offer (a test for your phone)", rows: add => {
+    add.note("Where this stands: v794\u2019s fix did not work on your phone (\u201cthe autofill contact still shows up under are you free. Im guessing it could be because it says on the street nearby the box\u201d). That was my guess too, and a guess has already failed once, so here is a test in place of another guess. The screen below shows the same typing box eight ways, lettered A to H, each changing one thing: the words near the box, or the kind of box. Tap each and tell me the letters where the bar above the keyboard offers your contact, and the letters where it does not. Two minutes on your phone, and I will know both the cause and the cure.");
+    add.node(_btnRow("Eight boxes on one screen. Nothing is saved.", [["Open the autofill test", () => autofillProbe()]]));
   } },
 ];
