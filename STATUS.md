@@ -2080,6 +2080,34 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v789 (2026-12-31): `rq-clean` SHIPPED; one exchange on one screen, a first cut (staged `exchange-one`); a note for ¿Qué pasa? (staged `quepasa-note`)
+Tom: the pasted line "Good to go (v788): 3. ... [rq-clean]", and three notes: (1) a They answer where you type what they said, or type
+the translation? (2) "Should we make an exercise that combines answering the first question and then has the response come next? ... it can
+feel duplicative when you complete the one exercise and then the sentence is said again ... Think I need to see it built and working to know
+for sure"; (3) ¿Qué pasa? is not taught: a Good to know saying it means what happens (what's up, what's going on, what's wrong), or add it
+to Help.
+
+- **Shipped:** `rq-clean` (key out of STAGED; the look class stays on).
+- **Built, STAGED `exchange-one` (entry 3), a first cut for him to play, not on the design's books:** the three review composers mark a
+  build that is followed by its own exchange (`joinNext`). In `resolveCorrect`, a RIGHT such build in a review does not get its
+  Continue: `_joinReply` says the line once (`speak` with an end handler; nothing for a listen-and-build), then 0.7 s later says their
+  reply, puts its three meanings in the tile bank's place (`.answers` becomes at63) and a "They answer" row with a replay under the built
+  sentence (or under the typed line), grades the pick as the exchange's own screen does (recordAnswer in mode reply_hear, the heard list,
+  run.wrong, the reply's note), then shows Continue. The next question is flagged `_joinedDone` and `next()` skips it. A wrong build is
+  untouched. A 6 s timer shows the choices if the voice never reports its end.
+- **Built, STAGED `quepasa-note` (entry 4):** `STAGED_REPLY_NOTES` in config.js; `_replyNoteFor` now serves a reply's note from the pack,
+  a lab run, or that staged map. "Word for word: what happens? It can mean what's up, what's going on, or what's wrong." Code's
+  sentence from Tom's words; chat's pass owed. Fact: ¿Qué pasa? is heard only (a reply to Necesito ayuda, glossed What's wrong?), no card.
+- **(1) is answered, not built** (reply, and the ledger): typing their Spanish tests spelling of lines the app teaches only by ear;
+  typing the English cannot be graded fairly. The harder step that already has a seat is the third turn (chapter 2's list).
+
+**Checked (preview only, 393 and 375 wide; the voice stood in by a stub that reports its end):** a tile build and a typed build of
+¿Está libre? each stay on screen after a right answer; the voices run you then them; the row sits under the sentence and above the three
+choices; a right pick marks the choices, shows the reply's words and Continue; Continue ends the two-question run without serving the
+exchange again. The ¿Qué pasa? note draws under the right answer with room to spare. Four entries, every button inside the box, the three
+new buttons open lab runs. Staging off: both new switches read off, no note is served, the clean pop-up reads on. Joined check passed.
+Not judged: timing, motion and sound on a phone.
+
 ## v788 (2026-12-31): Previous sessions recommended, drawn clean (staged `rq-clean`, entry 3)
 Tom, with two screenshots of a Memrise sheet: "Can we make the previous sessions recommended pop up look more like this from Memrise? This
 looks much cleaner". Nothing live changed. The box: 1 `review-shapes`, 2 `prices-hour`, 3 `rq-clean`.

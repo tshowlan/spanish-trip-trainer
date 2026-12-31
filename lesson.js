@@ -1235,7 +1235,7 @@ function _composeLaw(pool, opts) {
   if (li >= 0 && li !== play.length - 1) play.push(play.splice(li, 1)[0]);
   const qs = [];
   if (isStaged("review-board")) { const b = _lawBoard(picked); if (b) qs.push(b); }
-  play.forEach(l => { qs.push(l.q); if (l.ex) qs.push(l.ex); });
+  play.forEach(l => { qs.push(l.q); if (l.ex) { l.q.joinNext = true; qs.push(l.ex); } });
   return qs;
 }
 /* A MISSED LINE COMES BACK ONCE, AT THE END, A STEP EASIER, WITH THE HINT OPEN (STAGED "review-miss-back"). Typed becomes a build;
@@ -1252,6 +1252,81 @@ function lawReturn(q) {
   if (back.type === "weld") back.resNote = it.note || null;
   delete back._shuffled; delete back.peeked;
   run.qs.push(back);
+}
+/* ===== ONE EXCHANGE, ONE SCREEN (STAGED "exchange-one"; a first cut for Tom to play) =====
+   Tom 12/31: "Should we make an exercise that combines answering the first question and then has the response come next? The rationale
+   is it can feel duplicative when you complete the one exercise and then the sentence is said again. ... Think I need to see it built
+   and working to know for sure". In a review a sentence's build is followed straight away by its own exchange, on a second screen that
+   shows the line again and says it again before the reply. With the switch on, a RIGHT build stays where it is: the line is said once
+   (as it always is after a build; not at all after a listen-and-build), their reply follows 0.7 s after it, the reply's three meanings
+   take the tile bank's place, and Continue comes after the pick. The separate exchange screen is then skipped. A WRONG build is
+   unchanged: the correction, then the exchange as its own screen. Review only: in a session the builds and the exchanges are passes
+   apart, so nothing there is said twice. The pick is graded and recorded exactly as the exchange's own screen records it. */
+function _replyNoteFor(rq, miss) {   // a reply's Word for word note: first hearing, and after a miss (chat 12/31 §4)
+  if (!rq || !isStaged("reply-note")) return null;
+  const own = rq.replyNote || (() => { const r = rq.item && (rq.item.replies || []).concat(rq.item.replies2 || []).find(x => x[0] === rq.es); return r && r[2]; })();
+  const st = (typeof STAGED_REPLY_NOTES !== "undefined") ? STAGED_REPLY_NOTES[rq.es] : null;
+  const note = own || (st && isStaged(st.f) ? st.note : null);
+  if (!note) return null;
+  const seen = state.replyNotes || {}, k = norm(rq.es || ""), lab = !!(run && run.lab);
+  if (!(miss || !seen[k] || lab)) return null;
+  if (!seen[k] && !lab) { seen[k] = 1; state.replyNotes = seen; save(); }
+  return note;
+}
+function _joinReply(q, rq, goNext) {
+  const qb = $("#qbody"), item = q.item; if (!qb) return goNext();
+  const silent = run.soundOff || state.sound === false || !("speechSynthesis" in window);
+  const voices = isStaged("exchange-voices"), said = rq.es, meaning = rq.en;
+  const live = () => !!(run && run.qs && run.qs[run.idx] === q && document.body.contains(qb));
+  const sayThem = () => speak(said, undefined, voices ? { who: "them" } : undefined);
+  // their line: the replay and, once picked, the words
+  const row = el(`<div class="played-line join-row"></div>`);
+  row.appendChild(audioControl(sayThem));
+  const text = el(`<span class="jr-text jr-wait">They answer</span>`); row.appendChild(text);
+  if (silent) { text.textContent = said; text.classList.remove("jr-wait"); }
+  if (!rq._shuffled) { rq.options = shuffle(rq.options.slice()); rq._shuffled = true; }
+  const okIndex = rq.options.indexOf(meaning), choices = el(`<div class="choices join-choices"></div>`);
+  let done = false, shown = false;
+  rq.options.forEach((lab, i) => {
+    const c = el(`<button class="choice"></button>`); c.textContent = lab;
+    c.addEventListener("click", () => {
+      if (done || !live()) return; done = true;
+      const ok = i === okIndex, id = itemId(item);
+      [...choices.children].forEach((ch, j) => ch.classList.add(j === okIndex ? "correct" : (ch === c ? "wrong" : "dim")));
+      if (!ok) setTimeout(() => { c.classList.remove("wrong"); c.classList.add("dim"); }, 900);
+      text.textContent = said; text.classList.remove("jr-wait");
+      if (!ok) { run.wrong++; if (run.missed) run.missed.set(id, item); }
+      recordAnswer(id, ok, { mode: "reply_hear" });
+      if (typeof _replyKey === "function" && !run.lab) { const sr = id && state.learn && state.learn[id]; if (sr) { const h = sr.heard || [], k = _replyKey(said); if (!h.includes(k)) sr.heard = h.concat(k).slice(-12); } }
+      playSound(ok ? "correct" : "wrong"); haptic(ok ? "correct" : "wrong");
+      const note = _replyNoteFor(rq, !ok), grown = qb.querySelector(".res-grown");
+      if (note && grown && !grown.querySelector(".res-note.gtk")) { const n = el(`<div class="res-note gtk"><span class="cue-label note-label">Good to know</span></div>`); n.appendChild(document.createTextNode(note)); grown.appendChild(n); }
+      rq._joinedDone = true;
+      const cf = footer(`<button class="btn" id="cont">Continue</button>`); cf.querySelector("#cont").addEventListener("click", goNext);
+    });
+    choices.appendChild(c);
+  });
+  const go = () => {
+    if (shown || !live()) return; shown = true;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // a typed line: the keyboard steps down for the choices
+    const typed = qb.classList.contains("typed-lap"), top = qb.querySelector(".top");
+    let answers = qb.querySelector(":scope > .answers");
+    if (!answers) { answers = el(`<div class="answers at63"></div>`); qb.appendChild(answers); }
+    answers.className = "answers at63"; answers.innerHTML = ""; answers.appendChild(choices);
+    if (typed && top) top.appendChild(row);
+    else {   // under the built sentence, clear of the choices
+      qb.appendChild(row); row.classList.add("at-line");
+      const ans = qb.querySelector(".build-answer"), q0 = qb.getBoundingClientRect().top;
+      const under = ans ? ans.getBoundingClientRect().bottom - q0 + 18 : 0, cap = answers.getBoundingClientRect().top - q0 - 48;
+      row.style.top = Math.round(Math.max(0, Math.min(under, cap))) + "px";
+    }
+    setTimeout(() => row.classList.add("show"), 20);
+    if (!silent) sayThem();
+  };
+  const them = () => setTimeout(go, 700);   // the same 0.7 s after your line's end that They answer keeps
+  if (silent) setTimeout(go, 600);
+  else if (q.noAudio) setTimeout(go, 900);   // a listen-and-build: the line was just heard, it is not said again
+  else { setTimeout(() => { if (live()) speak(item.es, undefined, { onend: them }); }, 250); setTimeout(go, 6000); }   // the timer is the net if the voice never reports its end
 }
 let _reviewHeard = null;   // the replies heard in this review's composition: never the same one twice in a play (Tom 11/4: Ahora mismo twice running)
 function _composeDepth(pool, opts) {
@@ -1328,7 +1403,7 @@ function _composeVisit(groups) {   // groups: one pile of met lines per place, i
        listen-and-choose beats on one line. A visit's sentence is always produced: built with the hint until it holds, typed after.
        This sets aside the first step of chat's 12/29 table (hear and pick while weak), on Tom's ear; on the ledger. */
     qs.push(law ? _lawSentence(x) : x.strength >= SHAPE_HOLDS ? _shapeTyped(x.it) : _shapeBuild(x.it));
-    const ex = _shapeExchange(x.it); if (ex) qs.push(ex);
+    const ex = _shapeExchange(x.it); if (ex) { qs[qs.length - 1].joinNext = true; qs.push(ex); }
   }));
   state.practiceLine = practicePickLine(picked);
   return qs;
@@ -1363,7 +1438,7 @@ function _composeAskDrill(pool) {
       : law ? _lawSentence(x) : x.strength >= SHAPE_HOLDS ? _shapeTyped(x.it) : _shapeBuild(x.it);
     if (law) { q.resNote = null; q.lawBack = true; }
     qs.push(q);
-    if (ex.has(x)) { const e = _shapeExchange(x.it); if (e) qs.push(e); }
+    if (ex.has(x)) { const e = _shapeExchange(x.it); if (e) { q.joinNext = true; qs.push(e); } }
   });
   state.practiceLine = practicePickLine(lines);
   return qs;
@@ -1392,6 +1467,14 @@ function labRecommended(end) {
   try { qs = _composeDepth(null, {}); } finally { state.sessionSeq = seq; state.practiceLine = line; state.learn = JSON.parse(learn); save(); }
   if (!qs.length) { toast("Nothing is met yet."); return; }
   _labStart({ id: "__review__", topic: "Review", items: qs.filter(q => q.item).map(q => q.item) }, qs, end || "That is the review. Nothing was recorded.");
+}
+// one exchange on one screen, straight in (a lab run): a sentence's build, then its reply. typed: the typed form.
+function labExchange(es, typed) {
+  const it = (ALL_ITEMS || []).find(x => x.sentence && x.hint && x.es === es) || (ALL_ITEMS || []).find(x => x.sentence && x.hint && (x.replies || []).length);
+  if (!it) { toast("No sentence with a reply is in the deck."); return; }
+  const b = typed ? _shapeTyped(it) : _shapeBuild(it), ex = _shapeExchange(it);
+  b.resNote = null; if (ex) b.joinNext = true;
+  _labStart({ id: "__review__", topic: "Review", items: [it] }, ex ? [b, ex] : [b], "That is the exchange. Nothing was recorded.");
 }
 // What did you hear? on one word, straight in (a lab run): the exercise redrawn in today's layout (listen-anchored)
 function labListen(es) {
@@ -5295,10 +5378,7 @@ function resolveCorrect(item, q, info) {
   // carries information the kicker alone does not (that the item had faded).
   // A REPLY MAY CARRY A NOTE (chat 12/31 §4, STAGED "reply-note"): the reply's third field, shown under the right answer the first time
   // that reply is heard, and again after a miss. Written as one line starting "Word for word:" where the natural English differs.
-  if (q && (q.type === "reply_hear") && isStaged("reply-note")) {
-    const rr = q.replyNote ? [0, 0, q.replyNote] : (q.item && (q.item.replies || []).concat(q.item.replies2 || []).find(r => r[0] === q.es));
-    if (rr && rr[2]) { const seen = state.replyNotes || {}, k = norm(q.es || ""); if (info.miss || !seen[k] || (run && run.lab)) { q.resNote = rr[2]; if (!seen[k] && !(run && run.lab)) { seen[k] = 1; state.replyNotes = seen; save(); } } }
-  }
+  if (q && (q.type === "reply_hear")) { const rn = _replyNoteFor(q, !!info.miss); if (rn) q.resNote = rn; }
   if (q && q.resNote && q.item && q.resNote === q.item.note) { const stn = learnPeek(q.item); if (stn) stn.noteShown = true; }   // seen once: the first-meeting note retires for this word (q.item, not the resolved stub)
   const note = (q && q.resNote) ? `<div class="res-note gtk"><span class="cue-label note-label">Good to know</span>${q.resNote}</div>`   // the aside's one dress: a label over the line (Tom 10/25, mock B)
     : kick === "restored" ? `<div class="res-note">This one was fading. You brought it back.</div>` : "";
@@ -5321,7 +5401,10 @@ function resolveCorrect(item, q, info) {
   if (isStaged("reveal-still")) grown.classList.add("held");        // STAGED (Tom's recordings 12/13, 12/14): the reveal keeps its layer and fades in where it rests, with no rise (styles.css)
   let advanced = false;
   const goNext = () => { if (advanced) return; advanced = true; slideOut(next); };
-  if (isStaged("journey-1")) {                                     // Continue lives at the bottom of the screen, every exercise (Tom 9/13)
+  // STAGED exchange-one: a right build that is followed by its own exchange keeps the screen, and the reply plays here (see _joinReply)
+  const joinQ = (q && q.joinNext && !info.miss && run && run.review && isStaged("exchange-one") && qb.classList.contains("anchored")) ? run.qs[run.idx + 1] : null;
+  const joined = !!(joinQ && joinQ.type === "reply_hear" && joinQ.set && joinQ.item && itemId(joinQ.item) === itemId(q.item));
+  if (isStaged("journey-1") && !joined) {                          // Continue lives at the bottom of the screen, every exercise (Tom 9/13)
     const cf = footer(`<button class="btn" id="cont">Continue</button>`);
     cf.querySelector("#cont").addEventListener("click", goNext);
   }
@@ -5374,7 +5457,8 @@ function resolveCorrect(item, q, info) {
   // reveal), and new information is never swept away.
   // the ding lands first, THEN the phrase speaks: on iOS, starting TTS immediately ducks
   // the WebAudio ding into silence (backlog 7/25-6). 250ms [tune].
-  if (!(q && q.noAudio)) setTimeout(playWhole, 250);
+  if (joined) _joinReply(q, joinQ, goNext);
+  else if (!(q && q.noAudio)) setTimeout(playWhole, 250);
 }
 
 // per-item strength ring in the runner's top row (scale ladder: the rep shows ITEM strength, §3.5)
@@ -5481,6 +5565,7 @@ function slideOut(after) {
 function next() {
   clearFooter();
   run.idx++;
+  while (run.qs[run.idx] && run.qs[run.idx]._joinedDone) run.idx++;   // exchange-one: that reply was answered on its build's own screen
   if (run.idx >= run.qs.length) return finishLesson();
   renderQuestion();
 }

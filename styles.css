@@ -3342,7 +3342,7 @@ html.look-plates-still .choices.plates .plate { will-change: opacity; }
    the slide isn't necessarily the problem". Measured: there the line rises and rests with NO step. The step happens only in the old
    template of What did you hear? (measured twice). So the template is what changes (listen-anchored, lesson.js), and the rise stays. */
 
-/* ===== PREVIOUS SESSIONS RECOMMENDED, DRAWN CLEAN (STAGED v788, "rq-clean") =====
+/* ===== PREVIOUS SESSIONS RECOMMENDED, DRAWN CLEAN (v788; SHIPPED v789, "rq-clean") =====
    Tom 12/31, with two screenshots of a Memrise sheet (a mark, a big centred title, one centred paragraph, one wide button, air between):
    "Can we make the previous sessions recommended pop up look more like this from Memrise? This looks much cleaner".
    What is taken from it is the ARRANGEMENT, in Tripfluent's own type and colours: the banner's box goes; the triangle stands alone,
@@ -3355,3 +3355,8 @@ html.look-rq-clean .rq-banner .rq-ic svg { width: 46px; height: 46px; }
 html.look-rq-clean .rq-banner.rq-big .rq-title { display: block; font-family: var(--font-title); font-size: var(--type-6); line-height: 1.16; white-space: normal; text-wrap: balance; }   /* the face every sheet title wears (Jakarta): at 28 it is one of the app's big words */
 html.look-rq-clean .rq-sheet .confirm-body { margin: 0 auto 14px; max-width: 318px; font-size: var(--type-4); line-height: 1.45; }
 html.look-rq-clean .rq-whisper { margin: 0 auto 26px; max-width: 300px; font-size: var(--type-2); opacity: 1; }
+
+/* ===== ONE EXCHANGE, ONE SCREEN (STAGED v789, "exchange-one"): their line under your built sentence ===== */
+#qbody.anchored > .join-row.at-line { position: absolute; left: 0; right: 0; margin: 0; }
+#qbody.anchored .top > .join-row { margin: 16px 0 0; }   /* the typed form: their line sits clear of the reveal above it */
+.join-row .jr-wait { font-family: var(--font-text); font-size: var(--type-1); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); }
