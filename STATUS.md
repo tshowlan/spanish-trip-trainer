@@ -2080,6 +2080,20 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v792 (2026-12-31): the combined exercise: Steps kept, one dotted block for what is next (inside staged `exchange-one`)
+Tom: "i like the steps design but then for slots i like how we are showing something coming up but the three blocks dont directly indicate
+the exercise despite its attempt. I think just one block of dotted lines showing that something is next might be better". Nothing live
+changed.
+
+- The plain, title and three-slot drawings are deleted (code, CSS, the row's buttons). Two remain on pick `exchangelook`: `steps` (the
+  "1 Your line  2 Their answer" marker) and `block` (the marker, and ONE dashed block reading "2 Their answer", under the tiles at 84% or
+  18 under the typed field). `block` is the default, and any older pick reads as it. "Two screens" still turns the switch off.
+- The block leaves when the build is right, as their row and the choices arrive; the marker turns 1 green and 2 gold.
+
+**Checked (preview only, 393 wide; the voice stood in by a stub):** on the longest sentence the tiles end 692 and the block runs 716 to
+762; after a right build the block is gone, their row and three choices are in, the marker reads done/on; typed: the block is in the top
+column, 18 under the field; the row's three buttons set the switch and the pick. Joined check passed.
+
 ## v791 (2026-12-31): the combined exercise announces itself: four to compare (inside staged `exchange-one`, pick `exchangelook`)
 Tom: "i feel like the combo exercises need to give an idea that they are combo ones. Like we shouldnt surprise someone with the pop up
 response. The format is there from the beginning, the title calls it both. Maybe we show the 3 selections to be made later but without

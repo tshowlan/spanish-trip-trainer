@@ -1285,22 +1285,25 @@ function _replyNoteFor(rq, miss) {   // a reply's Word for word note: first hear
    an idea that they are combo ones. Like we shouldnt surprise someone with the pop up response. The format is there from the beginning,
    the title calls it both. Maybe we show the 3 selections to be made later but without words until the first section is answered.
    Especially as it seems the response starts before you know the second part of the exercise exists. build a few options to consider".
-   Four to compare: plain (as v790) · title (the title names both parts) · steps (a 1 and 2 marker over the title, the second lighting when
-   it is its turn) · slots (the title, and three empty choices waiting under the tiles or the typed line). In all four, the second part
-   now SHOWS the moment the first is right, and their reply still waits for your line to finish. The words are Code's drafts. */
+   v791 offered four (plain, title, steps, slots). Tom, the same day: "i like the steps design but then for slots i like how we are showing
+   something coming up but the three blocks dont directly indicate the exercise despite its attempt. I think just one block of dotted
+   lines showing that something is next might be better". So the plain, title and three-slot drawings are deleted, and two remain on
+   the pick: steps (the 1 and 2 marker over the title, the 2 lighting when it is its turn) and block (the marker, and ONE dotted block
+   under the tiles or the typed line, carrying the same 2 Their answer). The second part shows the moment the first is right, and their
+   reply still waits for your line to finish. The words are Code's drafts. */
 function _comboLook(q, anchored) {
   if (!anchored || !q || !q.joinNext || !run || !run.review || !isStaged("exchange-one")) return null;
   const nx = run.qs[run.idx + 1];
   if (!(nx && nx.type === "reply_hear" && nx.set && nx.item && itemId(nx.item) === itemId(q.item))) return null;
-  return labPick("exchangelook", "plain");
+  return labPick("exchangelook", "block") === "steps" ? "steps" : "block";   // any older pick reads as the one he asked to see
 }
 function _comboDress(q, look) {
-  const qb = $("#qbody"); if (!qb || !run || run.qs[run.idx] !== q || qb.querySelector(".combo-steps, .combo-slots")) return;
+  const qb = $("#qbody"); if (!qb || !run || run.qs[run.idx] !== q || qb.querySelector(".combo-steps, .combo-next")) return;
   const top = qb.querySelector(".top");
   qb.classList.add("combo");
-  if (look === "steps" && top) top.insertBefore(el(`<div class="combo-steps"><span class="cs on"><b>1</b>Your line</span><span class="cs"><b>2</b>Their answer</span></div>`), top.firstChild);
-  if (look === "slots") {
-    const s = el(`<div class="combo-slots"><div class="csl-label">Then they answer</div><div class="csl-row"><i></i><i></i><i></i></div></div>`);
+  if (top) top.insertBefore(el(`<div class="combo-steps"><span class="cs on"><b>1</b>Your line</span><span class="cs"><b>2</b>Their answer</span></div>`), top.firstChild);
+  if (look === "block") {   // one dotted block: something is next, and it is step 2
+    const s = el(`<div class="combo-next"><span class="cs"><b>2</b>Their answer</span></div>`);
     if (qb.classList.contains("typed-lap") && top) top.appendChild(s); else { s.classList.add("at-foot"); qb.appendChild(s); }
   }
 }
@@ -1352,7 +1355,7 @@ function _joinReply(q, rq, goNext) {
     let answers = qb.querySelector(":scope > .answers");
     if (!answers) { answers = el(`<div class="answers at63"></div>`); qb.appendChild(answers); }
     answers.className = "answers at63"; answers.innerHTML = ""; answers.appendChild(choices);
-    const slots = qb.querySelector(".combo-slots"); if (slots) slots.remove();   // the waiting slots give way to the real choices
+    const nextBlock = qb.querySelector(".combo-next"); if (nextBlock) nextBlock.remove();   // the waiting block gives way to their line and the choices
     const st = qb.querySelectorAll(".combo-steps .cs"); if (st.length === 2) { st[0].classList.remove("on"); st[0].classList.add("done"); st[1].classList.add("on"); }
     if (typed && top) top.appendChild(row);
     else { qb.appendChild(row); row.classList.add("at-line"); }   // under the built sentence, clear of the choices
@@ -3413,9 +3416,8 @@ function renderWeld(q) {
   const placeTag = anchored && (q.place || (q.item && q.item.place)) ? ` <span class="at">\u00b7 ${q.place || q.item.place}</span>` : "";   // where you are, on every sentence rung (Tom 10/27: the context, in the session and in review)
   // exchange-one: the exercise says from its first frame that it has two parts (Tom 12/31; _comboLook, _comboDress)
   const combo = _comboLook(q, anchored);
-  const comboRole = (combo === "title" || combo === "slots") ? (q.inputForm === "typed" ? "Say it, then they answer" : "Build it, then they answer") : null;
   if (combo) setTimeout(() => _comboDress(q, combo), 0);
-  cueBlock.appendChild(el(`<div class="${anchored ? "direction" : "cue-label"}">${comboRole ? comboRole : q.cueRole ? q.cueRole : (q.cueLabel ? `<span class="cue-narr">${q.cueLabel}</span>` : (q.ves ? "Another way to ask for" : narr + (outOfLesson ? (_inputClimbed(q.item) ? "Type it in Spanish" : "Say it in Spanish") : "Ask for")))}${placeTag}</div>`));
+  cueBlock.appendChild(el(`<div class="${anchored ? "direction" : "cue-label"}">${q.cueRole ? q.cueRole : (q.cueLabel ? `<span class="cue-narr">${q.cueLabel}</span>` : (q.ves ? "Another way to ask for" : narr + (outOfLesson ? (_inputClimbed(q.item) ? "Type it in Spanish" : "Say it in Spanish") : "Ask for")))}${placeTag}</div>`));
   let heardRow = null;
   if (q.heard) {                                                  // role-inversion: hear their ask first
     const play = audioControl(slow => { slow ? speak(q.heard, 0.55) : speak(q.heard); }, { speed: true });
