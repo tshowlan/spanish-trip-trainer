@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v801";
+const APP_BUILD = "v802";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -81,7 +81,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-31, v787, his ticks: "Good to go (v786): ... [digame-gloss]"): "digame-gloss", \u201cS\u00ed, d\u00edgame\u201d is glossed Yes, tell me in both replies; the pack's own lines now say so and the switch's helper is gone.
 // SHIPPED (Tom, 2026-12-31, v787, his ticks: "Good to go (v786): ... [pairs-fill]"): "pairs-fill", a match board in review is filled to six from the same sessions as its words, opposites first.
 // SHIPPED (Tom, 2026-12-31, v789, his tick: "Good to go (v788): 3. Previous sessions recommended: drawn clean [rq-clean]"): "rq-clean", the Previous sessions recommended pop-up drawn clean (no banner box; the triangle and a 28-point title centred; the sentence and the whisper centred; the same buttons and words).
-  "price-euros": "A price reply says its euros: Son cuatro euros, That\u2019s four euros (Tom 12/31, after I want two croissants to go was answered Son cuatro, That\u2019s four: Why is the answer to this question that\u2019s four? It is the price, and with the euros left out it reads as a count). Thirty-four replies, every whole-euro price. A picker on the entry compares the Spanish and English both changed against the English only.",
+  "price-euros": "A price says its euros where nothing else has said it is a price: after I want two croissants to go, Son cuatro euros, That\u2019s four euros (Tom 12/31: Why is the answer to this question that\u2019s four?). A reply to a line that asks how much is left as it is, on his steer: there the currency is inferred. A picker on the entry compares the Spanish and English both changed against the English only.",
   "pairs-tune": "The notes of a matching board make a small tune, not a straight climb up the scale (Tom 12/31: Do we need to go straight up in notes for matched pairs? ... I can see it going up 8 notes being somewhat annoying but more so a jingle may not be). Two tunes to hear on the Test Lab\u2019s row: steps (two up, one back) and bounce (leaps and falls). The app cannot set a rhythm, since a note lands when you match; it sets the shape.",
 // SHIPPED (Tom, 2026-12-31, v800, his ticks: "Good to go (v799): 3. Review: a number comes back on the keypad [review-numbers]; 5. Typing fields: the phone stops offering your contact details [no-autofill]"): "review-numbers", in a review a number comes back heard and keyed in on the keypad, as it was taught, not as a pick or a typed word.
 // SHIPPED (Tom, 2026-12-31, v794, his ticks: "Good to go (v793): ... [exchange-one]"): "exchange-one", in a review a right build keeps its screen and their answer plays there: the 1 Your line, 2 Their answer marker and one dotted block from the first frame (Tom: \u201cby i like it i meant step + blocks\u201d), their stage with the large centred speaker, the choices fading in; the separate They answer screen is skipped.

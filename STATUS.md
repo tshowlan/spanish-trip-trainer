@@ -2080,6 +2080,19 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v802 (2026-12-31): `price-euros` narrowed to Tom's rule (still staged, entry 4)
+Tom: "to be fair in cuanto es, its in the context that you are asking for how much does it cost and the currency [euros] is inferred.
+In the response related to you wanting 2 croissants and the cashier replies thats four euro, the euro in that back and forth is needed".
+
+- `applyPriceEuros()` now reads each reply WITH the line that owns it: a line with "cuánto" is left alone; any other line's
+  whole-number price gains its euros (8 replies on 6 lines: the three Quiero lines and, on Code's reading, the three Me cobra lines).
+  The stock replies are no longer touched (they are only read as keys). Entry 4 rewritten around his rule, with two lines that change
+  and one that does not.
+
+**Checked (preview only, 393 wide):** 8 replies change, on Quiero un café con leche, Quiero esto, Quiero dos croissants and the three
+Me cobra lines; every reply to a cuánto line is as in the pack (That's two, That's ten ...); the stock list is untouched. The croissant
+line shows "That's four euros", the map line "That's two / three / five". English only and Before behave as labelled. Joined check passed.
+
 ## v801 (2026-12-31): a price says its euros (STAGED, `price-euros`, entry 4, a picker)
 Tom, after Code's answer on euro against euros: "I'll trust u on euros being the main way to say it in Spain. It also seems it doesn't
 even need a good to know for any language that euro is also an option". Ruled: plural "euros" in the English; no Good to know.
