@@ -569,3 +569,4 @@ luminous law.)
 - 2026-12-30 — The pasted line "Good to go (vNNN): ... [switch]" is Tom's ship word for exactly the switches in its brackets.
 - 2026-12-30 — RULE (seen in Tom's recording): never animate the opacity of a sheet's wrap. The sheet is glass, and an ancestor's opacity cuts its blur off from the page, so the screen behind shows sharp through it. Fade the sheet's contents and remove the sheet whole (STAGED v780, sheet-bloom).
 - 2026-12-30 — PINNED (Tom): which sounds the app should have (loading, a session's start, others). Today: correct, wrong, win.
+- 2026-12-30 — SHIPPED v781 on Tom's ticks: mean-anchored, places-enter, places-words (his pick: drawing 2, a small heading over his line).

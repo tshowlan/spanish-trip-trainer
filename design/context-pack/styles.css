@@ -3326,9 +3326,12 @@ html.look-plates-still .choices.plates .plate { will-change: opacity; }
    foot of the session, sliding away. WHY IT WAS SO CLEAR: the sheet is glass (72% card over a blur of the page). While the wrap's own opacity is
    animating, the blur behind it is lost, so Home shows sharp through the glass. The wrap's opacity is now never touched: the sheet keeps
    its blur, its contents let go as a Learn row's do, and ui.js takes the sheet away whole at the paint. Motion: unproven until his phone. */
-.sheet-wrap.bloom-hold .sheet > * { transition: opacity 200ms ease; opacity: 0; }
+/* v781, Tom's two recordings 12/30 evening: "paying on review because it wasnt started seems to not be fading down ... the row is prevalent in
+   the animation". Seen: every row faded to nothing but Paying, which held its own half strength through the light. Its own rule (a place
+   not started sits at opacity .5, four selectors deep) outranked this one. Nothing in a held sheet may keep an opacity of its own. */
+.sheet-wrap.bloom-hold .sheet > * { transition: opacity 200ms ease; opacity: 0 !important; }
 
-/* ===== THE PLACES HEADING (STAGED v780, "places-words", pick "placeshead") ===== */
+/* ===== THE PLACES HEADING (v780; SHIPPED v781, "places-words": Tom picked the second of three, a small heading over his line) ===== */
 .places-h { font-family: var(--font-text); font-size: var(--type-3); font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 4px; }
 
 /* the adjective screen's closing line, in the hints' own style (inside staged intake-short; Tom 12/30) */

@@ -2080,6 +2080,28 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v781 (2026-12-30): THREE SHIPPED on Tom's ticks; the row that would not fade (inside staged `sheet-bloom`)
+Tom, with two recordings of the staged Review sheet: "paying on review because it wasnt started seems to not be fading down ... the row is
+prevalent in the animation"; "for 7. Places i like #2"; and the pasted line "Good to go (v780): 4. ... [mean-anchored]; 6. ... [places-enter];
+7. ... [places-words]". He also wrote "for some reason my app is saying my account is backed up also": not acted on; asked him where he saw it
+(the app says "backed up" in two places only: the sign-up toast, and the "Your backup:" line beside the Test Lab, shown when an account is
+signed in on the phone; his Home in the recordings has no Back up card, which also means an account is signed in).
+
+**Shipped:** `mean-anchored`, `places-enter`, `places-words` as drawing 2 (a small heading "Words and phrases by place" over "Review or go
+further in a specific place here."; the other two drawings, the pick `placeshead` and the bar's picker are deleted).
+
+**Still staged, box renumbered:** 1 `review-shapes`, 2 `scenes-rest`, 3 `prices-hour`, 4 `sheet-bloom`.
+
+**Seen in his recordings (21-26-44, By place, a tap on Table; frames every 0.05 s):** Home no longer shows through the sheet (the v780 fix
+holds on his phone), and every row fades to nothing from 2.00 s except Paying, which keeps its half strength and stands alone in the light
+until 2.20 s. Cause: `.rv-sheet .topic.place-tile[aria-disabled="true"] { opacity: .5 }` (four selectors) outranked
+`.sheet-wrap.bloom-hold .sheet > * { opacity: 0 }` (three). The held sheet's rule now carries !important.
+
+**Checked (preview only, 393 wide):** a tile marked not started reads opacity .5 before the tap and 0 in the held sheet, with every other
+row; the review still starts and no sheet is left; staging off: the three read on, the heading draws, Tirar in a review draws as a plate,
+the place page's Review row runs the transition and lands in its review; `sheet-bloom` reads off. Four entries in the box, no button outside
+it. Joined check passed.
+
 ## v780 (2026-12-30): three staged from Tom's eight notes; the Review sheet's fade seen in his recording
 Tom's notes 12/30 (eight), with a recording of Home's Review sheet. Nothing live changed. Disposition, one line each:
 1. scenes-rest left unticked because the Test Lab toast "sounded like the old scene was coming up after review": the toast was mine and

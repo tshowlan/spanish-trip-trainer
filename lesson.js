@@ -2691,7 +2691,7 @@ function renderMC(q) {
   const item = q.item;
   const { answer, options } = mcOptions(item, true, q.pool && q.pool.length ? q.pool : run.lesson.items);
   const body = $("#qbody");
-  // STAGED mean-anchored (Tom 12/30): a review is never a word session, so a chapter-1 word fell back to the old template there. The
+  // mean-anchored (Tom 12/30, SHIPPED v781): a review is never a word session, so a chapter-1 word fell back to the old template there. The
   // word's HOME session decides the drawing, whichever run serves it.
   const home = (run.lesson && run.lesson.wordsSession) ? run.lesson : (isStaged("mean-anchored") ? _ch1LessonOf(item) : null);
   if (earOn() && home && home.wordsSession) {   // chapter 1's word sessions: the anchored layout, choices on the 63% line (Tom 9/26: the old template showed on the read rung)

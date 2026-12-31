@@ -452,7 +452,7 @@ function requiresSheet(l, need, demo) {
   document.body.appendChild(wrap);
   requestAnimationFrame(() => wrap.classList.add("show")); setTimeout(() => wrap.classList.add("show"), 60);   // the timer is the fallback when frames are not running
   wrap.querySelector(".sheet-backdrop").addEventListener("click", close);
-  // STAGED places-enter: both buttons started their session with a cut. The big button grows as a Learn row does; Play it anyway has no
+  // places-enter (SHIPPED v781): both buttons started their session with a cut. The big button grows as a Learn row does; Play it anyway has no
   // surface of its own to grow, so the pop-up's card grows instead.
   let gone = false;
   const start = (x, from) => {
@@ -467,15 +467,11 @@ function requiresSheet(l, need, demo) {
 }
 // the six tiles: the place's icon (Stats' own), its name, one line. A tap opens the place's page.
 function _placesTiles(scroll) {
-  // STAGED places-words (Tom 12/30: "I dont like the sub header on the places screen in learn. It should be Words and Phrases by Place. Review
-  // or go further in a specific place here. Feel free to work shop"). Three drawings on pick "placeshead": a = his words as the one grey
-  // line; b = his first sentence as a small heading, his second as the line; c = the heading with a shorter line (Code's).
-  if (isStaged("places-words")) {
-    const v = labPick("placeshead", "a"), T = "Words and phrases by place", L = "Review or go further in a specific place here.";
-    if (v === "a") scroll.appendChild(el(`<div class="topics-intro">${T}. ${L}</div>`));
-    else { scroll.appendChild(el(`<div class="places-h">${T}</div>`)); scroll.appendChild(el(`<div class="topics-intro">${v === "c" ? "Review a place, or go further there." : L}</div>`)); }
-  } else
-  scroll.appendChild(el(`<div class="topics-intro">Your six places. Review one, or go further there.</div>`));   // chat's draft 12/28, Tom's ear
+  // The heading is Tom's (12/30: "It should be Words and Phrases by Place. Review or go further in a specific place here"; of three drawings,
+  // "for 7. Places i like #2": his first sentence as a small heading, his second as the line). SHIPPED v781. Before it, the one grey line
+  // "Your six places. Review one, or go further there." (chat's draft 12/28).
+  scroll.appendChild(el(`<div class="places-h">Words and phrases by place</div>`));
+  scroll.appendChild(el(`<div class="topics-intro">Review or go further in a specific place here.</div>`));
   const dueIds = new Set((typeof dueForReview === "function" ? dueForReview() : []).map(i => i.id));
   (typeof STATS_PLACES !== "undefined" ? STATS_PLACES : []).forEach(pl => {
     const st = statsPlace(pl), dueN = (st.met || []).filter(m => dueIds.has(m.it.id)).length;
@@ -514,7 +510,7 @@ function renderPlacePage(key, opts) {
   if (met.length) {
     const dueIds = new Set((typeof dueForReview === "function" ? dueForReview() : []).map(i => i.id)), dueN = met.filter(it => dueIds.has(it.id)).length;
     const r = el(`<div class="set-row place-review" role="button" style="cursor:pointer"><div><div class="set-t">Review</div><div class="set-d">${met.length} met here${dueN ? `, ${dueN} due` : ""}</div></div><span class="chev">${icon("caret-right", 20)}</span></div>`);
-    // STAGED places-enter (Tom 12/30: "we need a transition when someone enters a session from the places tab"): this row started with a cut
+    // places-enter (SHIPPED v781; Tom 12/30: "we need a transition when someone enters a session from the places tab"): this row started with a cut
     r.addEventListener("click", () => { const go = () => startReview(met, { label: pl.name, shape: "place" }); if (isStaged("places-enter")) enterWith(r, go); else go(); });
     body.appendChild(r);
   }
