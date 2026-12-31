@@ -1393,7 +1393,7 @@ function labRecommended(end) {
   if (!qs.length) { toast("Nothing is met yet."); return; }
   _labStart({ id: "__review__", topic: "Review", items: qs.filter(q => q.item).map(q => q.item) }, qs, end || "That is the review. Nothing was recorded.");
 }
-// What did you hear? on one word, straight in (a lab run): the exercise whose heard word steps after it settles (played-still)
+// What did you hear? on one word, straight in (a lab run): the exercise redrawn in today's layout (listen-anchored)
 function labListen(es) {
   const it = (ALL_ITEMS || []).find(x => x.es === es);
   if (!it) { toast("That word is not in the deck."); return; }
@@ -2926,6 +2926,38 @@ function renderListenChoice(q) {
   const item = q.item;
   const { answer, options } = mcOptions(item, true, q.pool && q.pool.length ? q.pool : run.lesson.items);   // English options
   const body = $("#qbody");
+  /* TODAY'S LAYOUT (STAGED "listen-anchored"; Tom 12/31, two recordings: "Was this once exercise just an old design in general? Why do
+     the selections jump up like that"). It was: this exercise had only the template from before chapter 1 was rebuilt, in a session
+     (Words you'll hear) and in review alike. There the speaker row sits in the page's flow, so when it gave way to the short heard
+     line everything under it jumped up about 90 points, and the heard line stepped one point after settling (measured twice, v785).
+     Now it is drawn exactly as its sibling for a sentence is (What did you hear? in renderReplyHear): the stage inside .top, the answers
+     pinned on the 63% line. In that layout the same line holds still on his phone (his recording of They answer, measured: no step). */
+  if (isStaged("listen-anchored")) {
+    _anchor(body);
+    const top = el(`<div class="top"></div>`);
+    top.appendChild(el(`<div class="direction">What did you hear?</div>`));
+    top.appendChild(el(`<div class="act-sit need">Listen, then pick what it meant.</div>`));
+    const pe = presentEs(item);
+    const play = audioControl(slow => { if (slow) q.slow = true; slow ? speak(pe.text, 0.55) : speak(pe.text); }, { speed: true });
+    const stage = el(`<div class="listen-stage"></div>`);
+    stage.appendChild(play); stage.appendChild(el(`<div class="hint">Tap to hear it again</div>`));
+    top.appendChild(stage); body.appendChild(top);
+    setTimeout(() => { if (run && !run.answered) play._fire(); }, 350);
+    q.esOnStage = true; q.noEn = true; q.noAudio = true; q.earReveal = true;
+    let shown = false;
+    const reveal = () => {
+      if (shown) return; shown = true;
+      const pl = el(`<div class="played-line"></div>`);
+      pl.appendChild(audioControl(() => speak(pe.text))); pl.appendChild(el(`<span>${pe.text}</span>`));
+      stage.replaceWith(pl); setTimeout(() => pl.classList.add("show"), 20);
+    };
+    q.onResolve = reveal;
+    const answers = el(`<div class="answers at63"></div>`);
+    answers.appendChild(mcChoices(options, answer, item, { wrongRelease: true, onMiss: reveal }));
+    body.appendChild(answers);
+    listenEscape(footer(``), q);
+    return;
+  }
   body.appendChild(el(`<div class="qtype">What did you hear?</div>`));
   const pe = presentEs(item);                          // §4b.3: listening may play a natural variant
   const play = audioControl(slow => { if (slow) q.slow = true; slow ? speak(pe.text, 0.55) : speak(pe.text); }, { speed: true });

@@ -2080,6 +2080,38 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v786 (2026-12-31): `played-still` WITHDRAWN (a wrong reading); What did you hear? for a word redrawn in today's layout (staged `listen-anchored`, entry 9)
+Tom, two more recordings: "Was this once exercise just an old design in general? Why do they selections jump up like that and why doesn't
+this one have the pop up vs the other ones we reviewed earlier. Also the slide up does exist in other exercises like this esta libre
+listening one so the slide isn't necessarily the problem". Nothing live changed.
+
+**He was right about the slide. MEASURED, both recordings, 60 frames a second:**
+- They answer, "No, ocupado" (the layout with pinned answers): the line appears at 1.667 s (top 750), rises to 743 by 1.800 s, and
+  stays at 743 to the end. NO step at the end of its transition.
+- What did you hear?, "once", a wrong answer this time (the old template): appears 2.700 s (537), rests at 531 from 2.833 s, steps to
+  528 at 2.983 s. The same step as the first recording, again 283 ms after it appears.
+- Same class, same transition, same kept layer. So v785's rule ("a slide that ends is the swap") was too wide: the step happens in the
+  old template only. WHY there is not known. One guess checked and thrown out: the old template's line rests on a whole point (102.0
+  in the preview at 393 wide) and the pinned one on a part point (227.55), the opposite of what a rounding cause would need.
+- Withdrawn, unshipped: `played-still` (switch, look class, CSS rule, entry). The rise stays everywhere.
+
+**His three questions:**
+1. Old design in general? YES. `renderListenChoice` had only the pre-rebuild template, in Words you'll hear and in review alike.
+2. Why the choices jump: in that template the speaker row is in the page's flow above the choices; when it gives way to the short
+   heard line, everything under it moves up (about 90 points in his recording).
+3. Why no pop-up on a wrong answer: by design for the LISTENING exercises (this one and They answer). `q.earReveal`: the word that was
+   played is revealed in place with its replay, the right choice turns green, and no sheet opens. Reading and building exercises use
+   the sheet. Not a fault, and not tied to the old design.
+
+**Built, STAGED `listen-anchored`:** `renderListenChoice` draws as its sibling for a sentence does (What did you hear? in
+`renderReplyHear`): the stage inside `.top`, the choices on the 63% line, the same in-place reveal, the same escape. Expected to remove
+the step too, since the pinned layout holds still on his phone; UNPROVEN until he plays it.
+
+**Checked (preview only, 393 wide):** with the switch on the three choices sit at 449, 512 and 575 before and after a right answer and
+after a wrong one; the heard line draws inside `.top` and keeps its rise; a wrong answer reveals in place with no sheet; staging off:
+the old template, as live. Found: "once" is only in the deck with the staged numbers (`prices-hour`), so the entry's button needs
+staging on. Joined check passed.
+
 ## v785 (2026-12-31): the heard word fades in where it rests (staged `played-still`, entry 9)
 Tom, a recording of What did you hear? on "once": "at 2.2 seconds once shifts up which I think is a bug since it happens after it initially
 settles". Nothing live changed.

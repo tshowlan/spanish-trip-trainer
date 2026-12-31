@@ -3337,13 +3337,7 @@ html.look-plates-still .choices.plates .plate { will-change: opacity; }
 /* the adjective screen's closing line, in the hints' own style (inside staged intake-short; Tom 12/30) */
 .gr-hint.gr-hint-foot { margin: 7px 0 0 6px; }   /* the same 7 under its pill as the other two */
 
-/* ===== THE HEARD WORD FADES IN WHERE IT RESTS (STAGED v785, "played-still") =====
-   Tom 12/31, a recording of What did you hear? on "once": "at 2.2 seconds once shifts up which I think is a bug since it happens after
-   it initially settles". MEASURED, frame by frame at 60 a second: the word appears at 1.883 s and rises as it fades (top edge 539 down to
-   531 device pixels by 2.033 s), holds at 531 for eight frames, then at 2.183 s steps up three device pixels (one point) to 528 and stays.
-   2.183 s is the end of this line's own transition (20 ms wait + 280 ms). The rise was a 4-point slide: it eased to rest one point LOW
-   while the line was moving on its layer, and the phone redrew it one point higher the moment the slide ended. The same family as the
-   reveal's drop (reveal-still, v729): a slide that ends is a swap of drawing on something visible.
-   THE FIX is reveal-still's: no slide. The line fades in at its resting place and keeps its layer (will-change: opacity, already set).
-   What is lost is the 4-point rise. Unproven until his phone. */
-html.look-played-still .played-line { transform: none; transition: opacity 280ms cubic-bezier(.2,.7,.3,1); }
+/* played-still (v785) WITHDRAWN at v786, unshipped: a wrong reading of the cause. It removed the heard line's small rise everywhere.
+   Tom, the same day, with a recording of They answer: "the slide up does exist in other exercises like this esta libre listening one so
+   the slide isn't necessarily the problem". Measured: there the line rises and rests with NO step. The step happens only in the old
+   template of What did you hear? (measured twice). So the template is what changes (listen-anchored, lesson.js), and the rise stays. */

@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v785";
+const APP_BUILD = "v786";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -73,7 +73,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-30, v781, his ticks: "Good to go (v780): ... [places-words]"): "places-words", the heading on Learn's Places is his: Words and phrases by place, over Review or go further in a specific place here ("for 7. Places i like #2"; the other two drawings and the picker are deleted).
 // SHIPPED (Tom, 2026-12-30, v781, his ticks: "Good to go (v780): ... [mean-anchored]"): "mean-anchored", in a review, What does this mean? draws a chapter-1 word as the word's own session does (the home session decides the drawing, not the run).
 // SHIPPED (Tom, 2026-12-30, v779, his ticks: "Good to go (v778): ... [sign-voice]"): "sign-voice", Read the sign and Which sign? carry the speaker after a right answer too.
-  "played-still": "After an answer on a listening exercise, the word you heard fades in where it rests, with no small rise (Tom 12/31, a recording: at 2.2 seconds once shifts up ... after it initially settles). Measured from the recording: the word slid up 4 points as it faded in, came to rest one point low, and stepped up one point the moment the slide ended. Unproven until his phone.",
+  "listen-anchored": "What did you hear? for a word (the exercise that asks once = eleven) is drawn in today's design: the speaker up top, the choices pinned on the lower line, so they no longer jump up when you answer (Tom 12/31: Was this once exercise just an old design in general? Why do the selections jump up like that). It was the one listening exercise still on the layout from before chapter 1 was rebuilt, in Words you'll hear and in review. The word that stepped one point after settling is expected to hold still here, as it does in They answer; unproven until his phone.",
   "review-law": "Review's law (chat 12/31, docs/rulings-1231-review-and-passes.md): in Recommended, a visit and a drill, each line is produced ONCE, in the hardest form its strength carries, then its reply. A weak word plays in one chapter 1 shape; a sentence is built until it holds (55) and typed after; a sentence is never heard and picked. The hint is on screen only for a line under 40. Notes wait for a miss. Before: Recommended brought a line back in two or three forms, in rounds.",
   "review-board": "Recommended OPENS on one match board of six pairs, built from the words its sentences are about to use, weakest first, filled from the same sessions (chat 12/31; Tom: yes im aligned for now that a review starts with matched pairs. definitely the normal review). Nothing closes the set: a review ends on a reply. A visit and a drill have no board.",
   "review-miss-back": "In a review, a line you miss comes back once, at the end, one step easier, with the hint open (chat 12/31). Typed becomes a build; a build gains the open hint; a word becomes its fill in the blank. Only shows after a wrong answer, and needs review-law on. Tom retired the second chance inside a SESSION on 11/4: this is review only.",
@@ -168,7 +168,7 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692.)
-const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title", "sub-bar": "look-sub-bar", "dim-still": "look-dim-still", "plates-still": "look-plates-still", "played-still": "look-played-still" };
+const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title", "sub-bar": "look-sub-bar", "dim-still": "look-dim-still", "plates-still": "look-plates-still" };
 function applyLook() {
   const cl = document.documentElement.classList;
   // a SHIPPED look stays in the map and reads on for everyone (isStaged is true for a key no longer in STAGED): its CSS keeps the class it
