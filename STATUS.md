@@ -2080,6 +2080,21 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v806 (2026-12-31): Chords re-voiced to the shape Tom hears (still staged inside `pairs-tune`, entry 2)
+Tom, with a second recording (v805's chords played in the Test Lab, then ten seconds of the song): "It doesn't sound the same to me a
+few of the notes sound the same in succession. Where I feel like it should be 3 chords stepping up then down, then up again".
+
+- **Cause, Code's:** v805's voicings held G5 on top through E minor, C and G (top line G G G F#). Smooth voice leading reads as "the
+  same notes" when each chord is a separate ding.
+- **Re-measured** (his second recording, 15.2 to 25.2 s, 186 ms windows every 100 ms): the same chords by the bass, E minor 15.4, C 17.3,
+  G 19.1, D 21.0, E minor again 23.2.
+- **Now:** `CHORD_NOTES` in root-led, all-voices-moving shapes: Em E4 G4 B4, C G4 C5 E5, G B4 D5 G5, D F#4 A4 D5, home D5 G5 B5 (tops B4,
+  E5, G5, D5, B5: up, up, down, up). `pairsChord`: Em first, then C, G, D round again (never back down to Em), the last pair home.
+
+**Checked (preview only):** each clip's sound read back: E4 G4 B4 / G4 C5 E5 / B4 D5 G5 / F#4 A4 D5 / D5 G5 B5. Orders by size, with the
+direction of each move: 5 = up up down up; 6 = up up down up up; 8 = up up down up up down up; no two neighbours share a top note.
+Eight in the lab played Em C G D C G D home. Sound itself cannot be judged in the preview: his ear on his phone decides. Joined check passed.
+
 ## v805 (2026-12-31): the board's tune gains Chords (STAGED, inside `pairs-tune`, entry 2, a fourth picker setting)
 Tom, with a ten-second screen recording of a pop song's opening: "for the tunes, i was thinking something that was more of a jingle or
 like a chord progression. Is it possible to use the beginning of this song's chord progression as an option."

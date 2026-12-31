@@ -126,12 +126,17 @@ try {
    Each chord is baked once as its own clip, like the chime (three sine notes, strummed low to high 40 ms apart, the chime's loudness), so
    a chord is ONE clip on the media lane and needs nothing new of the phone. "home" is G again, voiced higher, for the board's last pair.
    Baked only when the pick asks for them, so nothing is added for anyone else. */
+/* RE-VOICED v806. Tom, on hearing v805: "It doesn't sound the same to me a few of the notes sound the same in succession. Where I feel
+   like it should be 3 chords stepping up then down, then up again". v805 kept the top note on G through three chords (smooth on paper,
+   and exactly the sameness he heard). Now EVERY note of a chord moves, and the whole chord moves the way he hears it: E minor, up to C,
+   up to G, down to D, up to home. Top notes: B4, E5, G5, D5, then B5. (His second recording, ten seconds of the song, re-measured in
+   50 ms steps: the same four chords, E minor 15.4 s, C 17.3, G 19.1, D 21.0, E minor again 23.2.) */
 const CHORD_NOTES = {
-  ch_vi:   [493.88, 659.25, 783.99],   // E minor:  B4 E5 G5
-  ch_IV:   [523.25, 659.25, 783.99],   // C:        C5 E5 G5
-  ch_I:    [493.88, 587.33, 783.99],   // G:        B4 D5 G5
-  ch_V:    [440.00, 587.33, 739.99],   // D:        A4 D5 F#5
-  ch_home: [587.33, 783.99, 987.77],   // G, higher: D5 G5 B5 (the chime's own top note)
+  ch_vi:   [329.63, 392.00, 493.88],   // E minor:  E4 G4 B4   (the start, lowest)
+  ch_IV:   [392.00, 523.25, 659.25],   // C:        G4 C5 E5   (up)
+  ch_I:    [493.88, 587.33, 783.99],   // G:        B4 D5 G5   (up)
+  ch_V:    [369.99, 440.00, 587.33],   // D:        F#4 A4 D5  (down)
+  ch_home: [587.33, 783.99, 987.77],   // G, higher: D5 G5 B5  (up, and the highest: the chime's own top note)
 };
 let _chordsAsked = false;
 function ensureChordClips() {
