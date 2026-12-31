@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v787";
+const APP_BUILD = "v788";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -80,6 +80,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-31, v787, his ticks: "Good to go (v786): ... [reply-note]"): "reply-note", a reply may carry a Word for word note under the right answer, on first hearing and after a miss (no pack line carries one yet).
 // SHIPPED (Tom, 2026-12-31, v787, his ticks: "Good to go (v786): ... [digame-gloss]"): "digame-gloss", \u201cS\u00ed, d\u00edgame\u201d is glossed Yes, tell me in both replies; the pack's own lines now say so and the switch's helper is gone.
 // SHIPPED (Tom, 2026-12-31, v787, his ticks: "Good to go (v786): ... [pairs-fill]"): "pairs-fill", a match board in review is filled to six from the same sessions as its words, opposites first.
+  "rq-clean": "The Previous sessions recommended pop-up, drawn clean (Tom 12/31, with a Memrise sheet as the reference: Can we make the previous sessions recommended pop up look more like this from Memrise? This looks much cleaner): no banner box, the triangle centred and larger, the title big and centred, the sentence and the whisper centred under it, the same two buttons. The words do not change.",
   "review-shapes": "A review you choose has a shape of its own (chat 12/29, docs/rulings-1229-review-shapes.md; Tom 12/28: we might need to determine session/exercise structure for review by section). By place is a visit: eight met lines, at most two weak words first, then the sentences in the pack's order, each said once and answered straight after, no taking turns. By ask is a drill: up to eight sentences on one ask, no more than three from one place, built or typed (never hear and pick), with up to three answers from different places and an answer to end on; it runs from three met lines. The daily pick on a trip takes the visit's shape across the places picked.",
 // SHIPPED (Tom, 2026-12-30, v779, his ticks: "Good to go (v778): ... [sounds-cards]"): "sounds-cards", Sounds you'll say has Read the cards: the nine sounds with word, how it is said, rule and speaker.
 // SHIPPED (Tom, 2026-12-30, v779, his ticks: "Good to go (v778): ... [review-sheet]"): "review-sheet", Home's Review sheet, re-cut: Recommended, then By place (tiles like Learn's Places) and By ask, with a back arrow; the dead machine shop is gone.
@@ -168,7 +169,7 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692.)
-const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title", "sub-bar": "look-sub-bar", "dim-still": "look-dim-still", "plates-still": "look-plates-still" };
+const LOOK_CLASSES = { "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title", "sub-bar": "look-sub-bar", "dim-still": "look-dim-still", "plates-still": "look-plates-still", "rq-clean": "look-rq-clean" };
 function applyLook() {
   const cl = document.documentElement.classList;
   // a SHIPPED look stays in the map and reads on for everyone (isStaged is true for a key no longer in STAGED): its CSS keeps the class it

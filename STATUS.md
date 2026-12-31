@@ -2080,6 +2080,22 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v788 (2026-12-31): Previous sessions recommended, drawn clean (staged `rq-clean`, entry 3)
+Tom, with two screenshots of a Memrise sheet: "Can we make the previous sessions recommended pop up look more like this from Memrise? This
+looks much cleaner". Nothing live changed. The box: 1 `review-shapes`, 2 `prices-hour`, 3 `rq-clean`.
+
+- A look class only (`html.look-rq-clean`, styles.css); `requiresSheet`'s markup and words are untouched. The banner's box goes; the
+  triangle stands alone, centred, 46 px; the title is centred at the scale's 28 in the sheet-title face (Plus Jakarta Sans, checked
+  against a real `.sheet-title`), two balanced lines; the sentence (18) and the whisper (13) are centred in a narrower column; the two
+  buttons are as they were.
+- What was taken from the reference is its arrangement (mark, big centred title, one centred paragraph, one wide button, air), not its
+  colours or type.
+- Before = the banner he settled on 12/28 (one triangle, big words, left).
+
+**Checked (preview only, 393 and 375 wide):** the class is on with staging on; the title computes to the same face as a sheet title; every
+element sits inside the sheet; the sheet is 438 points tall on an 812-point screen; with the switch off the banner, its 17 px title and
+left alignment are back, as live; the Test Lab's button opens the picture. Joined check passed.
+
 ## v787 (2026-12-31): SEVEN SHIPPED on Tom's ticks: review's law is live
 Tom pasted "Good to go (v786)" for `pairs-fill`, `review-law`, `review-board`, `review-miss-back`, `reply-note`, `digame-gloss`,
 `listen-anchored`. Shipped exactly those (keys out of STAGED, a SHIPPED line each). Still staged, box renumbered: 1 `review-shapes`,

@@ -783,4 +783,8 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
+  { f: "rq-clean", title: "3. Previous sessions recommended: drawn clean", rows: add => {
+    add.note("Why: your two Memrise screenshots, \u201cCan we make the previous sessions recommended pop up look more like this from Memrise? This looks much cleaner\u201d. What I took from it is the arrangement, in our own type and colours: no box round the title, the triangle alone and larger, the title big and centred, the sentence and the grey line centred under it with more air, the same two buttons. No word changed. Before is the banner you settled on 12/28.");
+    add.node(_btnRow("The pop-up, as a picture: nothing starts from it. Flip Before and After, then open it again.", [["Previous sessions recommended", () => labGuardPicture()]]));
+  } },
 ];
