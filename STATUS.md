@@ -2080,6 +2080,23 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## 2026-12-31 (no build): a page on how the app teaches; two discussions put to chat
+Tom: wants "a ppt slide/visual of the differences between chapter 1, chapter 2, and review" (and chapter 3) "showing the exercise sequence
+and logic because I feel like I need to be able to rationalize or explain that better"; wants the logic of what a user keeps after payment
+ends rethought ("it does seem rather arbitrary"); a Good to know for "Sí, dígame" and Memrise-style literal-meaning notes as an idea; and the
+message he saw was on Profile under Account and is gone now.
+
+- **The page:** six slides, made as a deck in his Claude account (https://claude.ai/artifact/UQ8eK4e3nW5chCS24BmgeX, private to him). Every
+  count was read from the engine in the preview by composing sessions for a learner who has met nothing: w-counter-1 = 7 present, pairs
+  (text), then context_choice and weld alternating (three of the seven by ear), pairs (listening) = 16; sent-counter = 1 present + five
+  passes of seven (weld with hint; weld by ear; reply_hear; hear_pick; weld "Say it in Spanish") = 36; w-signs = 23; sent-table = 29;
+  sent-paying = 32; asks-1 = 18. Reviews composed on the made-up record: general = 20 exercises for 8 lines, ending on pairs.
+- **Facts found for the paywall talk:** the Phrases list draws every lesson in the deck whether played or not, and Read the cards opens for
+  every session. So all content is readable and hearable today without playing.
+- **The Account message:** the only such line there is "backup FAILED", shown while the last push's error is set and cleared by the next
+  push that succeeds (cloud.js). The app keeps no history of failed pushes; offered him a record of them, not built.
+- On the ledger for chat: literal-meaning notes, the paywall rethink with Code's POV, the page.
+
 ## v782 (2026-12-30): TWO SHIPPED on Tom's ticks; the closing pairs board filled (staged `pairs-fill`)
 Tom: the pasted line "Good to go (v781): 2. ... [scenes-rest]; 4. ... [sheet-bloom]", and two notes on a general review.
 
