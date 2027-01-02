@@ -174,6 +174,11 @@ const CHORD_VOICES = {
    there), so the quiet has to be baked: the same voice, no part ringing past 0.4 s, and the whole clip at less than half the level
    (peak 0.45 against 0.95). Clips are named with an extra s_ (rg_s_vi). The full clip is kept for a board's last pair. */
 const SOFT_PEAK = 0.45, SOFT_RING = 0.4;
+/* THE LAST CHORD OF AN EIGHT, TURNED DOWN (v812). Tom 1/1, a recording of a five then an eight: "not sure if the final dings are different
+   between 5 or 8 but 8 felt pretty loud". They are different chords: five ends on ch_home, eight on ch_top, the same G a shape higher
+   (its top note D6, 1175 Hz). Both were baked to the same peak, but measured in his recording the eight's last chord came out 13 percent
+   stronger (21756 against 19255), and it sits higher, where an ear and a phone's speaker are both keener. So ch_top is baked lower. */
+const CHORD_PEAK = { ch_top: 0.72 };
 const _chordsAsked = {};
 function ensureChordClips(kind, soft) {   // bakes one voice's eight clips, once (soft: its quiet, short copies); nothing for a pick that is not a chord voice
   const v = CHORD_VOICES[kind], key = kind + (soft ? ":soft" : ""); if (!v || _chordsAsked[key]) return; _chordsAsked[key] = true;
@@ -181,7 +186,7 @@ function ensureChordClips(kind, soft) {   // bakes one voice's eight clips, once
     Object.keys(CHORD_NOTES).forEach(k => {
       const name = k.replace("ch_", v.pre + (soft ? "s_" : ""));
       const notes = CHORD_NOTES[k].flatMap((f, i) => v.parts.map(([mul, gain, ring]) => [f * mul, i * v.strum, soft ? Math.min(ring, SOFT_RING) : ring, "sine", gain, v.atk]));
-      _renderClip(notes, soft ? 0.6 : v.len, soft ? SOFT_PEAK : 0.95).then(el => { _clips[name] = el; }).catch(e => console.warn("chord clip not made", name, e));
+      _renderClip(notes, soft ? 0.6 : v.len, soft ? SOFT_PEAK : (CHORD_PEAK[k] || 0.95)).then(el => { _clips[name] = el; }).catch(e => console.warn("chord clip not made", name, e));
     });
   } catch (e) { console.warn("chord clips not made", e); }
 }

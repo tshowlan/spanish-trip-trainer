@@ -3426,3 +3426,10 @@ html.look-pairs-fade .pcard.matched.flash .pc-glyph { color: var(--green); }
   html.look-pairs-fade .pcard.matched.flash { transition-duration: var(--transition), 90ms, 90ms, 90ms; }   /* quick in, slow out */
   html.look-pairs-fade .pcard.matched .pc-glyph { transition: color 420ms ease; }
 }
+
+/* ===== THE CARD IN HAND IS FILLED (STAGED v812, "pairs-selfill") =====
+   Tom 1/1: "im happy to try filled selection again but we chose against it before". From the Duolingo comparison: their selected tile
+   fills with blue; ours wears a thin blue outline on a dark card. (No record of the earlier ruling against a fill was found in
+   decisions.md or STATUS.md, so what was tried then is not known here.) A tint of the same blue the outline already uses, on the card's
+   own solid ground; the outline and its glow stay. */
+html.look-pairs-selfill .pcard.sel { background: color-mix(in srgb, var(--secondary) 22%, var(--solid-card)); }

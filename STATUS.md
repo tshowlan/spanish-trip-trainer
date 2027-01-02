@@ -2080,6 +2080,26 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v812 (2027-01-01): the eight's last chord turned down (inside `pairs-tune`); the held card filled (STAGED, `pairs-selfill`, entry 5)
+Tom, with a recording of a five then an eight (soft and fade on): "not sure if the final dings are different between 5 or 8 but 8 felt
+pretty loud. Also i think 8 may be too much but i think that would create problems in some of the sessions where we need to include 8
+dont we? and im happy to try filled selection again but we chose against it before and im willing to try the next sound plays after a
+match though i thought thats what we currently do".
+
+- **The final dings, measured in his recording:** five's last chord (24.15 to 25.33 s) peaks at 19255; eight's (48.08 to 49.30 s) at
+  21756, 13 percent more, and it is a different chord (`ch_top`, top note D6). `CHORD_PEAK = { ch_top: 0.72 }`: baked at 0.72, not 0.95.
+- **`pairs-selfill`:** `html.look-pairs-selfill .pcard.sel` gets a 22 percent tint of `--secondary` over the solid card. CSS only.
+  No record of the earlier ruling against a fill was found; said so to him.
+- **Answered, not built:** (a) eight to a board is not needed by any session: the same words can sit on two boards (`boardsOf` already
+  splits above eight); the cost is more boards and more Continue beats in a session. His call whether to try a lower cap. (b) "the next
+  sound plays after a match" is what the app does today; he is right and the POV was wrong (corrected in the v811 report).
+
+**Checked (preview only, 393 wide):** the eight's last chord reads back at peak 0.72 and 64 percent of home's energy (home and the
+others 0.95, untouched). The held card: with the switch on its ground is the blue tint and its outline is as before; with it off the
+ground is the plain card. Toggling the class on one and the same card leaves its height unchanged (a first reading of 62 against 58
+was two different rows, one with a two-line meaning: measured again on the same card to be sure). Five entries, their rows draw.
+Joined check passed.
+
 ## v811 (2027-01-01): matched pairs, two tries from the Duolingo comparison (STAGED: `pairs-soft` entry 3, `pairs-fade` entry 4)
 Tom sent two recordings (ours: 24 s, an eight-pair sound board in the ringing voice; Duolingo: 125 s of its matching boards) and notes:
 "The correct sound is almost disappointing now after doing matched pairs"; "Maybe the chords ringing is way past a whisper now"; "our
