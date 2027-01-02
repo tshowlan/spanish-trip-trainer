@@ -3410,3 +3410,19 @@ html.look-stage-room #qbody.anchored .top > .join-stage { margin: 10px 0 0; }
 html.look-combo-clear #qbody.anchored .top > .combo-steps { position: absolute; left: 0; top: -28px; margin: 0; white-space: nowrap; }
 #qbody.anchored > .join-en { position: absolute; left: 0; right: 0; margin: 0; opacity: 0; transition: opacity 300ms ease; will-change: opacity; }   /* combo-clear: the English just above its sentence, fading in where it stays */
 #qbody.anchored > .join-en.show { opacity: 1; }
+
+/* ===== A MATCHED PAIR STEPS BACK (STAGED v811, "pairs-fade") =====
+   Tom 1/1, after playing our board beside Duolingo's: "our matched pairs doesn't feel as simple and smooth as Duolingo's ... i think
+   it's the flow of the experience/design". Measured from his two recordings: theirs flashes the pair green and fades both tiles back, so
+   the board EMPTIES as it is played; ours marked a match with a thin green edge and lit the sound card up with its word, so the board
+   filled. Now: the pair shows green for half a second (lesson.js holds .flash for 520 ms), then both cards step back together: the word
+   stays readable, dimmed, and the green edge softens. Colours only, never opacity: on an iPhone an opacity fade swaps how a still card
+   is drawn and its words jump part of a point. The size and weight of a matched meaning are as before. */
+html.look-pairs-fade .pcard.matched { color: var(--text-dim); border-bottom-color: color-mix(in srgb, var(--green) 45%, var(--border)); }
+html.look-pairs-fade .pcard.matched.flash { color: var(--text); background: color-mix(in srgb, var(--green) 22%, var(--solid-card)); border-color: var(--green); border-bottom-color: var(--green); }
+html.look-pairs-fade .pcard.matched.flash .pc-glyph { color: var(--green); }
+@media (prefers-reduced-motion: no-preference) {
+  html.look-pairs-fade .pcard.matched { transition: transform var(--transition), background-color 420ms ease, border-color 420ms ease, color 420ms ease; }
+  html.look-pairs-fade .pcard.matched.flash { transition-duration: var(--transition), 90ms, 90ms, 90ms; }   /* quick in, slow out */
+  html.look-pairs-fade .pcard.matched .pc-glyph { transition: color 420ms ease; }
+}

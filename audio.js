@@ -167,19 +167,26 @@ const CHORD_VOICES = {
   mid:    { pre: "md_", len: 1.45, atk: 0.012, strum: 0.032, parts: [[1, 0.30, 1.80], [1.003, 0.06, 1.80], [2, 0.075, 0.95], [3, 0.04, 0.55], [4, 0.022, 0.32], [6, 0.015, 0.14]] },
   pluck:  { pre: "pk_", len: 1.45, atk: 0.006, strum: 0.025, parts: [[1, 0.30, 1.80], [1.003, 0.12, 1.80], [2, 0.15, 0.95], [3, 0.08, 0.55], [4, 0.045, 0.32], [6, 0.03, 0.14]] },
 };
+/* A SOFT, SHORT COPY OF A VOICE (STAGED "pairs-soft", v811). Tom 1/1, after a day of the ringing chords: "the correct sound is almost
+   disappointing now after doing matched pairs" and "Maybe the chords ringing is way past a whisper now". Measured in his recording of
+   an eight-pair board: sound was playing for 55 percent of it (a word, then a chord ringing over a second, into the next word), and the
+   chord stood about 1.4 times our own voice's level. A phone will not let a page turn one clip down (an audio element's volume is fixed
+   there), so the quiet has to be baked: the same voice, no part ringing past 0.4 s, and the whole clip at less than half the level
+   (peak 0.45 against 0.95). Clips are named with an extra s_ (rg_s_vi). The full clip is kept for a board's last pair. */
+const SOFT_PEAK = 0.45, SOFT_RING = 0.4;
 const _chordsAsked = {};
-function ensureChordClips(kind) {   // bakes one voice's eight clips, once; nothing for a pick that is not a chord voice
-  const v = CHORD_VOICES[kind]; if (!v || _chordsAsked[kind]) return; _chordsAsked[kind] = true;
+function ensureChordClips(kind, soft) {   // bakes one voice's eight clips, once (soft: its quiet, short copies); nothing for a pick that is not a chord voice
+  const v = CHORD_VOICES[kind], key = kind + (soft ? ":soft" : ""); if (!v || _chordsAsked[key]) return; _chordsAsked[key] = true;
   try {
     Object.keys(CHORD_NOTES).forEach(k => {
-      const name = k.replace("ch_", v.pre);
-      const notes = CHORD_NOTES[k].flatMap((f, i) => v.parts.map(([mul, gain, ring]) => [f * mul, i * v.strum, ring, "sine", gain, v.atk]));
-      _renderClip(notes, v.len, 0.95).then(el => { _clips[name] = el; }).catch(e => console.warn("chord clip not made", name, e));
+      const name = k.replace("ch_", v.pre + (soft ? "s_" : ""));
+      const notes = CHORD_NOTES[k].flatMap((f, i) => v.parts.map(([mul, gain, ring]) => [f * mul, i * v.strum, soft ? Math.min(ring, SOFT_RING) : ring, "sine", gain, v.atk]));
+      _renderClip(notes, soft ? 0.6 : v.len, soft ? SOFT_PEAK : 0.95).then(el => { _clips[name] = el; }).catch(e => console.warn("chord clip not made", name, e));
     });
   } catch (e) { console.warn("chord clips not made", e); }
 }
 // a learner whose pick is one of the chord voices has them baked shortly after the app opens, so the first match of a board already plays a chord
-setTimeout(() => { try { if (typeof isStaged === "function" && isStaged("pairs-tune") && typeof labPick === "function") ensureChordClips(typeof pairsVoice === "function" ? pairsVoice() : labPick("pairstune", "chords")); } catch (e) { console.warn("chord clips not asked for", e); } }, 1500);
+setTimeout(() => { try { if (typeof isStaged === "function" && isStaged("pairs-tune") && typeof labPick === "function") { const k = typeof pairsVoice === "function" ? pairsVoice() : labPick("pairstune", "chords"); ensureChordClips(k); if (isStaged("pairs-soft")) ensureChordClips(k, true); } } catch (e) { console.warn("chord clips not asked for", e); } }, 1500);
 // NO background keeper loop here, ever: a playing media element stomps on iOS
 // speechSynthesis, and the voice outranks the ding (learned v210, reverted v211).
 // SINCE v727 the page asks for the ambient mode, so what follows describes the playback mode it used until then; in the ambient mode the

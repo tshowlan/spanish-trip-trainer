@@ -1187,12 +1187,12 @@ function _boardFill(words) {
 }
 // a real matching board of exactly n pairs, as a lab run (nothing recorded): chapter 1's plain words, in deck order. For hearing the
 // board's tune at every size the app shows (Tom 12/31: "select all the different amounts of matched pairs we show users").
-function labBoardN(n) {
+function labBoardN(n, words) {   // words: the words board (phrase to meaning, no sound cards)
   const all = (DECK ? DECK.stages : []).flatMap(st => st.lessons).filter(l => !l.sounds && chapterOf(l) === 0).flatMap(l => l.items || []);
   const seen = new Set(), items = [];
   for (const it of all) { if (items.length >= n) break; if (it.card || it.frame || it.sentence || it.num != null || (it.sits && it.sits.length) || seen.has(it.en) || seen.has(it.es)) continue; seen.add(it.en); seen.add(it.es); items.push(it); }
   if (items.length < n) { toast("The deck does not hold that many plain words."); return; }
-  _labStart({ id: "__review__", topic: "Review", items }, [{ type: "pairs", items, arc: true, lap: true }], "That is the board. Nothing was recorded.");
+  _labStart({ id: "__review__", topic: "Review", items }, [Object.assign({ type: "pairs", items, arc: true, lap: true }, words ? { mode: "text" } : {})], "That is the board. Nothing was recorded.");
 }
 // the closing board for a made-up pick of three, as a lab run (nothing recorded)
 function labBoard(names) {
@@ -1620,8 +1620,8 @@ function pairsChord(n, i) {
 }
 function labTune(n, kind) {   // the tune of a board of n pairs, a note every 0.45 s (the first inside the tap, so the phone lets it sound)
   if (CHORD_VOICES[kind]) {   // a chord every 0.6 s; if the clips are still being baked (the first press), a short wait first
-    ensureChordClips(kind); let i = 0; const pre = CHORD_VOICES[kind].pre;
-    const step = () => { playSound("correct", { clip: pairsChord(n, i).replace("ch_", pre) }); if (++i < n) setTimeout(step, 600); };
+    const softOn = isStaged("pairs-soft"); ensureChordClips(kind); if (softOn) ensureChordClips(kind, true); let i = 0; const pre = CHORD_VOICES[kind].pre;
+    const step = () => { playSound("correct", { clip: pairsChord(n, i).replace("ch_", pre + (softOn && i < n - 1 ? "s_" : "")) }); if (++i < n) setTimeout(step, 600); };
     if (_clips[pre + "top"]) step(); else setTimeout(step, 300);
     return;
   }
@@ -4892,6 +4892,9 @@ function renderPairs(q) {
     if (a.dataset.idx === e.dataset.idx || shown(+a.dataset.idx) === shown(+e.dataset.idx)) {   // two cards that READ the same are the same answer (never mark a right match wrong)
       if (a.dataset.idx !== e.dataset.idx) { const twin = grid.querySelector(`.pcard[data-side="en"][data-idx="${a.dataset.idx}"]`); if (twin && !twin.classList.contains("matched")) { const t = twin.dataset.idx; twin.dataset.idx = e.dataset.idx; e.dataset.idx = t; } }
       [a, e].forEach(x => { x.classList.remove("sel"); x.classList.add("matched"); });
+      // STAGED pairs-fade (Tom 1/1: "our matched pairs doesn't feel as simple and smooth as Duolingo's"): the pair shows green for half a
+      // second, then BOTH cards step back (styles.css), so the board clears as it is played. Colours only, never opacity (iPhone rule).
+      if (isStaged("pairs-fade")) { [a, e].forEach(x => x.classList.add("flash")); setTimeout(() => [a, e].forEach(x => x.classList.remove("flash")), 520); }
       const mi = items[+a.dataset.idx];
       if (!text) a.innerHTML = `<span class="pc-glyph">${icon('speaker', 16)}</span><span class="es-word">${mi.es}</span><span class="pbars" aria-hidden="true"><span></span><span></span><span></span></span>`;
       // no replay on a correct match (Tom's ruling 2026-07-24; the reveal shows the spelling,
@@ -4906,7 +4909,12 @@ function renderPairs(q) {
       const tuneKind = isStaged("pairs-tune") ? pairsVoice() : "";
       const chordTune = !!(tuneKind && CHORD_VOICES[tuneKind]);   // one of the chord voices (audio.js)
       const tuneRate = tuneKind && !chordTune ? Math.pow(2, pairsTune(n, tuneKind)[Math.min(matched, n - 1)] / 12) : 0;   // STAGED (Tom 12/31): a small tune, not a straight climb
-      if (chordTune) { ensureChordClips(tuneKind); playSound("correct", { clip: pairsChord(n, Math.min(matched, n - 1)).replace("ch_", CHORD_VOICES[tuneKind].pre) }); }   // STAGED (Tom 12/31): a chord a match; the plain chime if the clip is not baked yet
+      if (chordTune) {
+        // STAGED pairs-soft (Tom 1/1): every match but the last plays the voice's quiet, short copy; the last pair keeps the full chord
+        const soft = isStaged("pairs-soft") && matched < n - 1;
+        ensureChordClips(tuneKind); if (isStaged("pairs-soft")) ensureChordClips(tuneKind, true);
+        playSound("correct", { clip: pairsChord(n, Math.min(matched, n - 1)).replace("ch_", CHORD_VOICES[tuneKind].pre + (soft ? "s_" : "")) });
+      }   // STAGED (Tom 12/31): a chord a match; the plain chime if the clip is not baked yet
       else playSound("correct", { rate: tuneRate || (isStaged("board-split") ? fitRate : isStaged("pairs-chain") ? Math.pow(2, (Math.min(matched, 7) - 1) / 6) : Math.pow(2, Math.min(matched, 6) / 6)) });   // the tune: whole tones, one per match. Staged (Tom 9/20): EIGHT notes, starting a tone lower, the octave on the 8th; boards past eight hold the octave
       // a clean pair is a real review rep; a missed one records at low weight [tune]:
       // exposure only, so the slip neither advances nor resets the item (§5, artifact caption)
@@ -4944,12 +4952,12 @@ function renderPairs(q) {
       });
       void grid.offsetHeight;
       [...grid.children].forEach((c, i) => {
-        c.style.transition = `transform 420ms cubic-bezier(.2,.7,.3,1) ${Math.floor(i / 2) * 200}ms`;
+        c.style.transition = `transform 420ms cubic-bezier(.2,.7,.3,1) ${Math.floor(i / 2) * 200}ms` + (isStaged("pairs-fade") ? ", background-color 420ms ease, border-color 420ms ease, color 420ms ease" : "");   // the last pair still steps back while it travels
         c.style.transform = "";
       });
       setTimeout(() => [...grid.children].forEach(c => { c.style.transition = ""; }), 1100);
     }
-    playSound("correct");
+    if (!(isStaged("pairs-soft") && isStaged("pairs-tune"))) playSound("correct");   // pairs-soft: the last pair's full chord IS the finish; the plain chime no longer follows it
     const clean = items.filter(it => !missed.has(itemId(it))).length;
     const barEl = document.querySelector(".pbar > i");
     if (barEl) { run.pct = Math.max(run.pct || 0, Math.round((run.idx + 1) / run.qs.length * 100)); barEl.style.width = run.pct + "%"; }

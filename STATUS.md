@@ -2080,6 +2080,34 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v811 (2027-01-01): matched pairs, two tries from the Duolingo comparison (STAGED: `pairs-soft` entry 3, `pairs-fade` entry 4)
+Tom sent two recordings (ours: 24 s, an eight-pair sound board in the ringing voice; Duolingo: 125 s of its matching boards) and notes:
+"The correct sound is almost disappointing now after doing matched pairs"; "Maybe the chords ringing is way past a whisper now"; "our
+matched pairs doesn't feel as simple and smooth as Duolingo's ... make a POV"; parked: "making the sound design almost Zelda like across
+the app (a thought for later)". After the POV: "yes lets try 1 and 2".
+
+- **Measured (frames and sound track):** pace about equal, 2.5 s a pair on a first board. Ours: 16 cards at a 62 pt row pitch against
+  10 at 88 pt; sound on 55 percent of the time against about 20; our chord at about 1.4 times our own voice's level; a match marked by
+  a thin green edge with the sound card lighting up (the board fills) against a green flash then both tiles fading (the board empties).
+- **A CORRECTION to the POV as given:** it said each of our pairs costs two taps and proposed "the next sound plays by itself" as try 5.
+  That already exists and is live (`pairs-chain`): 650 ms after a match the next sound plays and selects itself. Read from the code
+  after the POV was sent; told to Tom in this report. Try 5 is withdrawn.
+- **`pairs-soft`:** `ensureChordClips(kind, soft)` bakes a quiet, short copy of a voice (no part rings past 0.4 s, peak 0.45 against
+  0.95; a page cannot turn an audio element down on an iPhone, so it is baked). The board plays the soft copy on every match but the
+  last; the last pair plays the full chord; `reunite()` no longer plays the plain chime after it. `labTune` follows the switch.
+- **`pairs-fade`:** lesson.js holds `.flash` on the matched pair for 520 ms; styles.css (`look-pairs-fade`): green ground and border
+  while flashing, then both cards to the dim text colour with a softened green edge, by colour transitions only (no opacity).
+  `reunite()`'s inline transition carries the colours too. `labBoardN(n, true)` gives a words board for the lab.
+
+**Checked (preview only, 393 wide, the ringing voice):** the soft clip read back: 0.6 s, peak 0.45, silent by 0.3 s, its loudest moment
+half the plain chime's, its whole energy 39 percent of the full chord's. A real five-pair board, matched by clicks, both switches on:
+four soft chords then the full home chord, and no chime after it; both off: five full chords then the chime, as live. Cards, first
+match: during the flash both are green-grounded with a green border and full-strength words; settled, both words are the dim colour and
+the edge a softened green; height 58 and position unchanged through all three states (nothing moves). With the switch off the sound card
+stays bright, as live. The words board opens from the lab. Four entries, their rows draw. NOT judged: the fade itself and the sound
+(the preview shows neither); the preview's frozen picture of the end shows cards mid-travel, which is the preview, not the app.
+Joined check passed.
+
 ## v810 (2026-12-31): two voices between Chords and Plucked; Steps and Bounce taken out (STAGED, `pairs-tune`, entry 2)
 Tom: "plucked is a little too far. Lets create an option in the middle that uses the decay from plucked and the sound of chords. and
 Maybe another option that could use a sound thats in the middle of those two if thats possible".
