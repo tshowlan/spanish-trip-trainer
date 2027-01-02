@@ -831,4 +831,12 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("The finished view, drawn already matched: no playing, no sound. Flip Before and After, then open it again.", [["Eight, finished", () => labBoardN(8, false, true)], ["Seven, finished", () => labBoardN(7, false, true)]]));
     add.node(_btnRow("A real board, straight in. Nothing is recorded.", [["Eight pairs", () => labBoardN(8)], ["Seven pairs", () => labBoardN(7)], ["Six, to compare", () => labBoardN(6)]]));
   } },
+  { f: "pairs-hand", title: "3. Matched pairs: a words board hands you the next tile", rows: add => {
+    add.note("Why: \u201ccan we also have the non-sound matched pairs auto select the tile next on the left, but still allow people to select others as well. Will decrease a lot of taps\u201d. A sound board already does this. With this on, a board of words does too: the top tile on the left is in hand when the board opens, and after a match the next one down is, at once. One tap a pair where it was two. Tap any other tile on the left to take that one. After a miss the same tile stays in hand.");
+    add.node(_btnRow("A words board, straight in. Nothing is recorded.", [["Six pairs", () => labBoardN(6, true)], ["Eight pairs", () => labBoardN(8, true)], ["Four pairs", () => labBoardN(4, true)]]));
+  } },
+  { f: "hint-still", title: "4. Which one do you say?: the answers stay put", rows: add => {
+    add.note("Why: \u201cAll the answers moved once I selected the answer\u201d. Measured on your recording and in the code: the gold underline made the right answer 5 points taller, and the four answers are centred as a block, so the ones above rose 2.5 points and the ones below dropped 2.5. With this on the underline sits inside the answer\u2019s own bottom space, the answer keeps its height, and nothing moves. The underline only shows after a right pick, so pick the right one to see it.");
+    add.node(_btnRow("The screen from your screenshot, twice. Nothing is recorded.", [["You need the check", () => labAskWhich("Me puede traer")], ["Ordering a coffee", () => labAskWhich("Quiero")]]));
+  } },
 ];

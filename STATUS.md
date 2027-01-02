@@ -2080,6 +2080,38 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v815 (2027-01-02): two staged changes from Tom's play: a words board hands you the next tile (`pairs-hand`, entry 3); the underlined answer stops growing (`hint-still`, entry 4); the deck gets a numbers grid
+Tom, with a recording and a screenshot of Which one do you say?: "can we also have the non-sound matched pairs auto select the tile next
+on the left, but still allow people to select others as well. Will decrease a lot of taps" · "All the answers moved once I selected the
+answer. And are we doing the gold underline consistently through the app? Or is it only meant for specific places. We may be missing a
+rule here" · "There's also still a lot of microphone choppiness when a voice starts ... I keep trying to record it happening but it has
+yet to show up when I record" · and for the deck, "i want to see more of how each numbers session is structured ... more of a grid".
+- **STAGED `pairs-hand` (entry 3).** A words board (text, numeral and reverse modes) does what the sound chain does, without a voice:
+  the top left tile is in hand at open, after a match the next unmatched left tile is (at once), after a miss the same one stays. Any
+  other left tile can still be tapped (the same-side swap that was already there). lesson.js `hand`, `handNext` in renderPairs.
+  Preview, six pairs: in hand at open; one tap matched and moved the hand down; a tap on the last left tile took it; a miss gave the
+  same tile back after 0.45 s; a clean board is 6 taps where it was 12. Sound boards and a finished lab board are unchanged.
+- **STAGED `hint-still` (entry 4), a look class.** Cause, measured in the preview and on his recording: `.hl` carries 5px of
+  padding under each word for the hairline, so the right answer grew 51 to 56 pt when it was underlined, and `.answers` is centred
+  on its line by half its height, so the tiles above rose 2 pt and the ones below dropped 3. Fix: `margin-bottom: -5px` on
+  `.choice.hinted .hl`; the line sits in the tile's own bottom padding. Preview: every tile 51 pt at the same top before and after.
+  New lab helper `labAskWhich(part)`: one ask's two situations, straight in.
+- **The gold underline, audited (no code changed).** It is the tap-a-word-for-its-English mark. Its rule (Tom 10/5, gold since 10/20)
+  lives only in a comment above `_hairlineWords` in lesson.js, not in the design constitution. Drawn in three places: the right answer
+  on Which one do you say? (only after a RIGHT pick), the "You said" line on They answer, and the extra words on a Key Sound card.
+  Not drawn: the right answer after a wrong pick on the same screen; a built sentence once it stands; the reply's line once it is
+  shown. Older screens use a second mark for the same job, a dotted grey underline (cards with pieces, the correction sheet). On the
+  chat ledger for a rule.
+- **The voice's choppy start: not measured, nothing built.** Recorded in docs/native-app-list.md row 7. What is known: the voice is
+  the phone's built-in speech, which a page can start but not prepare; the chimes are separate clips; since v807 a board plays a chord
+  0.65 s before the next word. That it never shows while screen recording fits the phone's sound being kept awake by the recording.
+  Two causes fit and a test on his phone would tell them apart (the wait between the chord and the word); offered to Tom, not built.
+- **The teaching deck** (artifact dde18f95): a new slide after the numbers slide, "Each session, step by step": six columns, one a
+  session, its steps top to bottom with their counts, coloured by kind of exercise. Counts read from the engine for a learner who has
+  met nothing (17, 18, 21, 15, 12, 15). Eleven slides now.
+- Checks: each file and the 30 joined parse; entries 3 and 4 draw in the Test Lab and their buttons open. Not judged: anything on a
+  phone. sw `sts-v815`.
+
 ## v814 (2027-01-01): SHIPPED the five matched-pairs switches; eight pairs get a six's spacing (STAGED, `pairs-room`, entry 2); Screens to revisit in sections, with Matched pairs
 Tom, with screenshots of an eight and a six: "i think we resolved a few entries! my main comment is i think for the 8 pairs we can give
 them more spacing right? i think theres room on the final view with the 8 words stronger and the continue button. 6 look better spaced

@@ -2468,6 +2468,10 @@ body.arriving:not(.arr-classic) .whisper, body.arriving:not(.arr-classic) .prese
    thicker. The Build-the-sentence lines under the Hint pieces (.hint-col .pc) are not tappable and stay grey. */
 .hl::after { background: var(--accent-2); }
 .choice.hinted { overflow: visible; position: relative; z-index: 2; }
+/* STAGED hint-still (Tom 1/2: "All the answers moved once I selected the answer"). The hairline's 5px under each word made the chosen
+   answer 5px taller, and .answers is centred on its line by half its height, so every answer shifted 2.5px. The 5px is taken back as a
+   margin: the line sits in the answer's own bottom padding and the answer keeps the height it had before it was picked. */
+html.look-hint-still .choice.hinted .hl { margin-bottom: -5px; }
 .hint-pop { position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); z-index: 5; background: #2b2920; border: 1px solid #4a4634; border-radius: 10px;
   padding: 7px 12px; font-family: var(--font-display); font-size: 15px; font-weight: 600; color: #f6f4ea; white-space: nowrap; box-shadow: 0 10px 22px rgba(0,0,0,.6); letter-spacing: 0; }
 .hint-pop::after { content: ""; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-bottom-color: #4a4634; }

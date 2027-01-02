@@ -1661,6 +1661,14 @@ function labNumbers(names) {
   _labStart({ id: "__review__", topic: "Review", items: its }, qs, "That is all of it. Nothing was recorded.");
 }
 // What did you hear? on one word, straight in (a lab run): the exercise redrawn in today's layout (listen-anchored)
+// Which one do you say?, straight in (a lab run): one ask's two situations, its session's asks as the answers
+function labAskWhich(part) {
+  const lessons = (DECK ? DECK.stages : []).flatMap(st => st.lessons);
+  const L = lessons.find(l => (l.items || []).some(x => (x.sits || []).length && x.es.includes(part)));
+  if (!L) { toast("That ask is not in the deck."); return; }
+  const it = L.items.find(x => (x.sits || []).length && x.es.includes(part));
+  _labStart({ id: "__review__", topic: "Review", items: L.items }, it.sits.slice(0, 2).map(s => ({ type: "ask_which", item: it, pool: L.items, place: s[0], sit: s[1], arc: true })), "That is all of it. Nothing was recorded.");
+}
 function labListen(es) {
   const it = (ALL_ITEMS || []).find(x => x.es === es);
   if (!it) { toast("That word is not in the deck."); return; }
@@ -4902,6 +4910,12 @@ function renderPairs(q) {
      SELECTED, so the next tap is the meaning; after a match the next unmatched sound plays and selects itself;
      after a miss the same sound stays selected. The learner can still tap any other sound to take it instead. */
   const chain = !text && isStaged("pairs-chain");
+  /* THE HAND (Tom 1/2, STAGED "pairs-hand"): "can we also have the non-sound matched pairs auto select the tile next on the left, but
+     still allow people to select others as well. Will decrease a lot of taps". A words board does what the chain does, without a voice:
+     the top left tile is in hand when the board opens, after a match the next unmatched left tile is (at once: nothing to wait for),
+     after a miss the same one stays. Any other left tile can still be tapped to take it (the same-side swap in tapCard). */
+  const hand = text && isStaged("pairs-hand");
+  const handNext = () => cue(grid.querySelector('.pcard[data-side="audio"]:not(.matched)'), true);
   const cue = (card, silent) => {
     if (!card || run.answered || card.classList.contains("matched")) return;
     if (sel && sel !== card) { if (sel.dataset.side === "en") return; sel.classList.remove("sel"); }   // a meaning already in hand: leave the learner's choice alone
@@ -4909,6 +4923,7 @@ function renderPairs(q) {
     if (!silent) _cardPlay(card, items[+card.dataset.idx].es);
   };
   if (firstAudio && !q.labSolved) setTimeout(() => { if (run.answered) return; if (chain) cue(firstAudio); else _cardPlay(firstAudio, items[+firstAudio.dataset.idx].es); }, 350);   /* [tune] */
+  if (hand && !q.labSolved) handNext();
   const missed = new Set();                       // audio items involved in a mismatch → low-weight outcome
   function tapCard(c) {
     const it = items[+c.dataset.idx];
@@ -4960,9 +4975,10 @@ function renderPairs(q) {
       run.wrong++;
       const s1 = sel, s2 = c;
       [s1, s2].forEach(x => { x.classList.remove("sel"); x.classList.add("miss"); });
-      setTimeout(() => { s1.classList.remove("miss"); s2.classList.remove("miss"); if (chain && !sel) cue(a, true); }, 450);   // the same sound stays in hand, no replay
+      setTimeout(() => { s1.classList.remove("miss"); s2.classList.remove("miss"); if ((chain || hand) && !sel) cue(a, true); }, 450);   // the same sound stays in hand, no replay
     }
     sel = null;
+    if (hand && !run.answered && !c.classList.contains("miss")) handNext();   // after a match: the next left tile, at once (a miss keeps its own, above)
   }
   // THE REUNION: the board composes itself into paired rows, one pair at a time,
   // top row first (FLIP, 420ms travel, 200ms stagger) — the scattered game becomes
