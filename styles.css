@@ -2171,6 +2171,10 @@ img.scene-art { width: 286px; }
 .num-tap-hint { display: flex; align-items: center; gap: 7px; color: var(--text-dim); font-size: 13px; margin: -6px 0 12px; }
 .num-tap-hint .ph { color: var(--accent-2, var(--accent)); flex: none; }
 .nkey.correct { border-color: var(--green); background: color-mix(in srgb, var(--green) 15%, transparent); }
+.nkey.correct.vwrong { border-color: var(--red); background: color-mix(in srgb, var(--red) 15%, transparent); }   /* a wrong tap on a key still fading from green (key-green) shows red */
+/* STAGED bill-whole (Tom 1/2, screenshot): on his iPhone the bills' top point is cut flat. The bills fill their layer (.answers keeps one,
+   will-change) edge to edge; 3 points of room above and below, and the half-height centring keeps the tiles where they were. Unproven off the phone. */
+html.look-bill-whole #qbody.anchored .answers.atbill { padding: 3px 0; }
 .nkey.bill { font-size: 18px; box-shadow: var(--shadow), inset 0 0 0 4px var(--bg-card), inset 0 0 0 5px var(--border); }   /* a bill face from tokens: the inner rule */
 .num-listen { margin: 6px 0 0; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; min-height: 0; padding: 0; text-align: left; }
 .num-listen .hint { margin: 0; }

@@ -1661,6 +1661,15 @@ function labNumbers(names) {
   _labStart({ id: "__review__", topic: "Review", items: its }, qs, "That is all of it. Nothing was recorded.");
 }
 // What did you hear? on one word, straight in (a lab run): the exercise redrawn in today's layout (listen-anchored)
+// a keypad screen, straight in (a lab run): "price" = two heard prices (12,50 and 44), "number" = chapter 1's Tap the number on 20 and 50, "bill" = Tap the bill twice
+function labKeypad(kind) {
+  const by = n => (ALL_ITEMS || []).find(x => x.num === n);
+  const qs = kind === "price" ? [_priceRep(12, 50, {}), _priceRep(44, null, {})]
+    : kind === "bill" ? [50, 20].map(n => ({ type: "num_pad", item: by(n), bills: true, arc: true }))
+    : [20, 50].map(n => ({ type: "num_pad", item: by(n), arc: true }));
+  if (qs.some(q => !q || (q.type === "num_pad" && !q.item))) { toast("Those numbers are not in the deck."); return; }
+  _labStart({ id: "__review__", topic: "Review", items: [] }, qs, "That is all of it. Nothing was recorded.");
+}
 // Which one do you say?, straight in (a lab run): one ask's two situations, its session's asks as the answers
 function labAskWhich(part) {
   const lessons = (DECK ? DECK.stages : []).flatMap(st => st.lessons);
@@ -4499,6 +4508,13 @@ function renderNumSet(q) {
   f.querySelector("#cont").addEventListener("click", () => next());
 }
 const NUM_DELETE_SVG = `<svg viewBox="0 0 32 24" width="40" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 2.5h15.3a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H11.2a3 3 0 0 1-2.2-1L2.6 13.3a2 2 0 0 1 0-2.6L9 3.5a3 3 0 0 1 2.2-1Z"/><path d="m15.2 8.2 7.6 7.6m0-7.6-7.6 7.6"/></svg>`;   // the calculator's backspace: a tag pointing left with an x (Tom 9/20)
+/* A RIGHT KEY SHOWS IT (Tom 1/2, STAGED "key-green"): "when tapping the numbers shouldnt the first number button show green if correct? And
+   at least stay green for a little bit. I think it can decay and leave the last number the one that stays green". Every right tap before the
+   last washes green and fades back (colours only); the last key holds its green as before (its timer is cleared where it lands). */
+function _keyGreen(key) {
+  if (!key || !isStaged("key-green")) return;
+  key.classList.add("correct"); clearTimeout(key._gt); key._gt = setTimeout(() => key.classList.remove("correct"), 650);   /* [tune] */
+}
 function _numKeypad(kind, onTap, onDelete, sep) {                                     // ONE surface: the digits never move (1-2-3 / 4-5-6 / 7-8-9 / 0)
   if (kind === "bills") {
     const row = el(`<div class="bills"></div>`);
@@ -4560,13 +4576,13 @@ function renderNumPad(q) {
   });
   land = key => {
       pos++; here = 0; paint();
-      if (pos < expected.length) return;
+      if (pos < expected.length) { _keyGreen(key); return; }
       run.answered = true;
       const ok = wrong === 0, id = itemId(item); _recordSlotTime(q, ok);
       recordAnswer(id, ok, { mode: q.reverse ? "num_say" : "num_hear", scaffolded: !!q.slow });
       if (!ok) run.wrong++;                                            // a miss informs; it never re-serves in the session
       if (ok) playSound("correct"); haptic(ok ? "correct" : "wrong");
-      if (key) key.classList.add("correct");                           // the correct key washes green
+      if (key) { clearTimeout(key._gt); key.classList.add("correct"); }                           // the correct key washes green
       echo.innerHTML = q.reverse ? `<span class="rv">${item.num} <i>→</i> ${item.es}</span>` : `<span class="rv">${item.es} <i>→</i> ${item.num}</span>`;
       const st = state.learn && state.learn[id];
       _numDone(q, () => _setQStrength(st ? Math.round(itemStrength(st)) : 0, ok));
@@ -4839,14 +4855,14 @@ function renderNumEntry(q) {
   }, null, sep);
   land = key => {
       pos++; here = 0; paint();
-      if (pos < expected.length) return;
+      if (pos < expected.length) { _keyGreen(key); return; }
       run.answered = true;
       const ok = wrong === 0; _recordSlotTime(q, ok);
       const id = q.item ? itemId(q.item) : null;
       if (id) { if (supported && ok) recordExposure(id); else recordAnswer(id, ok, { mode: "num_hear", scaffolded: !!q.slow }); }
       if (!ok) run.wrong++;                                            // a miss informs; it never re-serves in the session
       if (ok) playSound("correct"); haptic(ok ? "correct" : "wrong");
-      if (key) key.classList.add("correct");
+      if (key) { clearTimeout(key._gt); key.classList.add("correct"); }
       spot.remove(); const ag = top.querySelector(".num-again"); if (ag) ag.remove();
       echo.innerHTML = `<span class="rv">${q.say} <i>→</i> ${q.shown}</span>`;
       pad.querySelectorAll(".vwrong").forEach(k => k.classList.remove("vwrong"));   // a slip a moment ago does not stay red on the answer

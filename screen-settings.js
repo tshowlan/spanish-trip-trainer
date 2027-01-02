@@ -826,17 +826,20 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
-  { f: "pairs-room", title: "2. Matched pairs: seven and eight pairs get a six\u2019s spacing", rows: add => {
-    add.note("Why: \u201ci think for the 8 pairs we can give them more spacing right? i think theres room on the final view with the 8 words stronger and the continue button. 6 look better spaced out\u201d. You are right, there was room. The app sized an eight from where the board sits while you play, under its \u201cMatch the sound\u201d line. In the finished view that line is gone and the board sits higher, so about 59 points were left unused on your phone. With this on the board is sized from the finished view: the rows get the same 10 points between them as a six (it was 6), and the tiles come out a point or two taller, 57 on your phone where they were 56. A six is 62, so an eight is still a little shorter. A very short phone keeps the tight spacing, since its tiles would get too small.");
-    add.node(_btnRow("The finished view, drawn already matched: no playing, no sound. Flip Before and After, then open it again.", [["Eight, finished", () => labBoardN(8, false, true)], ["Seven, finished", () => labBoardN(7, false, true)]]));
-    add.node(_btnRow("A real board, straight in. Nothing is recorded.", [["Eight pairs", () => labBoardN(8)], ["Seven pairs", () => labBoardN(7)], ["Six, to compare", () => labBoardN(6)]]));
-  } },
-  { f: "pairs-hand", title: "3. Matched pairs: a words board hands you the next tile", rows: add => {
+  { f: "pairs-hand", title: "2. Matched pairs: a words board hands you the next tile", rows: add => {
     add.note("Why: \u201ccan we also have the non-sound matched pairs auto select the tile next on the left, but still allow people to select others as well. Will decrease a lot of taps\u201d. A sound board already does this. With this on, a board of words does too: the top tile on the left is in hand when the board opens, and after a match the next one down is, at once. One tap a pair where it was two. Tap any other tile on the left to take that one. After a miss the same tile stays in hand.");
     add.node(_btnRow("A words board, straight in. Nothing is recorded.", [["Six pairs", () => labBoardN(6, true)], ["Eight pairs", () => labBoardN(8, true)], ["Four pairs", () => labBoardN(4, true)]]));
   } },
-  { f: "hint-still", title: "4. Which one do you say?: the answers stay put", rows: add => {
+  { f: "hint-still", title: "3. Which one do you say?: the answers stay put", rows: add => {
     add.note("Why: \u201cAll the answers moved once I selected the answer\u201d. Measured on your recording and in the code: the gold underline made the right answer 5 points taller, and the four answers are centred as a block, so the ones above rose 2.5 points and the ones below dropped 2.5. With this on the underline sits inside the answer\u2019s own bottom space, the answer keeps its height, and nothing moves. The underline only shows after a right pick, so pick the right one to see it.");
     add.node(_btnRow("The screen from your screenshot, twice. Nothing is recorded.", [["You need the check", () => labAskWhich("Me puede traer")], ["Ordering a coffee", () => labAskWhich("Quiero")]]));
+  } },
+  { f: "key-green", title: "4. Number keys: each right key turns green", rows: add => {
+    add.note("Why: \u201cwhen tapping the numbers shouldnt the first number button show green if correct? And at least stay green for a little bit. I think it can decay and leave the last number the one that stays green\u201d. With this on, every right key turns green as you tap it and fades back after about two thirds of a second. The last key stays green, as it does today. I went with fading over all of them staying: a price like 12,50 is five taps and would leave half the pad green, and a digit tapped twice could not show it. Not on chapter 1\u2019s runs of three: those check nothing until the last tap, and a tap can be taken back.");
+    add.node(_btnRow("Straight in. Nothing is recorded.", [["Two prices", () => labKeypad("price")], ["Tap the number", () => labKeypad("number")]]));
+  } },
+  { f: "bill-whole", title: "5. Tap the bill: the tiles are whole along the top", rows: add => {
+    add.note("Why: \u201ci see some clipping in the exercise for the top of the answer squares are clipped\u201d. In your screenshot about a point is cut from the top of every bill, the green line of the right one too. I could not make it happen off your phone, so this is my best fix and not a proven one: the bills are the only answers that sit exactly on the edges of the layer they are drawn in, so that layer now has 3 points of room above and below. The tiles stay where they were. Look at the top edge of the bills on Before, then on After.");
+    add.node(_btnRow("Straight in. Nothing is recorded.", [["Tap the bill", () => labKeypad("bill")]]));
   } },
 ];

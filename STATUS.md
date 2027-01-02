@@ -2080,6 +2080,35 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v816 (2027-01-02): SHIPPED `pairs-room`; STAGED `key-green` (entry 4) and `bill-whole` (entry 5); numbers strategy findings for chat
+Tom, with screenshots of Tap the bill and of Tap eight: "also the matched pairs spacing is good to go" · "when tapping the numbers
+shouldnt the first number button show green if correct? And at least stay green for a little bit. I think it can decay and leave the
+last number the one that stays green" · "i see some clipping in the exercise for the top of the answer squares are clipped" · "for
+numbers matched pairs, the next number on the left didnt auto select" · "the big thing i want to know is if we are properly teaching
+all the numbers, not making it repetitive. Numbers past ten feels repetitive. Why arent we using this exercises for the teens" · "Do
+we need to make a dedicate numbers section for practicing?" · "do we think theres a reason to wait to get the AI voice clips?"
+- **SHIPPED `pairs-room`** on "the matched pairs spacing is good to go" (his words name the entry and use the ship phrase; taken as the
+  ship word). Box renumbered: 1 prices-hour, 2 pairs-hand, 3 hint-still, 4 key-green, 5 bill-whole.
+- **STAGED `key-green` (entry 4).** `_keyGreen(key)` in lesson.js: on renderNumPad and renderNumEntry every right tap before the last
+  adds `.correct` and takes it off after 650 ms (the key's own 300 ms colour fade does the rest); the last key clears that timer and
+  keeps its green. A wrong tap on a key still fading shows red (`.nkey.correct.vwrong`). Not on the runs of three (graded at the last
+  tap, with a delete key). Preview: 12,50 lit 1, then 1 and 2, none 0.8 s later; a wrong 9 was red; the last 0 stayed; 44 stayed green.
+- **STAGED `bill-whole` (entry 5), a look class, UNPROVEN.** His screenshot, enlarged: about a point is cut flat from the top of all
+  five bills, the right one's green line included; the bottoms are whole. The layout holds no clip (checked every ancestor: only
+  main's sideways clip) and the preview draws them whole, so it is an iPhone drawing effect. The bills are the only anchored answers
+  whose tiles sit exactly on the edges of the `.answers` layer. Fix tried: 3 px of padding above and below on `.answers.atbill`; the
+  half-height centring keeps the tiles at the same place (preview: tile 473 to 537 both ways, layer 470 to 540). His phone decides.
+- **The numbers board and the hand: NOT a bug found.** On v815 in the preview Numbers past ten's first board opened with its top
+  numeral in hand and handed over the next after a match. Asked Tom for the build stamp on his phone before any theory.
+- **Numbers, read for his questions (no code changed).** (1) Past ten is built exactly to chat's 11/29 recipe, and 18 of its 20
+  exercises are one form, hear it and key it in. (2) The last six are ONE of each sound-alike pair, so on screen they are six more of
+  the same; the deck's two lines about them were reworded. (3) The see-the-number, tap-its-word keypad has ten keys, one to ten, and
+  no session past ten uses a say side, though the strategy on file (Tom 9/20) is say to 100, understand to 999. (4) His 12/31 ask for
+  a place to practise numbers is on the ledger unanswered. All four go to chat in the ledger entry of this build, with Code's proposal.
+- **Voice clips, counted for his question:** the whole Spain pack is about 960 distinct spoken lines, about 17,000 characters (old
+  chapters included). Prices not looked up (he asked to be asked before a web search).
+- Checks: each file and the 30 joined parse; the five entries draw. sw `sts-v816`.
+
 ## v815 (2027-01-02): two staged changes from Tom's play: a words board hands you the next tile (`pairs-hand`, entry 3); the underlined answer stops growing (`hint-still`, entry 4); the deck gets a numbers grid
 Tom, with a recording and a screenshot of Which one do you say?: "can we also have the non-sound matched pairs auto select the tile next
 on the left, but still allow people to select others as well. Will decrease a lot of taps" · "All the answers moved once I selected the
