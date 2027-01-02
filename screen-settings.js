@@ -520,28 +520,63 @@ function _madeUpTrip() {   // a finished trip for the after-trip screens, when t
 }
 // the previous-sessions pop-up as someone who has played nothing gets it on Table sentences; its buttons start nothing
 function labGuardPicture() { const all = DECK.stages.flatMap(st => st.lessons), l = all.find(x => x.id === "sent-table") || all.find(x => (x.items || []).some(i => i.sentence)); const need = l ? sessionRequires(l) : []; if (!l || !need.length) return toast("Nothing is needed before that session in this deck."); requiresSheet(l, need, true); }
+/* SECTIONS, OPENED ONE AT A TIME (Tom 1/1: "lets better organize screens to revisit too. just show the section options of the screens
+   and then i can click into those to see the options within"). The box shows the sections' names; a tap opens one in place, with a way
+   back. The open section is remembered while the app is open, so coming back from a screen lands where he was. MATCHED PAIRS is new the
+   same day: "since we are removing these from test lab with the checks, can we make an area in screens to revisit for the matched pairs
+   so i can listen to different lengths later". */
+let _screensOpen = null;
+const _voiceSeg = _optSeg(() => pairsVoice(), v => { _keepPick("pairstune", v); ensureChordClips(v, true); }, [["chords", "Chords"], ["ring", "Chords, ringing"], ["mid", "Halfway"], ["pluck", "Plucked"]]);
 function screensBox() {
   const box = el(`<div class="lab-row" id="screens-box" style="border:1px solid var(--border);border-radius:10px;padding:10px;display:block;margin-bottom:8px"></div>`);
-  box.appendChild(el(`<div style="font-weight:700">Screens to revisit</div>`));
-  box.appendChild(el(`<div class="set-d" style="margin-top:4px">Any screen, whenever you want to see it again. Each opens straight in and saves nothing. With staging on you see the staged version.</div>`));
-  const group = (title, rows) => { box.appendChild(el(`<div style="font-weight:700;margin-top:14px">${title}</div>`)); rows.forEach(([text, btns]) => box.appendChild(_btnRow(text, btns))); };
   const knownPlay = () => { const sc = state.scoresCache || computeScores(); const same = { readiness: sc.readiness, momentum: sc.momentum, retention: sc.retention }; knownTipScreen(() => renderHome({ ceremony: { before: same, after: same, facts: { newN: 7, stronger: 0, restored: 0, soloed: 0 } } })); };
   const guardPlay = labGuardPicture;
-  group("Journeys", [
-    ["A new person's first minutes. A small bar rides along with the switches for the screen you are on.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The adjective screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })]]],
-    ["The goal page, by how far off the trip is.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])],
-    ["Coming home: the screens on the first open after a trip ends. Yours if you have a finished trip, a made-up one if not.", [["The first open after a trip", () => { if (typeof returnFlow !== "function") return toast("Not in this build."); const rec = (typeof lastTripRecord === "function" && lastTripRecord()) || _madeUpTrip(); returnFlow(rec, { preview: true, from: 0, done: () => { showTabbar("profile"); renderProfile(); } }); }]]],
-  ]);
-  group("Hints and pop-ups", [
-    ["Known, shown where it lives: on Learn the first row slides once.", [["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]],
-    ["Known, after a first session with every answer right. Then a session's end with made-up rows.", [["The Known screen", knownPlay]]],
-    ["A session that needs earlier ones first, as someone who has played nothing gets it on Table sentences. Neither button starts anything here.", [["Previous sessions recommended", guardPlay]]],
-    ["BY TODAY on Learn, on a made-up plan: a trip four weeks off, the plan begun 14 days ago, 11 sessions played.", [["BY TODAY", () => labByToday()]]],
-  ]);
-  group("As someone new", [
-    ["A place's page for someone who has played nothing: that is where \u201cNeeded before \u2026\u201d shows. Only the back arrow works.", [["Table", () => placePageMock("table")], ["Paying", () => placePageMock("paying")], ["Help", () => placePageMock("help")]]],
-  ]);
-  box.appendChild(el(`<div class="set-d" style="margin-top:14px">Settled and waiting for chapter 3, so no longer in the box above: the new intake, BY TODAY at one session a day, and the Known screen. Their switches are in the staging list near the bottom of this page.</div>`));
+  const rows = list => () => list.map(([text, btns]) => _btnRow(text, btns));
+  const SECTIONS = [
+    { title: "Journeys", say: "The intake, the goal page, coming home from a trip.", nodes: rows([
+      ["A new person's first minutes. A small bar rides along with the switches for the screen you are on.", [["Walk the intake", () => renderOnboarding({ walk: true })], ["The adjective screen", _walkAt("grammar", { destination: "spain", date: _inDays(30) })], ["The chapters page", _walkAt("how", { destination: "spain", date: _inDays(30) })]]],
+      ["The goal page, by how far off the trip is.", _TRIP_IN.map(([n, label]) => [label, _walkAt("plan", { destination: "spain", date: _inDays(n) })])],
+      ["Coming home: the screens on the first open after a trip ends. Yours if you have a finished trip, a made-up one if not.", [["The first open after a trip", () => { if (typeof returnFlow !== "function") return toast("Not in this build."); const rec = (typeof lastTripRecord === "function" && lastTripRecord()) || _madeUpTrip(); returnFlow(rec, { preview: true, from: 0, done: () => { showTabbar("profile"); renderProfile(); } }); }]]],
+    ]) },
+    { title: "Hints and pop-ups", say: "Known, previous sessions recommended, BY TODAY.", nodes: rows([
+      ["Known, shown where it lives: on Learn the first row slides once.", [["The Learn slide", () => { window._knownPeekAgain = true; navTo("learn"); }]]],
+      ["Known, after a first session with every answer right. Then a session's end with made-up rows.", [["The Known screen", knownPlay]]],
+      ["A session that needs earlier ones first, as someone who has played nothing gets it on Table sentences. Neither button starts anything here.", [["Previous sessions recommended", guardPlay]]],
+      ["BY TODAY on Learn, on a made-up plan: a trip four weeks off, the plan begun 14 days ago, 11 sessions played.", [["BY TODAY", () => labByToday()]]],
+    ]) },
+    { title: "As someone new", say: "A place\u2019s page for someone who has played nothing.", nodes: rows([
+      ["A place's page for someone who has played nothing: that is where \u201cNeeded before \u2026\u201d shows. Only the back arrow works.", [["Table", () => placePageMock("table")], ["Paying", () => placePageMock("paying")], ["Help", () => placePageMock("help")]]],
+    ]) },
+    { title: "Matched pairs", say: "Hear the chords and play a board at any size, 3 to 8 pairs.", nodes: () => [
+      el(`<div class="set-d" style="margin-top:8px">Sessions show boards of 4 to 8 pairs; a review shows 3 to 6. Each match plays a quiet chord, and the last pair lets it ring.</div>`),
+      _tuneSizeRow(),
+      _btnRow("Hear that size without playing. Sound on.", [["Play the chords", () => labTune(_tuneSize(), pairsVoice())]]),
+      _btnRow("A real board of that size, at your own pace. Nothing is recorded.", [["Sound board", () => labBoardN(_tuneSize())], ["Words board", () => labBoardN(_tuneSize(), true)]]),
+      _segRow("The voice of the chords. Kept on this phone.", _voiceSeg),
+    ] },
+  ];
+  const draw = () => {
+    box.innerHTML = "";
+    const sec = SECTIONS.find(x => x.title === _screensOpen);
+    if (!sec) {
+      box.appendChild(el(`<div style="font-weight:700">Screens to revisit</div>`));
+      box.appendChild(el(`<div class="set-d" style="margin-top:4px">Any screen, whenever you want to see it again. Pick a section. Everything in one opens straight in and saves nothing. With staging on you see the staged version.</div>`));
+      SECTIONS.forEach(x => {
+        const b = el(`<button style="${_LOOK_BTN};display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;margin-top:8px;padding:10px 12px"><span><span style="display:block"></span><span style="display:block;font:400 12px var(--font-text);color:var(--text-dim);margin-top:2px"></span></span><span aria-hidden="true" style="color:var(--text-dim);font-size:18px;flex:none">\u203a</span></button>`);
+        b.firstElementChild.children[0].textContent = x.title; b.firstElementChild.children[1].textContent = x.say;
+        b.addEventListener("click", () => { _screensOpen = x.title; draw(); box.scrollIntoView({ block: "nearest" }); });
+        box.appendChild(b);
+      });
+      box.appendChild(el(`<div class="set-d" style="margin-top:14px">Settled and waiting for chapter 3, so no longer in the box above: the new intake, BY TODAY at one session a day, and the Known screen. Their switches are in the staging list near the bottom of this page.</div>`));
+      return;
+    }
+    const head = el(`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-weight:700"></span><button style="${_LOOK_BTN};flex:none">\u2039 All sections</button></div>`);
+    head.firstElementChild.textContent = "Screens to revisit: " + sec.title;
+    head.lastElementChild.addEventListener("click", () => { _screensOpen = null; draw(); });
+    box.appendChild(head);
+    sec.nodes().forEach(n => box.appendChild(n));
+  };
+  draw();
   return box;
 }
 /* GOOD TO GO, TICKED IN THE APP (Tom 12/30: "can we add a way for me to checkmark in the app which one is good to go instead of typing it
@@ -772,11 +807,6 @@ function labWalkBar(screen, rerender, leave, ctx) {
 const _toPlaces = () => { if (typeof _learnView !== "undefined") { _learnView = "topics"; renderLearn(); } };
 const _toPhrases = () => { if (typeof _learnView !== "undefined") { _learnView = "phrases"; renderLearn(); } };
 const _learnSeg = (f, redraw) => after => _lookSeg(f, () => { redraw(); if (_lookCur) _lookCur.ring(true); after(); });
-// the board's tune: Before (the climb) and the two tunes, one row (staged pairs-tune, pick "pairstune")
-const _tuneSeg = after => _optSeg(
-  () => isStaged("pairs-tune") ? pairsVoice() : "live",
-  v => { _lookSet("pairs-tune", v !== "live"); if (v !== "live") _keepPick("pairstune", v); ensureChordClips(v); },
-  [["live", "Before"], ["chords", "Chords"], ["ring", "Chords, ringing"], ["mid", "Halfway"], ["pluck", "Plucked"]])(after);
 /* EVERY BOARD SIZE THE APP SHOWS (Tom 12/31: "can u add the ability for me to select all the different amounts of matched pairs we show
    users. I want to ensure all of them sound good"). Measured from the engine at v806 (all 30 sessions composed twice, as a new learner
    and as a returning one): sessions show boards of 4, 5, 6, 7 and 8 pairs; a review's board is six, or as few as three when a set is
@@ -790,96 +820,15 @@ function _tuneSizeRow() {
   paint();
   return row;
 }
-/* BEFORE AND AFTER ON ONE SCREEN (v813). Tom 1/1: "im having trouble identifying the differences of before and after of entries 3-5. Can we
-   make a better way for me to see all the before/afters. Maybe it needs to be on a singular match pair or something". Until now a change
-   was seen by flipping its switch and playing a whole board twice, holding the first in memory. Here each change is drawn on one pair
-   (three for the sizes), twice: the old way on top, the new way under it, and Match runs the match on both at the same moment. A demo
-   wears only its own look (styles.css .cmp), whatever the switches are set to. Sound cannot be side by side, so the sound entry gets
-   back-to-back buttons (_chordHear). */
-const _BENCH_PAIRS = { even: [["Buenas noches", "Good evening / night"], ["Buenas tardes", "Good afternoon"], ["Gracias", "Thank you"]], fade: [["Gracias", "Thank you"]], selfill: [["Gracias", "Thank you"]] };
-function _pairsBench(kind) {
-  const pairs = _BENCH_PAIRS[kind], held = kind === "selfill";
-  const wrap = el(`<div class="set-d" style="margin-top:8px"><div></div><div class="cmp-lab">Before</div><div class="pairs cmp"></div><div class="cmp-lab">After</div><div class="pairs cmp cmp-${kind}"></div><div style="display:flex;gap:6px;margin-top:10px"></div></div>`);
-  wrap.firstElementChild.textContent = held ? "One pair, drawn twice, the sound card in hand in both." : kind === "even" ? "Three pairs, drawn twice. Match runs the match on both at the same moment: watch the heights on top change, and the ones under it hold." : "One pair, drawn twice. Match runs the match on both at the same moment.";
-  const grids = [...wrap.querySelectorAll(".pairs")], after = grids[1];
-  let done = false;
-  const draw = () => grids.forEach(g => {
-    g.innerHTML = "";
-    pairs.forEach(([es, en]) => {
-      const a = el(`<button class="pcard audio${held ? " sel" : ""}" tabindex="-1">${_cardAudioHtml()}</button>`), e = el(`<button class="pcard en" tabindex="-1"></button>`);
-      a.dataset.es = es; e.textContent = en; g.appendChild(a); g.appendChild(e);
-    });
-    if (g === after && kind === "even") [...g.children].forEach(_fitCard);
-  });
-  const match = () => grids.forEach(g => {
-    [...g.children].forEach(c => {
-      c.classList.add("matched");
-      if (c.classList.contains("audio")) { c.innerHTML = `<span class="pc-glyph">${icon("speaker", 16)}</span><span class="es-word"></span>`; c.lastElementChild.textContent = c.dataset.es; }
-      if (g === after && kind === "fade") { c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 520); }
-      if (g === after && kind === "even") _fitCard(c);
-    });
-  });
-  draw();
-  if (!held) {
-    const b = el(`<button style="${_LOOK_BTN}">Match</button>`);
-    b.addEventListener("click", () => { if (done) draw(); else match(); done = !done; b.textContent = done ? "Again" : "Match"; });
-    wrap.lastElementChild.appendChild(b);
-  }
-  return wrap;
-}
-// one chord, on a tap, in the voice entry 2 is set to (baked on the first press, so that press may wait a moment)
-function _chordHear(mid, chord) {
-  const kind = pairsVoice(), name = CHORD_VOICES[kind].pre + mid + chord;
-  ensureChordClips(kind); ensureChordClips(kind, true);
-  const go = () => playSound("correct", { clip: name });
-  if (_clips[name]) go(); else setTimeout(go, 350);
-}
-const _endMid = () => pairsEnd() === "full" ? "" : pairsEnd() + "_";
-const _endSeg = _optSeg(() => pairsEnd(), v => { _keepPick("pairsend", v); _chordHear(_endMid(), "home"); }, [["full", "As it was"], ["lower", "Lower"], ["lowest", "Lowest"]]);
 const LOOK_SECTIONS = [
   { f: "prices-hour", title: "1. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
     add.node(_btnRow("Each session whole, straight in. Nothing is recorded.", [["Numbers past ten", () => startLessonPreview("num-past-ten")], ["Prices 1", () => startLessonPreview("num-prices-1")], ["The hour", () => startLessonPreview("num-hour")], ["Prices 2", () => startLessonPreview("num-prices-2")]]));
     add.node(_btnRow("Only the lines this changed inside Paying.", [["Paying's price lines", () => startBatchPreview("prices-hour")]]));
   } },
-  { f: "pairs-tune", title: "2. Matched pairs: chords, not a climb", seg: _tuneSeg, rows: add => {
-    add.note("CHANGED in v806, Chords re-voiced. Why: \u201cIt doesn\u2019t sound the same to me a few of the notes sound the same in succession. Where I feel like it should be 3 chords stepping up then down, then up again\u201d. You heard right: I had kept the top note on the same G through three chords. Now every note of a chord moves and the whole chord moves as you describe: E minor, up to C, up to G, down to D, then up to home. On a long board it does not drop back to the low E minor after D; it takes C, G, D again (eight pairs: up up down, up up down, home). It will not sound like the song itself, since none of its melody or instruments are used; the movement of the chords is what should now match.");
-    add.note("From v805, Chords. Why: \u201ci was thinking something that was more of a jingle or like a chord progression. Is it possible to use the beginning of this song\u2019s chord progression as an option\u201d. Yes. I measured your recording: its opening goes E minor, C, G, then D, about two seconds each (the fourth is the least sure, the recording stops a second into it). That is the well-known four-chord loop, free for anyone to use. Only the order of the chords is taken; no melody, beat or sound from the song. With Chords on, each match plays one full chord in that order, and the last pair always lands home on a higher G. Five pairs is the full turn and home: Em, C, G, D, G. As before, you set the rhythm by when you match. The earlier note follows.");
-    add.note("Why: your note, \u201cDo we need to go straight up in notes for matched pairs? Can we more so have it build a rhythm of some sorts instead. I can see it going up 8 notes being somewhat annoying but more so a jingle may not be\u201d. One limit first: a note plays when you make a match, so the app cannot set the rhythm; you do. What it can set is what each match plays. The two single-note tunes first offered here, Steps and Bounce, are taken out on your word (\u201cu can take out step and bounce\u201d). Before is the straight climb. I cannot hear any of it, so this one is all yours.");
-    add.note("NEW in v810, two voices between Chords and Plucked. Why: \u201cplucked is a little too far. Lets create an option in the middle that uses the decay from plucked and the sound of chords. and Maybe another option that could use a sound thats in the middle of those two if thats possible\u201d. Both are possible, so there are now four voices for the same chords, from plain to plucked. Chords: the plain beep, gone in a third of a second. Chords, ringing: the same plain beep, but it rings on as long as Plucked does. Halfway: the long ring, plus half of Plucked\u2019s brightness and shimmer, and a strike halfway between the two. Plucked: as before. Same chords and order in all four.");
-    add.note("From v809, Plucked: the same chords in a voice nearer the song\u2019s instrument. Why: \u201cis there a way to make the beeps more similar to the instrument? i guess its giving me metallic guitar or something. I know we dont want to change the sound completely to that but something closer. and def make this a separate option to compare\u201d. I measured the instrument in your recording: it starts at full strength almost at once, like a string being struck; it rings on for a second or so; and it is bright, with a metallic edge. Plucked gives each chord those three things: a quick strike, a longer ring, and a brighter tone with a little shimmer. Same chords, same order as Chords, so the only thing you are comparing is the voice. It is a beep moved toward the instrument, not a copy of it.");
-    add.note("CHANGED in v808, Chords on six, seven and eight pairs. Why: \u201cIs the 7th note in the match 8 correct or consistent with the song? I feel like it\u2019s odd for it to go down there\u201d. It was not consistent, and you were right to find it odd. The song goes E minor, C, G, D, then E minor, C, G, D again, so its seventh chord is G, going up. I had put D there, from a rule of my own. The order is now the song\u2019s: Em, C, G, D, Em, C, G, and the last pair lands home on G. The second time round each chord sits a little higher, so after the one step down at D it only climbs. Sizes three to five are unchanged.");
-    add.note("NEW in v807: every board size. Why: \u201ccan u add the ability for me to select all the different amounts of matched pairs we show users. I want to ensure all of them sound good\u201d. I measured the sizes from the app itself: sessions show boards of 4, 5, 6, 7 and 8 pairs, and a review\u2019s board is six, or as few as three when a set is short. Pick a size, then hear any tune at that size, or play a real board of that size.");
-    add.node(_tuneSizeRow());
-    add.node(_btnRow("Hear that size. Sound on.", [["The climb", () => labTune(_tuneSize(), "climb")], ["Chords", () => labTune(_tuneSize(), "chords")], ["Chords, ringing", () => labTune(_tuneSize(), "ring")], ["Halfway", () => labTune(_tuneSize(), "mid")], ["Plucked", () => labTune(_tuneSize(), "pluck")]]));
-    add.node(_btnRow("A real board of that size, at your own pace, with the tune the picker at the top of this entry is set to. Nothing is recorded.", [["Play a board", () => labBoardN(_tuneSize())]]));
-  } },
-  { f: "pairs-soft", title: "3. Matched pairs: a quiet chord a match, the full one at the end", rows: add => {
-    add.note("NEW in v813: Before and After back to back, and a lower ending. Why: \u201cim having trouble identifying the differences of before and after of entries 3-5\u201d and \u201ci still think the ending is rather loud for both exercises\u201d. The first two rows play one chord the old way and the new way, so you can tap one and then the other. They play the same whatever this entry is set to. The ending now has three levels: As it was, Lower, and Lowest, which is the level of the quiet matches, only ringing longer. It is set to Lower. Tap a level to hear it and keep it; real boards then end at that level.");
-    add.node(_btnRow("One match. Sound on.", [["Before", () => _chordHear("", "vi")], ["After", () => _chordHear("s_", "vi")]]));
-    add.node(_btnRow("The last match.", [["Before", () => _chordHear("", "home")], ["After, at the level picked below", () => _chordHear(_endMid(), "home")]]));
-    add.node(_segRow("The ending\u2019s level. A tap plays it.", _endSeg));
-    add.node(_btnRow("The last match of an eight (a higher chord), at that level.", [["Play", () => _chordHear(_endMid(), "top")]]));
-    add.note("CHANGED in v812: the last chord of an eight is turned down. Why: \u201cnot sure if the final dings are different between 5 or 8 but 8 felt pretty loud\u201d. They are different: five ends on home, and eight ends one shape higher. In your recording the eight\u2019s last chord measured about 13 percent stronger than the five\u2019s, and being higher it sounds louder still. It is now made at about three quarters of its old level. Five is untouched.");
-    add.note("Why: your two notes, \u201cThe correct sound is almost disappointing now after doing matched pairs\u201d and \u201cMaybe the chords ringing is way past a whisper now\u201d. I measured your recording of an eight-pair board: sound was playing for more than half of it, each chord rang for over a second into the next word, and the chord was louder than our own spoken word. With this on, every match but the last plays the same chord quiet and short: under half the loudness, and gone in under half a second, so it is over before the next word starts. The last pair plays the full chord, as the finish. The plain chime that used to sound right after the last chord is dropped, since the full chord now does that job. This is only heard while entry 2 is on, in whichever voice entry 2 is set to.");
-    add.node(_btnRow("Hear it without playing. Sound on. Uses the voice entry 2 is set to.", [["Five pairs", () => labTune(5, pairsVoice())], ["Eight pairs", () => labTune(8, pairsVoice())]]));
-    add.node(_btnRow("A real board, at your own pace. Nothing is recorded.", [["Five pairs", () => labBoardN(5)], ["Eight pairs", () => labBoardN(8)]]));
-  } },
-  { f: "pairs-fade", title: "4. Matched pairs: a matched pair steps back", rows: add => {
-    add.note("NEW in v813: both on one pair. Why: \u201cCan we make a better way for me to see all the before/afters. Maybe it needs to be on a singular match pair or something\u201d. Top, the old way: the sound card lights up with its word and the pair keeps a bright green edge. Under it, the new way: the pair shows green for half a second, then both cards dim.");
-    add.node(_pairsBench("fade"));
-    add.note("Why: your note, \u201cI feel like our matched pairs doesn\u2019t feel as simple and smooth as Duolingo\u2019s for some reason ... i think it\u2019s the flow of the experience/design\u201d. In your two recordings, theirs flashes a matched pair green and fades both tiles back, so the board empties as you play. Ours marked a match with a thin green edge and lit the sound card up with its word, so the board filled up. With this on, a matched pair shows green for half a second, then both cards step back together. The word stays readable, only dimmed. Only the colours change, so nothing should shift on your phone; tell me if a word jumps.");
-    add.node(_btnRow("A real board, straight in. Nothing is recorded.", [["Sound board, five pairs", () => labBoardN(5)], ["Sound board, eight pairs", () => labBoardN(8)], ["Words board, six pairs", () => labBoardN(6, true)]]));
-  } },
-  { f: "pairs-selfill", title: "5. Matched pairs: the card in hand is filled", rows: add => {
-    add.note("NEW in v813: both on one pair. Why: \u201cCan we make a better way for me to see all the before/afters. Maybe it needs to be on a singular match pair or something\u201d. Top, the old way: the held card has a blue outline only. Under it, the new way: the outline and a blue tint.");
-    add.node(_pairsBench("selfill"));
-    add.note("Why: your words, \u201cim happy to try filled selection again but we chose against it before\u201d. From the comparison: Duolingo fills the tile you are holding with blue; ours wears a thin blue outline on a dark card. With this on, the held card is tinted with the same blue its outline already uses, and the outline stays. I looked for the earlier decision against a fill and could not find it written down, so I do not know what was tried then or why it lost; if this looks like that, say so and it goes. On a sound board the card that plays is held for you, so you will see it on every pair.");
-    add.node(_btnRow("A real board, straight in. Nothing is recorded.", [["Sound board, five pairs", () => labBoardN(5)], ["Words board, six pairs", () => labBoardN(6, true)]]));
-  } },
-  { f: "pairs-even", title: "6. Matched pairs: every tile one size", rows: add => {
-    add.note("Why: \u201csomething thats making the exercise sub par is the changing sizes of the tiles. i know we cant show the listening ones before but can we play with different font sizes and streamline the sizes\u201d. I measured a six-pair sound board. Its rows start at two heights, 58 or 62 points, and they change as you match: a matched meaning shrinks its letters and its row drops to 58, and a sound card that shows a two-line word pushes its row to 64, so every row under it moves. With this on, every tile is 62 points tall on the sound board and the words board alike, and never changes. The letters are one size, 16 points, and a matched meaning keeps its size. A text too long for its tile steps its letters down; the tile never grows. Of the 135 words and lines a board can draw on today, one needs that (\u201cYa he terminado, gracias\u201d, on its sound card); every other text is the one size. Boards of seven and eight still size their tiles to fit one screen, all the same.");
-    add.node(_pairsBench("even"));
-    add.node(_btnRow("A real board, straight in. Nothing is recorded.", [["Sound board, six pairs", () => labBoardN(6)], ["Sound board, eight pairs", () => labBoardN(8)], ["Words board, six pairs", () => labBoardN(6, true)]]));
+  { f: "pairs-room", title: "2. Matched pairs: seven and eight pairs get a six\u2019s spacing", rows: add => {
+    add.note("Why: \u201ci think for the 8 pairs we can give them more spacing right? i think theres room on the final view with the 8 words stronger and the continue button. 6 look better spaced out\u201d. You are right, there was room. The app sized an eight from where the board sits while you play, under its \u201cMatch the sound\u201d line. In the finished view that line is gone and the board sits higher, so about 59 points were left unused on your phone. With this on the board is sized from the finished view: the rows get the same 10 points between them as a six (it was 6), and the tiles come out a point or two taller, 57 on your phone where they were 56. A six is 62, so an eight is still a little shorter. A very short phone keeps the tight spacing, since its tiles would get too small.");
+    add.node(_btnRow("The finished view, drawn already matched: no playing, no sound. Flip Before and After, then open it again.", [["Eight, finished", () => labBoardN(8, false, true)], ["Seven, finished", () => labBoardN(7, false, true)]]));
+    add.node(_btnRow("A real board, straight in. Nothing is recorded.", [["Eight pairs", () => labBoardN(8)], ["Seven pairs", () => labBoardN(7)], ["Six, to compare", () => labBoardN(6)]]));
   } },
 ];

@@ -1187,12 +1187,12 @@ function _boardFill(words) {
 }
 // a real matching board of exactly n pairs, as a lab run (nothing recorded): chapter 1's plain words, in deck order. For hearing the
 // board's tune at every size the app shows (Tom 12/31: "select all the different amounts of matched pairs we show users").
-function labBoardN(n, words) {   // words: the words board (phrase to meaning, no sound cards)
+function labBoardN(n, words, solved) {   // words: the words board (phrase to meaning, no sound cards); solved: drawn already matched (the finished view)
   const all = (DECK ? DECK.stages : []).flatMap(st => st.lessons).filter(l => !l.sounds && chapterOf(l) === 0).flatMap(l => l.items || []);
   const seen = new Set(), items = [];
   for (const it of all) { if (items.length >= n) break; if (it.card || it.frame || it.sentence || it.num != null || (it.sits && it.sits.length) || seen.has(it.en) || seen.has(it.es)) continue; seen.add(it.en); seen.add(it.es); items.push(it); }
   if (items.length < n) { toast("The deck does not hold that many plain words."); return; }
-  _labStart({ id: "__review__", topic: "Review", items }, [Object.assign({ type: "pairs", items, arc: true, lap: true }, words ? { mode: "text" } : {})], "That is the board. Nothing was recorded.");
+  _labStart({ id: "__review__", topic: "Review", items }, [Object.assign({ type: "pairs", items, arc: true, lap: true }, words ? { mode: "text" } : {}, solved ? { labSolved: true } : {})], "That is the board. Nothing was recorded.");
 }
 // the closing board for a made-up pick of three, as a lab run (nothing recorded)
 function labBoard(names) {
@@ -1618,13 +1618,9 @@ function pairsChord(n, i) {
   if (i < n - 1) return at(i);
   return n >= 2 && at(n - 2) === "ch_home" ? "ch_top" : "ch_home";   // home, or one higher when the chord before it is already home's
 }
-// the ending's level (v813, Tom: "i still think the ending is rather loud"): "full" as it was, or one of END_PEAK's (audio.js); Lower unless he picks
-function pairsEnd() { const p = labPick("pairsend", "lower"); return p === "full" || END_PEAK[p] ? p : "lower"; }
-// the clip a board of n pairs plays on match i (0 the first) in a chord voice: with pairs-soft on, the quiet copy, and the last pair at the ending's level
-function pairsClip(n, i, kind) {
-  const last = i >= n - 1, mid = !isStaged("pairs-soft") ? "" : !last ? "s_" : pairsEnd() === "full" ? "" : pairsEnd() + "_";
-  return pairsChord(n, Math.min(i, n - 1)).replace("ch_", CHORD_VOICES[kind].pre + mid);
-}
+// the clip a board of n pairs plays on match i (0 the first) in a chord voice: the quiet, short copy, and on the last pair the ending
+// (the full ring at the quiet level; shipped v814 on his pick of three: "i also like the lowest sound option for the one at the end")
+function pairsClip(n, i, kind) { return pairsChord(n, Math.min(i, n - 1)).replace("ch_", CHORD_VOICES[kind].pre + (i >= n - 1 ? "e_" : "s_")); }
 /* EVERY TILE ONE SIZE (STAGED "pairs-even", v813): the tile's height is fixed in styles.css, so a text that will not fit steps its letters
    down, half a point at a time, to 11.5 at the least. Measured against the tile's own room, so it holds on a narrow phone and on a
    seven or eight board's shorter tiles. A sound card has nothing to fit until its word shows. */
@@ -1639,9 +1635,9 @@ function _fitCard(c) {
 }
 function labTune(n, kind) {   // the tune of a board of n pairs, a note every 0.45 s (the first inside the tap, so the phone lets it sound)
   if (CHORD_VOICES[kind]) {   // a chord every 0.6 s; if the clips are still being baked (the first press), a short wait first
-    const softOn = isStaged("pairs-soft"); ensureChordClips(kind); if (softOn) ensureChordClips(kind, true); let i = 0; const pre = CHORD_VOICES[kind].pre;
+    ensureChordClips(kind, true); let i = 0; const pre = CHORD_VOICES[kind].pre;
     const step = () => { playSound("correct", { clip: pairsClip(n, i, kind) }); if (++i < n) setTimeout(step, 600); };
-    if (_clips[pre + "top"]) step(); else setTimeout(step, 300);
+    if (_clips[pre + "e_top"]) step(); else setTimeout(step, 300);
     return;
   }
   const t = pairsTune(n, kind); let i = 0;
@@ -4882,6 +4878,20 @@ function renderPairs(q) {
     const inset = probe.getBoundingClientRect().height || 0; probe.remove();
     const room = window.innerHeight - (grid.getBoundingClientRect().top + (window.scrollY || 0)) - (84 + inset) - 64;   // the Continue bar, then the all-set lines
     grid.style.setProperty("--pc-h", Math.max(36, Math.min(62, Math.floor(room / items.length - 6))) + "px");
+    /* STAGED pairs-room (Tom 1/1, screenshots of an eight and a six: "i think for the 8 pairs we can give them more spacing right? i think
+       theres room on the final view with the 8 words stronger and the continue button. 6 look better spaced out"). He is right. Measured:
+       the sum above is taken from where the grid sits WHILE PLAYING, under its direction line, but in the finished view that line is gone
+       (the grid rises 26 pt) and the closing lines need 47 pt, not 64; on his phone the finished eight left about 59 pt unused. So the
+       room is now taken from the finished view: the grid's top less the direction line, the closing lines (10 above, 37 of lines, 13 of
+       air; a written closing line may run to two), the Continue bar. The rows get a six's 10 pt between them when the tiles still come
+       out 50 pt or more; a short phone keeps 6. Nothing sits under the grid while it is played, so the start view has the room too. */
+    if (isStaged("pairs-room")) {
+      const dir = body.querySelector(".qtype"), gt = grid.getBoundingClientRect().top, lift = dir ? Math.max(0, gt - dir.getBoundingClientRect().top) : 0;
+      const avail = window.innerHeight - (gt + (window.scrollY || 0) - lift) - (84 + inset) - (q.boardEnd ? 76 : 60);
+      const n = items.length, hFor = g => Math.floor((avail - g * (n - 1)) / n), gap = hFor(10) >= 50 ? 10 : 6;
+      grid.style.rowGap = gap + "px";
+      grid.style.setProperty("--pc-h", Math.max(36, Math.min(62, hFor(gap))) + "px");
+    }
     fitAll();   // the tiles have their measured height now
   });
   // the first sound tile auto-plays on entry (Tom's ruling 2026-07-24): the board opens
@@ -4898,7 +4908,7 @@ function renderPairs(q) {
     sel = card; card.classList.add("sel");
     if (!silent) _cardPlay(card, items[+card.dataset.idx].es);
   };
-  if (firstAudio) setTimeout(() => { if (run.answered) return; if (chain) cue(firstAudio); else _cardPlay(firstAudio, items[+firstAudio.dataset.idx].es); }, 350);   /* [tune] */
+  if (firstAudio && !q.labSolved) setTimeout(() => { if (run.answered) return; if (chain) cue(firstAudio); else _cardPlay(firstAudio, items[+firstAudio.dataset.idx].es); }, 350);   /* [tune] */
   const missed = new Set();                       // audio items involved in a mismatch → low-weight outcome
   function tapCard(c) {
     const it = items[+c.dataset.idx];
@@ -4934,8 +4944,8 @@ function renderPairs(q) {
       const tuneRate = tuneKind && !chordTune ? Math.pow(2, pairsTune(n, tuneKind)[Math.min(matched, n - 1)] / 12) : 0;   // STAGED (Tom 12/31): a small tune, not a straight climb
       if (chordTune) {
         // STAGED pairs-soft (Tom 1/1): every match but the last plays the voice's quiet, short copy; the last pair keeps the full chord
-        ensureChordClips(tuneKind); if (isStaged("pairs-soft")) ensureChordClips(tuneKind, true);
-        playSound("correct", { clip: pairsClip(n, matched, tuneKind) });   // v813: the last pair at the ending's picked level (pairsEnd)
+        ensureChordClips(tuneKind, true);
+        playSound("correct", { clip: pairsClip(n, matched, tuneKind) });   // the quiet chord; on the last pair, the ending
       }   // STAGED (Tom 12/31): a chord a match; the plain chime if the clip is not baked yet
       else playSound("correct", { rate: tuneRate || (isStaged("board-split") ? fitRate : isStaged("pairs-chain") ? Math.pow(2, (Math.min(matched, 7) - 1) / 6) : Math.pow(2, Math.min(matched, 6) / 6)) });   // the tune: whole tones, one per match. Staged (Tom 9/20): EIGHT notes, starting a tone lower, the octave on the 8th; boards past eight hold the octave
       // a clean pair is a real review rep; a missed one records at low weight [tune]:
@@ -4995,6 +5005,12 @@ function renderPairs(q) {
     body.appendChild(grown);
     setTimeout(() => grown.classList.add("show"), reduced ? 0 : 1050);
   }
+  // a lab board shown already matched (labBoardN's third word): the finished view, with no playing and no sound, for judging its spacing
+  if (q.labSolved) setTimeout(() => {
+    if (run.answered) return;
+    [...grid.children].forEach(c => { c.classList.remove("sel"); c.classList.add("matched"); if (c.dataset.side === "audio" && !text) { c.innerHTML = `<span class="pc-glyph">${icon('speaker', 16)}</span><span class="es-word">${items[+c.dataset.idx].es}</span><span class="pbars" aria-hidden="true"><span></span><span></span><span></span></span>`; if (even) _fitCard(c); } });
+    matched = items.length; run.answered = true; reunite();
+  }, 450);
 }
 
 /* ----- the close (§7.1): end-of-lesson ritual, cold typed, scaffold-free. Announced in

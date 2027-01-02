@@ -2080,6 +2080,33 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v814 (2027-01-01): SHIPPED the five matched-pairs switches; eight pairs get a six's spacing (STAGED, `pairs-room`, entry 2); Screens to revisit in sections, with Matched pairs
+Tom, with screenshots of an eight and a six: "i think we resolved a few entries! my main comment is i think for the 8 pairs we can give
+them more spacing right? i think theres room on the final view with the 8 words stronger and the continue button. 6 look better spaced
+out. i also like the lowest sound option for the one at the end. since we are removing these from test lab with the checks, can we make
+an area in screens to revisit for the matched pairs so i can listen to different lengths later. Also lets better organize screens to
+revisit too. just show the section options of the screens and then i can click into those to see the options within". His ticks:
+"Good to go (v813): 2. ... [pairs-tune]; 3. ... [pairs-soft]; 4. ... [pairs-fade]; 5. ... [pairs-selfill]; 6. ... [pairs-even]".
+
+- **SHIPPED:** `pairs-tune`, `pairs-soft`, `pairs-fade`, `pairs-selfill`, `pairs-even` (out of STAGED, entries 2 to 6 deleted). The
+  ending is his pick, Lowest: `END_PEAK = 0.45`, clips `xx_e_home` / `xx_e_top` (top 0.34); the picker, the Lower level and the
+  full-level clips are gone (a board no longer bakes the full clips). `pairsClip` is now one line.
+- **NOT SETTLED, asked:** which chord VOICE is everyone's. He ticked entry 2 without naming one; the voice is a pick kept on his phone
+  (`sts_pick_pairstune`), which Code cannot read. Shipped as it played: the phone's kept pick, Chords where none is kept. The voice
+  picker moved to Screens to revisit.
+- **`pairs-room` (staged), measured first:** the old sum sized a seven or eight from the grid's top while playing, but the finished
+  view drops the direction line (the grid rises 26 pt) and its closing lines need 47 pt, not the 64 reserved: about 59 pt unused on his
+  phone. Now sized from the finished view, with 10 pt between rows when the tiles still come out 50 pt or more (else 6). His phone:
+  tiles 56 to 57, gap 6 to 10, 24 pt left above the Continue bar. Seven pairs: 62 pt tiles, gap 10, the same as a six.
+  `labBoardN(n, words, solved)`: solved draws the board already matched (the finished view, no playing, no sound).
+- **Screens to revisit:** a list of four sections, each opened in place with a way back (`_screensOpen`, remembered while the app is
+  open). New section Matched pairs: size 3 to 8, hear the chords, a sound or words board of that size, the voice.
+- **Taken out with the entries:** `_pairsBench`, `_chordHear`, the ending picker, `_tuneSeg` (in git at v813). The `.cmp` CSS scoping
+  stays, so the next look change can get its Before over After demo the same way.
+- **Checked in the preview:** a five plays four quiet chords then `ch_e_home`, an eight ends on `ch_e_top`, no chime, no missing clip;
+  peaks 0.45 / 0.34; at his phone's room (393 wide, 759 of usable height) the finished eight is 57 pt tiles, 10 pt gaps, 24 pt above
+  the bar, and with the switch off it is as before; the sections open and close; nothing runs off the side. Not judged: sound.
+
 ## v813 (2027-01-01): before and after on one pair; every tile one size (STAGED, `pairs-even`, entry 6); the ending lower (inside `pairs-soft`)
 Tom: "im having trouble identifying the differences of before and after of entries 3-5. Can we make a better way for me to see all the
 before/afters. Maybe it needs to be on a singular match pair or something. I also feel like something thats making the exercise sub par
