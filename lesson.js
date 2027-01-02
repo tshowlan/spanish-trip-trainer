@@ -1618,10 +1618,29 @@ function pairsChord(n, i) {
   if (i < n - 1) return at(i);
   return n >= 2 && at(n - 2) === "ch_home" ? "ch_top" : "ch_home";   // home, or one higher when the chord before it is already home's
 }
+// the ending's level (v813, Tom: "i still think the ending is rather loud"): "full" as it was, or one of END_PEAK's (audio.js); Lower unless he picks
+function pairsEnd() { const p = labPick("pairsend", "lower"); return p === "full" || END_PEAK[p] ? p : "lower"; }
+// the clip a board of n pairs plays on match i (0 the first) in a chord voice: with pairs-soft on, the quiet copy, and the last pair at the ending's level
+function pairsClip(n, i, kind) {
+  const last = i >= n - 1, mid = !isStaged("pairs-soft") ? "" : !last ? "s_" : pairsEnd() === "full" ? "" : pairsEnd() + "_";
+  return pairsChord(n, Math.min(i, n - 1)).replace("ch_", CHORD_VOICES[kind].pre + mid);
+}
+/* EVERY TILE ONE SIZE (STAGED "pairs-even", v813): the tile's height is fixed in styles.css, so a text that will not fit steps its letters
+   down, half a point at a time, to 11.5 at the least. Measured against the tile's own room, so it holds on a narrow phone and on a
+   seven or eight board's shorter tiles. A sound card has nothing to fit until its word shows. */
+function _fitCard(c) {
+  const t = c.querySelector(".es-word") || (c.classList.contains("audio") ? null : c); if (!t || c.clientHeight < 20) return;
+  c.style.fontSize = "";
+  const cs = getComputedStyle(c), ts = t === c ? null : getComputedStyle(t), r = document.createRange(); r.selectNodeContents(t);
+  const roomH = c.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const roomW = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (ts ? (parseFloat(ts.marginLeft) || 0) + (parseFloat(ts.marginRight) || 0) : 0);
+  let fs = parseFloat(cs.fontSize);
+  for (let i = 0; i < 12 && fs > 11.5; i++) { const b = r.getBoundingClientRect(); if (b.height <= roomH + 0.5 && b.width <= roomW + 0.5) break; fs -= 0.5; c.style.fontSize = fs + "px"; }
+}
 function labTune(n, kind) {   // the tune of a board of n pairs, a note every 0.45 s (the first inside the tap, so the phone lets it sound)
   if (CHORD_VOICES[kind]) {   // a chord every 0.6 s; if the clips are still being baked (the first press), a short wait first
     const softOn = isStaged("pairs-soft"); ensureChordClips(kind); if (softOn) ensureChordClips(kind, true); let i = 0; const pre = CHORD_VOICES[kind].pre;
-    const step = () => { playSound("correct", { clip: pairsChord(n, i).replace("ch_", pre + (softOn && i < n - 1 ? "s_" : "")) }); if (++i < n) setTimeout(step, 600); };
+    const step = () => { playSound("correct", { clip: pairsClip(n, i, kind) }); if (++i < n) setTimeout(step, 600); };
     if (_clips[pre + "top"]) step(); else setTimeout(step, 300);
     return;
   }
@@ -4856,11 +4875,14 @@ function renderPairs(q) {
     grid.appendChild(a); grid.appendChild(e);
   }
   body.appendChild(grid);
+  const even = isStaged("pairs-even"), fitAll = () => { if (even) [...grid.children].forEach(_fitCard); };   // STAGED pairs-even: a long text steps its letters down, the tile never grows
+  fitAll();
   if (items.length > 6) requestAnimationFrame(() => {               // ONE screen, measured (Tom 9/20): the phone's top inset and any chip above the grid change the room, so the grid asks the screen
     const probe = el(`<div style="position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom);visibility:hidden"></div>`); document.body.appendChild(probe);
     const inset = probe.getBoundingClientRect().height || 0; probe.remove();
     const room = window.innerHeight - (grid.getBoundingClientRect().top + (window.scrollY || 0)) - (84 + inset) - 64;   // the Continue bar, then the all-set lines
     grid.style.setProperty("--pc-h", Math.max(36, Math.min(62, Math.floor(room / items.length - 6))) + "px");
+    fitAll();   // the tiles have their measured height now
   });
   // the first sound tile auto-plays on entry (Tom's ruling 2026-07-24): the board opens
   // with a voice, not silence — the learner hears tile 1 and starts hunting its meaning
@@ -4897,6 +4919,7 @@ function renderPairs(q) {
       if (isStaged("pairs-fade")) { [a, e].forEach(x => x.classList.add("flash")); setTimeout(() => [a, e].forEach(x => x.classList.remove("flash")), 520); }
       const mi = items[+a.dataset.idx];
       if (!text) a.innerHTML = `<span class="pc-glyph">${icon('speaker', 16)}</span><span class="es-word">${mi.es}</span><span class="pbars" aria-hidden="true"><span></span><span></span><span></span></span>`;
+      if (even && !text) _fitCard(a);   // the word just shown: fitted to the tile, which stays its size
       // no replay on a correct match (Tom's ruling 2026-07-24; the reveal shows the spelling,
       // the learner just HEARD the sound — replaying it slowed the board). Delta vs the pairs
       // artifact's "sound, meet spelling" caption: flag at next re-issue.
@@ -4911,9 +4934,8 @@ function renderPairs(q) {
       const tuneRate = tuneKind && !chordTune ? Math.pow(2, pairsTune(n, tuneKind)[Math.min(matched, n - 1)] / 12) : 0;   // STAGED (Tom 12/31): a small tune, not a straight climb
       if (chordTune) {
         // STAGED pairs-soft (Tom 1/1): every match but the last plays the voice's quiet, short copy; the last pair keeps the full chord
-        const soft = isStaged("pairs-soft") && matched < n - 1;
         ensureChordClips(tuneKind); if (isStaged("pairs-soft")) ensureChordClips(tuneKind, true);
-        playSound("correct", { clip: pairsChord(n, Math.min(matched, n - 1)).replace("ch_", CHORD_VOICES[tuneKind].pre + (soft ? "s_" : "")) });
+        playSound("correct", { clip: pairsClip(n, matched, tuneKind) });   // v813: the last pair at the ending's picked level (pairsEnd)
       }   // STAGED (Tom 12/31): a chord a match; the plain chime if the clip is not baked yet
       else playSound("correct", { rate: tuneRate || (isStaged("board-split") ? fitRate : isStaged("pairs-chain") ? Math.pow(2, (Math.min(matched, 7) - 1) / 6) : Math.pow(2, Math.min(matched, 6) / 6)) });   // the tune: whole tones, one per match. Staged (Tom 9/20): EIGHT notes, starting a tone lower, the octave on the 8th; boards past eight hold the octave
       // a clean pair is a real review rep; a missed one records at low weight [tune]:

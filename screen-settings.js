@@ -790,6 +790,52 @@ function _tuneSizeRow() {
   paint();
   return row;
 }
+/* BEFORE AND AFTER ON ONE SCREEN (v813). Tom 1/1: "im having trouble identifying the differences of before and after of entries 3-5. Can we
+   make a better way for me to see all the before/afters. Maybe it needs to be on a singular match pair or something". Until now a change
+   was seen by flipping its switch and playing a whole board twice, holding the first in memory. Here each change is drawn on one pair
+   (three for the sizes), twice: the old way on top, the new way under it, and Match runs the match on both at the same moment. A demo
+   wears only its own look (styles.css .cmp), whatever the switches are set to. Sound cannot be side by side, so the sound entry gets
+   back-to-back buttons (_chordHear). */
+const _BENCH_PAIRS = { even: [["Buenas noches", "Good evening / night"], ["Buenas tardes", "Good afternoon"], ["Gracias", "Thank you"]], fade: [["Gracias", "Thank you"]], selfill: [["Gracias", "Thank you"]] };
+function _pairsBench(kind) {
+  const pairs = _BENCH_PAIRS[kind], held = kind === "selfill";
+  const wrap = el(`<div class="set-d" style="margin-top:8px"><div></div><div class="cmp-lab">Before</div><div class="pairs cmp"></div><div class="cmp-lab">After</div><div class="pairs cmp cmp-${kind}"></div><div style="display:flex;gap:6px;margin-top:10px"></div></div>`);
+  wrap.firstElementChild.textContent = held ? "One pair, drawn twice, the sound card in hand in both." : kind === "even" ? "Three pairs, drawn twice. Match runs the match on both at the same moment: watch the heights on top change, and the ones under it hold." : "One pair, drawn twice. Match runs the match on both at the same moment.";
+  const grids = [...wrap.querySelectorAll(".pairs")], after = grids[1];
+  let done = false;
+  const draw = () => grids.forEach(g => {
+    g.innerHTML = "";
+    pairs.forEach(([es, en]) => {
+      const a = el(`<button class="pcard audio${held ? " sel" : ""}" tabindex="-1">${_cardAudioHtml()}</button>`), e = el(`<button class="pcard en" tabindex="-1"></button>`);
+      a.dataset.es = es; e.textContent = en; g.appendChild(a); g.appendChild(e);
+    });
+    if (g === after && kind === "even") [...g.children].forEach(_fitCard);
+  });
+  const match = () => grids.forEach(g => {
+    [...g.children].forEach(c => {
+      c.classList.add("matched");
+      if (c.classList.contains("audio")) { c.innerHTML = `<span class="pc-glyph">${icon("speaker", 16)}</span><span class="es-word"></span>`; c.lastElementChild.textContent = c.dataset.es; }
+      if (g === after && kind === "fade") { c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 520); }
+      if (g === after && kind === "even") _fitCard(c);
+    });
+  });
+  draw();
+  if (!held) {
+    const b = el(`<button style="${_LOOK_BTN}">Match</button>`);
+    b.addEventListener("click", () => { if (done) draw(); else match(); done = !done; b.textContent = done ? "Again" : "Match"; });
+    wrap.lastElementChild.appendChild(b);
+  }
+  return wrap;
+}
+// one chord, on a tap, in the voice entry 2 is set to (baked on the first press, so that press may wait a moment)
+function _chordHear(mid, chord) {
+  const kind = pairsVoice(), name = CHORD_VOICES[kind].pre + mid + chord;
+  ensureChordClips(kind); ensureChordClips(kind, true);
+  const go = () => playSound("correct", { clip: name });
+  if (_clips[name]) go(); else setTimeout(go, 350);
+}
+const _endMid = () => pairsEnd() === "full" ? "" : pairsEnd() + "_";
+const _endSeg = _optSeg(() => pairsEnd(), v => { _keepPick("pairsend", v); _chordHear(_endMid(), "home"); }, [["full", "As it was"], ["lower", "Lower"], ["lowest", "Lowest"]]);
 const LOOK_SECTIONS = [
   { f: "prices-hour", title: "1. Numbers in chapter 2: four sessions", seg: _deckSeg("prices-hour"), rows: add => {
     add.note("Staged since 11/29, the re-cut after your play. Four keypad sessions, one between two places: Numbers past ten, Prices part 1, The hour, Prices part 2. A price or a time is said once and tapped in. Paying's own lines carry real prices.");
@@ -809,17 +855,31 @@ const LOOK_SECTIONS = [
     add.node(_btnRow("A real board of that size, at your own pace, with the tune the picker at the top of this entry is set to. Nothing is recorded.", [["Play a board", () => labBoardN(_tuneSize())]]));
   } },
   { f: "pairs-soft", title: "3. Matched pairs: a quiet chord a match, the full one at the end", rows: add => {
+    add.note("NEW in v813: Before and After back to back, and a lower ending. Why: \u201cim having trouble identifying the differences of before and after of entries 3-5\u201d and \u201ci still think the ending is rather loud for both exercises\u201d. The first two rows play one chord the old way and the new way, so you can tap one and then the other. They play the same whatever this entry is set to. The ending now has three levels: As it was, Lower, and Lowest, which is the level of the quiet matches, only ringing longer. It is set to Lower. Tap a level to hear it and keep it; real boards then end at that level.");
+    add.node(_btnRow("One match. Sound on.", [["Before", () => _chordHear("", "vi")], ["After", () => _chordHear("s_", "vi")]]));
+    add.node(_btnRow("The last match.", [["Before", () => _chordHear("", "home")], ["After, at the level picked below", () => _chordHear(_endMid(), "home")]]));
+    add.node(_segRow("The ending\u2019s level. A tap plays it.", _endSeg));
+    add.node(_btnRow("The last match of an eight (a higher chord), at that level.", [["Play", () => _chordHear(_endMid(), "top")]]));
     add.note("CHANGED in v812: the last chord of an eight is turned down. Why: \u201cnot sure if the final dings are different between 5 or 8 but 8 felt pretty loud\u201d. They are different: five ends on home, and eight ends one shape higher. In your recording the eight\u2019s last chord measured about 13 percent stronger than the five\u2019s, and being higher it sounds louder still. It is now made at about three quarters of its old level. Five is untouched.");
     add.note("Why: your two notes, \u201cThe correct sound is almost disappointing now after doing matched pairs\u201d and \u201cMaybe the chords ringing is way past a whisper now\u201d. I measured your recording of an eight-pair board: sound was playing for more than half of it, each chord rang for over a second into the next word, and the chord was louder than our own spoken word. With this on, every match but the last plays the same chord quiet and short: under half the loudness, and gone in under half a second, so it is over before the next word starts. The last pair plays the full chord, as the finish. The plain chime that used to sound right after the last chord is dropped, since the full chord now does that job. This is only heard while entry 2 is on, in whichever voice entry 2 is set to.");
     add.node(_btnRow("Hear it without playing. Sound on. Uses the voice entry 2 is set to.", [["Five pairs", () => labTune(5, pairsVoice())], ["Eight pairs", () => labTune(8, pairsVoice())]]));
     add.node(_btnRow("A real board, at your own pace. Nothing is recorded.", [["Five pairs", () => labBoardN(5)], ["Eight pairs", () => labBoardN(8)]]));
   } },
   { f: "pairs-fade", title: "4. Matched pairs: a matched pair steps back", rows: add => {
+    add.note("NEW in v813: both on one pair. Why: \u201cCan we make a better way for me to see all the before/afters. Maybe it needs to be on a singular match pair or something\u201d. Top, the old way: the sound card lights up with its word and the pair keeps a bright green edge. Under it, the new way: the pair shows green for half a second, then both cards dim.");
+    add.node(_pairsBench("fade"));
     add.note("Why: your note, \u201cI feel like our matched pairs doesn\u2019t feel as simple and smooth as Duolingo\u2019s for some reason ... i think it\u2019s the flow of the experience/design\u201d. In your two recordings, theirs flashes a matched pair green and fades both tiles back, so the board empties as you play. Ours marked a match with a thin green edge and lit the sound card up with its word, so the board filled up. With this on, a matched pair shows green for half a second, then both cards step back together. The word stays readable, only dimmed. Only the colours change, so nothing should shift on your phone; tell me if a word jumps.");
     add.node(_btnRow("A real board, straight in. Nothing is recorded.", [["Sound board, five pairs", () => labBoardN(5)], ["Sound board, eight pairs", () => labBoardN(8)], ["Words board, six pairs", () => labBoardN(6, true)]]));
   } },
   { f: "pairs-selfill", title: "5. Matched pairs: the card in hand is filled", rows: add => {
+    add.note("NEW in v813: both on one pair. Why: \u201cCan we make a better way for me to see all the before/afters. Maybe it needs to be on a singular match pair or something\u201d. Top, the old way: the held card has a blue outline only. Under it, the new way: the outline and a blue tint.");
+    add.node(_pairsBench("selfill"));
     add.note("Why: your words, \u201cim happy to try filled selection again but we chose against it before\u201d. From the comparison: Duolingo fills the tile you are holding with blue; ours wears a thin blue outline on a dark card. With this on, the held card is tinted with the same blue its outline already uses, and the outline stays. I looked for the earlier decision against a fill and could not find it written down, so I do not know what was tried then or why it lost; if this looks like that, say so and it goes. On a sound board the card that plays is held for you, so you will see it on every pair.");
     add.node(_btnRow("A real board, straight in. Nothing is recorded.", [["Sound board, five pairs", () => labBoardN(5)], ["Words board, six pairs", () => labBoardN(6, true)]]));
+  } },
+  { f: "pairs-even", title: "6. Matched pairs: every tile one size", rows: add => {
+    add.note("Why: \u201csomething thats making the exercise sub par is the changing sizes of the tiles. i know we cant show the listening ones before but can we play with different font sizes and streamline the sizes\u201d. I measured a six-pair sound board. Its rows start at two heights, 58 or 62 points, and they change as you match: a matched meaning shrinks its letters and its row drops to 58, and a sound card that shows a two-line word pushes its row to 64, so every row under it moves. With this on, every tile is 62 points tall on the sound board and the words board alike, and never changes. The letters are one size, 16 points, and a matched meaning keeps its size. A text too long for its tile steps its letters down; the tile never grows. Of the 135 words and lines a board can draw on today, one needs that (\u201cYa he terminado, gracias\u201d, on its sound card); every other text is the one size. Boards of seven and eight still size their tiles to fit one screen, all the same.");
+    add.node(_pairsBench("even"));
+    add.node(_btnRow("A real board, straight in. Nothing is recorded.", [["Sound board, six pairs", () => labBoardN(6)], ["Sound board, eight pairs", () => labBoardN(8)], ["Words board, six pairs", () => labBoardN(6, true)]]));
   } },
 ];

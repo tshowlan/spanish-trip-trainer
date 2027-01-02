@@ -8,7 +8,7 @@ const VAPID_PUBLIC = "BEYdbCF7Fr9aPAWN4qIuPxYYI7QYJZ_-zjBjtSt9XtQJmkkmk-1x68SjXm
 
 // build stamp: printed beside the SW version — a MISMATCH means the device is executing
 // stale JavaScript regardless of what the worker claims (the 2026-07-26 vault saga).
-const APP_BUILD = "v812";
+const APP_BUILD = "v813";
 
 /* STAGING BEFORE LIVE (Tom's process change, 2026-09-08): increments deploy GATED behind a
    staging switch (Profile > Test Lab > Staging). Tom flips it, plays the increment, and "ship"
@@ -83,6 +83,7 @@ const STAGED = {
 // SHIPPED (Tom, 2026-12-31, v789, his tick: "Good to go (v788): 3. Previous sessions recommended: drawn clean [rq-clean]"): "rq-clean", the Previous sessions recommended pop-up drawn clean (no banner box; the triangle and a 28-point title centred; the sentence and the whisper centred; the same buttons and words).
 // SHIPPED (Tom, 2026-12-31, v804, his ticks: "Good to go (v803): 1. Review: by place is a visit, by ask is a drill [review-shapes]; 4. A price says its euros, where it is not already clear [price-euros]; 5. A heard price: the other choices are numbers too [price-near]"): "price-near", when the reply heard is a whole-number price, the three choices all carry a number (the price, the line's own number replies, prices an ear could confuse).
 // SHIPPED (Tom, 2026-12-31, v804, his ticks: "Good to go (v803): 1. Review: by place is a visit, by ask is a drill [review-shapes]; 4. A price says its euros, where it is not already clear [price-euros]; 5. A heard price: the other choices are numbers too [price-near]"): "price-euros", a price reply says its euros after a line that does not ask how much (eight replies on six lines, written into the pack: Son cuatro euros / That's four euros). His answer on the wording: Both.
+  "pairs-even": "On a matching board every tile is one height and the letters one size, and a tile no longer changes size when it is matched (Tom 1/1: something thats making the exercise sub par is the changing sizes of the tiles ... can we play with different font sizes and streamline the sizes). Measured: rows started at 58 or 62 points and changed to 58 or 64 as pairs were matched.",
   "pairs-selfill": "On a matching board the card you are holding is filled with a blue tint, not only outlined (Tom 1/1: im happy to try filled selection again but we chose against it before; from the Duolingo comparison, where the selected tile fills with blue).",
   "pairs-soft": "On a matching board each match plays a quiet, short chord, and only the last pair plays the full one; the plain chime that used to follow the last pair is dropped (Tom 1/1: The correct sound is almost disappointing now after doing matched pairs; Maybe the chords ringing is way past a whisper now). It is heard only while the chords entry is on.",
   "pairs-fade": "A matched pair shows green for half a second, then both cards step back, so the board clears as you play it (Tom 1/1: our matched pairs doesn\u2019t feel as simple and smooth as Duolingo\u2019s; in his recordings theirs empties as you go and ours filled up).",
@@ -181,7 +182,7 @@ function isStaged(feature) {
 }
 // THE LOOK FLAGS: a staged look change that styles.css reads as a class on <html> (the look audit, Tom 12/1). One line per staged
 // change: its switch, then its class. (look-accidents and press-no-bounce shipped v671; stats-look retired v692.)
-const LOOK_CLASSES = { "pairs-selfill": "look-pairs-selfill", "pairs-fade": "look-pairs-fade", "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title", "sub-bar": "look-sub-bar", "dim-still": "look-dim-still", "plates-still": "look-plates-still", "rq-clean": "look-rq-clean", "stage-room": "look-stage-room", "combo-clear": "look-combo-clear" };
+const LOOK_CLASSES = { "pairs-even": "look-pairs-even", "pairs-selfill": "look-pairs-selfill", "pairs-fade": "look-pairs-fade", "ring-digits": "look-ring-digits", "opts-whole": "look-opts-whole", "whole-points": "look-whole-points", "slide-flat": "look-slide-flat", "tab-quick": "look-tab-quick", "tab-pulse": "look-tab-pulse", "flame-home": "look-flame-home", "tab-titles": "look-tab-titles", "profile-no-title": "look-profile-no-title", "sub-bar": "look-sub-bar", "dim-still": "look-dim-still", "plates-still": "look-plates-still", "rq-clean": "look-rq-clean", "stage-room": "look-stage-room", "combo-clear": "look-combo-clear" };
 function applyLook() {
   const cl = document.documentElement.classList;
   // a SHIPPED look stays in the map and reads on for everyone (isStaged is true for a key no longer in STAGED): its CSS keeps the class it

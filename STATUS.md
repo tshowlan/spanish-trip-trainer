@@ -2080,6 +2080,29 @@ clean on both packs. **No live browser check this session** — worth a device p
 ## v499 (2026-10-25) — the typed lap keeps the English in view; no doubled replies
 - Tom: with the keyboard up, the typed beat showed only the field. The field now sits in flow right under the English (the phone keeps the cue in view when it scrolls the field up). A reply set never carries two answers that mean the same (Sí, claro and Claro): ¿Puedo pagar en efectivo? answers Sí, claro / Solo tarjeta / Un momento. All sets scanned: no doubled meanings.
 
+## v813 (2027-01-01): before and after on one pair; every tile one size (STAGED, `pairs-even`, entry 6); the ending lower (inside `pairs-soft`)
+Tom: "im having trouble identifying the differences of before and after of entries 3-5. Can we make a better way for me to see all the
+before/afters. Maybe it needs to be on a singular match pair or something. I also feel like something thats making the exercise sub par
+is the changing sizes of the tiles. i know we cant show the listening ones before but can we play with different font sizes and
+streamline the sizes. i still think the ending is rather loud for both exercises".
+
+- **Side-by-side demos (`_pairsBench`, screen-settings.js):** entries 4, 5 and 6 each draw their change on one pair (three for the
+  sizes) twice, Before on top and After under it; Match runs the match on both at once. A demo grid is `.pairs.cmp` and wears only its
+  own `cmp-<look>`, so the looks' selectors were rescoped to `html.look-x .pairs:not(.cmp) ...`, `.pairs.cmp-x ...`. Entry 3 (sound) gets
+  back-to-back buttons (`_chordHear`): one match and the last match, old and new.
+- **Tile sizes, measured first (six-pair sound board, 393 wide):** rows start 58 or 62 pt and change as pairs match, to 58 (matched
+  meaning drops to 14 pt and one line) or 64 (sound card shows a two-line word). `pairs-even`: 62 pt tiles and 16 pt letters on both
+  boards, a matched meaning keeps size and weight, and `_fitCard` steps a too-long text down in half points (floor 11.5); the tile
+  never grows. Of 135 deck items one steps down ("Ya he terminado, gracias." on a sound card: 13.5 at 393 wide, 12.5 at 375).
+  Seven and eight boards keep `.pairs-fit`'s one-screen height.
+- **The ending:** with `pairs-soft` on the last pair plays a lower copy of the full chord. Pick `pairsend`: full (0.95, as it was),
+  lower (0.6, the default), lowest (0.45, the quiet matches' level, full ring); the eight's `ch_top` keeps its v812 share (0.45, 0.34).
+  `END_PEAK`, `pairsEnd()`, `pairsClip(n, i, kind)` (now the one place a board's clip name is made; the board and `labTune` both use it).
+- **Checked in the preview:** six and eight sound boards and a six words board: every tile 62 from first to last match, nothing under
+  them moves; the demos draw and match (before 62,58,58 then 64,64,58; after 62 throughout); clip peaks read back 0.6 / 0.45 / 0.45 /
+  0.34; a five board plays four quiet chords then `ch_lower_home` and no chime. Not judged: sound, and the half-second green (the
+  preview runs no animation clock).
+
 ## v812 (2027-01-01): the eight's last chord turned down (inside `pairs-tune`); the held card filled (STAGED, `pairs-selfill`, entry 5)
 Tom, with a recording of a five then an eight (soft and fade on): "not sure if the final dings are different between 5 or 8 but 8 felt
 pretty loud. Also i think 8 may be too much but i think that would create problems in some of the sessions where we need to include 8

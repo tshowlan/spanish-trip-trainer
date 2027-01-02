@@ -3418,13 +3418,13 @@ html.look-combo-clear #qbody.anchored .top > .combo-steps { position: absolute; 
    filled. Now: the pair shows green for half a second (lesson.js holds .flash for 520 ms), then both cards step back together: the word
    stays readable, dimmed, and the green edge softens. Colours only, never opacity: on an iPhone an opacity fade swaps how a still card
    is drawn and its words jump part of a point. The size and weight of a matched meaning are as before. */
-html.look-pairs-fade .pcard.matched { color: var(--text-dim); border-bottom-color: color-mix(in srgb, var(--green) 45%, var(--border)); }
-html.look-pairs-fade .pcard.matched.flash { color: var(--text); background: color-mix(in srgb, var(--green) 22%, var(--solid-card)); border-color: var(--green); border-bottom-color: var(--green); }
-html.look-pairs-fade .pcard.matched.flash .pc-glyph { color: var(--green); }
+html.look-pairs-fade .pairs:not(.cmp) .pcard.matched, .pairs.cmp-fade .pcard.matched { color: var(--text-dim); border-bottom-color: color-mix(in srgb, var(--green) 45%, var(--border)); }
+html.look-pairs-fade .pairs:not(.cmp) .pcard.matched.flash, .pairs.cmp-fade .pcard.matched.flash { color: var(--text); background: color-mix(in srgb, var(--green) 22%, var(--solid-card)); border-color: var(--green); border-bottom-color: var(--green); }
+html.look-pairs-fade .pairs:not(.cmp) .pcard.matched.flash .pc-glyph, .pairs.cmp-fade .pcard.matched.flash .pc-glyph { color: var(--green); }
 @media (prefers-reduced-motion: no-preference) {
-  html.look-pairs-fade .pcard.matched { transition: transform var(--transition), background-color 420ms ease, border-color 420ms ease, color 420ms ease; }
-  html.look-pairs-fade .pcard.matched.flash { transition-duration: var(--transition), 90ms, 90ms, 90ms; }   /* quick in, slow out */
-  html.look-pairs-fade .pcard.matched .pc-glyph { transition: color 420ms ease; }
+  html.look-pairs-fade .pairs:not(.cmp) .pcard.matched, .pairs.cmp-fade .pcard.matched { transition: transform var(--transition), background-color 420ms ease, border-color 420ms ease, color 420ms ease; }
+  html.look-pairs-fade .pairs:not(.cmp) .pcard.matched.flash, .pairs.cmp-fade .pcard.matched.flash { transition-duration: var(--transition), 90ms, 90ms, 90ms; }   /* quick in, slow out */
+  html.look-pairs-fade .pairs:not(.cmp) .pcard.matched .pc-glyph, .pairs.cmp-fade .pcard.matched .pc-glyph { transition: color 420ms ease; }
 }
 
 /* ===== THE CARD IN HAND IS FILLED (STAGED v812, "pairs-selfill") =====
@@ -3432,4 +3432,21 @@ html.look-pairs-fade .pcard.matched.flash .pc-glyph { color: var(--green); }
    fills with blue; ours wears a thin blue outline on a dark card. (No record of the earlier ruling against a fill was found in
    decisions.md or STATUS.md, so what was tried then is not known here.) A tint of the same blue the outline already uses, on the card's
    own solid ground; the outline and its glow stay. */
-html.look-pairs-selfill .pcard.sel { background: color-mix(in srgb, var(--secondary) 22%, var(--solid-card)); }
+html.look-pairs-selfill .pairs:not(.cmp) .pcard.sel, .pairs.cmp-selfill .pcard.sel { background: color-mix(in srgb, var(--secondary) 22%, var(--solid-card)); }
+
+/* ===== EVERY TILE ONE SIZE (STAGED v813, "pairs-even") =====
+   Tom 1/1: "something thats making the exercise sub par is the changing sizes of the tiles. i know we cant show the listening ones before
+   but can we play with different font sizes and streamline the sizes". Measured on a six-pair sound board at 393 wide: rows started 58 or
+   62 pt tall (a two-line meaning), and changed as pairs were matched: to 58 where a matched meaning shrank its letters to 14 and fell back
+   to one line, to 64 where a sound card showed a two-line word, so every row under it moved. The words board was already a fixed 62 with
+   16 pt letters. Now both boards are the words board's size: 62 pt tiles, 16 pt letters, and a matched meaning keeps its size and weight
+   (its colour still steps back). A text too long for its tile steps its letters down (lesson.js _fitCard), never the tile up. Boards of
+   seven and eight keep their one-screen height (.pairs-fit), which was already the same for every tile.
+   .cmp marks the Test Lab's side-by-side demos (screen-settings.js _pairsBench): a demo never wears a look from the page's switches, only
+   its own cmp-<look>, so Before and After can sit on one screen whatever the switches say. */
+html.look-pairs-even .pairs:not(.cmp) .pcard, .pairs.cmp-even .pcard { font-size: 16px; }
+html.look-pairs-even .pairs:not(.cmp):not(.pairs-fit), .pairs.cmp-even { gap: 10px 12px; }
+html.look-pairs-even .pairs:not(.cmp):not(.pairs-fit) .pcard, .pairs.cmp-even .pcard { height: 62px; min-height: 62px; padding: 6px 10px; line-height: 1.2; }
+html.look-pairs-even .pairs:not(.cmp) .pcard.matched.en, .pairs.cmp-even .pcard.matched.en { font-size: 16px; font-weight: 500; }
+.pairs.cmp { pointer-events: none; margin-top: 6px; }
+.cmp-lab { font: 600 11px var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-top: 12px; }
